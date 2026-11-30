@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=97">
+  <link rel="stylesheet" href="style.css?v=109">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -355,6 +355,18 @@
             <div class="card-body">
               <div class="card-top-row">
                 <span class="card-title">SYMBLE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 25. Fibble (1 Kotak Berbohong Tiap Baris) -->
+          <div class="game-card card-fibble" onclick="selectGame('fibble')" id="cardFibble">
+            <div class="card-visual" style="display: flex; align-items: center; justify-content: center; gap: 3px;">
+              <i class="fa-solid fa-user-secret" style="font-size: 19px; color: #f43f5e;"></i>
+            </div>
+            <div class="card-body">
+              <div class="card-top-row">
+                <span class="card-title">FIBBLE</span>
               </div>
             </div>
           </div>
@@ -790,6 +802,18 @@
                         <div class="game-card-desc">3 Simbol Sandi Acak • Posisi Mengikuti Kata Target</div>
                       </div>
                     </div>
+
+                    <!-- Fibble -->
+                    <div class="game-card" data-value="fibble" onclick="selectCustomGame('fibble', event)">
+                      <div class="game-card-icon badge-fibble"
+                        style="background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.5);">
+                        <i class="fa-solid fa-user-secret" style="font-size: 15px; color: #fb7185;"></i>
+                      </div>
+                      <div class="game-card-text">
+                        <div class="game-card-title">Fibble</div>
+                        <div class="game-card-desc">4 Warna Kotak Jujur &amp; 1 Warna Kotak Bohong Tiap Baris!</div>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- Language selection row -->
@@ -847,10 +871,9 @@
                     <button class="lang-option" id="hardModeBtn" onclick="toggleHardMode(event)"
                       style="margin: 0; padding: 6px 0; width: 100%; border: none; text-align: center;">Hard Mode:
                       OFF</button>
-                    <span class="settings-subtext is-center">Berlaku untuk: Wordle, Warmle, Word500, Word Fit, Color
-                      <span class="settings-subtext is-center">Berlaku untuk: Wordle, Warmle, Symble, Word500, Word Fit,
-                        Color
-                        Fit, Word Fill</span>
+                    <span class="settings-subtext is-center">Berlaku untuk: Wordle, Warmle, Symble, Fibble, Word500,
+                      Word Fit,
+                      Color Fit, Word Fill</span>
                   </div>
                   <div class="settings-card-box">
                     <button class="lang-option" id="wgDifficultyBtn" onclick="toggleWgDifficulty(event)"
@@ -1046,12 +1069,37 @@
                     <button class="rows-btn" onclick="changeBoardScale(10, event)">+</button>
                   </div>
                   <label class="settings-toggle-row" onclick="event.stopPropagation()">
-                    <span class="settings-toggle-label">Ticker Marquee Top Supporter</span>
+                    <span class="settings-toggle-label">Bar Top Supporter (Gift / Like / Share)</span>
                     <div class="toggle-switch">
                       <input type="checkbox" id="marqueeToggle" checked onchange="toggleMarquee(this.checked)">
                       <div class="toggle-track"></div>
                     </div>
                   </label>
+                  <div class="settings-toggle-row settings-card-box" id="supporterStyleControlRow"
+                    onclick="event.stopPropagation()" style="margin: 4px 0 8px; gap: 5px; padding: 8px 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
+                      <span class="settings-control-title">Gaya Bar Top Supporter:</span>
+                      <div style="display: flex; gap: 4px;">
+                        <button type="button" onclick="previewSupporterSurge(event)"
+                          title="Simulasi efek masuk Gift / Tap-Tap Like"
+                          style="background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; cursor: pointer;"><i
+                            class="fa-solid fa-bolt" style="margin-right: 3px;"></i>Surge</button>
+                        <button type="button" onclick="previewSupporterOvertake(event)"
+                          title="Simulasi efek Kudeta Peringkat #1"
+                          style="background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.45); color: #86efac; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; cursor: pointer;"><i
+                            class="fa-solid fa-crown" style="margin-right: 3px;"></i>Kudeta</button>
+                      </div>
+                    </div>
+                    <select id="supporterStyleSelect" onchange="changeSupporterBarStyle(this.value)"
+                      onclick="event.stopPropagation()"
+                      style="width: 100%; padding: 6px 8px; margin-top: 2px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 6px; font-size: 12px; cursor: pointer;">
+                      <option value="carousel">1. Smart Carousel (Rotasi 3 Terbaik + Bar)</option>
+                      <option value="mvp">2. MVP #1 Spotlight (Juara #1 Besar + #2 &amp; #3)</option>
+                      <option value="kings">3. 4 Raja Kategori (4 Juara #1 Tampil Sekaligus)</option>
+                      <option value="pods">4. Floating Avatar Pods (Kapsul Melayang)</option>
+                      <option value="marquee">5. Ticker Marquee Klasik (Teks Berjalan)</option>
+                    </select>
+                  </div>
                   <label class="settings-toggle-row" onclick="event.stopPropagation()">
                     <span class="settings-toggle-label">Mode Hemat Daya / HP (Anti-Panas)</span>
                     <div class="toggle-switch">
@@ -2237,6 +2285,18 @@
         onclick="cycleSymblePalette(event)" title="Klik untuk ganti palet warna Symble">
         <i class="fa-solid fa-palette"></i> <span id="symblePaletteQuickLabel">Earth &amp; Ocean</span>
       </button>
+    </div>
+
+    <!-- Fibble Viewer Rule Bar (1-Line Compact & Intuitive: Color Lies, Not Letters) -->
+    <div id="fibbleInfoBar" class="fibble-info-bar" style="display: none;">
+      <span class="fibble-truth-pill">
+        <span class="fibble-mini-dots"><i class="f-dot-g"></i><i class="f-dot-y"></i></span>
+        <span>4 Warna Jujur</span>
+      </span>
+      <span class="fibble-rule-pill">
+        <span class="fibble-mini-split"></span>
+        <span>1 Warna Bohong / Baris</span>
+      </span>
     </div>
 
     <!-- Best Guess Board (Word500 only) -->
@@ -3855,7 +3915,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=128"></script>
+  <script src="app.js?v=143"></script>
 </body>
 
 </html>

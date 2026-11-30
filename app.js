@@ -18,6 +18,7 @@ function getDisplayRows() {
   if (currentGameMode === 'fillblanks') return 6;
   if (currentGameMode === 'wordtango') return 4;
   if (currentGameMode === 'antiwordle') return 5;
+  if (currentGameMode === 'fibble') return Math.max(5, displayRowsWordle || 5);
   if (currentGameMode === 'word500') return displayRowsWord500;
   if (currentGameMode === 'wordfit') return displayRowsWordfit;
   return displayRowsWordle;
@@ -482,6 +483,11 @@ function resetWinStreaks() {
 // ──────────────────────────────────────────────────────────────────────────────
 
 let isMarqueeEnabled = localStorage.getItem('wordle_marqueeEnabled') !== 'false';
+let supporterBarStyle = localStorage.getItem('wordle_supporterBarStyle') || 'carousel';
+let supporterActiveCatIdx = 0;
+let supporterEffectState = null; // { catKey, targetRank, deltaLabel, mode: 'surge'|'overtake', demoData: bool }
+let supporterLikeSurgeBuffer = {};
+let lastSupporterLikeSurgeTime = 0;
 let playerLikes = {};
 let playerShares = {};
 let playerGifts = {};
@@ -491,6 +497,19 @@ let pendingMarqueeHTML = "";
 window.toggleMarquee = function(checked) {
   isMarqueeEnabled = checked;
   localStorage.setItem('wordle_marqueeEnabled', checked);
+  const ctrlRow = document.getElementById('supporterStyleControlRow');
+  if (ctrlRow) ctrlRow.style.opacity = checked ? '1' : '0.5';
+  updateMarqueeUI(true);
+};
+
+window.changeSupporterBarStyle = function(val) {
+  const allowed = ['carousel', 'mvp', 'kings', 'pods', 'marquee'];
+  supporterBarStyle = allowed.includes(val) ? val : 'carousel';
+  localStorage.setItem('wordle_supporterBarStyle', supporterBarStyle);
+  const sel = document.getElementById('supporterStyleSelect');
+  if (sel && sel.value !== supporterBarStyle) sel.value = supporterBarStyle;
+  supporterEffectState = null;
+  lastMarqueeHTML = "";
   updateMarqueeUI(true);
 };
 
@@ -940,6 +959,422 @@ function buildSupporterMarqueeTrackHTML() {
   return result;
 }
 
+function getSupporterCategoriesList(useDemoFallback = false) {
+  let topGifters = getTop3(playerGifts);
+  let topLikers = getTop3(playerLikes);
+  let topSharers = getTop3(playerShares);
+  let topActive = getTopActiveViewers();
+
+  if (useDemoFallback) {
+    if (topGifters.length < 2) {
+      topGifters = [
+        { username: 'Sultan_Budi', count: 1450 },
+        { username: 'Red_Rose', count: 1200 },
+        { username: 'Dinda_99', count: 350 }
+      ];
+    }
+    if (topLikers.length < 2) {
+      topLikers = [
+        { username: 'Arumi_Live', count: 2700 },
+        { username: 'Syazana90', count: 2400 },
+        { username: 'Rizky_Pro', count: 890 }
+      ];
+    }
+    if (topSharers.length < 2) {
+      topSharers = [
+        { username: 'Fajar_GG', count: 40 },
+        { username: 'Nadia_K', count: 35 },
+        { username: 'Bima_07', count: 14 }
+      ];
+    }
+    if (topActive.length < 2) {
+      topActive = [
+        { username: 'Arumi_Live', count: 6120 },
+        { username: 'Syazana90', count: 5700 },
+        { username: 'Dinda_99', count: 3240 }
+      ];
+    }
+  }
+
+  return [
+    {
+      key: 'gift',
+      themeClass: 'sup-theme-gift',
+      iconClass: 'fa-solid fa-gift',
+      shortLabel: 'GIFTER',
+      accent: '#fbbf24',
+      users: topGifters,
+      fmt: c => `${formatShortNumber(c)} Koin`
+    },
+    {
+      key: 'like',
+      themeClass: 'sup-theme-like',
+      iconClass: 'fa-solid fa-heart',
+      shortLabel: 'TAP-TAP',
+      accent: '#fb7185',
+      users: topLikers,
+      fmt: c => `${formatShortNumber(c)} Likes`
+    },
+    {
+      key: 'share',
+      themeClass: 'sup-theme-share',
+      iconClass: 'fa-solid fa-share-nodes',
+      shortLabel: 'SHARE',
+      accent: '#38bdf8',
+      users: topSharers,
+      fmt: c => `${formatShortNumber(c)} Share`
+    },
+    {
+      key: 'active',
+      themeClass: 'sup-theme-active',
+      iconClass: 'fa-solid fa-clock',
+      shortLabel: 'STAY',
+      accent: '#c084fc',
+      users: topActive,
+      fmt: c => formatActiveTime(c)
+    }
+  ];
+}
+
+function spawnSupporterSparks(el, color) {
+  if (!el || isLowPowerMode || !isGameAnimationsEnabled) return;
+  const dirs = [[-18, -16], [18, -16], [-22, 4], [22, 4], [0, -22], [-12, 13], [12, 13]];
+  dirs.forEach(([tx, ty]) => {
+    const s = document.createElement('span');
+    s.className = 'sup-spark-dot';
+    s.style.background = color || '#facc15';
+    s.style.boxShadow = `0 0 6px ${color || '#facc15'}`;
+    s.style.setProperty('--tx', tx + 'px');
+    s.style.setProperty('--ty', ty + 'px');
+    el.appendChild(s);
+    setTimeout(() => { if (s.parentNode) s.remove(); }, 580);
+  });
+}
+
+window.cycleSupporterCategory = function(e) {
+  if (e) e.stopPropagation();
+  const cats = getSupporterCategoriesList(false);
+  const nonEmpty = cats.map((c, idx) => ({ c, idx })).filter(x => x.c.users.length > 0);
+  if (nonEmpty.length > 1) {
+    const curPos = nonEmpty.findIndex(x => x.idx === supporterActiveCatIdx);
+    const nextPos = (curPos + 1) % nonEmpty.length;
+    supporterActiveCatIdx = nonEmpty[nextPos].idx;
+  } else {
+    supporterActiveCatIdx = (supporterActiveCatIdx + 1) % cats.length;
+  }
+  supporterEffectState = null;
+  updateMarqueeUI(true);
+};
+
+function buildModernSupporterHTML() {
+  const useDemo = Boolean(supporterEffectState && supporterEffectState.demoData);
+  const cats = getSupporterCategoriesList(useDemo);
+
+  // Pick active category (prefer non-empty unless all are empty)
+  const nonEmptyIndices = cats.map((c, idx) => (c.users.length > 0 ? idx : -1)).filter(idx => idx !== -1);
+  if (nonEmptyIndices.length > 0 && !nonEmptyIndices.includes(supporterActiveCatIdx)) {
+    supporterActiveCatIdx = nonEmptyIndices[0];
+  }
+  const cat = cats[supporterActiveCatIdx] || cats[0];
+  const eff = (supporterEffectState && (Date.now() - supporterEffectState.timestamp < 2400))
+    ? supporterEffectState
+    : null;
+
+  // Style 3: 4 RAJA KATEGORI (4 Kings Simultaneous Grid)
+  if (supporterBarStyle === 'kings') {
+    const cardsHTML = cats.map((c, idx) => {
+      const king = c.users[0];
+      const isEffTarget = Boolean(eff && eff.catKey === c.key);
+      const animClass = isEffTarget
+        ? (eff.mode === 'overtake' ? 'sup-overtake-win' : 'sup-surge-hit')
+        : `sup-stagger-${idx}`;
+      const deltaHTML = isEffTarget
+        ? `<span class="sup-delta-badge ${eff.mode === 'overtake' ? 'is-overtake' : ''}">${escapeHTML(eff.deltaLabel)}</span>`
+        : '';
+      const rippleHTML = isEffTarget ? '<span class="sup-ripple-ring"></span>' : '';
+
+      if (!king) {
+        return `
+          <div class="sup-king-card is-empty ${c.themeClass} ${animClass}">
+            <span class="sup-king-header"><i class="${c.iconClass}"></i><span>${c.shortLabel}</span></span>
+            <div class="sup-king-empty-icon"><i class="fa-solid fa-crown"></i></div>
+            <span class="sup-king-name">Belum Ada</span>
+            <span class="sup-king-score">Rebut #1!</span>
+          </div>
+        `;
+      }
+
+      const nameClean = escapeHTML(king.username || 'user');
+      const shortName = nameClean.length > 10 ? nameClean.substring(0, 9) + '…' : nameClean;
+      const valText = c.fmt(king.count);
+
+      return `
+        <div id="${isEffTarget ? 'supLiveEffectSlot' : ''}" class="sup-king-card sup-shimmer-card sup-rank-1 ${c.themeClass} ${animClass}" title="@${nameClean} • ${valText}">
+          ${deltaHTML}
+          <span class="sup-king-header"><i class="${c.iconClass}"></i><span>${c.shortLabel}</span></span>
+          <div class="sup-avatar-box">
+            ${rippleHTML}
+            <img src="${getUserAvatar(king.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+            <span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>
+          </div>
+          <span class="sup-king-name">${shortName}</span>
+          <span class="sup-king-score">${valText}</span>
+        </div>
+      `;
+    }).join('');
+
+    return `<div class="sup-kings-grid">${cardsHTML}</div>`;
+  }
+
+  // If no supporters yet in any category (for Carousel, MVP, Pods)
+  if (nonEmptyIndices.length === 0) {
+    return `
+      <div class="sup-carousel-card ${cat.themeClass}">
+        <div class="sup-cat-pill sup-stagger-0" onclick="window.cycleSupporterCategory(event)">
+          <i class="${cat.iconClass}"></i>
+          <span>${cat.shortLabel}</span>
+        </div>
+        <div class="sup-empty-prompt sup-stagger-1">
+          <i class="fa-solid fa-crown" style="color: #facc15;"></i>
+          <span>Kirim Gift, Tap-Tap Like, atau Share untuk merebut Tahta #1!</span>
+        </div>
+        <div class="sup-progress-track"><div class="sup-progress-fill"></div></div>
+      </div>
+    `;
+  }
+
+  // Style 2: MVP #1 SPOTLIGHT + #2 & #3 STACK
+  if (supporterBarStyle === 'mvp') {
+    const u1 = cat.users[0];
+    const u2 = cat.users[1];
+    const u3 = cat.users[2];
+    const isEffCat = Boolean(eff && eff.catKey === cat.key);
+    const targetRank = isEffCat ? (eff.targetRank || 1) : 1;
+
+    const anim1 = (isEffCat && eff.mode === 'overtake')
+      ? 'sup-overtake-win'
+      : ((isEffCat && targetRank === 1) ? 'sup-surge-hit' : 'sup-stagger-1');
+    const anim2 = (isEffCat && eff.mode === 'overtake')
+      ? 'sup-overtake-lose'
+      : ((isEffCat && targetRank === 2) ? 'sup-surge-hit' : 'sup-stagger-2');
+
+    const delta1 = (isEffCat && targetRank === 1)
+      ? `<span class="sup-delta-badge ${eff.mode === 'overtake' ? 'is-overtake' : ''}">${escapeHTML(eff.deltaLabel)}</span>`
+      : '';
+    const ripple1 = (isEffCat && targetRank === 1) ? '<span class="sup-ripple-ring"></span>' : '';
+    const u1Name = escapeHTML(u1.username || 'user');
+
+    const runnersHTML = [u2, u3].map((u, idx) => {
+      if (!u) return '';
+      const r = idx + 2;
+      const rName = escapeHTML(u.username || 'user');
+      const rShort = rName.length > 9 ? rName.substring(0, 8) + '…' : rName;
+      const rAnim = r === 2 ? anim2 : 'sup-stagger-3';
+      return `
+        <div class="sup-mvp-runner-row sup-rank-${r} ${rAnim}" title="@${rName} • ${cat.fmt(u.count)}">
+          <div class="sup-avatar-box size-sm">
+            <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${rName}">
+          </div>
+          <span class="sup-mvp-runner-name">${r}. ${rShort}</span>
+          <span class="sup-user-score">${cat.fmt(u.count)}</span>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="sup-mvp-card ${cat.themeClass}">
+        <div id="${isEffCat ? 'supLiveEffectSlot' : ''}" class="sup-mvp-hero sup-shimmer-card sup-rank-1 ${anim1}" onclick="window.cycleSupporterCategory(event)" title="Klik untuk ganti kategori">
+          ${delta1}
+          <div class="sup-avatar-box size-lg">
+            ${ripple1}
+            <img src="${getUserAvatar(u1.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${u1Name}">
+            <span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>
+          </div>
+          <div class="sup-user-meta">
+            <span class="sup-mvp-tag"><i class="${cat.iconClass}"></i> #1 ${cat.shortLabel}</span>
+            <span class="sup-mvp-name">${u1Name}</span>
+            <span class="sup-user-score">${cat.fmt(u1.count)}</span>
+          </div>
+        </div>
+        ${runnersHTML ? `<div class="sup-mvp-runners">${runnersHTML}</div>` : ''}
+      </div>
+    `;
+  }
+
+  // Style 4: FLOATING AVATAR PODS
+  if (supporterBarStyle === 'pods') {
+    const isEffCat = Boolean(eff && eff.catKey === cat.key);
+    const podsHTML = cat.users.map((u, i) => {
+      const rank = i + 1;
+      const isTarget = isEffCat && ((eff.targetRank || 1) === rank);
+      const animClass = (isEffCat && eff.mode === 'overtake')
+        ? (rank === 1 ? 'sup-overtake-win' : (rank === 2 ? 'sup-overtake-lose' : 'sup-stagger-3'))
+        : (isTarget ? 'sup-surge-hit' : `sup-stagger-${rank}`);
+      const deltaHTML = isTarget
+        ? `<span class="sup-delta-badge ${eff.mode === 'overtake' ? 'is-overtake' : ''}">${escapeHTML(eff.deltaLabel)}</span>`
+        : '';
+      const rippleHTML = isTarget ? '<span class="sup-ripple-ring"></span>' : '';
+      const nameClean = escapeHTML(u.username || 'user');
+      const shortName = nameClean.length > 9 ? nameClean.substring(0, 8) + '…' : nameClean;
+
+      return `
+        <div id="${isTarget ? 'supLiveEffectSlot' : ''}" class="sup-pod-item sup-rank-${rank} ${rank === 1 ? 'sup-shimmer-card' : ''} ${animClass}" title="@${nameClean} • ${cat.fmt(u.count)}">
+          ${deltaHTML}
+          <div class="sup-avatar-box">
+            ${rippleHTML}
+            <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+            ${rank === 1
+              ? '<span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>'
+              : `<span class="sup-num-badge">${rank}</span>`}
+          </div>
+          <div class="sup-user-meta">
+            <span class="sup-user-name">${shortName}</span>
+            <span class="sup-user-score">${cat.fmt(u.count)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="sup-pods-row ${cat.themeClass}">
+        <div class="sup-pod-cat sup-stagger-0" onclick="window.cycleSupporterCategory(event)" title="Klik untuk ganti kategori">
+          <i class="${cat.iconClass}"></i>
+          <span>${cat.shortLabel}</span>
+        </div>
+        ${podsHTML}
+      </div>
+    `;
+  }
+
+  // Default Style 1: SMART CAROUSEL (Rotasi 3 Terbaik + Progress Bar)
+  const isEffCat = Boolean(eff && eff.catKey === cat.key);
+  const usersHTML = cat.users.map((u, i) => {
+    const rank = i + 1;
+    const isTarget = isEffCat && ((eff.targetRank || 1) === rank);
+    const animClass = (isEffCat && eff.mode === 'overtake')
+      ? (rank === 1 ? 'sup-overtake-win' : (rank === 2 ? 'sup-overtake-lose' : 'sup-stagger-3'))
+      : (isTarget ? 'sup-surge-hit' : `sup-stagger-${rank}`);
+    const deltaHTML = isTarget
+      ? `<span class="sup-delta-badge ${eff.mode === 'overtake' ? 'is-overtake' : ''}">${escapeHTML(eff.deltaLabel)}</span>`
+      : '';
+    const rippleHTML = isTarget ? '<span class="sup-ripple-ring"></span>' : '';
+    const nameClean = escapeHTML(u.username || 'user');
+    const shortName = nameClean.length > 9 ? nameClean.substring(0, 8) + '…' : nameClean;
+
+    return `
+      <div id="${isTarget ? 'supLiveEffectSlot' : ''}" class="sup-carousel-slot sup-rank-${rank} ${rank === 1 ? 'sup-shimmer-card' : ''} ${animClass}" title="@${nameClean} • ${cat.fmt(u.count)}">
+        ${deltaHTML}
+        <div class="sup-avatar-box">
+          ${rippleHTML}
+          <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+          ${rank === 1
+            ? '<span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>'
+            : `<span class="sup-num-badge">${rank}</span>`}
+        </div>
+        <div class="sup-user-meta">
+          <span class="sup-user-name">${shortName}</span>
+          <span class="sup-user-score">${cat.fmt(u.count)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="sup-carousel-card ${cat.themeClass}">
+      <div class="sup-cat-pill sup-stagger-0" onclick="window.cycleSupporterCategory(event)" title="Klik untuk ganti kategori">
+        <i class="${cat.iconClass}"></i>
+        <span>${cat.shortLabel}</span>
+      </div>
+      <div class="sup-carousel-users">
+        ${usersHTML}
+      </div>
+      <div class="sup-progress-track">
+        <div class="sup-progress-fill"></div>
+      </div>
+    </div>
+  `;
+}
+
+function triggerSupporterLiveEffect(catKey, username, deltaLabel, isOvertake = false, useDemo = false) {
+  if (!isMarqueeEnabled) return;
+  if (supporterBarStyle === 'marquee') {
+    updateMarqueeUI(true);
+    return;
+  }
+
+  const cats = getSupporterCategoriesList(useDemo);
+  const catIdx = cats.findIndex(c => c.key === catKey);
+  if (catIdx === -1) return;
+
+  const cat = cats[catIdx];
+  let targetRank = 1;
+  if (username) {
+    const foundIdx = cat.users.findIndex(u => u.username === username);
+    if (foundIdx === -1 && !useDemo) {
+      updateMarqueeUI(false);
+      return;
+    }
+    if (foundIdx !== -1) targetRank = foundIdx + 1;
+  }
+
+  // In Kings mode only rank #1 is displayed
+  if (supporterBarStyle === 'kings' && targetRank > 1 && !isOvertake) {
+    return;
+  }
+
+  supporterActiveCatIdx = catIdx;
+  supporterEffectState = {
+    catKey,
+    targetRank: isOvertake ? 1 : targetRank,
+    deltaLabel,
+    mode: isOvertake ? 'overtake' : 'surge',
+    demoData: useDemo,
+    timestamp: Date.now()
+  };
+
+  updateMarqueeUI(true);
+
+  setTimeout(() => {
+    const slotEl = document.getElementById('supLiveEffectSlot');
+    if (slotEl) {
+      spawnSupporterSparks(slotEl, isOvertake ? '#facc15' : cat.accent);
+    }
+  }, 55);
+}
+
+window.previewSupporterSurge = function(e) {
+  if (e) e.stopPropagation();
+  if (!isMarqueeEnabled) {
+    const toggle = document.getElementById('marqueeToggle');
+    if (toggle) toggle.checked = true;
+    window.toggleMarquee(true);
+  }
+  const cats = getSupporterCategoriesList(true);
+  const cat = cats[supporterActiveCatIdx] || cats[0];
+  const sampleLabels = {
+    gift: '+250 Koin!',
+    like: '+300 Likes!',
+    share: '+5 Share!',
+    active: '+15m Aktif!'
+  };
+  const realCats = getSupporterCategoriesList(false);
+  const needDemo = realCats[supporterActiveCatIdx].users.length === 0;
+  triggerSupporterLiveEffect(cat.key, null, sampleLabels[cat.key] || '+250 Koin!', false, needDemo);
+};
+
+window.previewSupporterOvertake = function(e) {
+  if (e) e.stopPropagation();
+  if (!isMarqueeEnabled) {
+    const toggle = document.getElementById('marqueeToggle');
+    if (toggle) toggle.checked = true;
+    window.toggleMarquee(true);
+  }
+  const realCats = getSupporterCategoriesList(false);
+  const curReal = realCats[supporterActiveCatIdx] || realCats[0];
+  const needDemo = curReal.users.length < 2;
+  triggerSupporterLiveEffect(curReal.key, null, 'KUDETA #1!', true, needDemo);
+};
+
 function updateMarqueeUI(forceImmediate = false) {
   const marqueeContainer = document.getElementById('marqueeContainer');
   const contentEl = document.getElementById('marqueeContent');
@@ -955,7 +1390,10 @@ function updateMarqueeUI(forceImmediate = false) {
   }
 
   marqueeContainer.style.display = 'flex';
-  const newHTML = buildSupporterMarqueeTrackHTML();
+  const isModern = supporterBarStyle !== 'marquee';
+  marqueeContainer.classList.toggle('supporter-modern', isModern);
+
+  const newHTML = isModern ? buildModernSupporterHTML() : buildSupporterMarqueeTrackHTML();
 
   if (forceImmediate || newHTML !== lastMarqueeHTML) {
     lastMarqueeHTML = newHTML;
@@ -963,10 +1401,29 @@ function updateMarqueeUI(forceImmediate = false) {
   }
 
   if (!marqueeUpdateTimer) {
-    // Refresh track data smoothly every 8 seconds if supporters change
     marqueeUpdateTimer = setInterval(() => {
-      if (isMarqueeEnabled) updateMarqueeUI();
-    }, 8000);
+      if (!isMarqueeEnabled) return;
+      if (supporterBarStyle !== 'marquee' && supporterBarStyle !== 'kings') {
+        // Don't rotate right in the middle of a live surge/overtake animation
+        if (supporterEffectState && (Date.now() - supporterEffectState.timestamp < 2500)) {
+          return;
+        }
+        supporterEffectState = null;
+        const cats = getSupporterCategoriesList(false);
+        const nonEmpty = cats.map((c, idx) => ({ c, idx })).filter(x => x.c.users.length > 0);
+        if (nonEmpty.length > 1) {
+          const curPos = nonEmpty.findIndex(x => x.idx === supporterActiveCatIdx);
+          const nextPos = (curPos + 1) % nonEmpty.length;
+          supporterActiveCatIdx = nonEmpty[nextPos].idx;
+        } else {
+          supporterActiveCatIdx = (supporterActiveCatIdx + 1) % cats.length;
+        }
+        updateMarqueeUI(true);
+      } else {
+        supporterEffectState = null;
+        updateMarqueeUI();
+      }
+    }, 4500);
   }
 }
 
@@ -1613,7 +2070,8 @@ const ALL_SPECIAL_PTS_PREFIXES = [
   'pts_xordle_',
   'pts_warmle_',
   'pts_shuntle_',
-  'pts_symble_'
+  'pts_symble_',
+  'pts_fibble_'
 ];
 
 function isOtherGameModeKey(key) {
@@ -1627,11 +2085,11 @@ function isOtherGameModeKey(key) {
 const ALL_ROTATION_MODES = [
   'wordle', 'word500', 'wordfit', 'colorfit',
   'fillblanks', 'wordtango', 'wordgrid', 'squareword',
-  'wordladder', 'betweenle', 'cascadle', 'wanderwords', 'wordcluster', 'wordmatch', 'wordpyramid', 'antiwordle', 'absurdle', 'xordle', 'warmle', 'shuntle', 'symble'
+  'wordladder', 'betweenle', 'cascadle', 'wanderwords', 'wordcluster', 'wordmatch', 'wordpyramid', 'antiwordle', 'absurdle', 'xordle', 'warmle', 'shuntle', 'symble', 'fibble'
 ];
 
 const FAST_PACED_MODES = [
-  'wordle', 'word500', 'squareword', 'betweenle', 'wordladder', 'fillblanks', 'wordpyramid', 'antiwordle', 'absurdle', 'xordle', 'warmle', 'shuntle', 'symble'
+  'wordle', 'word500', 'squareword', 'betweenle', 'wordladder', 'fillblanks', 'wordpyramid', 'antiwordle', 'absurdle', 'xordle', 'warmle', 'shuntle', 'symble', 'fibble'
 ];
 
 const GAME_MODE_PRETTY_NAMES = {
@@ -1655,7 +2113,8 @@ const GAME_MODE_PRETTY_NAMES = {
   xordle: 'Xordle',
   warmle: 'Warmle',
   shuntle: 'Shuntle',
-  symble: 'Symble'
+  symble: 'Symble',
+  fibble: 'Fibble'
 };
 
 let tourneySettings = {
@@ -1717,6 +2176,7 @@ function getPtsPrefix() {
   if (currentGameMode === 'warmle') return 'pts_warmle_';
   if (currentGameMode === 'shuntle') return 'pts_shuntle_';
   if (currentGameMode === 'symble') return 'pts_symble_';
+  if (currentGameMode === 'fibble') return 'pts_fibble_';
   return 'pts_';
 }
 
@@ -5291,7 +5751,8 @@ function selectGame(mode) {
     xordle: 'XORDLE',
     warmle: 'WARMLE',
     shuntle: 'SHUNTLE',
-    symble: 'SYMBLE'
+    symble: 'SYMBLE',
+    fibble: 'FIBBLE'
   };
   const titleName = gameNames[mode] || mode.toUpperCase();
 
@@ -5498,6 +5959,14 @@ const GAME_MODES_META = {
     color: '#5b93b3',
     badge: 'SANDI SIMBOL',
     tiles: ['S', 'Y', 'M', 'B']
+  },
+  fibble: {
+    title: 'FIBBLE',
+    tagline: 'Tiap Baris: 4 Warna Kotak Jujur & 1 Warna Kotak Bohong!',
+    icon: 'fa-user-secret',
+    color: '#f43f5e',
+    badge: '1 KOTAK BOHONG',
+    tiles: ['F', 'I', 'B', 'S']
   }
 };
 
@@ -5650,6 +6119,7 @@ function switchGameMode(e) {
   else if (currentGameMode === 'xordle') nextMode = 'warmle';
   else if (currentGameMode === 'warmle') nextMode = 'shuntle';
   else if (currentGameMode === 'shuntle') nextMode = 'symble';
+  else if (currentGameMode === 'symble') nextMode = 'fibble';
   else nextMode = 'wordle';
 
   changeGameModeDirect(nextMode, e);
@@ -5740,6 +6210,8 @@ function applyGameModeUI() {
   if (shuntleInfoBar) shuntleInfoBar.style.display = 'none';
   const symbleInfoBar = document.getElementById('symbleInfoBar');
   if (symbleInfoBar) symbleInfoBar.style.display = 'none';
+  const fibbleInfoBar = document.getElementById('fibbleInfoBar');
+  if (fibbleInfoBar) fibbleInfoBar.style.display = 'none';
   if (currentGameMode !== 'wordmatch') {
     if (typeof stopWordMatchAutoReveal === 'function') stopWordMatchAutoReveal();
   }
@@ -6035,6 +6507,18 @@ function applyGameModeUI() {
       boardObj.className = '';
     }
     if (typeof updateSymbleInfoBarUI === 'function') updateSymbleInfoBarUI(false);
+    if (switchBtn) switchBtn.textContent = 'Switch to Fibble';
+  } else if (currentGameMode === 'fibble') {
+    if (headerTitle) headerTitle.textContent = 'FIBBLE';
+    if (hintContainer) hintContainer.style.display = 'none';
+    if (bestGuessContainer) bestGuessContainer.style.display = 'none';
+    if (fibbleInfoBar) fibbleInfoBar.style.display = 'flex';
+    if (boardObj) {
+      boardObj.style.display = '';
+      boardObj.innerHTML = '';
+      boardObj.className = '';
+    }
+    if (typeof updateFibbleInfoBarUI === 'function') updateFibbleInfoBarUI();
     if (switchBtn) switchBtn.textContent = 'Switch to Wordle';
   } else {
     if (headerTitle) headerTitle.textContent = 'WORDLE';
@@ -6747,6 +7231,11 @@ function getInstructionText() {
       if (lastLang === 'id') return `Pecahkan 3 simbol sandi & tebak kata ${WORD_LENGTH} huruf!`;
       if (lastLang === 'mixed') return `Pecahkan 3 simbol sandi (${WORD_LENGTH} huruf)! / Crack the 3 symbols!`;
       return `Crack the 3 mystery symbols & guess the ${WORD_LENGTH}-letter word!`;
+    }
+    if (currentGameMode === 'fibble') {
+      if (lastLang === 'id') return `Tiap baris ada 4 warna jujur & 1 WARNA BOHONG!`;
+      if (lastLang === 'mixed') return `4 Warna Jujur & 1 Warna Bohong! / 4 true & 1 lying color!`;
+      return `Every row has 4 true tile colors & 1 LYING COLOR!`;
     }
     if (lastLang === 'id') return `Ketik kata ${WORD_LENGTH} huruf di komentar untuk menebak!`;
     if (lastLang === 'mixed') return `Ketik kata ${WORD_LENGTH} huruf di komentar! / Type a ${WORD_LENGTH}-letter word!`;
@@ -8526,7 +9015,7 @@ function startNewRound() {
     lastRoundTargetWord = currentWord;
   }
 
-  const isGuessMode = !currentGameMode || currentGameMode === 'wordle' || currentGameMode === 'warmle' || currentGameMode === 'symble' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit';
+  const isGuessMode = !currentGameMode || currentGameMode === 'wordle' || currentGameMode === 'warmle' || currentGameMode === 'symble' || currentGameMode === 'fibble' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit';
   let parsedWinnerWord = null;
   if (isAutoStarterWinnerNickname && isGuessMode && lastRoundWinner) {
     parsedWinnerWord = parseWinnerNicknameForStarter(lastRoundWinner);
@@ -8772,13 +9261,16 @@ function startNewRound() {
   if (currentGameMode === 'symble' && typeof initSymbleRoundCipher === 'function') {
     initSymbleRoundCipher();
   }
-  const gameName = currentGameMode === 'symble' ? 'Symble' : (currentGameMode === 'warmle' ? 'Warmle' : (currentGameMode === 'wordladder' ? 'Word Ladder' : (currentGameMode === 'squareword' ? 'Kotak Kata' : (currentGameMode === 'wordtango' ? 'Word Tango' : (currentGameMode === 'fillblanks' ? 'Word Fill' : (currentGameMode === 'word500' ? getW500Name() : 'Wordle'))))));
+  if (currentGameMode === 'fibble' && typeof initFibbleRound === 'function') {
+    initFibbleRound();
+  }
+  const gameName = currentGameMode === 'fibble' ? 'Fibble' : (currentGameMode === 'symble' ? 'Symble' : (currentGameMode === 'warmle' ? 'Warmle' : (currentGameMode === 'wordladder' ? 'Word Ladder' : (currentGameMode === 'squareword' ? 'Kotak Kata' : (currentGameMode === 'wordtango' ? 'Word Tango' : (currentGameMode === 'fillblanks' ? 'Word Fill' : (currentGameMode === 'word500' ? getW500Name() : 'Wordle')))))));
   showToast(`${gameName} Round ${round} Started!`, 2000);
   
   if (window.playHostAudio) playHostAudio('start');
 
   // Auto-Starter logic
-  const isGuessModeForStarter = !currentGameMode || currentGameMode === 'wordle' || currentGameMode === 'warmle' || currentGameMode === 'symble' || currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit';
+  const isGuessModeForStarter = !currentGameMode || currentGameMode === 'wordle' || currentGameMode === 'warmle' || currentGameMode === 'symble' || currentGameMode === 'fibble' || currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit';
 
   if (isGuessModeForStarter && (isAutoStarterWinnerNickname || isAutoStarterPreviousTarget)) {
     let starterWord = null;
@@ -8870,6 +9362,16 @@ function startNewRound() {
       if (starterToastMsg) {
         setTimeout(() => showToast(starterToastMsg, 3500), 400);
       }
+    }
+  } else if (currentGameMode === 'fibble' && typeof pickFibbleInitialGuess === 'function') {
+    // Sesuai fibble.xyz asli: setiap ronde Fibble selalu dimulai dengan 1 kata pembuka yang mengandung 1 kebohongan
+    const fibStarter = pickFibbleInitialGuess();
+    if (fibStarter) {
+      guessQueue.push({
+        guessWord: fibStarter,
+        userData: { nickname: 'FIBBLE', uniqueId: 'system', profilePictureUrl: 'assets/bg_nature.png', isStarter: true }
+      });
+      setTimeout(processQueue, 300);
     }
   }
 }
@@ -9190,16 +9692,20 @@ function toggleHardMode(e) {
   
   let msg = (currentGameMode === 'symble')
     ? 'Symble Normal: Bantuan 1 simbol terbuka setelah 5 tebakan'
-    : 'Hard Mode Dinonaktifkan';
+    : (currentGameMode === 'fibble' ? 'Fibble Normal: Bantuan 1 bohong terbongkar setelah 5 tebakan' : 'Hard Mode Dinonaktifkan');
   const isSortedClueMode = (currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit');
   if (hardModeState === 'hard') {
     msg = (currentGameMode === 'symble')
       ? 'Symble Hard: Tanpa bantuan pembuka simbol (100% Murni)!'
-      : (isSortedClueMode ? 'Hard Mode: Wajib cocok dgn skor petunjuk!' : 'Hard Mode Diaktifkan');
+      : (currentGameMode === 'fibble'
+        ? 'Fibble Hard Mode: Tebakan baru wajib menyisakan tepat 1 bohong di tiap baris!'
+        : (isSortedClueMode ? 'Hard Mode: Wajib cocok dgn skor petunjuk!' : 'Hard Mode Diaktifkan'));
   } else if (hardModeState === 'ultra') {
     msg = (currentGameMode === 'symble')
       ? 'Symble Ultra Hard: Sandi simbol diacak ulang tiap 4 tebakan!'
-      : (isSortedClueMode ? 'Ultra Hard: Wajib cocok semua petunjuk!' : 'Ultra Hard Mode Diaktifkan');
+      : (currentGameMode === 'fibble'
+        ? 'Fibble Ultra Hard: Wajib tepat 1 bohong tiap baris + patuhi bendera/kunci detektif!'
+        : (isSortedClueMode ? 'Ultra Hard: Wajib cocok semua petunjuk!' : 'Ultra Hard Mode Diaktifkan'));
   }
   showToast(msg, 2500);
 
@@ -9514,6 +10020,11 @@ function validateHardMode(guessWord) {
   }
 
   for (const past of validPastGuesses) {
+    if (currentGameMode === 'fibble' && typeof validateFibbleHardModePair === 'function') {
+      const fibCheck = validateFibbleHardModePair(guessWord, past);
+      if (!fibCheck.valid) return fibCheck;
+      continue;
+    }
     if (currentGameMode === 'warmle') {
       for (let i = 0; i < past.length; i++) {
         const pastCode = past.charCodeAt(i);
@@ -9601,18 +10112,23 @@ function validateHardMode(guessWord) {
       const statuses = getWordleFeedback(past, currentWord);
       const newG = guessWord.split('');
       
-      // Ultra hard mode check: no using completely gray letters & yellow must change position
+      // Ultra hard mode check: no using completely gray letters, exact max count for duplicate letters with gray, & yellow/gray position bans
       if (hardModeState === 'ultra') {
         const completelyGray = new Set();
+        const maxAllowedByChar = {}; // If a letter has >=1 green/yellow AND >=1 gray (e.g. MALAM), its exact max count is locked
         for(let i=0; i<past.length; i++) {
           if (statuses[i] === 'absent') {
-            let hasOther = false;
+            let positiveCount = 0;
             for(let j=0; j<past.length; j++) {
               if (past[j] === past[i] && (statuses[j] === 'correct' || statuses[j] === 'present')) {
-                hasOther = true; break;
+                positiveCount++;
               }
             }
-            if (!hasOther) completelyGray.add(past[i]);
+            if (positiveCount === 0) {
+              completelyGray.add(past[i]);
+            } else {
+              maxAllowedByChar[past[i]] = positiveCount;
+            }
           }
         }
         for(let i=0; i<guessWord.length; i++) {
@@ -9621,7 +10137,7 @@ function validateHardMode(guessWord) {
           }
         }
 
-        // Yellow letters CANNOT be reused in the same spot where they were yellow
+        // Yellow OR Gray letters (including duplicate letters like 2nd 'M' in MALAM) CANNOT be reused in the same spot
         for(let i=0; i<past.length; i++) {
           if (statuses[i] === 'present' && guessWord[i] === past[i]) {
             return { 
@@ -9630,9 +10146,40 @@ function validateHardMode(guessWord) {
               conflictWord: past 
             };
           }
+          if (statuses[i] === 'absent' && guessWord[i] === past[i]) {
+            return {
+              valid: false,
+              msg: `Huruf "${past[i]}" abu-abu di posisi ke-${i+1}, tidak boleh di posisi itu lagi!`,
+              conflictWord: past
+            };
+          }
+        }
+
+        // Enforce max duplicate count if an extra copy of the letter turned gray (e.g. MALAM with 1 green/yellow M and 1 gray M -> max 1 M)
+        for (const ch in maxAllowedByChar) {
+          const maxCnt = maxAllowedByChar[ch];
+          let guessCnt = 0;
+          for (let i = 0; i < guessWord.length; i++) {
+            if (guessWord[i] === ch) guessCnt++;
+          }
+          if (guessCnt > maxCnt) {
+            return {
+              valid: false,
+              msg: `Huruf "${ch}" maksimal hanya ${maxCnt}x (huruf "${ch}" lainnya di "${past}" sudah abu-abu)!`,
+              conflictWord: past
+            };
+          }
         }
       }
       
+      // Count required positive instances per letter for accurate duplicate-letter error messages (e.g. MALAM)
+      const requiredPositiveCount = {};
+      for (let i = 0; i < past.length; i++) {
+        if (statuses[i] === 'correct' || statuses[i] === 'present') {
+          requiredPositiveCount[past[i]] = (requiredPositiveCount[past[i]] || 0) + 1;
+        }
+      }
+
       // Check Greens
       for(let i=0; i<past.length; i++) {
         if(statuses[i] === 'correct') {
@@ -9647,7 +10194,11 @@ function validateHardMode(guessWord) {
       for(let i=0; i<past.length; i++) {
         if(statuses[i] === 'present') {
           if(!newG.includes(past[i])) {
-             return { valid: false, msg: `Harus mengandung huruf "${past[i]}"`, conflictWord: past };
+            const reqCnt = requiredPositiveCount[past[i]] || 1;
+            const errMsg = reqCnt > 1
+              ? `Harus mengandung minimal ${reqCnt} huruf "${past[i]}" (dari petunjuk "${past}")`
+              : `Harus mengandung huruf "${past[i]}"`;
+            return { valid: false, msg: errMsg, conflictWord: past };
           }
           newG[newG.indexOf(past[i])] = null;
         }
@@ -11380,8 +11931,14 @@ function setupSocketListeners() {
     const username = data.nickname || data.uniqueId;
     if (username) {
       recordActivity(username, data.profilePictureUrl);
+      const prevTopShare = getTop3(playerShares)[0];
       playerShares[username] = (playerShares[username] || 0) + 1;
       queueStorageSave('pts_share_' + username, playerShares[username]);
+      const newTopShare = getTop3(playerShares);
+      const isOvertakeShare = Boolean(prevTopShare && prevTopShare.username !== username && newTopShare[0] && newTopShare[0].username === username);
+      if (newTopShare.some(u => u.username === username)) {
+        triggerSupporterLiveEffect('share', username, isOvertakeShare ? 'KUDETA #1!' : '+1 Share!', isOvertakeShare, false);
+      }
     }
   });
 
@@ -11435,8 +11992,14 @@ function setupSocketListeners() {
 
       const coins = data.totalDiamonds || ((data.diamondCount || 0) * (data.repeatCount || 1));
       if (coins > 0) {
+        const prevTopGift = getTop3(playerGifts)[0];
         playerGifts[username] = (playerGifts[username] || 0) + coins;
         queueStorageSave('pts_gift_' + username, playerGifts[username]);
+        const newTopGift = getTop3(playerGifts);
+        const isOvertakeGift = Boolean(prevTopGift && prevTopGift.username !== username && newTopGift[0] && newTopGift[0].username === username);
+        if (newTopGift.some(u => u.username === username)) {
+          triggerSupporterLiveEffect('gift', username, isOvertakeGift ? 'KUDETA #1!' : `+${formatShortNumber(coins)} Koin!`, isOvertakeGift, false);
+        }
       }
       
       // Cleanup tracking to prevent memory leak
@@ -11451,8 +12014,19 @@ function setupSocketListeners() {
     const username = data.nickname || data.uniqueId;
     if (username) {
       recordActivity(username, data.profilePictureUrl);
+      const prevTopLike = getTop3(playerLikes)[0];
       playerLikes[username] = (playerLikes[username] || 0) + addedLikes;
       queueStorageSave('pts_like_' + username, playerLikes[username]);
+      supporterLikeSurgeBuffer[username] = (supporterLikeSurgeBuffer[username] || 0) + addedLikes;
+      const newTopLike = getTop3(playerLikes);
+      const isOvertakeLike = Boolean(prevTopLike && prevTopLike.username !== username && newTopLike[0] && newTopLike[0].username === username);
+      const nowMs = Date.now();
+      if (isOvertakeLike || (nowMs - lastSupporterLikeSurgeTime > 2600 && newTopLike.some(u => u.username === username))) {
+        const buffered = supporterLikeSurgeBuffer[username] || addedLikes;
+        supporterLikeSurgeBuffer[username] = 0;
+        lastSupporterLikeSurgeTime = nowMs;
+        triggerSupporterLiveEffect('like', username, isOvertakeLike ? 'KUDETA #1!' : `+${formatShortNumber(buffered)} Likes!`, isOvertakeLike, false);
+      }
     }
     
     // Spawn throttled heart animation + counter for visual feedback
@@ -11703,7 +12277,7 @@ function handleChatGuess(data, optionalUserData) {
         if (!isValid) return;
         if (msg.length === 7 && guesses && guesses.includes(msg)) return;
       }
-    } else if (currentGameMode === 'wordle' || currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit' || currentGameMode === 'absurdle' || currentGameMode === 'xordle' || currentGameMode === 'warmle' || currentGameMode === 'symble') {
+    } else if (currentGameMode === 'wordle' || currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit' || currentGameMode === 'absurdle' || currentGameMode === 'xordle' || currentGameMode === 'warmle' || currentGameMode === 'symble' || currentGameMode === 'fibble') {
       if (!isHost) {
         if (msg.length !== WORD_LENGTH) return;
 
@@ -12311,6 +12885,9 @@ function processGuess(guessWord, userData, queueLen = 0) {
       hardModeMsg = hmCheck.msg;
       hardModeConflictWord = hmCheck.conflictWord || null;
       isValidWord = false; // Treat hard mode violation as invalid guess
+      if (currentGameMode === 'fibble' && typeof updateFibbleImpliedLieBadges === 'function') {
+        updateFibbleImpliedLieBadges(guessWord);
+      }
     }
   }
 
@@ -12396,8 +12973,9 @@ function processGuess(guessWord, userData, queueLen = 0) {
       const rowRect = row.getBoundingClientRect();
       const tooltipHeight = tooltip.offsetHeight;
       let anchorTop = rowRect.top;
-      if (currentGameMode === 'warmle' || currentGameMode === 'symble') {
-        const infoBar = document.getElementById(currentGameMode === 'symble' ? 'symbleInfoBar' : 'warmleInfoBar');
+      if (currentGameMode === 'warmle' || currentGameMode === 'symble' || currentGameMode === 'fibble') {
+        const barId = currentGameMode === 'symble' ? 'symbleInfoBar' : (currentGameMode === 'fibble' ? 'fibbleInfoBar' : 'warmleInfoBar');
+        const infoBar = document.getElementById(barId);
         if (infoBar && infoBar.offsetParent !== null) {
           const barRect = infoBar.getBoundingClientRect();
           if (barRect.top > 0 && barRect.top < anchorTop) {
@@ -12492,6 +13070,12 @@ function processGuess(guessWord, userData, queueLen = 0) {
       correctCount = symRes.correctCount;
       presentCount = symRes.presentCount;
       absentCount = WORD_LENGTH - correctCount - presentCount;
+    } else if (currentGameMode === 'fibble') {
+      const fibRes = evaluateFibbleGuess(guessWord, currentWord);
+      statuses = fibRes.statuses;
+      correctCount = fibRes.correctCount;
+      presentCount = fibRes.presentCount;
+      absentCount = WORD_LENGTH - correctCount - presentCount;
     } else if (currentGameMode === 'xordle') {
       const xorRes = evaluateXordleGuess(guessWord);
       statuses = xorRes.statuses;
@@ -12552,10 +13136,11 @@ function processGuess(guessWord, userData, queueLen = 0) {
           correctCount++;
           
           // Wordle mode: hint discovery + assist points
-          if (!isAnySortedMode && currentGameMode !== 'xordle' && !discoveredLetters[i]) {
+          if (!isAnySortedMode && currentGameMode !== 'xordle' && currentGameMode !== 'fibble' && currentGameMode !== 'symble' && !discoveredLetters[i]) {
             if (guessWord !== currentWord && !isStarterGuess) {
               addPoints(userData, 2);
               showFloatingPoints(2, `tile-${currentRow}-${i}`);
+              if (tiles[i]) tiles[i].dataset.firstDiscovery = '1';
             }
             const currentlyDiscovered = discoveredLetters.filter(l => l !== null).length;
             if (currentlyDiscovered < WORD_LENGTH - 1) {
@@ -12631,10 +13216,23 @@ function processGuess(guessWord, userData, queueLen = 0) {
             applySymbleTileAppearance(tiles[i], statuses[i]);
           } else {
             tiles[i].classList.add(statuses[i]);
+            if (currentGameMode === 'fibble' && typeof setupFibbleTileInteractions === 'function') {
+              setupFibbleTileInteractions(row, tiles[i], guessWord, i);
+            }
           }
-          // Jika terbuka huruf hijau (correct), bunyikan chime halus (skip di symble agar tidak bocor)
-          if (currentGameMode !== 'symble' && statuses[i] === 'correct' && queueLen <= 2 && window.sounds && typeof window.sounds.playGreenChime === 'function') {
-            window.sounds.playGreenChime();
+          // Jika terbuka huruf hijau (correct), bunyikan chime halus + Discovery Pop pada penemuan pertama
+          if (currentGameMode !== 'symble' && currentGameMode !== 'fibble' && statuses[i] === 'correct') {
+            if (queueLen <= 2 && window.sounds && typeof window.sounds.playGreenChime === 'function') {
+              window.sounds.playGreenChime();
+            }
+            if (tiles[i] && tiles[i].dataset.firstDiscovery === '1' && isGameAnimationsEnabled) {
+              tiles[i].classList.remove('flip-3d');
+              void tiles[i].offsetWidth;
+              tiles[i].classList.add('tile-discovery-pop');
+              if (typeof spawnTileMicroSparks === 'function' && queueLen <= 2) {
+                spawnTileMicroSparks(tiles[i], '#4ade80', 4);
+              }
+            }
           }
         }, (i * stepDelay) + revealOffset);
       } else {
@@ -12642,6 +13240,9 @@ function processGuess(guessWord, userData, queueLen = 0) {
           applySymbleTileAppearance(tiles[i], statuses[i]);
         } else {
           tiles[i].classList.add(statuses[i]);
+          if (currentGameMode === 'fibble' && typeof setupFibbleTileInteractions === 'function') {
+            setupFibbleTileInteractions(row, tiles[i], guessWord, i);
+          }
         }
       }
     }
@@ -12739,6 +13340,34 @@ function processGuess(guessWord, userData, queueLen = 0) {
       let toRemove = board.lastElementChild;
       if (toRemove && toRemove.classList.contains('xordle-solved-row') && toRemove.previousElementSibling) {
         toRemove = toRemove.previousElementSibling;
+      } else if (currentGameMode === 'fibble' && toRemove && toRemove.querySelector('.tile.fibble-tile')) {
+        // Smart Row Retention Fibble: jika semua baris sudah terisi tebakan, hapus baris lama yang nilai petunjuknya paling rendah
+        const rowsArr = Array.from(board.children);
+        let worstRow = toRemove;
+        let worstScore = Infinity;
+        for (let rIdx = rowsArr.length - 1; rIdx >= 1; rIdx--) {
+          const candRow = rowsArr[rIdx];
+          const firstFib = candRow.querySelector('.tile.fibble-tile');
+          if (!firstFib) {
+            worstRow = candRow;
+            break;
+          }
+          const rw = firstFib.dataset.fibbleWord;
+          const rec = rw ? fibbleWordMap[rw] : null;
+          if (!rec) continue;
+          let sc = 0;
+          rec.fibStatuses.forEach(st => {
+            if (st === 'correct') sc += 3;
+            else if (st === 'present') sc += 1.5;
+          });
+          if (rec.isLieRevealed) sc += 4;
+          if (rec.flaggedPos !== -1) sc += 2;
+          if (sc < worstScore) {
+            worstScore = sc;
+            worstRow = candRow;
+          }
+        }
+        toRemove = worstRow;
       }
       if (toRemove) board.removeChild(toRemove);
     }
@@ -12747,6 +13376,9 @@ function processGuess(guessWord, userData, queueLen = 0) {
       guesses.push(guessWord);
       if (currentGameMode === 'symble' && guessWord !== currentWord && typeof onSymbleNonWinningGuess === 'function') {
         onSymbleNonWinningGuess(guesses.length, queueLen);
+      }
+      if (currentGameMode === 'fibble' && typeof onFibbleAfterGuess === 'function') {
+        onFibbleAfterGuess(row, guessWord, guesses.length, queueLen);
       }
     } else {
       row.classList.add('is-invalid-row');
@@ -12886,13 +13518,20 @@ function processGuess(guessWord, userData, queueLen = 0) {
     }
   } else if (guessWord === currentWord && !isStarterGuess) {
     isWin = true;
-    winPts = (currentGameMode === 'absurdle') ? 30 : ((currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'symble') ? 15 : 10);
+    winPts = (currentGameMode === 'absurdle') ? 30 : ((currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'symble' || currentGameMode === 'fibble') ? 15 : 10);
+    const winFlipCfg = getFlipSpeedConfig(queueLen);
+    const allFlippedDelay = winFlipCfg.shouldFlip
+      ? ((WORD_LENGTH * winFlipCfg.stepDelay) + winFlipCfg.revealOffset + 100)
+      : 180;
+    const afterWaveDelay = isGameAnimationsEnabled
+      ? (allFlippedDelay + (WORD_LENGTH * 95) + 220)
+      : allFlippedDelay;
+
     if (currentGameMode === 'symble' && typeof revealSymbleRoundCipher === 'function') {
-      const winFlipCfg = getFlipSpeedConfig(queueLen);
-      const allFlippedDelay = winFlipCfg.shouldFlip
-        ? ((WORD_LENGTH * winFlipCfg.stepDelay) + winFlipCfg.revealOffset + 120)
-        : 200;
-      setTimeout(() => revealSymbleRoundCipher(), allFlippedDelay);
+      setTimeout(() => revealSymbleRoundCipher(), afterWaveDelay);
+    }
+    if (currentGameMode === 'fibble' && typeof revealAllFibbleLiesOnBoard === 'function') {
+      setTimeout(() => revealAllFibbleLiesOnBoard(), afterWaveDelay);
     }
   }
 
@@ -12958,22 +13597,29 @@ function processGuess(guessWord, userData, queueLen = 0) {
       // Tunggu 2 detik dulu agar jawaban di grid (dan efek reveal) terlihat, baru tampilkan overlay
       if (isGameAnimationsEnabled) {
         const winningRow = (currentGameMode === 'word500' || currentGameMode === 'wordfit') ? board.firstChild : row;
+        const winFlipCfgForWave = getFlipSpeedConfig(queueLen);
+        const waveStartDelay = winFlipCfgForWave.shouldFlip
+          ? ((WORD_LENGTH * winFlipCfgForWave.stepDelay) + winFlipCfgForWave.revealOffset + 100)
+          : 220;
         if (winningRow) {
           const winningTiles = winningRow.querySelectorAll('.tile');
           setTimeout(() => {
             winningTiles.forEach((t, idx) => {
               setTimeout(() => {
                 t.classList.add('win-wave');
+                if (typeof spawnTileMicroSparks === 'function') {
+                  spawnTileMicroSparks(t, idx % 2 === 0 ? '#4ade80' : '#fde047', 5);
+                }
                 if (window.sounds && typeof window.sounds.playWaveTile === 'function') {
                   window.sounds.playWaveTile(idx, winningTiles.length);
                 }
-              }, idx * 100);
+              }, idx * 95);
             });
-          }, 1200); // Mulai wave saat huruf terakhir hampir selesai flip
+          }, waveStartDelay);
         }
         
-        const isBoardRevealMode = (currentGameMode === 'symble' || currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit' || currentGameMode === 'xordle');
-        const preOverlayDelay = isBoardRevealMode ? 3600 : 3000;
+        const isBoardRevealMode = (currentGameMode === 'symble' || currentGameMode === 'fibble' || currentGameMode === 'word500' || currentGameMode === 'wordfit' || currentGameMode === 'colorfit' || currentGameMode === 'xordle');
+        const preOverlayDelay = (currentGameMode === 'fibble') ? 3900 : (isBoardRevealMode ? 3600 : 3000);
         setTimeout(() => {
           triggerWinTransition(4000);
         }, preOverlayDelay); // Beri waktu penonton mengamati jawaban & sandi terbuka ("Oh!" moment)
@@ -13777,6 +14423,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const marqueeToggle = document.getElementById('marqueeToggle');
   if (marqueeToggle) marqueeToggle.checked = isMarqueeEnabled;
+  const supporterStyleSelect = document.getElementById('supporterStyleSelect');
+  if (supporterStyleSelect) supporterStyleSelect.value = supporterBarStyle;
+  const supporterStyleControlRow = document.getElementById('supporterStyleControlRow');
+  if (supporterStyleControlRow) supporterStyleControlRow.style.opacity = isMarqueeEnabled ? '1' : '0.5';
 
   const lowPowerModeToggle = document.getElementById('lowPowerModeToggle');
   if (lowPowerModeToggle) lowPowerModeToggle.checked = isLowPowerMode;
@@ -23879,3 +24529,630 @@ window.evaluateSymbleGuess = evaluateSymbleGuess;
 window.applySymbleTileAppearance = applySymbleTileAppearance;
 window.onSymbleNonWinningGuess = onSymbleNonWinningGuess;
 window.shiftSymbleUltraCipher = shiftSymbleUltraCipher;
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 🎭 FIBBLE (4 KOTAK JUJUR & TEPAT 1 KOTAK BERBOHONG TIAP BARIS • FIBBLE.XYZ)
+// ═════════════════════════════════════════════════════════════════════════════
+let fibbleWordMap = {};     // { [word]: { word, trueStatuses, fibStatuses, liePos, trueStatus, liedStatus, flaggedPos, lockedPositions, isLieRevealed } }
+let fibbleRowOrder = [];    // Ordered list of guessed words in the current round
+
+function initFibbleRound() {
+  fibbleWordMap = {};
+  fibbleRowOrder = [];
+  updateFibbleInfoBarUI();
+}
+
+function pickFibbleInitialGuess() {
+  const pool = (VALID_WORDS && VALID_WORDS.length > 0) ? VALID_WORDS : (TARGET_WORDS || []);
+  if (!pool || pool.length === 0 || !currentWord) return null;
+  const candidates = pool.filter(w => {
+    if (!w || w.length !== WORD_LENGTH || w === currentWord) return false;
+    const fb = getWordleFeedback(w, currentWord);
+    const matches = fb.filter(s => s === 'correct' || s === 'present').length;
+    return matches < WORD_LENGTH;
+  });
+  if (candidates.length === 0) return null;
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function evaluateFibbleGuess(guessWord, targetWord) {
+  const len = WORD_LENGTH;
+  if (!targetWord || !guessWord) {
+    return { statuses: Array(len).fill('absent'), correctCount: 0, presentCount: 0 };
+  }
+
+  // Jika kata ini sudah dievaluasi di ronde ini, kembalikan hasil kebohongan yang konsisten
+  if (fibbleWordMap[guessWord]) {
+    const existing = fibbleWordMap[guessWord];
+    const cCount = existing.fibStatuses.filter(s => s === 'correct').length;
+    const pCount = existing.fibStatuses.filter(s => s === 'present').length;
+    return { statuses: [...existing.fibStatuses], correctCount: cCount, presentCount: pCount };
+  }
+
+  const trueStatuses = getWordleFeedback(guessWord, targetWord);
+
+  // Baris pemenang (guessWord === targetWord) tidak pernah berbohong (semua Hijau)
+  if (guessWord === targetWord) {
+    return {
+      statuses: [...trueStatuses],
+      correctCount: len,
+      presentCount: 0
+    };
+  }
+
+  // Pilih tepat 1 posisi ubin (0..len-1) untuk berbohong menjadi salah satu dari 2 warna lainnya
+  const liePos = Math.floor(Math.random() * len);
+  const statusCycle = ['correct', 'present', 'absent'];
+  const trueStatus = trueStatuses[liePos];
+  const trueIdx = statusCycle.indexOf(trueStatus);
+  let offset = Math.random() < 0.5 ? 1 : 2;
+  let liedStatus = statusCycle[(trueIdx + offset) % 3];
+
+  const fibStatuses = [...trueStatuses];
+  fibStatuses[liePos] = liedStatus;
+
+  // Cegah seluruh baris tampil 100% abu-abu (5 absent semua): jika kebohongan membuat semua kotak abu-abu, gunakan warna bohong aktif (Kuning / Hijau)
+  if (fibStatuses.every(s => s === 'absent')) {
+    offset = (offset === 1) ? 2 : 1;
+    liedStatus = statusCycle[(trueIdx + offset) % 3];
+    if (liedStatus === 'absent') {
+      liedStatus = (trueStatus === 'present') ? 'correct' : 'present';
+    }
+    fibStatuses[liePos] = liedStatus;
+  }
+
+  fibbleWordMap[guessWord] = {
+    word: guessWord,
+    trueStatuses,
+    fibStatuses,
+    liePos,
+    trueStatus,
+    liedStatus,
+    flaggedPos: -1,
+    lockedPositions: Array(len).fill(false),
+    isLieRevealed: false
+  };
+  if (!fibbleRowOrder.includes(guessWord)) {
+    fibbleRowOrder.push(guessWord);
+  }
+
+  const correctCount = fibStatuses.filter(s => s === 'correct').length;
+  const presentCount = fibStatuses.filter(s => s === 'present').length;
+  return { statuses: fibStatuses, correctCount, presentCount };
+}
+
+function countFibbleImpliedLies(candidateTarget, priorWord, priorDisplayedStatuses) {
+  const hypotheticalTrue = getWordleFeedback(priorWord, candidateTarget);
+  let lieCount = 0;
+  let lieIdx = -1;
+  for (let i = 0; i < priorDisplayedStatuses.length && i < hypotheticalTrue.length; i++) {
+    if (priorDisplayedStatuses[i] !== hypotheticalTrue[i]) {
+      lieCount++;
+      lieIdx = i;
+    }
+  }
+
+  // Penanganan khusus huruf kembar (misal "MALAM" punya 2 'M' atau 2 'A'):
+  // Dalam Wordle standar, jika hanya ada 1 huruf 'M' yang kuning (present) dan 1 'M' yang abu-abu (absent),
+  // getWordleFeedback selalu menaruh kuning di 'M' paling kiri dan abu-abu di 'M' paling kanan.
+  // Namun di Fibble, jika baris sebelumnya menampilkan 'M' kiri = Abu-abu dan 'M' kanan = Kuning
+  // (akibat kebohongan pada salah satu huruf), penonton secara alami membaca petunjuk itu sebagai
+  // "ada 1 huruf M (kuning) dan bukan 2 huruf M (abu-abu)".
+  // Jika evaluasi kaku kiri-ke-kanan menghasilkan > 1 bohong, cek apakah menukar posisi kuning/abu-abu
+  // antar huruf kembar non-hijau yang sama membuat baris tersebut valid tepat 1 bohong!
+  if (lieCount > 1 && priorWord && candidateTarget) {
+    const adjustedTrue = [...hypotheticalTrue];
+    const nonGreenByChar = {};
+    for (let i = 0; i < priorWord.length; i++) {
+      // Hanya huruf kembar yang bukan hijau (correct) di hypotheticalTrue
+      if (adjustedTrue[i] !== 'correct') {
+        const ch = priorWord[i];
+        if (!nonGreenByChar[ch]) nonGreenByChar[ch] = [];
+        nonGreenByChar[ch].push(i);
+      }
+    }
+
+    for (const ch in nonGreenByChar) {
+      const indices = nonGreenByChar[ch];
+      if (indices.length < 2) continue;
+      const presentCount = indices.filter(idx => adjustedTrue[idx] === 'present').length;
+      if (presentCount > 0 && presentCount < indices.length) {
+        // Prioritaskan menaruh 'present' (kuning) pada indeks huruf kembar yang memang tampil 'present' di papan
+        const sortedIndices = [...indices].sort((a, b) => {
+          const aIsPresent = priorDisplayedStatuses[a] === 'present' ? 0 : 1;
+          const bIsPresent = priorDisplayedStatuses[b] === 'present' ? 0 : 1;
+          return aIsPresent - bIsPresent || (a - b);
+        });
+        sortedIndices.forEach((posIdx, rank) => {
+          adjustedTrue[posIdx] = (rank < presentCount) ? 'present' : 'absent';
+        });
+      }
+    }
+
+    let adjLieCount = 0;
+    let adjLieIdx = -1;
+    for (let i = 0; i < priorDisplayedStatuses.length && i < adjustedTrue.length; i++) {
+      if (priorDisplayedStatuses[i] !== adjustedTrue[i]) {
+        adjLieCount++;
+        adjLieIdx = i;
+      }
+    }
+    if (adjLieCount === 1) {
+      return { lieCount: adjLieCount, lieIdx: adjLieIdx, impliedTrueStatuses: adjustedTrue };
+    }
+  }
+
+  return { lieCount, lieIdx, impliedTrueStatuses: hypotheticalTrue };
+}
+
+function getVisibleFibbleBoardWords() {
+  const visible = new Set();
+  if (typeof board !== 'undefined' && board) {
+    board.querySelectorAll('.tile.fibble-tile').forEach(t => {
+      if (t.dataset && t.dataset.fibbleWord) visible.add(t.dataset.fibbleWord);
+    });
+  }
+  return visible;
+}
+
+function validateFibbleHardModePair(guessWord, pastWord) {
+  const rec = fibbleWordMap[pastWord];
+  if (!rec || !rec.fibStatuses) return { valid: true };
+  // Hanya validasi terhadap baris yang masih tampil/terlihat di papan #board agar penonton tidak terjebak oleh baris yang sudah tergeser hilang
+  const visibleWords = getVisibleFibbleBoardWords();
+  if (visibleWords.size > 0 && !visibleWords.has(pastWord)) return { valid: true };
+
+  const { lieCount, lieIdx } = countFibbleImpliedLies(guessWord, pastWord, rec.fibStatuses);
+  const isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
+
+  // 1. Aturan utama Hard Mode Fibble.xyz: setiap baris sebelumnya WAJIB memiliki tepat 1 kebohongan terhadap tebakan baru
+  if (lieCount !== 1) {
+    return {
+      valid: false,
+      msg: isEn
+        ? `Hard Mode: "${pastWord}" would have ${lieCount} lies (must be 1)!`
+        : `Hard Mode: Kata "${pastWord}" jadi punya ${lieCount} bohong (wajib tepat 1)!`,
+      conflictWord: pastWord
+    };
+  }
+
+  // 2. Jika kebohongan pada baris pastWord sudah terbongkar, posisi kebohongannya wajib sama dengan posisi yang terbongkar
+  if (rec.isLieRevealed && lieIdx !== rec.liePos) {
+    return {
+      valid: false,
+      msg: isEn
+        ? `On "${pastWord}", the lie was exposed at letter #${rec.liePos + 1} ("${pastWord[rec.liePos]}")!`
+        : `Pada "${pastWord}", kotak bohong sudah terbongkar di huruf "${pastWord[rec.liePos]}" (kotak ke-${rec.liePos + 1})!`,
+      conflictWord: pastWord
+    };
+  }
+
+  // 3. Di Ultra Hard Mode, bendera detektif (Flag Bohong) & kunci jujur (Lock Jujur) yang dipasang juga wajib dipatuhi
+  if (hardModeState === 'ultra') {
+    if (rec.flaggedPos !== -1 && lieIdx !== rec.flaggedPos) {
+      return {
+        valid: false,
+        msg: isEn
+          ? `Ultra Hard: On "${pastWord}", you flagged "${pastWord[rec.flaggedPos]}" as the lie!`
+          : `Ultra Hard: Pada "${pastWord}", kamu menandai "${pastWord[rec.flaggedPos]}" sebagai kotak bohong!`,
+        conflictWord: pastWord
+      };
+    }
+    if (rec.lockedPositions && rec.lockedPositions[lieIdx]) {
+      return {
+        valid: false,
+        msg: isEn
+          ? `Ultra Hard: On "${pastWord}", letter "${pastWord[lieIdx]}" is locked as true!`
+          : `Ultra Hard: Pada "${pastWord}", huruf "${pastWord[lieIdx]}" sudah dikunci jujur!`,
+        conflictWord: pastWord
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
+function setupFibbleTileInteractions(rowEl, tileEl, guessWord, colIdx) {
+  if (!tileEl || !guessWord || guessWord === currentWord) return;
+  tileEl.classList.add('fibble-tile');
+  tileEl.dataset.fibbleWord = guessWord;
+  tileEl.dataset.fibbleCol = String(colIdx);
+
+  tileEl.onclick = function(e) {
+    if (e) e.stopPropagation();
+    if (isGameOver) return;
+    toggleFibbleTileFlag(guessWord, colIdx);
+  };
+
+  tileEl.oncontextmenu = function(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (isGameOver) return;
+    toggleFibbleTileLock(guessWord, colIdx);
+    return false;
+  };
+
+  renderFibbleTileDecorations(tileEl, guessWord, colIdx);
+}
+
+function toggleFibbleTileFlag(guessWord, colIdx) {
+  const rec = fibbleWordMap[guessWord];
+  if (!rec || rec.isLieRevealed) return;
+  if (rec.flaggedPos === colIdx) {
+    rec.flaggedPos = -1;
+  } else {
+    rec.flaggedPos = colIdx;
+    if (rec.lockedPositions) rec.lockedPositions[colIdx] = false;
+  }
+  refreshFibbleRowDOM(guessWord);
+  updateFibbleInfoBarUI();
+}
+
+function toggleFibbleTileLock(guessWord, colIdx) {
+  const rec = fibbleWordMap[guessWord];
+  if (!rec || rec.isLieRevealed) return;
+  if (!rec.lockedPositions) rec.lockedPositions = Array(WORD_LENGTH).fill(false);
+  rec.lockedPositions[colIdx] = !rec.lockedPositions[colIdx];
+  if (rec.lockedPositions[colIdx] && rec.flaggedPos === colIdx) {
+    rec.flaggedPos = -1;
+  }
+  refreshFibbleRowDOM(guessWord);
+  updateFibbleInfoBarUI();
+}
+
+function getFibbleStatusHexColor(st) {
+  const isSepia = document.body && document.body.classList.contains('theme-sepia');
+  if (st === 'correct') return '#16a34a';
+  if (st === 'present') return '#c6aa24';
+  return isSepia ? '#857466' : '#3a4454';
+}
+
+function renderFibbleTileDecorations(tileEl, guessWord, colIdx) {
+  if (!tileEl) return;
+  const rec = fibbleWordMap[guessWord];
+  tileEl.classList.remove('fibble-flagged', 'fibble-locked', 'fibble-lie-revealed', 'is-peeling');
+  tileEl.style.background = '';
+  tileEl.style.removeProperty('--fib-lied-bg');
+  tileEl.style.removeProperty('--fib-true-bg');
+  const oldSurface = tileEl.querySelector('.fibble-peel-surface');
+  if (oldSurface) oldSurface.remove();
+  const oldFlag = tileEl.querySelector('.fibble-flag-badge');
+  if (oldFlag) oldFlag.remove();
+  const oldLock = tileEl.querySelector('.fibble-lock-badge');
+  if (oldLock) oldLock.remove();
+  const oldLieIcon = tileEl.querySelector('.fibble-lie-icon-badge');
+  if (oldLieIcon) oldLieIcon.remove();
+
+  if (!rec) return;
+
+  if (rec.isLieRevealed && rec.liePos === colIdx) {
+    tileEl.classList.add('fibble-lie-revealed');
+    // Opsi 1: Diagonal Sticker Peel (100% Warna Bohong mengelupas diagonal ke 20% Pojok Kanan-Atas + 80% Warna Jujur)
+    const liedHex = getFibbleStatusHexColor(rec.liedStatus);
+    const trueHex = getFibbleStatusHexColor(rec.trueStatus);
+    tileEl.style.setProperty('--fib-lied-bg', liedHex);
+    tileEl.style.setProperty('--fib-true-bg', trueHex);
+
+    const peelSurface = document.createElement('div');
+    peelSurface.className = 'fibble-peel-surface';
+    peelSurface.innerHTML = '<div class="fibble-true-layer"></div><div class="fibble-fake-layer"></div><div class="fibble-crease-line"></div>';
+    tileEl.appendChild(peelSurface);
+
+    const trueLabelMap = { correct: 'Hijau (Tepat)', present: 'Kuning (Ada)', absent: 'Abu-abu (Salah)' };
+    const liedLabelMap = { correct: 'Hijau', present: 'Kuning', absent: 'Abu-abu' };
+    tileEl.title = `BOHONG! Tampil ${liedLabelMap[rec.liedStatus]}, Aslinya ${trueLabelMap[rec.trueStatus]}`;
+
+    const lieIcon = document.createElement('span');
+    lieIcon.className = 'fibble-lie-icon-badge';
+    lieIcon.innerHTML = '<i class="fa-solid fa-flag"></i>';
+    tileEl.appendChild(lieIcon);
+
+    if (!rec.hasPlayedPeelAnim) {
+      rec.hasPlayedPeelAnim = true;
+      void tileEl.offsetWidth;
+      tileEl.classList.add('is-peeling');
+      setTimeout(() => {
+        if (typeof spawnTileMicroSparks === 'function') {
+          spawnTileMicroSparks(tileEl, liedHex, 5);
+        }
+      }, 220);
+    }
+    return;
+  }
+
+  if (rec.flaggedPos === colIdx) {
+    tileEl.classList.add('fibble-flagged');
+    const flagEl = document.createElement('span');
+    flagEl.className = 'fibble-flag-badge';
+    flagEl.innerHTML = '<i class="fa-solid fa-flag"></i>';
+    tileEl.appendChild(flagEl);
+  } else if (rec.lockedPositions && rec.lockedPositions[colIdx]) {
+    tileEl.classList.add('fibble-locked');
+    const lockEl = document.createElement('span');
+    lockEl.className = 'fibble-lock-badge';
+    lockEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+    tileEl.appendChild(lockEl);
+  }
+}
+
+function refreshFibbleRowDOM(guessWord) {
+  if (!board) return;
+  const tiles = board.querySelectorAll(`.tile.fibble-tile[data-fibble-word="${guessWord}"]`);
+  tiles.forEach(tile => {
+    const colIdx = parseInt(tile.dataset.fibbleCol, 10);
+    if (!isNaN(colIdx)) {
+      renderFibbleTileDecorations(tile, guessWord, colIdx);
+    }
+  });
+}
+
+function updateFibbleInfoBarUI() {
+  const statusEl = document.getElementById('fibbleStatusText');
+  const btnEl = document.getElementById('fibbleRevealOneBtn');
+  if (!statusEl) return;
+
+  const totalRows = fibbleRowOrder.length;
+  let flaggedCount = 0;
+  let revealedCount = 0;
+  let unrevealedCount = 0;
+
+  fibbleRowOrder.forEach(w => {
+    const r = fibbleWordMap[w];
+    if (!r) return;
+    if (r.flaggedPos !== -1) flaggedCount++;
+    if (r.isLieRevealed) revealedCount++;
+    else unrevealedCount++;
+  });
+
+  if (revealedCount > 0 && unrevealedCount === 0 && totalRows > 0) {
+    statusEl.innerHTML = `<i class="fa-solid fa-flag"></i> Terbongkar (${revealedCount}/${totalRows})`;
+  } else if (flaggedCount > 0) {
+    statusEl.innerHTML = `<i class="fa-solid fa-flag"></i> ${flaggedCount}/${totalRows} Ditandai`;
+  } else {
+    statusEl.innerHTML = `<i class="fa-solid fa-flag"></i> Klik: Tandai`;
+  }
+
+  if (btnEl) {
+    btnEl.style.display = (unrevealedCount > 0 && !isGameOver) ? 'inline-flex' : 'none';
+  }
+}
+
+function revealNextFibbleLie(e) {
+  if (e) e.stopPropagation();
+  if (currentGameMode !== 'fibble') return;
+
+  // Cari baris terlama yang masih tampil di #board dan belum terbongkar kebohongannya
+  const visibleWords = new Set();
+  if (board) {
+    board.querySelectorAll('.tile.fibble-tile').forEach(t => {
+      if (t.dataset.fibbleWord) visibleWords.add(t.dataset.fibbleWord);
+    });
+  }
+
+  let targetRec = null;
+  for (let i = 0; i < fibbleRowOrder.length; i++) {
+    const w = fibbleRowOrder[i];
+    const r = fibbleWordMap[w];
+    if (r && !r.isLieRevealed && (visibleWords.size === 0 || visibleWords.has(w))) {
+      targetRec = r;
+      break;
+    }
+  }
+
+  if (!targetRec) {
+    if (typeof showToast === 'function') {
+      showToast('Semua baris di papan sudah terbongkar kebohongannya!', 2000);
+    }
+    return;
+  }
+
+  targetRec.isLieRevealed = true;
+  refreshFibbleRowDOM(targetRec.word);
+  updateFibbleInfoBarUI();
+
+  const trueLabelMap = { correct: 'HIJAU (Tepat)', present: 'KUNING (Ada)', absent: 'ABU-ABU (Salah)' };
+  const letter = targetRec.word[targetRec.liePos];
+  if (typeof showToast === 'function') {
+    showToast(`Terbongkar! Pada "${targetRec.word}", huruf "${letter}" (kotak ke-${targetRec.liePos + 1}) BOHONG — aslinya ${trueLabelMap[targetRec.trueStatus]}!`, 3400);
+  }
+}
+
+let _fibbleSuspectFadeTimer = null;
+let _fibbleSuspectRemoveTimer = null;
+
+function clearFibbleTemporarySuspects() {
+  if (_fibbleSuspectFadeTimer) {
+    clearTimeout(_fibbleSuspectFadeTimer);
+    _fibbleSuspectFadeTimer = null;
+  }
+  if (_fibbleSuspectRemoveTimer) {
+    clearTimeout(_fibbleSuspectRemoveTimer);
+    _fibbleSuspectRemoveTimer = null;
+  }
+  if (!board) return;
+  board.querySelectorAll('.fibble-row-lie-count, .fibble-suspect-badge, .fibble-suspect-peek').forEach(el => el.remove());
+  board.querySelectorAll('.tile.fibble-suspect-temp, .tile.fibble-suspect-zero').forEach(t => {
+    t.classList.remove('fibble-suspect-temp', 'is-multi-suspect', 'fibble-suspect-zero');
+    t.style.removeProperty('--fib-assumed-bg');
+    t.style.removeProperty('--fib-assumed-border');
+  });
+}
+
+function updateFibbleImpliedLieBadges(referenceWord) {
+  clearFibbleTemporarySuspects();
+  if (!board || currentGameMode !== 'fibble' || !referenceWord || referenceWord.length !== WORD_LENGTH || isGameOver) return;
+
+  const allRows = board.querySelectorAll('.board-row');
+  allRows.forEach(boardRow => {
+    const rowTiles = boardRow.querySelectorAll('.tile.fibble-tile');
+    if (!rowTiles || rowTiles.length === 0) return;
+    const rowWord = rowTiles[0].dataset.fibbleWord;
+    if (!rowWord || rowWord === referenceWord) return;
+    const rec = fibbleWordMap[rowWord];
+    if (!rec || !rec.fibStatuses) return;
+
+    const evalRes = countFibbleImpliedLies(referenceWord, rowWord, rec.fibStatuses);
+    const impliedTrue = evalRes.impliedTrueStatuses || getWordleFeedback(rowWord, referenceWord);
+    const suspectIndices = [];
+    for (let i = 0; i < rec.fibStatuses.length && i < impliedTrue.length; i++) {
+      if (rec.fibStatuses[i] !== impliedTrue[i]) {
+        suspectIndices.push(i);
+      }
+    }
+    const lieCount = suspectIndices.length;
+    const isConflict = (lieCount !== 1);
+
+    // 1. Opsi 1 (Intipan Sudut Warna Asumsi Tanpa Teks):
+    if (!rec.isLieRevealed) {
+      if (lieCount === 0) {
+        rowTiles.forEach(t => t.classList.add('fibble-suspect-zero'));
+      } else {
+        suspectIndices.forEach(colIdx => {
+          const tileEl = rowTiles[colIdx];
+          if (!tileEl) return;
+          const assumedStatus = impliedTrue[colIdx] || 'absent';
+          const assumedHex = getFibbleStatusHexColor(assumedStatus);
+          const borderCol = isConflict ? '#f43f5e' : (assumedStatus === 'absent' ? '#94a3b8' : assumedHex);
+
+          tileEl.classList.add('fibble-suspect-temp');
+          if (isConflict) tileEl.classList.add('is-multi-suspect');
+          tileEl.style.setProperty('--fib-assumed-bg', assumedHex);
+          tileEl.style.setProperty('--fib-assumed-border', borderCol);
+
+          const peekEl = document.createElement('div');
+          peekEl.className = 'fibble-suspect-peek';
+          peekEl.innerHTML = '<div class="fibble-suspect-peek-fill"></div><div class="fibble-suspect-peek-crease"></div>';
+          tileEl.appendChild(peekEl);
+
+          const sBadge = document.createElement('span');
+          sBadge.className = 'fibble-suspect-badge';
+          sBadge.innerHTML = isConflict ? '<i class="fa-solid fa-bolt"></i>' : '<i class="fa-solid fa-flag"></i>';
+          tileEl.appendChild(sBadge);
+        });
+      }
+    }
+
+    // 2. Indikator ringkas di kanan baris (1✓ = valid 1 bohong, 0! / 2! = konflik)
+    const badge = document.createElement('span');
+    badge.className = 'fibble-row-lie-count' + (lieCount === 1 ? ' is-one-lie' : '');
+    badge.textContent = lieCount === 1 ? '1✓' : `${lieCount}!`;
+    boardRow.appendChild(badge);
+  });
+
+  // Hilangkan sorotan sementara secara halus setelah 3.8 detik agar penonton sempat mengamati seluruh baris
+  _fibbleSuspectFadeTimer = setTimeout(() => {
+    if (!board) return;
+    board.querySelectorAll('.fibble-suspect-badge, .fibble-suspect-peek, .fibble-row-lie-count').forEach(el => el.classList.add('is-fading'));
+    board.querySelectorAll('.tile.fibble-suspect-temp, .tile.fibble-suspect-zero').forEach(t => {
+      t.classList.remove('fibble-suspect-temp', 'is-multi-suspect', 'fibble-suspect-zero');
+    });
+  }, 3400);
+
+  _fibbleSuspectRemoveTimer = setTimeout(() => {
+    clearFibbleTemporarySuspects();
+  }, 3800);
+}
+
+function spawnTileMicroSparks(tileEl, primaryColor = '#4ade80', count = 5) {
+  if (!tileEl || !isGameAnimationsEnabled) return;
+  if (document.body && (document.body.classList.contains('low-power-mode') || document.body.classList.contains('no-animations'))) return;
+  const rect = tileEl.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) return;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 3;
+  const colors = [primaryColor, '#fde047', '#ffffff'];
+
+  for (let i = 0; i < count; i++) {
+    const spark = document.createElement('span');
+    spark.className = 'tile-micro-spark';
+    const angle = (-Math.PI / 2) + ((i - (count - 1) / 2) * 0.48) + ((Math.random() - 0.5) * 0.2);
+    const dist = 18 + Math.random() * 16;
+    const tx = Math.round(Math.cos(angle) * dist);
+    const ty = Math.round(Math.sin(angle) * dist);
+    spark.style.left = cx + 'px';
+    spark.style.top = cy + 'px';
+    spark.style.background = colors[i % colors.length];
+    spark.style.boxShadow = `0 0 6px ${colors[i % colors.length]}`;
+    spark.style.setProperty('--tx', tx + 'px');
+    spark.style.setProperty('--ty', ty + 'px');
+    document.body.appendChild(spark);
+    setTimeout(() => { if (spark.parentNode) spark.remove(); }, 540);
+  }
+}
+window.spawnTileMicroSparks = spawnTileMicroSparks;
+
+function revealAllFibbleLiesOnBoard() {
+  if (currentGameMode !== 'fibble') return;
+  clearFibbleTemporarySuspects();
+
+  // Urutkan baris yang tampil di papan dari atas ke bawah agar terkupas satu per satu secara dramatis
+  const visibleWordsInOrder = [];
+  if (board) {
+    const rows = board.querySelectorAll('.board-row');
+    rows.forEach(rEl => {
+      const ft = rEl.querySelector('.tile.fibble-tile');
+      if (ft && ft.dataset.fibbleWord && !visibleWordsInOrder.includes(ft.dataset.fibbleWord)) {
+        visibleWordsInOrder.push(ft.dataset.fibbleWord);
+      }
+    });
+  }
+  const targetList = visibleWordsInOrder.length > 0 ? visibleWordsInOrder : [...fibbleRowOrder];
+
+  targetList.forEach((w, idx) => {
+    const r = fibbleWordMap[w];
+    if (!r) return;
+    const stepDelay = isGameAnimationsEnabled ? (idx * 210) : 0;
+    setTimeout(() => {
+      r.isLieRevealed = true;
+      refreshFibbleRowDOM(w);
+      if (window.sounds && typeof window.sounds.playScanRow === 'function') {
+        window.sounds.playScanRow(idx);
+      }
+      if (idx === targetList.length - 1) {
+        updateFibbleInfoBarUI();
+      }
+    }, stepDelay);
+  });
+}
+
+function onFibbleAfterGuess(rowEl, guessWord, guessCount, queueLen = 0) {
+  if (currentGameMode !== 'fibble') return;
+  const flipCfg = (typeof getFlipSpeedConfig === 'function') ? getFlipSpeedConfig(queueLen) : { shouldFlip: false };
+  const revealDelay = flipCfg.shouldFlip ? ((WORD_LENGTH * flipCfg.stepDelay) + flipCfg.revealOffset + 150) : 150;
+
+  setTimeout(() => {
+    if (currentGameMode !== 'fibble') return;
+    updateFibbleInfoBarUI();
+    if (guessWord !== currentWord && guessCount >= 2) {
+      updateFibbleImpliedLieBadges(guessWord);
+    }
+
+    if (guessWord === currentWord) return;
+
+    // Kasus unik Fibble.xyz ("Not quite. Still lyin'"): 5 kotak hijau semua, tapi 1 di antaranya hijau bohong!
+    const rec = fibbleWordMap[guessWord];
+    if (rec && rec.fibStatuses.every(s => s === 'correct')) {
+      if (typeof showToast === 'function') {
+        showToast('4 Hijau Jujur + 1 Hijau Bohong! Masih ada 1 huruf yang menipu!', 3200);
+      }
+    }
+
+    // Di mode Normal (off), setelah 5 tebakan otomatis bongkar 1 baris terlama sebagai bantuan live stream
+    if (hardModeState === 'off' && guessCount === 5) {
+      revealNextFibbleLie();
+    }
+  }, revealDelay);
+}
+
+window.initFibbleRound = initFibbleRound;
+window.pickFibbleInitialGuess = pickFibbleInitialGuess;
+window.evaluateFibbleGuess = evaluateFibbleGuess;
+window.validateFibbleHardModePair = validateFibbleHardModePair;
+window.setupFibbleTileInteractions = setupFibbleTileInteractions;
+window.revealNextFibbleLie = revealNextFibbleLie;
+window.revealAllFibbleLiesOnBoard = revealAllFibbleLiesOnBoard;
+window.updateFibbleInfoBarUI = updateFibbleInfoBarUI;
+window.onFibbleAfterGuess = onFibbleAfterGuess;

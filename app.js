@@ -2850,12 +2850,83 @@ function switchLbTab(tab) {
   renderLeaderboard();
 }
 
+var prevLbRankMap = prevLbRankMap || new Map();
+var prevLbContextKey = prevLbContextKey || '';
+var lbRankEffectTimers = lbRankEffectTimers || [];
+
+function clearLbRankEffects(lbList) {
+  if (!Array.isArray(lbRankEffectTimers)) lbRankEffectTimers = [];
+  lbRankEffectTimers.forEach(t => clearTimeout(t));
+  lbRankEffectTimers = [];
+  if (!lbList) return;
+  lbList.querySelectorAll('.lb-rank-delta-badge, .lb-crown-drop').forEach(el => el.remove());
+  lbList.querySelectorAll('.lb-item').forEach(el => {
+    el.classList.remove('lb-rank-up', 'lb-rank-down', 'lb-new-king');
+  });
+}
+
+function applyLbRankTransitions(lbList, changes) {
+  if (!lbList || !changes || changes.length === 0) return;
+  if (typeof isGameAnimationsEnabled !== 'undefined' && !isGameAnimationsEnabled) return;
+  const items = lbList.querySelectorAll('.lb-item');
+  let hasAnyChange = false;
+
+  changes.forEach(ch => {
+    const item = items[ch.index];
+    if (!item) return;
+
+    if (ch.dir === 'up') {
+      hasAnyChange = true;
+      item.classList.remove('lb-rank-up', 'lb-rank-down', 'lb-new-king');
+      void item.offsetWidth;
+      item.classList.add('lb-rank-up');
+      if (ch.isNewKing) item.classList.add('lb-new-king');
+
+      const badge = document.createElement('span');
+      badge.className = 'lb-rank-delta-badge' + (ch.isNewKing ? ' is-king' : '');
+      badge.innerHTML = ch.delta > 0
+        ? `<i class="fa-solid fa-caret-up"></i>${ch.delta}`
+        : '<i class="fa-solid fa-caret-up"></i>TOP 3';
+      item.appendChild(badge);
+
+      if (ch.isNewKing) {
+        const avWrap = item.querySelector('.lb-avatar-wrapper');
+        if (avWrap) {
+          const crown = document.createElement('i');
+          crown.className = 'fa-solid fa-crown lb-crown-drop';
+          avWrap.appendChild(crown);
+        }
+      }
+    } else if (ch.dir === 'down') {
+      hasAnyChange = true;
+      item.classList.remove('lb-rank-up', 'lb-rank-down', 'lb-new-king');
+      void item.offsetWidth;
+      item.classList.add('lb-rank-down');
+    }
+  });
+
+  if (hasAnyChange) {
+    const fadeT = setTimeout(() => {
+      if (!lbList) return;
+      lbList.querySelectorAll('.lb-rank-delta-badge, .lb-crown-drop').forEach(el => el.classList.add('is-fading'));
+      lbList.querySelectorAll('.lb-item').forEach(el => {
+        el.classList.remove('lb-rank-up', 'lb-rank-down', 'lb-new-king');
+      });
+    }, 2400);
+    const cleanT = setTimeout(() => {
+      clearLbRankEffects(lbList);
+    }, 2800);
+    lbRankEffectTimers.push(fadeT, cleanT);
+  }
+}
+
 function renderLeaderboard() {
   const lbList = document.getElementById('lbList');
   if (!lbList) return;
   
   const dailyBadge = document.getElementById('lbDailyBadge');
   const isTourneyRace = (typeof tourneySettings !== 'undefined' && tourneySettings && tourneySettings.enabled && tourneySettings.resetLeaderboardOnWin);
+  const contextKey = `${currentGameMode}:${currentLbTab}:${isTourneyRace ? 't' : 'r'}`;
   
   if (dailyBadge) {
     dailyBadge.innerHTML = isTourneyRace 
@@ -2885,12 +2956,44 @@ function renderLeaderboard() {
   }
     
   if (sortedPlayers.length === 0) {
+    prevLbRankMap = new Map();
+    prevLbContextKey = contextKey;
+    clearLbRankEffects(lbList);
     lbList.innerHTML = '<div style="text-align:center;font-size:10.5px;color:rgba(255,255,255,0.45);padding:4px;">Belum ada tebakan benar</div>';
     if (typeof renderFloatingLeaderboard === 'function' && (typeof window !== 'undefined' ? window.isFloatingLbVisible : isFloatingLbVisible)) {
       renderFloatingLeaderboard();
     }
     return;
   }
+
+  if (!(prevLbRankMap instanceof Map)) prevLbRankMap = new Map();
+  if (typeof prevLbContextKey !== 'string') prevLbContextKey = '';
+
+  // Hitung perubahan peringkat dibanding render sebelumnya (hanya pada mode & tab yang sama)
+  const rankChanges = [];
+  if (prevLbContextKey === contextKey && prevLbRankMap.size > 0) {
+    sortedPlayers.forEach(([username], index) => {
+      const prevIdx = prevLbRankMap.get(username);
+      if (prevIdx !== undefined && index < prevIdx) {
+        rankChanges.push({ index, dir: 'up', delta: prevIdx - index, isNewKing: index === 0 });
+      } else if (prevIdx === undefined && prevLbRankMap.size >= 1) {
+        // Pemain baru masuk ke Top 3 saat sudah ada pemain lain di papan
+        const isDisplacing = prevLbRankMap.size >= 3 || index < prevLbRankMap.size;
+        if (isDisplacing) {
+          rankChanges.push({ index, dir: 'up', delta: 0, isNewKing: index === 0 });
+        }
+      } else if (prevIdx !== undefined && index > prevIdx) {
+        rankChanges.push({ index, dir: 'down', delta: 0, isNewKing: false });
+      }
+    });
+  }
+
+  // Simpan snapshot peringkat terbaru
+  prevLbContextKey = contextKey;
+  prevLbRankMap = new Map();
+  sortedPlayers.forEach(([username], index) => {
+    prevLbRankMap.set(username, index);
+  });
 
   // Clear if previously showing the empty message
   if (lbList.querySelector('div:not(.lb-item)')) {
@@ -2901,6 +3004,7 @@ function renderLeaderboard() {
 
   // If item count changed, rebuild cleanly
   if (existingItems.length !== sortedPlayers.length) {
+    clearLbRankEffects(lbList);
     lbList.innerHTML = sortedPlayers.map(([username, data], index) => {
       const isChamp = isPlayerStreakChampion(username);
       const avatarTierCls = isChamp ? (' streak-' + getStreakTierInfo(activeChampionStreak.count).tierClass) : '';
@@ -2920,6 +3024,9 @@ function renderLeaderboard() {
       </div>
     `;
     }).join('');
+    if (rankChanges.length > 0) {
+      applyLbRankTransitions(lbList, rankChanges);
+    }
     if (typeof renderFloatingLeaderboard === 'function' && (typeof window !== 'undefined' ? window.isFloatingLbVisible : isFloatingLbVisible)) {
       renderFloatingLeaderboard();
     }
@@ -2927,6 +3034,9 @@ function renderLeaderboard() {
   }
 
   // In-place DOM update without destroying pills (Zero Flicker!)
+  if (rankChanges.length > 0) {
+    clearLbRankEffects(lbList);
+  }
   sortedPlayers.forEach(([username, data], index) => {
     const item = existingItems[index];
     if (!item) return;
@@ -2952,9 +3062,12 @@ function renderLeaderboard() {
     const newPtsText = `${data[currentLbTab + 'Pts']} pts`;
     if (ptsSpan && ptsSpan.textContent !== newPtsText) {
       ptsSpan.textContent = newPtsText;
-      ptsSpan.style.transition = 'color 0.25s ease';
-      ptsSpan.style.color = '#38bdf8';
-      setTimeout(() => { if (ptsSpan) ptsSpan.style.color = ''; }, 350);
+      if (typeof isGameAnimationsEnabled === 'undefined' || isGameAnimationsEnabled) {
+        ptsSpan.classList.remove('lb-pts-pop');
+        void ptsSpan.offsetWidth;
+        ptsSpan.classList.add('lb-pts-pop');
+        setTimeout(() => { if (ptsSpan) ptsSpan.classList.remove('lb-pts-pop'); }, 460);
+      }
     }
 
     let streakSlot = item.querySelector('.lb-streak-slot');
@@ -2973,6 +3086,10 @@ function renderLeaderboard() {
       rankDiv.textContent = index + 1;
     }
   });
+
+  if (rankChanges.length > 0) {
+    applyLbRankTransitions(lbList, rankChanges);
+  }
 
   if (typeof renderFloatingLeaderboard === 'function' && (typeof window !== 'undefined' ? window.isFloatingLbVisible : isFloatingLbVisible)) {
     renderFloatingLeaderboard();
@@ -4738,7 +4855,11 @@ function renderFloatingLeaderboard(forceTab) {
 
   const data = currentFloatingLbTab === 'daily' ? getFloatingLbDailyData() : getFloatingLbGlobalData();
 
+  const flbContextKey = `${currentGameMode}:${currentFloatingLbTab}`;
+
   if (!data || data.length === 0) {
+    window._prevFlbRankMap = new Map();
+    window._prevFlbContextKey = flbContextKey;
     listEl.innerHTML = `
       <div class="flb-empty">
         <i class="fa-solid fa-chart-simple"></i> Belum ada skor ${currentFloatingLbTab === 'daily' ? 'hari ini' : 'tercatat'}
@@ -4746,6 +4867,11 @@ function renderFloatingLeaderboard(forceTab) {
     `;
     return;
   }
+
+  const prevFlbMap = (window._prevFlbContextKey === flbContextKey && window._prevFlbRankMap instanceof Map)
+    ? window._prevFlbRankMap
+    : null;
+  const allowAnim = (typeof isGameAnimationsEnabled === 'undefined' || isGameAnimationsEnabled);
 
   listEl.innerHTML = data.map((player, idx) => {
     const rankNum = idx + 1;
@@ -4755,16 +4881,45 @@ function renderFloatingLeaderboard(forceTab) {
     const safeName = typeof escapeHTML === 'function' ? escapeHTML(player.username) : player.username;
     const avatarUrl = player.avatar || 'assets/bg_nature.png';
 
+    let rowMotionCls = '';
+    let deltaBadgeHTML = '';
+    if (allowAnim && prevFlbMap && prevFlbMap.size > 0) {
+      const prevIdx = prevFlbMap.get(player.username);
+      if (prevIdx !== undefined && idx < prevIdx) {
+        const diff = prevIdx - idx;
+        rowMotionCls = ' flb-rank-up';
+        deltaBadgeHTML = `<span class="flb-rank-delta-badge${rankNum === 1 ? ' is-king' : ''}"><i class="fa-solid fa-caret-up"></i>${diff}</span>`;
+      } else if (prevIdx !== undefined && idx > prevIdx) {
+        rowMotionCls = ' flb-rank-down';
+      }
+    }
+
     return `
-      <div class="flb-row rank-${rankNum}">
+      <div class="flb-row rank-${rankNum}${rowMotionCls}">
         <div class="flb-badge-rank">${rankBadge}</div>
         <img class="flb-avatar" src="${avatarUrl}" onerror="this.onerror=null;this.src='assets/bg_nature.png';">
         <div class="flb-user" title="@${safeName}">${safeName}</div>
+        ${deltaBadgeHTML}
         ${getLeaderboardStreakHTML(player.username, 'flb')}
         <div class="flb-score">${player.pts} <small>PTS</small></div>
       </div>
     `;
   }).join('');
+
+  const nextFlbMap = new Map();
+  data.forEach((p, idx) => nextFlbMap.set(p.username, idx));
+  window._prevFlbContextKey = flbContextKey;
+  window._prevFlbRankMap = nextFlbMap;
+
+  if (listEl.querySelector('.flb-rank-delta-badge')) {
+    if (window._flbRankFadeTimer) clearTimeout(window._flbRankFadeTimer);
+    window._flbRankFadeTimer = setTimeout(() => {
+      listEl.querySelectorAll('.flb-rank-delta-badge').forEach(el => el.classList.add('is-fading'));
+      setTimeout(() => {
+        listEl.querySelectorAll('.flb-rank-delta-badge').forEach(el => el.remove());
+      }, 380);
+    }, 2400);
+  }
 }
 
 function setFloatingLbTab(tab, e) {
@@ -12885,9 +13040,6 @@ function processGuess(guessWord, userData, queueLen = 0) {
       hardModeMsg = hmCheck.msg;
       hardModeConflictWord = hmCheck.conflictWord || null;
       isValidWord = false; // Treat hard mode violation as invalid guess
-      if (currentGameMode === 'fibble' && typeof updateFibbleImpliedLieBadges === 'function') {
-        updateFibbleImpliedLieBadges(guessWord);
-      }
     }
   }
 
@@ -12904,6 +13056,10 @@ function processGuess(guessWord, userData, queueLen = 0) {
       return false; // Skip to prevent flooding & flickering
     }
     lastInvalidTime = now;
+
+    if (currentGameMode === 'fibble' && hardModeConflictWord && typeof showFibbleConflictRowBadgeOnly === 'function') {
+      showFibbleConflictRowBadgeOnly(guessWord, hardModeConflictWord);
+    }
   }
 
   const isWord500 = currentGameMode === 'word500';
@@ -24778,14 +24934,30 @@ function setupFibbleTileInteractions(rowEl, tileEl, guessWord, colIdx) {
   renderFibbleTileDecorations(tileEl, guessWord, colIdx);
 }
 
+function getFibbleAlternativeStatuses(displayedStatus) {
+  if (displayedStatus === 'correct') return ['present', 'absent'];
+  if (displayedStatus === 'present') return ['correct', 'absent'];
+  return ['present', 'correct'];
+}
+
 function toggleFibbleTileFlag(guessWord, colIdx) {
   const rec = fibbleWordMap[guessWord];
   if (!rec || rec.isLieRevealed) return;
-  if (rec.flaggedPos === colIdx) {
-    rec.flaggedPos = -1;
-  } else {
+  const displayedStatus = (rec.fibStatuses && rec.fibStatuses[colIdx]) || 'absent';
+  const alts = getFibbleAlternativeStatuses(displayedStatus);
+
+  if (rec.flaggedPos !== colIdx) {
     rec.flaggedPos = colIdx;
+    rec.flaggedAssumedStatus = alts[0];
     if (rec.lockedPositions) rec.lockedPositions[colIdx] = false;
+  } else {
+    const curIdx = alts.indexOf(rec.flaggedAssumedStatus);
+    if (curIdx >= 0 && curIdx < alts.length - 1) {
+      rec.flaggedAssumedStatus = alts[curIdx + 1];
+    } else {
+      rec.flaggedPos = -1;
+      rec.flaggedAssumedStatus = null;
+    }
   }
   refreshFibbleRowDOM(guessWord);
   updateFibbleInfoBarUI();
@@ -24798,6 +24970,7 @@ function toggleFibbleTileLock(guessWord, colIdx) {
   rec.lockedPositions[colIdx] = !rec.lockedPositions[colIdx];
   if (rec.lockedPositions[colIdx] && rec.flaggedPos === colIdx) {
     rec.flaggedPos = -1;
+    rec.flaggedAssumedStatus = null;
   }
   refreshFibbleRowDOM(guessWord);
   updateFibbleInfoBarUI();
@@ -24817,8 +24990,12 @@ function renderFibbleTileDecorations(tileEl, guessWord, colIdx) {
   tileEl.style.background = '';
   tileEl.style.removeProperty('--fib-lied-bg');
   tileEl.style.removeProperty('--fib-true-bg');
+  tileEl.style.removeProperty('--fib-flag-bg');
+  tileEl.style.removeProperty('--fib-flag-border');
   const oldSurface = tileEl.querySelector('.fibble-peel-surface');
   if (oldSurface) oldSurface.remove();
+  const oldFlagCorner = tileEl.querySelector('.fibble-flag-corner');
+  if (oldFlagCorner) oldFlagCorner.remove();
   const oldFlag = tileEl.querySelector('.fibble-flag-badge');
   if (oldFlag) oldFlag.remove();
   const oldLock = tileEl.querySelector('.fibble-lock-badge');
@@ -24864,11 +25041,21 @@ function renderFibbleTileDecorations(tileEl, guessWord, colIdx) {
   }
 
   if (rec.flaggedPos === colIdx) {
+    const displayedStatus = (rec.fibStatuses && rec.fibStatuses[colIdx]) || 'absent';
+    const assumedStatus = rec.flaggedAssumedStatus || getFibbleAlternativeStatuses(displayedStatus)[0];
+    const flagHex = getFibbleStatusHexColor(assumedStatus);
+    const flagBorder = assumedStatus === 'absent' ? '#94a3b8' : flagHex;
+    const statusLabelMap = { correct: 'Hijau (Tepat)', present: 'Kuning (Ada)', absent: 'Abu-abu (Salah)' };
+
     tileEl.classList.add('fibble-flagged');
-    const flagEl = document.createElement('span');
-    flagEl.className = 'fibble-flag-badge';
-    flagEl.innerHTML = '<i class="fa-solid fa-flag"></i>';
-    tileEl.appendChild(flagEl);
+    tileEl.style.setProperty('--fib-flag-bg', flagHex);
+    tileEl.style.setProperty('--fib-flag-border', flagBorder);
+    tileEl.title = `Dugaan Host: Aslinya ${statusLabelMap[assumedStatus] || assumedStatus} (Klik lagi untuk ganti warna / hapus)`;
+
+    const cornerEl = document.createElement('div');
+    cornerEl.className = 'fibble-flag-corner';
+    cornerEl.innerHTML = '<div class="fibble-flag-corner-fill"></div><div class="fibble-flag-corner-crease"></div>';
+    tileEl.appendChild(cornerEl);
   } else if (rec.lockedPositions && rec.lockedPositions[colIdx]) {
     tileEl.classList.add('fibble-locked');
     const lockEl = document.createElement('span');
@@ -24979,6 +25166,35 @@ function clearFibbleTemporarySuspects() {
     t.style.removeProperty('--fib-assumed-bg');
     t.style.removeProperty('--fib-assumed-border');
   });
+}
+
+function showFibbleConflictRowBadgeOnly(referenceWord, conflictWord) {
+  clearFibbleTemporarySuspects();
+  if (!board || currentGameMode !== 'fibble' || !referenceWord || !conflictWord || isGameOver) return;
+  const rec = fibbleWordMap[conflictWord];
+  if (!rec || !rec.fibStatuses) return;
+
+  const evalRes = countFibbleImpliedLies(referenceWord, conflictWord, rec.fibStatuses);
+  const lieCount = evalRes.lieCount;
+
+  const allRows = board.querySelectorAll('.board-row');
+  allRows.forEach(boardRow => {
+    const firstTile = boardRow.querySelector('.tile.fibble-tile');
+    if (!firstTile || firstTile.dataset.fibbleWord !== conflictWord) return;
+    const badge = document.createElement('span');
+    badge.className = 'fibble-row-lie-count';
+    badge.textContent = `${lieCount}!`;
+    boardRow.appendChild(badge);
+  });
+
+  _fibbleSuspectFadeTimer = setTimeout(() => {
+    if (!board) return;
+    board.querySelectorAll('.fibble-row-lie-count').forEach(el => el.classList.add('is-fading'));
+  }, 1400);
+
+  _fibbleSuspectRemoveTimer = setTimeout(() => {
+    clearFibbleTemporarySuspects();
+  }, 1750);
 }
 
 function updateFibbleImpliedLieBadges(referenceWord) {
@@ -25126,7 +25342,7 @@ function onFibbleAfterGuess(rowEl, guessWord, guessCount, queueLen = 0) {
   setTimeout(() => {
     if (currentGameMode !== 'fibble') return;
     updateFibbleInfoBarUI();
-    if (guessWord !== currentWord && guessCount >= 2) {
+    if (guessWord !== currentWord && guessCount >= 2 && queueLen <= 3) {
       updateFibbleImpliedLieBadges(guessWord);
     }
 

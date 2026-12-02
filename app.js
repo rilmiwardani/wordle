@@ -336,6 +336,36 @@ window.toggleLowPowerMode = function(checked) {
   }
 };
 
+var isOcrSafeMode = localStorage.getItem('wordle_ocrSafeMode') === 'true';
+window.toggleOcrSafeMode = function(checked) {
+  isOcrSafeMode = !!checked;
+  try { localStorage.setItem('wordle_ocrSafeMode', isOcrSafeMode ? 'true' : 'false'); } catch(e) {}
+  if (document.body) {
+    document.body.classList.toggle('ocr-safe-mode', isOcrSafeMode);
+  }
+  if (isOcrSafeMode) {
+    // Nonaktifkan like-gating ronde baru agar layar tidak pernah tertahan teks "TAP UNTUK MULAI RONDE BARU"
+    if (typeof isLikeRestartEnabled !== 'undefined' && isLikeRestartEnabled) {
+      isLikeRestartEnabled = false;
+      try { localStorage.setItem('wordle_likeRestart', 'false'); } catch(e) {}
+      const likeToggle = document.getElementById('likeRestartToggle');
+      if (likeToggle) likeToggle.checked = false;
+      if (typeof updateLikeProgressBar === 'function') updateLikeProgressBar();
+      if (typeof isWaitingForLikes !== 'undefined' && isWaitingForLikes && typeof executeRestartTransition === 'function') {
+        executeRestartTransition();
+      }
+    }
+    const hc = document.getElementById('heartFlurryContainer');
+    if (hc) hc.innerHTML = '';
+  }
+  if (typeof lastMarqueeHTML !== 'undefined') lastMarqueeHTML = '';
+  if (typeof updateMarqueeUI === 'function') updateMarqueeUI(true);
+  if (typeof startInstructionRotation === 'function') startInstructionRotation();
+  if (typeof showToast === 'function') {
+    showToast(isOcrSafeMode ? 'Mode Aman OCR Aktif (Teks Tap/Follow/Gift dibersihkan)' : 'Mode Aman OCR Nonaktif', 2200);
+  }
+};
+
 let isHeartFlurryEnabled = localStorage.getItem('wordle_heartFlurryEnabled') !== 'false';
 window.toggleHeartFlurry = function(checked) {
   isHeartFlurryEnabled = checked;
@@ -908,16 +938,18 @@ function buildSupporterMarqueeTrackHTML() {
     `;
   }
 
+  const ocrSafe = (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode);
+
   // 1. Top Gifters
-  const gifterGroup = createCategoryCluster('cat-gift', 'fa-solid fa-gift', 'TOP GIFTER', topGifters, count => `${formatShortNumber(count)} Koin`);
+  const gifterGroup = createCategoryCluster('cat-gift', 'fa-solid fa-gift', ocrSafe ? 'DUKUNGAN' : 'TOP GIFTER', topGifters, count => ocrSafe ? `${formatShortNumber(count)} Poin` : `${formatShortNumber(count)} Koin`);
   if (gifterGroup) categoryGroups.push(gifterGroup);
 
   // 2. Top Likers
-  const likerGroup = createCategoryCluster('cat-like', 'fa-solid fa-heart', 'TOP LIKER', topLikers, count => `${formatShortNumber(count)} Likes`);
+  const likerGroup = createCategoryCluster('cat-like', 'fa-solid fa-heart', ocrSafe ? 'APRESIASI' : 'TOP LIKER', topLikers, count => ocrSafe ? `${formatShortNumber(count)}` : `${formatShortNumber(count)} Likes`);
   if (likerGroup) categoryGroups.push(likerGroup);
 
   // 3. Top Sharers
-  const shareGroup = createCategoryCluster('cat-share', 'fa-solid fa-share-nodes', 'TOP SHARE', topSharers, count => `${formatShortNumber(count)} Share`);
+  const shareGroup = createCategoryCluster('cat-share', 'fa-solid fa-share-nodes', ocrSafe ? 'KOMUNITAS' : 'TOP SHARE', topSharers, count => ocrSafe ? `${formatShortNumber(count)}x` : `${formatShortNumber(count)} Share`);
   if (shareGroup) categoryGroups.push(shareGroup);
 
   // 4. Top Active Viewers
@@ -929,10 +961,10 @@ function buildSupporterMarqueeTrackHTML() {
     const welcome1 = `
       <div class="marquee-category-group cat-gift">
         <div class="marquee-group-label">
-          <i class="fa-solid fa-gift group-icon"></i>
-          <span class="group-title">TOP SUPPORTER</span>
+          <i class="fa-solid fa-star group-icon"></i>
+          <span class="group-title">${ocrSafe ? 'PERMAINAN KATA' : 'TOP SUPPORTER'}</span>
         </div>
-        <span class="marquee-welcome-text">Kirim Gift, Like, atau Share untuk tampil di sini</span>
+        <span class="marquee-welcome-text">${ocrSafe ? 'Tebak kata rahasia bersama di kolom komentar' : 'Kirim Gift, Like, atau Share untuk tampil di sini'}</span>
       </div>
     `;
     const welcome2 = `
@@ -996,33 +1028,34 @@ function getSupporterCategoriesList(useDemoFallback = false) {
     }
   }
 
+  const ocrSafe = (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode);
   return [
     {
       key: 'gift',
       themeClass: 'sup-theme-gift',
-      iconClass: 'fa-solid fa-gift',
-      shortLabel: 'GIFTER',
+      iconClass: ocrSafe ? 'fa-solid fa-star' : 'fa-solid fa-gift',
+      shortLabel: ocrSafe ? 'VIP' : 'GIFTER',
       accent: '#fbbf24',
       users: topGifters,
-      fmt: c => `${formatShortNumber(c)} Koin`
+      fmt: c => ocrSafe ? `${formatShortNumber(c)} Pts` : `${formatShortNumber(c)} Koin`
     },
     {
       key: 'like',
       themeClass: 'sup-theme-like',
       iconClass: 'fa-solid fa-heart',
-      shortLabel: 'TAP-TAP',
+      shortLabel: ocrSafe ? 'APRESIASI' : 'TAP-TAP',
       accent: '#fb7185',
       users: topLikers,
-      fmt: c => `${formatShortNumber(c)} Likes`
+      fmt: c => ocrSafe ? `${formatShortNumber(c)}` : `${formatShortNumber(c)} Likes`
     },
     {
       key: 'share',
       themeClass: 'sup-theme-share',
-      iconClass: 'fa-solid fa-share-nodes',
-      shortLabel: 'SHARE',
+      iconClass: 'fa-solid fa-users',
+      shortLabel: ocrSafe ? 'KOMUNITAS' : 'SHARE',
       accent: '#38bdf8',
       users: topSharers,
-      fmt: c => `${formatShortNumber(c)} Share`
+      fmt: c => ocrSafe ? `${formatShortNumber(c)}x` : `${formatShortNumber(c)} Share`
     },
     {
       key: 'active',
@@ -1099,7 +1132,7 @@ function buildModernSupporterHTML() {
             <span class="sup-king-header"><i class="${c.iconClass}"></i><span>${c.shortLabel}</span></span>
             <div class="sup-king-empty-icon"><i class="fa-solid fa-crown"></i></div>
             <span class="sup-king-name">Belum Ada</span>
-            <span class="sup-king-score">Rebut #1!</span>
+            <span class="sup-king-score">${(typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) ? 'Kosong' : 'Rebut #1!'}</span>
           </div>
         `;
       }
@@ -1135,8 +1168,8 @@ function buildModernSupporterHTML() {
           <span>${cat.shortLabel}</span>
         </div>
         <div class="sup-empty-prompt sup-stagger-1">
-          <i class="fa-solid fa-crown" style="color: #facc15;"></i>
-          <span>Kirim Gift, Tap-Tap Like, atau Share untuk merebut Tahta #1!</span>
+          <i class="fa-solid fa-comment-dots" style="color: #facc15;"></i>
+          <span>${(typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) ? 'Ketik tebakan kata di komentar untuk ikut bermain!' : 'Kirim Gift, Tap-Tap Like, atau Share untuk merebut Tahta #1!'}</span>
         </div>
         <div class="sup-progress-track"><div class="sup-progress-fill"></div></div>
       </div>
@@ -1322,11 +1355,22 @@ function triggerSupporterLiveEffect(catKey, username, deltaLabel, isOvertake = f
     return;
   }
 
+  let safeDeltaLabel = String(deltaLabel || '');
+  if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) {
+    if (isOvertake) {
+      safeDeltaLabel = '#1 BARU!';
+    } else {
+      safeDeltaLabel = safeDeltaLabel
+        .replace(/s*(Koin|Likes?|Share|Aktif)!?/gi, '')
+        .trim() || '+1';
+    }
+  }
+
   supporterActiveCatIdx = catIdx;
   supporterEffectState = {
     catKey,
     targetRank: isOvertake ? 1 : targetRank,
-    deltaLabel,
+    deltaLabel: safeDeltaLabel,
     mode: isOvertake ? 'overtake' : 'surge',
     demoData: useDemo,
     timestamp: Date.now()
@@ -1389,6 +1433,24 @@ function updateMarqueeUI(forceImmediate = false) {
     return;
   }
 
+  const isDemoEffectActive = Boolean(supporterEffectState && supporterEffectState.demoData && (Date.now() - supporterEffectState.timestamp < 2400));
+  if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode && !isDemoEffectActive) {
+    const hasAnySupporter =
+      getTop3(playerGifts).length > 0 ||
+      getTop3(playerLikes).length > 0 ||
+      getTop3(playerShares).length > 0 ||
+      getTopActiveViewers().length > 0;
+    if (!hasAnySupporter) {
+      marqueeContainer.style.display = 'none';
+      if (!marqueeUpdateTimer) {
+        marqueeUpdateTimer = setInterval(() => {
+          if (isMarqueeEnabled) updateMarqueeUI();
+        }, 4500);
+      }
+      return;
+    }
+  }
+
   marqueeContainer.style.display = 'flex';
   const isModern = supporterBarStyle !== 'marquee';
   marqueeContainer.classList.toggle('supporter-modern', isModern);
@@ -1444,7 +1506,7 @@ function updateLikeProgressBar() {
   const mFill = document.getElementById('multiLikeProgressBarFill');
   const mText = document.getElementById('multiLikeProgressText');
 
-  if (!isLikeRestartEnabled) {
+  if (!isLikeRestartEnabled || (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode)) {
     if (container) container.style.display = 'none';
     if (mContainer) mContainer.style.display = 'none';
     return;
@@ -1474,7 +1536,7 @@ const HEART_EMOJIS = ['❤️', '💖', '💗', '💕', '💓', '💘', '💝', 
 const MAX_HEARTS_ON_SCREEN = 12;
 
 function spawnHeartFlurry(count) {
-  if (!isHeartFlurryEnabled || isLowPowerMode) return;
+  if (!isHeartFlurryEnabled || isLowPowerMode || (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode)) return;
   const now = performance.now();
   if (now - lastHeartFlurryTime < 180) return; // Throttle flurry spawn
   lastHeartFlurryTime = now;
@@ -5267,6 +5329,7 @@ function showMusicNotif(requesterName, title) {
 
 let lastMusicFollowerWarningTime = 0;
 function showMusicFollowerWarningNotif(requesterName) {
+  if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) return;
   const now = Date.now();
   if (now - lastMusicFollowerWarningTime < 4500) return; // Cooldown 4.5 detik cegah spam
   lastMusicFollowerWarningTime = now;
@@ -7018,8 +7081,12 @@ function triggerGiftPeekClue(senderName, giftName, durationMs) {
   if (isGameOver) return;
 
   if (!word500History || word500History.length === 0) {
-    const displayName = senderName ? `@${senderName}` : 'Penonton';
-    showToast(`🎁 Gift dari ${displayName}! Buat tebakan dulu untuk membuka warna ubin!`, 3000);
+    if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) {
+      showToast('Buat tebakan dulu untuk membuka bantuan warna ubin!', 3000);
+    } else {
+      const displayName = senderName ? `@${senderName}` : 'Penonton';
+      showToast(`🎁 Gift dari ${displayName}! Buat tebakan dulu untuk membuka warna ubin!`, 3000);
+    }
     return;
   }
 
@@ -7050,9 +7117,13 @@ function triggerGiftPeekClue(senderName, giftName, durationMs) {
     window.sounds.playGreenChime();
   }
 
-  const displayName = senderName ? `@${senderName}` : 'Penonton';
-  const giftLabel = giftName ? ` [${giftName}]` : '';
-  showToast(`🎁 Gift${giftLabel} dari ${displayName}! Clue warna terbuka ${durSeconds} detik!`, 3500);
+  if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) {
+    showToast(`Bantuan warna ubin terbuka ${durSeconds} detik!`, 3500);
+  } else {
+    const displayName = senderName ? `@${senderName}` : 'Penonton';
+    const giftLabel = giftName ? ` [${giftName}]` : '';
+    showToast(`🎁 Gift${giftLabel} dari ${displayName}! Clue warna terbuka ${durSeconds} detik!`, 3500);
+  }
 
   // Kembalikan ubin ke blind mode setelah durasi selesai
   giftPeekTimer = setTimeout(() => {
@@ -7413,15 +7484,18 @@ function getInstructionText() {
     });
   }
   
-  // 4. Social / Engagement
-  steps.push(() => {
-    if (lastLang === 'id') return `Tap-tap layar & follow live ini ya! ❤️`;
-    if (lastLang === 'mixed') return `Tap layar & follow! / Tap & follow! ❤️`;
-    return `Tap the screen & follow this live! ❤️`;
-  });
+  // 4. Social / Engagement (disembunyikan saat Mode Aman OCR aktif)
+  const includeSocialStep = !(typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode);
+  if (includeSocialStep) {
+    steps.push(() => {
+      if (lastLang === 'id') return `Tap-tap layar & follow live ini ya! ❤️`;
+      if (lastLang === 'mixed') return `Tap layar & follow! / Tap & follow! ❤️`;
+      return `Tap the screen & follow this live! ❤️`;
+    });
+  }
   
   const stepIdx = currentInstructionIndex % steps.length;
-  const isFollowStep = (stepIdx === steps.length - 1);
+  const isFollowStep = includeSocialStep && (stepIdx === steps.length - 1);
   return {
     text: steps[stepIdx](),
     isFollowStep: isFollowStep
@@ -10007,78 +10081,107 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ═══════════════════════════════════════════════════════
-//  VISUAL THEME SYSTEM (Dark Modern / Sepia Cream Pastel)
+//  VISUAL THEME SYSTEM (6 Eye-Comfort Themes)
 // ═══════════════════════════════════════════════════════
+var VISUAL_THEMES_ORDER = ['dark', 'espresso', 'forest', 'nord', 'sepia', 'sage'];
+var VISUAL_THEME_META = {
+  dark:     { label: 'Gelap Modern',  btnId: 'themeBtnDark',     icon: 'fa-solid fa-moon',     isDaylight: false },
+  espresso: { label: 'Kopi Espresso', btnId: 'themeBtnEspresso', icon: 'fa-solid fa-mug-hot',  isDaylight: false },
+  forest:   { label: 'Hutan Malam',   btnId: 'themeBtnForest',   icon: 'fa-solid fa-tree',     isDaylight: false },
+  nord:     { label: 'Nordik Slate',  btnId: 'themeBtnNord',     icon: 'fa-solid fa-snowflake',isDaylight: false },
+  sepia:    { label: 'Sepia Teduh',   btnId: 'themeBtnSepia',    icon: 'fa-solid fa-sun',      isDaylight: true  },
+  sage:     { label: 'Teh Hijau',     btnId: 'themeBtnSage',     icon: 'fa-solid fa-leaf',     isDaylight: true  }
+};
+
 const urlThemeParam = new URLSearchParams(window.location.search).get('theme');
 let currentVisualTheme = urlThemeParam || localStorage.getItem('wordle_theme') || 'dark';
+if (!VISUAL_THEME_META[currentVisualTheme]) currentVisualTheme = 'dark';
+
+function applyVisualThemeClasses(theme) {
+  const safeTheme = VISUAL_THEME_META[theme] ? theme : 'dark';
+  const useSepiaBase = (safeTheme === 'sepia' || safeTheme === 'sage');
+  const allClasses = ['theme-sepia', 'theme-sage', 'theme-espresso', 'theme-forest', 'theme-nord'];
+
+  [document.body, document.documentElement].forEach(el => {
+    if (!el) return;
+    allClasses.forEach(c => el.classList.remove(c));
+    if (useSepiaBase) el.classList.add('theme-sepia');
+    if (safeTheme === 'sage') el.classList.add('theme-sage');
+    if (safeTheme === 'espresso' || safeTheme === 'forest' || safeTheme === 'nord') {
+      el.classList.add('theme-' + safeTheme);
+    }
+  });
+  if (document.body) {
+    document.body.setAttribute('data-theme', safeTheme);
+  }
+}
 
 function syncVisualThemeUI(theme) {
-  const isSepia = theme === 'sepia';
-  document.body.classList.toggle('theme-sepia', isSepia);
-  document.body.setAttribute('data-theme', theme);
-  document.documentElement.classList.toggle('theme-sepia', isSepia);
+  const safeTheme = VISUAL_THEME_META[theme] ? theme : 'dark';
+  applyVisualThemeClasses(safeTheme);
   if (typeof refreshSymbleBoardColors === 'function') refreshSymbleBoardColors();
 
-  // Update Settings Buttons
-  const btnDark = document.getElementById('themeBtnDark');
-  const btnSepia = document.getElementById('themeBtnSepia');
-  if (btnDark) btnDark.classList.toggle('active', !isSepia);
-  if (btnSepia) btnSepia.classList.toggle('active', isSepia);
+  // Update all 6 Settings Buttons
+  VISUAL_THEMES_ORDER.forEach(k => {
+    const btn = document.getElementById(VISUAL_THEME_META[k].btnId);
+    if (btn) btn.classList.toggle('active', k === safeTheme);
+  });
+
+  const meta = VISUAL_THEME_META[safeTheme];
+  const nextIdx = (VISUAL_THEMES_ORDER.indexOf(safeTheme) + 1) % VISUAL_THEMES_ORDER.length;
+  const nextMeta = VISUAL_THEME_META[VISUAL_THEMES_ORDER[nextIdx]];
 
   // Update Header Theme Icon & Title
   const headerIcon = document.getElementById('headerThemeIcon');
   if (headerIcon) {
-    headerIcon.className = isSepia ? 'fa-solid fa-moon' : 'fa-solid fa-palette';
+    headerIcon.className = 'fa-solid fa-palette';
   }
   const headerBtn = document.getElementById('themeToggleBtn');
   if (headerBtn) {
-    headerBtn.title = isSepia ? 'Ganti ke Tema Gelap (Dark Mode)' : 'Ganti ke Tema Sepia Cream Pastel (Sore Hari)';
+    headerBtn.title = `Tema: ${meta.label} (Klik untuk ganti ke ${nextMeta.label})`;
   }
 
   // Update Front Menu Toggle Label & Icon
   const frontLabel = document.getElementById('frontThemeLabel');
   if (frontLabel) {
-    frontLabel.textContent = isSepia ? 'Tema: Gelap' : 'Tema: Sepia Cream';
+    frontLabel.textContent = `Tema: ${meta.label}`;
   }
   const frontIcon = document.getElementById('frontThemeIcon');
   if (frontIcon) {
-    frontIcon.className = isSepia ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+    frontIcon.className = meta.icon;
   }
 }
 
 // Initial theme apply before DOMContentLoaded
 try {
   const initialTheme = urlThemeParam || localStorage.getItem('wordle_theme') || 'dark';
-  currentVisualTheme = initialTheme;
-  const isSepia = initialTheme === 'sepia';
-  if (document.body) {
-    document.body.classList.toggle('theme-sepia', isSepia);
-    document.body.setAttribute('data-theme', initialTheme);
-  }
-  document.documentElement.classList.toggle('theme-sepia', isSepia);
+  currentVisualTheme = VISUAL_THEME_META[initialTheme] ? initialTheme : 'dark';
+  applyVisualThemeClasses(currentVisualTheme);
 } catch(e) {}
 
 window.setVisualTheme = function(theme, e) {
   if (e) e.stopPropagation();
-  currentVisualTheme = theme;
+  const safeTheme = VISUAL_THEME_META[theme] ? theme : 'dark';
+  currentVisualTheme = safeTheme;
   try {
-    localStorage.setItem('wordle_theme', theme);
+    localStorage.setItem('wordle_theme', safeTheme);
   } catch(err) {}
 
-  syncVisualThemeUI(theme);
+  syncVisualThemeUI(safeTheme);
 
   // Re-apply static bg if active to harmonize colors
   if (!isDynamicBg) {
     applyStaticBg();
   }
 
-  const isSepia = theme === 'sepia';
-  showToast(isSepia ? '🌅 Tema Sepia Cream Pastel (Sore Hari) Aktif' : '🌙 Tema Gelap Modern Aktif', 1800);
+  const meta = VISUAL_THEME_META[safeTheme];
+  showToast(`Tema ${meta.label} aktif`, 1600);
 };
 
 window.toggleVisualTheme = function(e) {
   if (e) e.stopPropagation();
-  const nextTheme = (currentVisualTheme === 'sepia') ? 'dark' : 'sepia';
+  const curIdx = VISUAL_THEMES_ORDER.indexOf(currentVisualTheme);
+  const nextTheme = VISUAL_THEMES_ORDER[(curIdx + 1) % VISUAL_THEMES_ORDER.length];
   window.setVisualTheme(nextTheme, e);
 };
 
@@ -10100,8 +10203,8 @@ function applyStaticBg() {
     bgLayer.style.backgroundImage = 'none';
     bgLayer.style.backgroundColor = customColor;
   } else {
-    // If sepia theme is active, let CSS gradient shine without solid black override
-    if (document.body.classList.contains('theme-sepia')) {
+    // Let non-default visual theme CSS gradients shine without solid black override
+    if (currentVisualTheme && currentVisualTheme !== 'dark') {
       bgLayer.style.backgroundImage = '';
       bgLayer.style.backgroundColor = '';
     } else {
@@ -11687,6 +11790,7 @@ function setupSocketListeners() {
 
   let socialAlertTimeout = null;
   function showSocialAlert(userData, actionType) {
+    if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) return;
     const container = document.getElementById('socialAlertContainer');
     const avatar = document.getElementById('socialAlertAvatar');
     const nameEl = document.getElementById('socialAlertName');
@@ -14588,6 +14692,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (lowPowerModeToggle) lowPowerModeToggle.checked = isLowPowerMode;
   if (isLowPowerMode) {
     document.body.classList.add('low-power-mode');
+  }
+
+  const ocrSafeModeToggle = document.getElementById('ocrSafeModeToggle');
+  if (ocrSafeModeToggle) ocrSafeModeToggle.checked = !!isOcrSafeMode;
+  if (isOcrSafeMode) {
+    document.body.classList.add('ocr-safe-mode');
+    if (typeof isLikeRestartEnabled !== 'undefined' && isLikeRestartEnabled) {
+      isLikeRestartEnabled = false;
+      const likeToggle = document.getElementById('likeRestartToggle');
+      if (likeToggle) likeToggle.checked = false;
+    }
   }
 
   const heartFlurryToggle = document.getElementById('heartFlurryToggle');

@@ -18,6 +18,62 @@ const path = require("path");
 const { WebcastPushConnection } = require("tiktok-live-connector");
 const ytSearch = require("yt-search");
 
+// Resilient YouTube search: uses Node built-in fetch (Undici, immune to HPE_HEADER_OVERFLOW >16KB)
+// and falls back to yt-search if needed.
+async function searchYouTubeVideos(query, maxResults = 6) {
+  const cleanQuery = String(query || "").trim();
+  if (!cleanQuery) return { videos: [] };
+
+  if (typeof fetch === "function") {
+    try {
+      const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}&hl=en&gl=US`;
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+          "Accept-Language": "en-US,en;q=0.9"
+        }
+      });
+      if (res.ok) {
+        const html = await res.text();
+        const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/);
+        if (match) {
+          const data = JSON.parse(match[1]);
+          const sections = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+          const videos = [];
+          for (const sec of sections) {
+            const items = sec?.itemSectionRenderer?.contents || [];
+            for (const item of items) {
+              const v = item.videoRenderer;
+              if (!v || !v.videoId) continue;
+              const title = v.title?.runs?.map(r => r.text).join("") || v.title?.simpleText || "";
+              const authorName = v.ownerText?.runs?.[0]?.text || v.longBylineText?.runs?.[0]?.text || "";
+              const thumbs = v.thumbnail?.thumbnails || [];
+              const image = thumbs.length > 0 ? thumbs[thumbs.length - 1].url : "";
+              const timestamp = v.lengthText?.simpleText || "";
+              videos.push({
+                videoId: v.videoId,
+                title,
+                author: { name: authorName },
+                image,
+                timestamp
+              });
+              if (videos.length >= maxResults) break;
+            }
+            if (videos.length >= maxResults) break;
+          }
+          if (videos.length > 0) {
+            return { videos };
+          }
+        }
+      }
+    } catch (fetchErr) {
+      console.warn("[Music] Primary fetch YT search failed, trying yt-search fallback:", fetchErr.message);
+    }
+  }
+
+  return await ytSearch(cleanQuery);
+}
+
 // ═══════════════════════════════════════════════════════
 //  CONFIG
 // ═══════════════════════════════════════════════════════
@@ -104,9 +160,10 @@ let currentMusicState = {
 const musicCooldowns = new Map();
 
 // Persistent storage paths for settings & charts
-const SETTINGS_FILE = path.join(__dirname, "game_settings.json");
-const OBS_CONFIG_FILE = path.join(__dirname, "obs_config.json");
-const SPOTIFY_CHARTS_FILE = path.join(__dirname, "spotify_top_charts.json");
+const DATA_DIR = process.env.APP_DATA_DIR || __dirname;
+const SETTINGS_FILE = path.join(DATA_DIR, "game_settings.json");
+const OBS_CONFIG_FILE = path.join(DATA_DIR, "obs_config.json");
+const SPOTIFY_CHARTS_FILE = path.join(DATA_DIR, "spotify_top_charts.json");
 
 let spotifyChartsData = {
   updatedAt: null,
@@ -326,8 +383,7 @@ io.on("connection", (socket) => {
   socket.on("host-music-request", async (query) => {
     console.log(`[Socket.IO] Host requested music: ${query}`);
     try {
-      const ytSearch = require("yt-search");
-      const r = await ytSearch(query);
+      const r = await searchYouTubeVideos(query);
       if (r.videos.length > 0) {
         const video = r.videos[0];
         const candidates = r.videos.slice(0, 5).map(v => ({
@@ -388,8 +444,7 @@ io.on("connection", (socket) => {
 
     console.log(`[Socket.IO] Chat requested music: ${query} by ${requesterName}`);
     try {
-      const ytSearch = require("yt-search");
-      const r = await ytSearch(query);
+      const r = await searchYouTubeVideos(query);
       if (r.videos.length > 0) {
         const video = r.videos[0];
         if (!isHost && userKey) {
@@ -469,8 +524,7 @@ io.on("connection", (socket) => {
   socket.on("dashboard-music-play", async (query) => {
     console.log(`[Music] Dashboard requested play: ${query}`);
     try {
-      const ytSearch = require("yt-search");
-      const r = await ytSearch(query);
+      const r = await searchYouTubeVideos(query);
       if (r.videos.length > 0) {
         const video = r.videos[0];
         const candidates = r.videos.slice(0, 5).map(v => ({
@@ -1679,18 +1733,26 @@ function registerTikTokEvents(connection) {
       const query = data.comment.substring(6).trim();
       if (query) {
         try {
-          const r = await ytSearch(query);
+          const r = await searchYouTubeVideos(query);
           if (r.videos.length > 0) {
             const video = r.videos[0];
             if (!isHost && userKey) {
               musicCooldowns.set(userKey, Date.now());
             }
+            const candidates = r.videos.slice(0, 5).map(v => ({
+              videoId: v.videoId,
+              title: v.title,
+              author: v.author ? v.author.name : "",
+              thumbnail: v.image,
+              duration: v.timestamp || ""
+            }));
             io.emit('music-request', {
               videoId: video.videoId,
               title: video.title,
-              author: video.author.name,
+              author: video.author ? video.author.name : "",
               thumbnail: video.image,
               duration: video.timestamp || "",
+              candidates: candidates,
               requesterName: payload.nickname,
               requesterImg: payload.profilePictureUrl,
               originalQuery: query

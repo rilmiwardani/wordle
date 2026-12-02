@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=112">
+  <link rel="stylesheet" href="style.css?v=115">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -15,7 +15,9 @@
     (function () {
       try {
         var t = localStorage.getItem('wordle_theme') || 'dark';
-        if (t === 'sepia') document.documentElement.classList.add('theme-sepia');
+        if (t === 'sepia' || t === 'sage') document.documentElement.classList.add('theme-sepia');
+        if (t === 'sage') document.documentElement.classList.add('theme-sage');
+        if (t === 'espresso' || t === 'forest' || t === 'nord') document.documentElement.classList.add('theme-' + t);
       } catch (e) { }
     })();
   </script>
@@ -1107,6 +1109,18 @@
                       <div class="toggle-track"></div>
                     </div>
                   </label>
+                  <label class="settings-toggle-row" onclick="event.stopPropagation()"
+                    title="Hilangkan teks ajakan Tap/Follow/Gift di layar, matikan tahan ronde Like, dan sembunyikan alert sosial agar aman dari deteksi OCR TikTok">
+                    <div style="display: flex; flex-direction: column; text-align: left; padding-right: 8px;">
+                      <span class="settings-toggle-label"><i class="fa-solid fa-shield-halved"
+                          style="color: #22c55e; margin-right: 5px;"></i>Mode Aman OCR (TikTok Live)</span>
+                      <span class="settings-subtext">Hapus teks Tap/Follow/Gift, kunci Like ronde &amp; alert sosial</span>
+                    </div>
+                    <div class="toggle-switch">
+                      <input type="checkbox" id="ocrSafeModeToggle" onchange="toggleOcrSafeMode(this.checked)">
+                      <div class="toggle-track"></div>
+                    </div>
+                  </label>
                   <label class="settings-toggle-row" onclick="event.stopPropagation()">
                     <span class="settings-toggle-label">Animasi Hati (Like)</span>
                     <div class="toggle-switch">
@@ -1231,16 +1245,60 @@
                   <div style="font-size: 11px; color: #a1a1aa; margin-bottom: 8px; text-align: left;">
                     Pilih nuansa warna permainan yang nyaman di mata untuk live streaming:
                   </div>
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px;">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 4px;">
                     <button type="button" class="theme-choice-btn active" id="themeBtnDark"
                       onclick="setVisualTheme('dark', event)">
+                      <span class="theme-swatch-row">
+                        <span class="theme-swatch-dot" style="background:#141720;"></span>
+                        <span class="theme-swatch-dot" style="background:#16a34a;"></span>
+                      </span>
                       <span class="theme-choice-name">Gelap Modern</span>
-                      <span class="theme-choice-desc">Hitam elegan default</span>
+                      <span class="theme-choice-desc">Hitam charcoal default</span>
+                    </button>
+                    <button type="button" class="theme-choice-btn" id="themeBtnEspresso"
+                      onclick="setVisualTheme('espresso', event)">
+                      <span class="theme-swatch-row">
+                        <span class="theme-swatch-dot" style="background:#1e1510;"></span>
+                        <span class="theme-swatch-dot" style="background:#c58f24;"></span>
+                      </span>
+                      <span class="theme-choice-name">Kopi Espresso</span>
+                      <span class="theme-choice-desc">Cokelat gelap hangat</span>
+                    </button>
+                    <button type="button" class="theme-choice-btn" id="themeBtnForest"
+                      onclick="setVisualTheme('forest', event)">
+                      <span class="theme-swatch-row">
+                        <span class="theme-swatch-dot" style="background:#13201b;"></span>
+                        <span class="theme-swatch-dot" style="background:#1e8e4e;"></span>
+                      </span>
+                      <span class="theme-choice-name">Hutan Malam</span>
+                      <span class="theme-choice-desc">Pinus gelap adem di mata</span>
+                    </button>
+                    <button type="button" class="theme-choice-btn" id="themeBtnNord"
+                      onclick="setVisualTheme('nord', event)">
+                      <span class="theme-swatch-row">
+                        <span class="theme-swatch-dot" style="background:#1d2533;"></span>
+                        <span class="theme-swatch-dot" style="background:#88c0d0;"></span>
+                      </span>
+                      <span class="theme-choice-name">Nordik Slate</span>
+                      <span class="theme-choice-desc">Biru-abu matte bersih</span>
                     </button>
                     <button type="button" class="theme-choice-btn" id="themeBtnSepia"
                       onclick="setVisualTheme('sepia', event)">
-                      <span class="theme-choice-name">Sepia Cream</span>
-                      <span class="theme-choice-desc">Pastel sore hari, tidak silau</span>
+                      <span class="theme-swatch-row">
+                        <span class="theme-swatch-dot" style="background:#8f7e6a;"></span>
+                        <span class="theme-swatch-dot" style="background:#a8701e;"></span>
+                      </span>
+                      <span class="theme-choice-name">Sepia Teduh</span>
+                      <span class="theme-choice-desc">Kertas kraft redup</span>
+                    </button>
+                    <button type="button" class="theme-choice-btn" id="themeBtnSage"
+                      onclick="setVisualTheme('sage', event)">
+                      <span class="theme-swatch-row">
+                        <span class="theme-swatch-dot" style="background:#869687;"></span>
+                        <span class="theme-swatch-dot" style="background:#24683b;"></span>
+                      </span>
+                      <span class="theme-choice-name">Teh Hijau</span>
+                      <span class="theme-choice-desc">Sage matte siang hari</span>
                     </button>
                   </div>
                 </div>
@@ -3911,7 +3969,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=148"></script>
+  <script src="app.js?v=151"></script>
 </body>
 
 </html>

@@ -5,6 +5,7 @@ scratch/
 .env
 src-tauri/
 target/
+dist/
 game_settings.json
 obs_config.json
 wordlist/kbbi.json

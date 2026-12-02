@@ -7403,6 +7403,18 @@ body.no-animations .sup-stagger-3 {
   animation: none !important;
 }
 
+/* =========================================================
+   MODE AMAN OCR (TIKTOK LIVE INTEGRITY SAFE VISUALS)
+   ========================================================= */
+body.ocr-safe-mode #followerOnlyBadge,
+body.ocr-safe-mode #socialAlertContainer,
+body.ocr-safe-mode #likeCounterContainer,
+body.ocr-safe-mode #heartFlurryContainer,
+body.ocr-safe-mode #likeProgressContainer,
+body.ocr-safe-mode #multiLikeProgressContainer {
+  display: none !important;
+}
+
 /* Custom Confirm Modal */
 .confirm-modal-overlay {
   position: fixed;
@@ -10212,25 +10224,25 @@ body.low-power-mode .cascadle-tile {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   BODY.THEME-SEPIA OVERRIDES (SOLID WARM CREAM - NO GLASSMORPHISM)
+   BODY.THEME-SEPIA OVERRIDES (TOASTED MATTE KRAFT - TEDUH & ANTI-SILAU)
    ══════════════════════════════════════════════════════════════ */
 body.theme-sepia {
-  --primary: #b85233;
-  --primary-glow: rgba(184, 82, 51, 0.2);
-  --success: #3b6f42;
-  --warning: #b87b28;
-  --dark: #baa793;
-  --text: #1a120a;
-  --text-muted: #544132;
+  --primary: #a94a2d;
+  --primary-glow: rgba(169, 74, 45, 0.2);
+  --success: #2f6b3a;
+  --warning: #a66c1f;
+  --dark: #8f7e6a;
+  --text: #1c140d;
+  --text-muted: #3f3023;
 
-  /* Wordle Tile Colors (Comfortable, warm, earthy tones) */
-  --correct: #3b6f42;
-  --present: #b87b28;
-  --absent: #78685b;
-  --empty: #d8cbb8;
+  /* Wordle Tile Colors (Warm, muted, low-glare earthy tones) */
+  --correct: #2f6b3a;
+  --present: #a8701e;
+  --absent: #5c4f44;
+  --empty: #b1a08b;
 
-  background-color: #baa793 !important;
-  color: #1a120a !important;
+  background-color: #8f7e6a !important;
+  color: #1c140d !important;
 }
 
 /* ❌ HAPUS SEMUA GLASSMORPHISM DI MODE SEPIA (SOLID SURFACES ONLY) */
@@ -10244,50 +10256,50 @@ body.theme-sepia .glass-overlay {
   display: none !important;
 }
 
-/* Background Atmosphere (Solid Warm Matte Kraft / Linen - Tidak Silau) */
+/* Background Atmosphere (Toasted Matte Kraft - Jauh Lebih Redup & Nyaman di Mata) */
 body.theme-sepia .bg-layer:not([style*="data:image"]):not([style*="blob:"]) {
-  background: linear-gradient(150deg, #c4b29e 0%, #b8a590 40%, #ac9882 80%, #9e8870 100%) !important;
+  background: linear-gradient(155deg, #9d8c78 0%, #8f7e6a 48%, #82715e 100%) !important;
 }
 
 /* Header & Navigation */
 body.theme-sepia header {
   position: relative;
   z-index: 5000;
-  border-bottom: 1px solid rgba(110, 85, 60, 0.25) !important;
+  border-bottom: 1px solid rgba(66, 48, 32, 0.28) !important;
 }
 
 body.theme-sepia .header-title {
-  color: #1a120a !important;
+  color: #1c140d !important;
   text-shadow: none !important;
 }
 
 body.theme-sepia .room-info {
-  background: #c8b7a2 !important;
-  border: 1px solid #a08a72 !important;
-  color: #1a120a !important;
-  box-shadow: 0 2px 8px rgba(70, 50, 30, 0.1) !important;
+  background: #a5947f !important;
+  border: 1px solid #756450 !important;
+  color: #1c140d !important;
+  box-shadow: 0 2px 8px rgba(45, 32, 18, 0.14) !important;
 }
 
 body.theme-sepia .switch-btn {
-  color: #4a3829 !important;
+  color: #36281c !important;
 }
 
 body.theme-sepia .switch-btn:hover {
-  background: #bfae9b !important;
-  color: #1a120a !important;
+  background: #988773 !important;
+  color: #1c140d !important;
 }
 
 body.theme-sepia .round-badge {
-  background: #c8b7a2 !important;
-  border: 1px solid #a08a72 !important;
-  color: #1a120a !important;
+  background: #a5947f !important;
+  border: 1px solid #756450 !important;
+  color: #1c140d !important;
   box-shadow: none !important;
 }
 
 body.theme-sepia .lang-badge {
-  background: #d4bfab !important;
-  border: 1px solid #b39982 !important;
-  color: #8c3a1d !important;
+  background: #ad9a84 !important;
+  border: 1px solid #7d6b56 !important;
+  color: #7c2e14 !important;
   box-shadow: none !important;
 }
 
@@ -10406,52 +10418,52 @@ body.theme-sepia .connected-username {
 }
 
 /* Game Board & Tiles (Wordle, Word500, Wordfit, Fillblanks, Wordtango, Squareword) */
-body.theme-sepia .tile {
-  background: #d7c8b4 !important;
-  border: 2px solid #a08a72 !important;
-  color: #1a120a !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 2px 5px rgba(70, 50, 30, 0.1) !important;
+body.theme-sepia .tile:not(.correct):not(.present):not(.absent):not(.symble-tile):not(.fibble-lie-revealed):not([class*="color-"]) {
+  background: #ae9d88 !important;
+  border: 2px solid #756450 !important;
+  color: #1c140d !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 2px 5px rgba(45, 32, 18, 0.14) !important;
 }
 
 body.theme-sepia .tile.filled {
-  border-color: #65503d !important;
-  color: #1a120a !important;
+  border-color: #544232 !important;
+  color: #1c140d !important;
 }
 
 body.theme-sepia .tile.correct {
-  background: #3b6f42 !important;
-  border-color: #3b6f42 !important;
+  background: #2f6b3a !important;
+  border-color: #2f6b3a !important;
   color: #ffffff !important;
   text-shadow: none !important;
-  box-shadow: 0 2px 8px rgba(59, 111, 66, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(47, 107, 58, 0.35) !important;
 }
 
 body.theme-sepia .tile.present {
-  background: #b87b28 !important;
-  border-color: #b87b28 !important;
+  background: #a8701e !important;
+  border-color: #a8701e !important;
   color: #ffffff !important;
   text-shadow: none !important;
-  box-shadow: 0 2px 8px rgba(184, 123, 40, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(168, 112, 30, 0.35) !important;
 }
 
 body.theme-sepia .tile.absent {
-  background: #78685b !important;
+  background: #5c4f44 !important;
   border-color: transparent !important;
   color: #f0e8de !important;
   text-shadow: none !important;
 }
 
 body.theme-sepia .tile.prefilled {
-  background: #c3d3dd !important;
-  border-color: #8da9be !important;
-  color: #1c3547 !important;
+  background: #9db0be !important;
+  border-color: #6b8497 !important;
+  color: #162a38 !important;
 }
 
 /* Leaderboard Bar */
 body.theme-sepia .leaderboard-container {
-  background: #c8b7a2 !important;
-  border: 1.5px solid #a08a72 !important;
-  box-shadow: 0 4px 14px rgba(70, 50, 30, 0.1) !important;
+  background: #9f8e79 !important;
+  border: 1.5px solid #756450 !important;
+  box-shadow: 0 4px 14px rgba(45, 32, 18, 0.14) !important;
   padding: 6px 10px !important;
   border-radius: 12px !important;
   flex: 0 0 auto !important;
@@ -10459,57 +10471,57 @@ body.theme-sepia .leaderboard-container {
 }
 
 body.theme-sepia .lb-title {
-  color: #8c4a17 !important;
+  color: #5c2e0e !important;
 }
 
 body.theme-sepia .lb-daily-badge {
-  background: rgba(184, 82, 51, 0.15) !important;
-  border-color: rgba(184, 82, 51, 0.35) !important;
-  color: #a84224 !important;
+  background: rgba(169, 74, 45, 0.16) !important;
+  border-color: rgba(169, 74, 45, 0.4) !important;
+  color: #7c2e14 !important;
 }
 
 body.theme-sepia .lb-pulse-dot {
-  background: #a84224 !important;
-  box-shadow: 0 0 6px #a84224 !important;
+  background: #a94a2d !important;
+  box-shadow: 0 0 6px #a94a2d !important;
 }
 
 body.theme-sepia .lb-tabs {
-  background: #baa793 !important;
+  background: #8f7e6a !important;
 }
 
 body.theme-sepia .lb-tab {
-  color: #4a3829 !important;
+  color: #36281c !important;
 }
 
 body.theme-sepia .lb-tab.active {
-  background: #b85233 !important;
+  background: #a94a2d !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(184, 82, 51, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(169, 74, 45, 0.3) !important;
 }
 
 body.theme-sepia .lb-item {
-  background: #d4c4af !important;
-  border: 1px solid #b39f88 !important;
+  background: #ad9c87 !important;
+  border: 1px solid #7d6b56 !important;
 }
 
 body.theme-sepia .lb-item:nth-child(1) {
-  background: linear-gradient(135deg, #e7d3ad, #d9c195) !important;
-  border: 1.5px solid #c58a2b !important;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 225, 0.6) !important;
+  background: linear-gradient(135deg, #bfa680, #b09670) !important;
+  border: 1.5px solid #966418 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.35) !important;
 }
 
 body.theme-sepia .lb-name {
-  color: #1a120a !important;
+  color: #1c140d !important;
 }
 
 body.theme-sepia .lb-score,
 body.theme-sepia .lb-pts {
-  color: #8c4a17 !important;
+  color: #6b350f !important;
 }
 
 body.theme-sepia .lb-avatar {
-  border-color: #a08a72 !important;
-  background: #baa793 !important;
+  border-color: #756450 !important;
+  background: #92816d !important;
 }
 
 body.theme-sepia .lb-item:nth-child(1) .lb-avatar { border-color: #d97706 !important; }
@@ -17065,8 +17077,313 @@ body.theme-sepia .game-trans-progress-wrap {
 }
 
 body.theme-sepia .game-trans-tip {
-  color: #8c7360;
+  color: #5c4836;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   🎨 THEME CHOICE SWATCHES + 4 EYE-COMFORT VISUAL THEMES
+   (Espresso, Hutan Malam / Forest, Nordik Slate, Teh Hijau / Sage)
+   ══════════════════════════════════════════════════════════════ */
+.theme-choice-btn .theme-swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.theme-choice-btn .theme-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Tone down Supporter cards in Sepia so they match the calmer toasted kraft palette */
+body.theme-sepia .sup-carousel-card,
+body.theme-sepia .sup-mvp-card,
+body.theme-sepia .sup-king-card,
+body.theme-sepia .sup-pod-item {
+  background: #a5947f !important;
+  border-color: #756450 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   1. KOPI ESPRESSO (Warm Dark Roast — Zero Blue Light)
+   ────────────────────────────────────────────────────────────── */
+body.theme-espresso {
+  --dark: #19120e;
+  --text: #f2e7db;
+  --text-muted: #bda895;
+  --correct: #2e8540;
+  --present: #c58f24;
+  --absent: #4a3b31;
+  --empty: rgba(242, 231, 219, 0.06);
+  background-color: #19120e !important;
+  color: #f2e7db !important;
+}
+body.theme-espresso .bg-layer:not([style*="data:image"]):not([style*="blob:"]) {
+  background: linear-gradient(155deg, #211711 0%, #19120e 52%, #120c09 100%) !important;
+}
+body.theme-espresso .glass-overlay {
+  background: rgba(25, 18, 14, 0.35) !important;
+}
+body.theme-espresso .leaderboard-container,
+body.theme-espresso .room-info,
+body.theme-espresso .round-badge,
+body.theme-espresso .sup-carousel-card,
+body.theme-espresso .sup-mvp-card,
+body.theme-espresso .sup-king-card,
+body.theme-espresso .sup-pod-item,
+body.theme-espresso .music-widget {
+  background: rgba(38, 28, 21, 0.92) !important;
+  border-color: rgba(168, 128, 96, 0.28) !important;
+}
+body.theme-espresso .lb-item {
+  background: rgba(242, 231, 219, 0.05) !important;
+  border-color: rgba(168, 128, 96, 0.22) !important;
+}
+body.theme-espresso .lb-item:nth-child(1) {
+  background: linear-gradient(135deg, rgba(217, 152, 48, 0.2), rgba(168, 108, 24, 0.08)) !important;
+  border-color: rgba(229, 169, 59, 0.5) !important;
+}
+body.theme-espresso .tile:not(.correct):not(.present):not(.absent):not(.symble-tile):not(.fibble-lie-revealed):not([class*="color-"]) {
+  background: rgba(242, 231, 219, 0.06);
+  border-color: rgba(168, 128, 96, 0.28);
+  color: #f7efe6;
+}
+body.theme-espresso .tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: #ffffff;
+}
+body.theme-espresso .tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  color: #ffffff;
+}
+body.theme-espresso .tile.absent {
+  background: #4a3b31;
+  border-color: #5c4a3e;
+  color: #f2e7db;
+}
+body.theme-espresso .win-card {
+  background: linear-gradient(155deg, rgba(38, 28, 21, 0.95), rgba(22, 16, 12, 0.97)) !important;
+  border-color: rgba(217, 152, 48, 0.32) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   2. HUTAN MALAM / FOREST (Deep Mossy Pine — Calming Night View)
+   ────────────────────────────────────────────────────────────── */
+body.theme-forest {
+  --dark: #0f1916;
+  --text: #e7f2ec;
+  --text-muted: #98b5a7;
+  --correct: #1e8e4e;
+  --present: #c59c24;
+  --absent: #32443d;
+  --empty: rgba(224, 245, 234, 0.05);
+  background-color: #0f1916 !important;
+  color: #e7f2ec !important;
+}
+body.theme-forest .bg-layer:not([style*="data:image"]):not([style*="blob:"]) {
+  background: linear-gradient(155deg, #162620 0%, #0f1916 52%, #0a120f 100%) !important;
+}
+body.theme-forest .glass-overlay {
+  background: rgba(15, 25, 22, 0.35) !important;
+}
+body.theme-forest .leaderboard-container,
+body.theme-forest .room-info,
+body.theme-forest .round-badge,
+body.theme-forest .sup-carousel-card,
+body.theme-forest .sup-mvp-card,
+body.theme-forest .sup-king-card,
+body.theme-forest .sup-pod-item,
+body.theme-forest .music-widget {
+  background: rgba(23, 38, 33, 0.92) !important;
+  border-color: rgba(102, 163, 134, 0.26) !important;
+}
+body.theme-forest .lb-item {
+  background: rgba(224, 245, 234, 0.05) !important;
+  border-color: rgba(102, 163, 134, 0.2) !important;
+}
+body.theme-forest .lb-item:nth-child(1) {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(30, 142, 78, 0.1)) !important;
+  border-color: rgba(245, 158, 11, 0.48) !important;
+}
+body.theme-forest .tile:not(.correct):not(.present):not(.absent):not(.symble-tile):not(.fibble-lie-revealed):not([class*="color-"]) {
+  background: rgba(224, 245, 234, 0.05);
+  border-color: rgba(102, 163, 134, 0.26);
+  color: #eef7f2;
+}
+body.theme-forest .tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: #ffffff;
+}
+body.theme-forest .tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  color: #ffffff;
+}
+body.theme-forest .tile.absent {
+  background: #32443d;
+  border-color: #41574e;
+  color: #e7f2ec;
+}
+body.theme-forest .win-card {
+  background: linear-gradient(155deg, rgba(22, 36, 31, 0.95), rgba(12, 21, 18, 0.97)) !important;
+  border-color: rgba(102, 163, 134, 0.32) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   3. NORDIK SLATE (Editorial Matte Blue-Gray — Crisp & Calm)
+   ────────────────────────────────────────────────────────────── */
+body.theme-nord {
+  --dark: #19202b;
+  --text: #eceff4;
+  --text-muted: #9aa7bd;
+  --correct: #2a8f54;
+  --present: #c69f2c;
+  --absent: #3d4859;
+  --empty: rgba(236, 239, 244, 0.055);
+  background-color: #19202b !important;
+  color: #eceff4 !important;
+}
+body.theme-nord .bg-layer:not([style*="data:image"]):not([style*="blob:"]) {
+  background: linear-gradient(155deg, #232c3b 0%, #1b222e 52%, #141922 100%) !important;
+}
+body.theme-nord .glass-overlay {
+  background: rgba(25, 32, 43, 0.32) !important;
+}
+body.theme-nord .leaderboard-container,
+body.theme-nord .room-info,
+body.theme-nord .round-badge,
+body.theme-nord .sup-carousel-card,
+body.theme-nord .sup-mvp-card,
+body.theme-nord .sup-king-card,
+body.theme-nord .sup-pod-item,
+body.theme-nord .music-widget {
+  background: rgba(35, 45, 61, 0.92) !important;
+  border-color: rgba(136, 162, 196, 0.26) !important;
+}
+body.theme-nord .lb-item {
+  background: rgba(236, 239, 244, 0.05) !important;
+  border-color: rgba(136, 162, 196, 0.2) !important;
+}
+body.theme-nord .lb-item:nth-child(1) {
+  background: linear-gradient(135deg, rgba(235, 203, 139, 0.18), rgba(136, 192, 208, 0.08)) !important;
+  border-color: rgba(235, 203, 139, 0.5) !important;
+}
+body.theme-nord .tile:not(.correct):not(.present):not(.absent):not(.symble-tile):not(.fibble-lie-revealed):not([class*="color-"]) {
+  background: rgba(236, 239, 244, 0.055);
+  border-color: rgba(136, 162, 196, 0.26);
+  color: #f1f5f9;
+}
+body.theme-nord .tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: #ffffff;
+}
+body.theme-nord .tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  color: #ffffff;
+}
+body.theme-nord .tile.absent {
+  background: #3d4859;
+  border-color: #4d5a6f;
+  color: #eceff4;
+}
+body.theme-nord .win-card {
+  background: linear-gradient(155deg, rgba(32, 41, 56, 0.95), rgba(20, 26, 36, 0.97)) !important;
+  border-color: rgba(136, 192, 208, 0.3) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   4. TEH HIJAU / SAGE MATTE (Daylight Teduh — Mewarisi Solid Sepia)
+   ────────────────────────────────────────────────────────────── */
+body.theme-sepia.theme-sage {
+  --primary: #2d6a4f;
+  --success: #24683b;
+  --warning: #9e6e1b;
+  --dark: #879688;
+  --text: #131e15;
+  --text-muted: #2d3e30;
+  --correct: #24683b;
+  --present: #a3711c;
+  --absent: #526154;
+  --empty: #a3b2a4;
+  background-color: #879688 !important;
+  color: #131e15 !important;
+}
+body.theme-sepia.theme-sage .bg-layer:not([style*="data:image"]):not([style*="blob:"]) {
+  background: linear-gradient(155deg, #95a496 0%, #869687 50%, #788879 100%) !important;
+}
+body.theme-sepia.theme-sage .leaderboard-container,
+body.theme-sepia.theme-sage .room-info,
+body.theme-sepia.theme-sage .round-badge,
+body.theme-sepia.theme-sage .sup-carousel-card,
+body.theme-sepia.theme-sage .sup-mvp-card,
+body.theme-sepia.theme-sage .sup-king-card,
+body.theme-sepia.theme-sage .sup-pod-item {
+  background: #96a597 !important;
+  border-color: #637365 !important;
+  color: #131e15 !important;
+}
+body.theme-sepia.theme-sage .lb-item {
+  background: #a1b0a2 !important;
+  border-color: #6c7d6e !important;
+}
+body.theme-sepia.theme-sage .lb-item:nth-child(1) {
+  background: linear-gradient(135deg, #b8c2a6, #a7b497) !important;
+  border-color: #7c6d24 !important;
+}
+body.theme-sepia.theme-sage .lb-title,
+body.theme-sepia.theme-sage .lb-pts,
+body.theme-sepia.theme-sage .lb-score {
+  color: #1b4d2b !important;
+}
+body.theme-sepia.theme-sage .lb-name,
+body.theme-sepia.theme-sage .header-title,
+body.theme-sepia.theme-sage .instruction {
+  color: #131e15 !important;
+}
+body.theme-sepia.theme-sage .tile:not(.correct):not(.present):not(.absent):not(.symble-tile):not(.fibble-lie-revealed):not([class*="color-"]) {
+  background: #a2b1a3 !important;
+  border-color: #637365 !important;
+  color: #131e15 !important;
+}
+body.theme-sepia.theme-sage .tile.correct {
+  background: #24683b !important;
+  border-color: #24683b !important;
+  color: #ffffff !important;
+}
+body.theme-sepia.theme-sage .tile.present {
+  background: #a3711c !important;
+  border-color: #a3711c !important;
+  color: #ffffff !important;
+}
+body.theme-sepia.theme-sage .tile.absent {
+  background: #526154 !important;
+  border-color: transparent !important;
+  color: #ebf2ec !important;
+}
+body.theme-sepia.theme-sage .lang-badge {
+  background: #9ead9f !important;
+  border-color: #637365 !important;
+  color: #184a2b !important;
+}
+body.theme-sepia.theme-sage .lb-daily-badge {
+  background: rgba(36, 104, 59, 0.16) !important;
+  border-color: rgba(36, 104, 59, 0.4) !important;
+  color: #184a2b !important;
+}
+body.theme-sepia.theme-sage .lb-pulse-dot {
+  background: #24683b !important;
+  box-shadow: 0 0 6px #24683b !important;
+}
+
 
 
 

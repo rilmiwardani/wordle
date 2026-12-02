@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=115">
+  <link rel="stylesheet" href="style.css?v=116">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -28,6 +28,7 @@
   <!-- Dynamic Background Wrapper -->
   <div class="bg-layer" id="bgLayer"></div>
   <div class="glass-overlay"></div>
+  <canvas id="ambientBgCanvas" class="ambient-bg-canvas" aria-hidden="true"></canvas>
 
   <!-- Game Selection Overlay (NYT Games + Jackbox Style) -->
   <div class="game-select-overlay" id="gameSelectOverlay">
@@ -1223,6 +1224,23 @@
                       <div class="toggle-track"></div>
                     </div>
                   </label>
+                  <div class="settings-toggle-row settings-card-box" id="ambientBgControlRow"
+                    onclick="event.stopPropagation()" style="margin: 4px 0 8px; gap: 4px; padding: 8px 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="settings-control-title"><i class="fa-solid fa-wind"
+                          style="color: #38bdf8; margin-right: 5px;"></i>Latar Ambient Bergerak (Anti-Statis):</span>
+                    </div>
+                    <select id="ambientBgSelect" onchange="changeAmbientBgStyle(this.value)"
+                      onclick="event.stopPropagation()"
+                      style="width: 100%; padding: 6px 8px; margin-top: 2px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 6px; font-size: 12px; cursor: pointer;">
+                      <option value="off">Mati (Tanpa Efek Ambient)</option>
+                      <option value="rain">1. Hujan Rintik Halus</option>
+                      <option value="letters">2. Huruf Melayang (Di Belakang Papan)</option>
+                      <option value="motes">3. Debu Hangat / Kunang-Kunang</option>
+                      <option value="waves">4. Ombak Kontur (Di Belakang Papan)</option>
+                      <option value="snow">5. Bintang &amp; Salju Pelan</option>
+                    </select>
+                  </div>
                   <label class="settings-toggle" style="margin-top: 8px;">
                     <span class="settings-toggle-label">Auto Fullscreen (Klik Layar)</span>
                     <div class="toggle-switch">
@@ -3969,7 +3987,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=151"></script>
+  <script src="app.js?v=152"></script>
 </body>
 
 </html>

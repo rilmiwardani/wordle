@@ -334,7 +334,335 @@ window.toggleLowPowerMode = function(checked) {
     document.body.classList.remove('low-power-mode');
     showToast('Mode Grafis Penuh Aktif', 2000);
   }
+  if (typeof syncAmbientBgEngine === 'function') syncAmbientBgEngine();
 };
+
+// ═══════════════════════════════════════════════════════════════════
+//  AMBIENT BACKGROUND CANVAS ENGINE (5 Styles • 30 FPS • Board-Safe)
+// ═══════════════════════════════════════════════════════════════════
+var AMBIENT_BG_MODES = ['off', 'rain', 'letters', 'motes', 'waves', 'snow'];
+var ambientBgStyle = localStorage.getItem('wordle_ambientBgStyle') || 'off';
+if (!AMBIENT_BG_MODES.includes(ambientBgStyle)) ambientBgStyle = 'off';
+
+var _ambientRafId = null;
+var _ambientItems = [];
+var _ambientRipples = [];
+var _ambientTick = 0;
+var _ambientLastFrame = 0;
+var _ambientFrameCounter = 0;
+var _ambientCachedBoardRect = null;
+
+function getAmbientPalette() {
+  const th = (typeof currentVisualTheme !== 'undefined' && currentVisualTheme) ? currentVisualTheme : 'dark';
+  const map = {
+    dark:     { particle: '226,232,240', accent: '245,158,11' },
+    espresso: { particle: '235,205,170', accent: '217,152,48' },
+    forest:   { particle: '180,224,200', accent: '52,211,153' },
+    nord:     { particle: '205,220,240', accent: '136,192,208' },
+    sepia:    { particle: '45,32,20',    accent: '124,46,20' },
+    sage:     { particle: '24,46,30',    accent: '36,104,59' }
+  };
+  return map[th] || map.dark;
+}
+
+function getActiveBoardMaskRect() {
+  const candidateIds = [
+    'board', 'fillBlanksBoard', 'wordtangoContainer', 'wordgridContainer',
+    'squarewordContainer', 'betweenleContainer', 'cascadleContainer',
+    'wanderwordsContainer', 'wordclusterContainer', 'wordmatchContainer',
+    'wordpyramidContainer', 'sambungkataContainer', 'antiwordleContainer'
+  ];
+  for (let i = 0; i < candidateIds.length; i++) {
+    const el = document.getElementById(candidateIds[i]);
+    if (!el || el.offsetParent === null) continue;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 120 && rect.height > 120) {
+      return rect;
+    }
+  }
+  return null;
+}
+
+function resizeAmbientCanvas() {
+  const canvas = document.getElementById('ambientBgCanvas');
+  if (!canvas) return;
+  const w = Math.max(320, window.innerWidth || 430);
+  const h = Math.max(480, window.innerHeight || 765);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    initAmbientParticles(w, h);
+  }
+  _ambientCachedBoardRect = getActiveBoardMaskRect();
+}
+
+function initAmbientParticles(W, H) {
+  _ambientItems = [];
+  _ambientRipples = [];
+  if (ambientBgStyle === 'rain') {
+    for (let i = 0; i < 40; i++) {
+      _ambientItems.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        len: 14 + Math.random() * 18,
+        speed: 3.1 + Math.random() * 2.6,
+        alpha: 0.11 + Math.random() * 0.15
+      });
+    }
+  } else if (ambientBgStyle === 'letters') {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (let i = 0; i < 20; i++) {
+      _ambientItems.push({
+        ch: chars[Math.floor(Math.random() * chars.length)],
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: 18 + Math.random() * 26,
+        vy: 0.28 + Math.random() * 0.34,
+        vx: (Math.random() - 0.5) * 0.18,
+        rot: (Math.random() - 0.5) * 0.5,
+        vrot: (Math.random() - 0.5) * 0.005,
+        alpha: 0.08 + Math.random() * 0.08
+      });
+    }
+  } else if (ambientBgStyle === 'motes') {
+    for (let i = 0; i < 34; i++) {
+      _ambientItems.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.5 + Math.random() * 2.7,
+        vy: 0.18 + Math.random() * 0.34,
+        phase: Math.random() * Math.PI * 2,
+        amp: 0.3 + Math.random() * 0.45,
+        warm: Math.random() > 0.55
+      });
+    }
+  } else if (ambientBgStyle === 'snow') {
+    for (let i = 0; i < 38; i++) {
+      _ambientItems.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.0 + Math.random() * 2.2,
+        vy: 0.42 + Math.random() * 0.72,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.14 + Math.random() * 0.24
+      });
+    }
+  }
+}
+
+function applyBoardSafeMask(ctx, rect) {
+  if (!rect) return;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const rx = rect.width * 0.54 + 14;
+  const ry = rect.height * 0.54 + 14;
+  const maxR = Math.max(rx, ry);
+  if (maxR <= 10) return;
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.translate(cx, cy);
+  ctx.scale(rx / maxR, ry / maxR);
+  const grad = ctx.createRadialGradient(0, 0, maxR * 0.55, 0, 0, maxR);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.94)');
+  grad.addColorStop(0.75, 'rgba(0, 0, 0, 0.78)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderAmbientFrame(now) {
+  const canvas = document.getElementById('ambientBgCanvas');
+  const disabled = !canvas || ambientBgStyle === 'off' || isLowPowerMode || (typeof isGameAnimationsEnabled !== 'undefined' && !isGameAnimationsEnabled) || (document.body && document.body.classList.contains('obs-transparent'));
+  if (disabled) {
+    _ambientRafId = null;
+    if (canvas) {
+      canvas.style.display = 'none';
+      const c2d = canvas.getContext('2d');
+      if (c2d) c2d.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    return;
+  }
+
+  _ambientRafId = requestAnimationFrame(renderAmbientFrame);
+  if (document.hidden || (now - _ambientLastFrame < 33)) return; // 30 FPS cap
+  _ambientLastFrame = now;
+  _ambientTick += 0.025;
+  _ambientFrameCounter++;
+
+  const W = canvas.width;
+  const H = canvas.height;
+  if (W <= 0 || H <= 0) {
+    resizeAmbientCanvas();
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const pal = getAmbientPalette();
+  ctx.clearRect(0, 0, W, H);
+
+  if (ambientBgStyle === 'rain') {
+    ctx.lineWidth = 1.25;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < _ambientItems.length; i++) {
+      const d = _ambientItems[i];
+      ctx.strokeStyle = `rgba(${pal.particle}, ${d.alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 3.5, d.y + d.len);
+      ctx.stroke();
+      d.y += d.speed;
+      d.x -= 0.75;
+      if (d.y > H) {
+        if (Math.random() < 0.25 && _ambientRipples.length < 10) {
+          _ambientRipples.push({ x: d.x, y: H - 20 - Math.random() * 90, r: 2, maxR: 16 + Math.random() * 14, a: 0.26 });
+        }
+        d.y = -d.len;
+        d.x = Math.random() * (W + 40);
+      }
+    }
+    for (let i = _ambientRipples.length - 1; i >= 0; i--) {
+      const rp = _ambientRipples[i];
+      ctx.strokeStyle = `rgba(${pal.particle}, ${rp.a})`;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      rp.r += 0.55;
+      rp.a *= 0.93;
+      if (rp.r >= rp.maxR || rp.a < 0.02) _ambientRipples.splice(i, 1);
+    }
+  } else if (ambientBgStyle === 'letters') {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < _ambientItems.length; i++) {
+      const it = _ambientItems[i];
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.rot);
+      ctx.font = `900 ${it.size}px Outfit, sans-serif`;
+      ctx.fillStyle = `rgba(${pal.particle}, ${it.alpha})`;
+      ctx.fillText(it.ch, 0, 0);
+      ctx.restore();
+      it.y -= it.vy;
+      it.x += it.vx;
+      it.rot += it.vrot;
+      if (it.y < -36) { it.y = H + 36; it.x = Math.random() * W; }
+    }
+    if (_ambientFrameCounter % 25 === 0 || !_ambientCachedBoardRect) {
+      _ambientCachedBoardRect = getActiveBoardMaskRect();
+    }
+    applyBoardSafeMask(ctx, _ambientCachedBoardRect);
+  } else if (ambientBgStyle === 'motes') {
+    for (let i = 0; i < _ambientItems.length; i++) {
+      const m = _ambientItems[i];
+      const pulse = 0.13 + 0.18 * (0.5 + 0.5 * Math.sin(_ambientTick * 1.4 + m.phase));
+      const col = m.warm ? pal.accent : pal.particle;
+      ctx.fillStyle = `rgba(${col}, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+      m.y -= m.vy;
+      m.x += Math.sin(_ambientTick + m.phase) * m.amp;
+      if (m.y < -12) { m.y = H + 12; m.x = Math.random() * W; }
+    }
+  } else if (ambientBgStyle === 'waves') {
+    const waveCount = 6;
+    const stepY = H / (waveCount + 1);
+    for (let w = 0; w < waveCount; w++) {
+      const baseY = stepY * (w + 1);
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(${w % 2 === 0 ? pal.particle : pal.accent}, ${0.11 + (w % 3) * 0.035})`;
+      ctx.lineWidth = 1.6;
+      for (let x = 0; x <= W; x += 10) {
+        const y = baseY + Math.sin(x * 0.014 + _ambientTick * (0.7 + w * 0.12) + w) * 18 + Math.cos(x * 0.008 - _ambientTick * 0.5) * 9;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    if (_ambientFrameCounter % 25 === 0 || !_ambientCachedBoardRect) {
+      _ambientCachedBoardRect = getActiveBoardMaskRect();
+    }
+    applyBoardSafeMask(ctx, _ambientCachedBoardRect);
+  } else if (ambientBgStyle === 'snow') {
+    for (let i = 0; i < _ambientItems.length; i++) {
+      const s = _ambientItems[i];
+      ctx.fillStyle = `rgba(${pal.particle}, ${s.alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      s.y += s.vy;
+      s.x += Math.sin(_ambientTick * 0.9 + s.phase) * 0.35;
+      if (s.y > H + 10) { s.y = -10; s.x = Math.random() * W; }
+    }
+    const streakCycle = (_ambientTick * 0.42) % 4.8;
+    if (streakCycle < 0.72) {
+      const p = streakCycle / 0.72;
+      const sx = W * 0.88 - p * (W * 0.52);
+      const sy = H * 0.08 + p * (H * 0.22);
+      ctx.strokeStyle = `rgba(${pal.accent}, ${(1 - p) * 0.36})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + 28, sy - 16);
+      ctx.stroke();
+    }
+  }
+}
+
+function syncAmbientBgEngine() {
+  const canvas = document.getElementById('ambientBgCanvas');
+  if (!canvas) return;
+  const shouldRun = ambientBgStyle !== 'off' && !isLowPowerMode && (typeof isGameAnimationsEnabled === 'undefined' || isGameAnimationsEnabled) && !(document.body && document.body.classList.contains('obs-transparent'));
+
+  if (!shouldRun) {
+    if (_ambientRafId) {
+      cancelAnimationFrame(_ambientRafId);
+      _ambientRafId = null;
+    }
+    canvas.style.display = 'none';
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+
+  canvas.style.display = 'block';
+  resizeAmbientCanvas();
+  initAmbientParticles(canvas.width, canvas.height);
+  if (!_ambientRafId) {
+    _ambientLastFrame = 0;
+    _ambientRafId = requestAnimationFrame(renderAmbientFrame);
+  }
+}
+
+window.changeAmbientBgStyle = function(val) {
+  ambientBgStyle = AMBIENT_BG_MODES.includes(val) ? val : 'off';
+  try { localStorage.setItem('wordle_ambientBgStyle', ambientBgStyle); } catch(e) {}
+  const sel = document.getElementById('ambientBgSelect');
+  if (sel && sel.value !== ambientBgStyle) sel.value = ambientBgStyle;
+  syncAmbientBgEngine();
+  const labels = {
+    off: 'Latar Ambient: Mati',
+    rain: 'Latar Ambient: Hujan Rintik Halus',
+    letters: 'Latar Ambient: Huruf Melayang (Di Belakang Papan)',
+    motes: 'Latar Ambient: Debu Hangat',
+    waves: 'Latar Ambient: Ombak Kontur (Di Belakang Papan)',
+    snow: 'Latar Ambient: Bintang & Salju Pelan'
+  };
+  if (typeof showToast === 'function') {
+    showToast(labels[ambientBgStyle] || 'Latar Ambient diperbarui', 1800);
+  }
+};
+
+window.addEventListener('resize', () => {
+  if (ambientBgStyle !== 'off') resizeAmbientCanvas();
+});
 
 var isOcrSafeMode = localStorage.getItem('wordle_ocrSafeMode') === 'true';
 window.toggleOcrSafeMode = function(checked) {
@@ -14693,6 +15021,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (isLowPowerMode) {
     document.body.classList.add('low-power-mode');
   }
+
+  const ambientBgSelect = document.getElementById('ambientBgSelect');
+  if (ambientBgSelect) ambientBgSelect.value = ambientBgStyle;
+  if (typeof syncAmbientBgEngine === 'function') syncAmbientBgEngine();
 
   const ocrSafeModeToggle = document.getElementById('ocrSafeModeToggle');
   if (ocrSafeModeToggle) ocrSafeModeToggle.checked = !!isOcrSafeMode;

@@ -25904,6 +25904,25 @@ try {
   }
 } catch (e) {}
 
+var wcWinStreak = { id: '', name: '', count: 0 };
+try {
+  var _savedWcStreak = localStorage.getItem('wordclash_winstreak_v1');
+  if (_savedWcStreak) {
+    var _parsedSt = JSON.parse(_savedWcStreak);
+    if (_parsedSt && typeof _parsedSt.id === 'string') {
+      wcWinStreak = {
+        id: _parsedSt.id,
+        name: String(_parsedSt.name || ''),
+        count: Math.max(0, parseInt(_parsedSt.count, 10) || 0)
+      };
+    }
+  }
+} catch (e) {}
+
+var wcCrownSpriteCache = null;
+var wcChampStreakCount = 0;
+var wcChampAvCenterY = 192;
+
 var wcPlayers = [];
 var wcKnockedOut = [];
 var wcParticles = [];
@@ -25937,6 +25956,7 @@ var wcLastTickSec = -1;
 var wcLastRuleId = '';
 var wcLastRuleType = '';
 var wcLastRuleGroup = '';
+var wcRecentRuleGroups = [];
 var wcRafId = null;
 var wcLastFrameTs = 0;
 var wcConfettiRafId = null;
@@ -26073,7 +26093,7 @@ function wcFormatRuleTitleHtml(rawTitle) {
   // Pass 1: Highlight quoted targets ("A", "PEN", "JOIN"), letter ranges (A–M, N–Z, V/C),
   // letter lists (R / S / T, A & E, C, J, Y, J OR Q OR Z), and numbers/quantifiers (5–7, 7+, 2×+, KE-2, 2ND, 3RD)
   var out = safe.replace(
-    /&quot;[^&]+&quot;|[A-Z]\u2013[A-Z]|V\/C|(?:KE-)?\d+(?:\u2013\d+)?(?:\u00d7\+|\+|ND|RD|ST|TH)?|\b[A-Z]{1,2}(?=\s*(?:\/|&amp;|,)|\s+(?:ATAU|OR)\s+[A-Z]{1,2}\b)|(?<=(?:\/|&amp;|,|\bATAU|\bOR)\s+)[A-Z]{1,2}\b/g,
+    /&quot;[^&]+&quot;|[A-Z][\u2013\u2192][A-Z]|V\/C|(?:KE-)?\d+(?:\u2013\d+)?(?:\u00d7\+|\+|ND|RD|ST|TH)?|\b[A-Z]{1,2}(?=\s*(?:\/|&amp;|,)|\s+(?:ATAU|OR)\s+[A-Z]{1,2}\b)|(?<=(?:\/|&amp;|,|\bATAU|\bOR)\s+)[A-Z]{1,2}\b/g,
     function(m) { return wrap(m); }
   );
 
@@ -26531,80 +26551,80 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_pre_PE', 1, 'STARTS_WITH', 'PE···', ['PE'], 4, 99, 0, 0, 'id');
   add('sf_id_pre_KE', 2, 'STARTS_WITH', 'KE···', ['KE'], 4, 99, 0, 0, 'id');
   add('sf_id_pre_TE', 2, 'STARTS_WITH', 'TE···', ['TE'], 4, 99, 0, 0, 'id');
-  add('sf_id_pre_MENG', 2, 'STARTS_WITH', 'MENG···', ['MENG'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_MEM', 2, 'STARTS_WITH', 'MEM···', ['MEM'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_MENG', 2, 'STARTS_WITH', 'MENG···', ['MENG'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_MEM', 2, 'STARTS_WITH', 'MEM···', ['MEM'], 4, 99, 0, 0, 'id');
   add('sf_id_pre_KO', 2, 'STARTS_WITH', 'KO···', ['KO'], 4, 99, 0, 0, 'id');
-  add('sf_id_pre_PENG', 2, 'STARTS_WITH', 'PENG···', ['PENG'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_MENY', 3, 'STARTS_WITH', 'MENY···', ['MENY'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_PEM', 3, 'STARTS_WITH', 'PEM···', ['PEM'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PENG', 2, 'STARTS_WITH', 'PENG···', ['PENG'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_MENY', 3, 'STARTS_WITH', 'MENY···', ['MENY'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PEM', 3, 'STARTS_WITH', 'PEM···', ['PEM'], 4, 99, 0, 0, 'id');
   add('sf_id_pre_DI', 3, 'STARTS_WITH', 'DI···', ['DI'], 4, 99, 0, 0, 'id');
-  add('sf_id_pre_PENY', 3, 'STARTS_WITH', 'PENY···', ['PENY'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_PRA', 3, 'STARTS_WITH', 'PRA···', ['PRA'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_PASCA', 3, 'STARTS_WITH', 'PASCA···', ['PASCA'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_SWA', 3, 'STARTS_WITH', 'SWA···', ['SWA'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_ADI', 3, 'STARTS_WITH', 'ADI···', ['ADI'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_MAHA', 3, 'STARTS_WITH', 'MAHA···', ['MAHA'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_TUNA', 3, 'STARTS_WITH', 'TUNA···', ['TUNA'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_ANTAR', 3, 'STARTS_WITH', 'ANTAR···', ['ANTAR'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_NIR', 3, 'STARTS_WITH', 'NIR···', ['NIR'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_DWI', 3, 'STARTS_WITH', 'DWI···', ['DWI'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_TRI', 3, 'STARTS_WITH', 'TRI···', ['TRI'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_PANCA', 3, 'STARTS_WITH', 'PANCA···', ['PANCA'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_TATA', 3, 'STARTS_WITH', 'TATA···', ['TATA'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_BINA', 3, 'STARTS_WITH', 'BINA···', ['BINA'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_ANTI', 3, 'STARTS_WITH', 'ANTI···', ['ANTI'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_PRO', 3, 'STARTS_WITH', 'PRO···', ['PRO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_NON', 3, 'STARTS_WITH', 'NON···', ['NON'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_BIO', 3, 'STARTS_WITH', 'BIO···', ['BIO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_PARA', 3, 'STARTS_WITH', 'PARA···', ['PARA'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_POLI', 3, 'STARTS_WITH', 'POLI···', ['POLI'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_DIS', 3, 'STARTS_WITH', 'DIS···', ['DIS'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_HIPER', 3, 'STARTS_WITH', 'HIPER···', ['HIPER'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_MIKRO', 3, 'STARTS_WITH', 'MIKRO···', ['MIKRO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_MULTI', 3, 'STARTS_WITH', 'MULTI···', ['MULTI'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_SUB', 3, 'STARTS_WITH', 'SUB···', ['SUB'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_PRE', 3, 'STARTS_WITH', 'PRE···', ['PRE'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_INTER', 3, 'STARTS_WITH', 'INTER···', ['INTER'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_HIDRO', 3, 'STARTS_WITH', 'HIDRO···', ['HIDRO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_MONO', 3, 'STARTS_WITH', 'MONO···', ['MONO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_ISO', 3, 'STARTS_WITH', 'ISO···', ['ISO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_HIPO', 3, 'STARTS_WITH', 'HIPO···', ['HIPO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_AUTO', 3, 'STARTS_WITH', 'AUTO···', ['AUTO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_META', 3, 'STARTS_WITH', 'META···', ['META'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_TRANS', 3, 'STARTS_WITH', 'TRANS···', ['TRANS'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_GEO', 3, 'STARTS_WITH', 'GEO···', ['GEO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_FOTO', 3, 'STARTS_WITH', 'FOTO···', ['FOTO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_TELE', 3, 'STARTS_WITH', 'TELE···', ['TELE'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_ELEKTRO', 3, 'STARTS_WITH', 'ELEKTRO···', ['ELEKTRO'], 9, 99, 0, 0, 'id');
-  add('sf_id_pre_EKO', 3, 'STARTS_WITH', 'EKO···', ['EKO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_NEURO', 3, 'STARTS_WITH', 'NEURO···', ['NEURO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_MAKRO', 3, 'STARTS_WITH', 'MAKRO···', ['MAKRO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_NEO', 3, 'STARTS_WITH', 'NEO···', ['NEO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_PSIKO', 3, 'STARTS_WITH', 'PSIKO···', ['PSIKO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_MEGA', 3, 'STARTS_WITH', 'MEGA···', ['MEGA'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_HOMO', 3, 'STARTS_WITH', 'HOMO···', ['HOMO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_SUPER', 3, 'STARTS_WITH', 'SUPER···', ['SUPER'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_AERO', 3, 'STARTS_WITH', 'AERO···', ['AERO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_SEMI', 3, 'STARTS_WITH', 'SEMI···', ['SEMI'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_RADIO', 3, 'STARTS_WITH', 'RADIO···', ['RADIO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_INTRA', 3, 'STARTS_WITH', 'INTRA···', ['INTRA'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_OTO', 3, 'STARTS_WITH', 'OTO···', ['OTO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_UNI', 3, 'STARTS_WITH', 'UNI···', ['UNI'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_TERMO', 3, 'STARTS_WITH', 'TERMO···', ['TERMO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_EKSTRA', 3, 'STARTS_WITH', 'EKSTRA···', ['EKSTRA'], 8, 99, 0, 0, 'id');
-  add('sf_id_pre_ZOO', 3, 'STARTS_WITH', 'ZOO···', ['ZOO'], 5, 99, 0, 0, 'id');
-  add('sf_id_pre_AGRO', 3, 'STARTS_WITH', 'AGRO···', ['AGRO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_KONTRA', 3, 'STARTS_WITH', 'KONTRA···', ['KONTRA'], 8, 99, 0, 0, 'id');
-  add('sf_id_pre_ULTRA', 3, 'STARTS_WITH', 'ULTRA···', ['ULTRA'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_AMFI', 3, 'STARTS_WITH', 'AMFI···', ['AMFI'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_PROTO', 3, 'STARTS_WITH', 'PROTO···', ['PROTO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_KRIPTO', 3, 'STARTS_WITH', 'KRIPTO···', ['KRIPTO'], 8, 99, 0, 0, 'id');
-  add('sf_id_pre_ASTRO', 3, 'STARTS_WITH', 'ASTRO···', ['ASTRO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_MILI', 3, 'STARTS_WITH', 'MILI···', ['MILI'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_SOSIO', 3, 'STARTS_WITH', 'SOSIO···', ['SOSIO'], 7, 99, 0, 0, 'id');
-  add('sf_id_pre_KARDIO', 3, 'STARTS_WITH', 'KARDIO···', ['KARDIO'], 8, 99, 0, 0, 'id');
-  add('sf_id_pre_NANO', 3, 'STARTS_WITH', 'NANO···', ['NANO'], 6, 99, 0, 0, 'id');
-  add('sf_id_pre_DERMA', 3, 'STARTS_WITH', 'DERMA···', ['DERMA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_PENY', 3, 'STARTS_WITH', 'PENY···', ['PENY'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PRA', 3, 'STARTS_WITH', 'PRA···', ['PRA'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PASCA', 3, 'STARTS_WITH', 'PASCA···', ['PASCA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_SWA', 3, 'STARTS_WITH', 'SWA···', ['SWA'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_ADI', 3, 'STARTS_WITH', 'ADI···', ['ADI'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_MAHA', 3, 'STARTS_WITH', 'MAHA···', ['MAHA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_TUNA', 3, 'STARTS_WITH', 'TUNA···', ['TUNA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_ANTAR', 3, 'STARTS_WITH', 'ANTAR···', ['ANTAR'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_NIR', 3, 'STARTS_WITH', 'NIR···', ['NIR'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_DWI', 3, 'STARTS_WITH', 'DWI···', ['DWI'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_TRI', 3, 'STARTS_WITH', 'TRI···', ['TRI'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PANCA', 3, 'STARTS_WITH', 'PANCA···', ['PANCA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_TATA', 3, 'STARTS_WITH', 'TATA···', ['TATA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_BINA', 3, 'STARTS_WITH', 'BINA···', ['BINA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_ANTI', 3, 'STARTS_WITH', 'ANTI···', ['ANTI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PRO', 3, 'STARTS_WITH', 'PRO···', ['PRO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_NON', 3, 'STARTS_WITH', 'NON···', ['NON'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_BIO', 3, 'STARTS_WITH', 'BIO···', ['BIO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PARA', 3, 'STARTS_WITH', 'PARA···', ['PARA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_POLI', 3, 'STARTS_WITH', 'POLI···', ['POLI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_DIS', 3, 'STARTS_WITH', 'DIS···', ['DIS'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_HIPER', 3, 'STARTS_WITH', 'HIPER···', ['HIPER'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MIKRO', 3, 'STARTS_WITH', 'MIKRO···', ['MIKRO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MULTI', 3, 'STARTS_WITH', 'MULTI···', ['MULTI'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_SUB', 3, 'STARTS_WITH', 'SUB···', ['SUB'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PRE', 3, 'STARTS_WITH', 'PRE···', ['PRE'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_INTER', 3, 'STARTS_WITH', 'INTER···', ['INTER'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_HIDRO', 3, 'STARTS_WITH', 'HIDRO···', ['HIDRO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MONO', 3, 'STARTS_WITH', 'MONO···', ['MONO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_ISO', 3, 'STARTS_WITH', 'ISO···', ['ISO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_HIPO', 3, 'STARTS_WITH', 'HIPO···', ['HIPO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_AUTO', 3, 'STARTS_WITH', 'AUTO···', ['AUTO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_META', 3, 'STARTS_WITH', 'META···', ['META'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_TRANS', 3, 'STARTS_WITH', 'TRANS···', ['TRANS'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_GEO', 3, 'STARTS_WITH', 'GEO···', ['GEO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_FOTO', 3, 'STARTS_WITH', 'FOTO···', ['FOTO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_TELE', 3, 'STARTS_WITH', 'TELE···', ['TELE'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_ELEKTRO', 3, 'STARTS_WITH', 'ELEKTRO···', ['ELEKTRO'], 8, 99, 0, 0, 'id');
+  add('sf_id_pre_EKO', 3, 'STARTS_WITH', 'EKO···', ['EKO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_NEURO', 3, 'STARTS_WITH', 'NEURO···', ['NEURO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MAKRO', 3, 'STARTS_WITH', 'MAKRO···', ['MAKRO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_NEO', 3, 'STARTS_WITH', 'NEO···', ['NEO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PSIKO', 3, 'STARTS_WITH', 'PSIKO···', ['PSIKO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MEGA', 3, 'STARTS_WITH', 'MEGA···', ['MEGA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_HOMO', 3, 'STARTS_WITH', 'HOMO···', ['HOMO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_SUPER', 3, 'STARTS_WITH', 'SUPER···', ['SUPER'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_AERO', 3, 'STARTS_WITH', 'AERO···', ['AERO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_SEMI', 3, 'STARTS_WITH', 'SEMI···', ['SEMI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_RADIO', 3, 'STARTS_WITH', 'RADIO···', ['RADIO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_INTRA', 3, 'STARTS_WITH', 'INTRA···', ['INTRA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_OTO', 3, 'STARTS_WITH', 'OTO···', ['OTO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_UNI', 3, 'STARTS_WITH', 'UNI···', ['UNI'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_TERMO', 3, 'STARTS_WITH', 'TERMO···', ['TERMO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_EKSTRA', 3, 'STARTS_WITH', 'EKSTRA···', ['EKSTRA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_ZOO', 3, 'STARTS_WITH', 'ZOO···', ['ZOO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_AGRO', 3, 'STARTS_WITH', 'AGRO···', ['AGRO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_KONTRA', 3, 'STARTS_WITH', 'KONTRA···', ['KONTRA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_ULTRA', 3, 'STARTS_WITH', 'ULTRA···', ['ULTRA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_AMFI', 3, 'STARTS_WITH', 'AMFI···', ['AMFI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PROTO', 3, 'STARTS_WITH', 'PROTO···', ['PROTO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_KRIPTO', 3, 'STARTS_WITH', 'KRIPTO···', ['KRIPTO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_ASTRO', 3, 'STARTS_WITH', 'ASTRO···', ['ASTRO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MILI', 3, 'STARTS_WITH', 'MILI···', ['MILI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_SOSIO', 3, 'STARTS_WITH', 'SOSIO···', ['SOSIO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_KARDIO', 3, 'STARTS_WITH', 'KARDIO···', ['KARDIO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_NANO', 3, 'STARTS_WITH', 'NANO···', ['NANO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_DERMA', 3, 'STARTS_WITH', 'DERMA···', ['DERMA'], 6, 99, 0, 0, 'id');
   add('sf_id_cnf_PE_AN', 2, 'STARTS_AND_ENDS', 'PE···AN', ['PE', 'AN'], 6, 99, 0, 0, 'id');
   add('sf_id_cnf_ME_KAN', 2, 'STARTS_AND_ENDS', 'ME···KAN', ['ME', 'KAN'], 7, 99, 0, 0, 'id');
   add('sf_id_cnf_KE_AN', 2, 'STARTS_AND_ENDS', 'KE···AN', ['KE', 'AN'], 6, 99, 0, 0, 'id');
@@ -26664,131 +26684,284 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_inf_SPR', 3, 'INFIX', '-SPR-', ['SPR'], 5, 99, 0, 0, 'id');
 
   // Anti-Dictionary Elite Tier 3 Rules (Indonesia — genuinely tough even with a KBBI dictionary in hand!)
-  add('sf_id_t3_pal3', 3, 'PURE_PALINDROME', 'PALINDROM', [], 3, 99, 0, 0, 'id');
-  add('sf_id_t3_pal4', 3, 'PURE_PALINDROME', 'PALINDROM 4+', [], 4, 99, 0, 0, 'id');
-  add('sf_id_t3_uniq8', 3, 'UNIQUE_LETTERS', 'UNIK 8+', [], 8, 99, 0, 0, 'id');
-  add('sf_id_t3_uniq9', 3, 'UNIQUE_LETTERS', 'UNIK 9+', [], 9, 99, 0, 0, 'id');
-  add('sf_id_t3_uniq10', 3, 'UNIQUE_LETTERS', 'UNIK 10+', [], 10, 99, 0, 0, 'id');
-  add('sf_id_t3_rep4', 3, 'REPEATED_LETTER_MIN', '4×+', [], 4, 99, 0, 4, 'id');
-  add('sf_id_t3_rep5', 3, 'REPEATED_LETTER_MIN', '5×+', [], 5, 99, 0, 5, 'id');
-  add('sf_id_t3_midkb', 3, 'MID_KEYBOARD_ROW', 'ASDFGHJKL', [], 4, 99, 0, 0, 'id');
-  add('sf_id_t3_am6', 3, 'FIRST_HALF_ALPHABET', 'A–M (6+)', [], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_am7', 3, 'FIRST_HALF_ALPHABET', 'A–M (7+)', [], 7, 99, 0, 0, 'id');
-  add('sf_id_t3_nz5', 3, 'SECOND_HALF_ALPHABET', 'N–Z (5+)', [], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_noAEI', 3, 'NO_THREE_LETTERS', 'NO A/E/I', ['A', 'E', 'I'], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_noAEO', 3, 'NO_THREE_LETTERS', 'NO A/E/O', ['A', 'E', 'O'], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_noAUE', 3, 'NO_THREE_LETTERS', 'NO A/U/E', ['A', 'U', 'E'], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_1vt7', 3, 'SINGLE_VOWEL_TYPE', '1 VOKAL (7+)', [], 7, 99, 0, 0, 'id');
-  add('sf_id_t3_1vt8', 3, 'SINGLE_VOWEL_TYPE', '1 VOKAL (8+)', [], 8, 99, 0, 0, 'id');
-  add('sf_id_t3_all5v', 3, 'ALL_FIVE_VOWELS', 'A I U E O', [], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_same7', 3, 'SAME_START_END', 'AWAL=AKHIR 7+', [], 7, 99, 0, 0, 'id');
-  add('sf_id_t3_same8', 3, 'SAME_START_END', 'AWAL=AKHIR 8+', [], 8, 99, 0, 0, 'id');
-  add('sf_id_t3_asc4', 3, 'ALPHA_ASCENDING', 'A→Z (4+)', [], 4, 99, 0, 0, 'id');
-  add('sf_id_t3_7noA', 3, 'EXACT_LENGTH_NO_LETTER', '7H · NO A', ['A'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_8noA', 3, 'EXACT_LENGTH_NO_LETTER', '8H · NO A', ['A'], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_8noE', 3, 'EXACT_LENGTH_NO_LETTER', '8H · NO E', ['E'], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_8noAE', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO A/E', ['A', 'E'], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_7noAI', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO A/I', ['A', 'I'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7dbl', 3, 'EXACT_LENGTH_DOUBLE', '7H · KEMBAR', [], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_8dbl', 3, 'EXACT_LENGTH_DOUBLE', '8H · KEMBAR', [], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_7_2v', 3, 'EXACT_LENGTH_VOWELS', '7H · 2V', [], 7, 7, 7, 2, 'id');
-  add('sf_id_t3_8_2v', 3, 'EXACT_LENGTH_VOWELS', '8H · 2V', [], 8, 8, 8, 2, 'id');
-  add('sf_id_t3_7uniq', 3, 'EXACT_LENGTH_UNIQUE', '7H · UNIK', [], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_8uniq', 3, 'EXACT_LENGTH_UNIQUE', '8H · UNIK', [], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_9uniq', 3, 'EXACT_LENGTH_UNIQUE', '9H · UNIK', [], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_7same', 3, 'EXACT_LENGTH_SAME_SE', '7H · A=Z', [], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_8same', 3, 'EXACT_LENGTH_SAME_SE', '8H · A=Z', [], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_7midK', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH K', ['K'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midN', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH N', ['N'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midR', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH R', ['R'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midS', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH S', ['S'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midT', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH T', ['T'], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_3E', 3, 'REPEATED_SPECIFIC_LETTER', '3+ E', ['E'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3I', 3, 'REPEATED_SPECIFIC_LETTER', '3+ I', ['I'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3N', 3, 'REPEATED_SPECIFIC_LETTER', '3+ N', ['N'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3K', 3, 'REPEATED_SPECIFIC_LETTER', '3+ K', ['K'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3R', 3, 'REPEATED_SPECIFIC_LETTER', '3+ R', ['R'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3S', 3, 'REPEATED_SPECIFIC_LETTER', '3+ S', ['S'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3T', 3, 'REPEATED_SPECIFIC_LETTER', '3+ T', ['T'], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_4cons', 3, 'CONSONANT_CLUSTER_4', '4 KONSONAN', [], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_3vow', 3, 'VOWEL_CLUSTER_3', '3 VOKAL', [], 4, 99, 0, 0, 'id');
+  add('sf_id_t3_pal3', 3, 'PURE_PALINDROME', 'PALINDROM', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t3_pal4', 3, 'PURE_PALINDROME', 'PALINDROM 4+', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_uniq8', 3, 'UNIQUE_LETTERS', 'UNIK 8+', [], 8, 99, 0, 0, 'all');
+  add('sf_id_t3_uniq9', 3, 'UNIQUE_LETTERS', 'UNIK 9+', [], 9, 99, 0, 0, 'all');
+  add('sf_id_t3_uniq10', 3, 'UNIQUE_LETTERS', 'UNIK 10+', [], 10, 99, 0, 0, 'all');
+  add('sf_id_t3_rep4', 3, 'REPEATED_LETTER_MIN', '4×+', [], 4, 99, 0, 4, 'all');
+  add('sf_id_t3_rep5', 3, 'REPEATED_LETTER_MIN', '5×+', [], 5, 99, 0, 5, 'all');
+  add('sf_id_t3_midkb', 3, 'MID_KEYBOARD_ROW', 'ASDFGHJKL', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_am6', 3, 'FIRST_HALF_ALPHABET', 'A–M (6+)', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_am7', 3, 'FIRST_HALF_ALPHABET', 'A–M (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_nz5', 3, 'SECOND_HALF_ALPHABET', 'N–Z (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_noAEI', 3, 'NO_THREE_LETTERS', 'NO A/E/I', ['A', 'E', 'I'], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_noAEO', 3, 'NO_THREE_LETTERS', 'NO A/E/O', ['A', 'E', 'O'], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_noAUE', 3, 'NO_THREE_LETTERS', 'NO A/U/E', ['A', 'U', 'E'], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_1vt7', 3, 'SINGLE_VOWEL_TYPE', '1 VOKAL (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_1vt8', 3, 'SINGLE_VOWEL_TYPE', '1 VOKAL (8+)', [], 8, 99, 0, 0, 'all');
+  add('sf_id_t3_all5v', 3, 'ALL_FIVE_VOWELS', 'A I U E O', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_same7', 3, 'SAME_START_END', 'AWAL=AKHIR 7+', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_same8', 3, 'SAME_START_END', 'AWAL=AKHIR 8+', [], 8, 99, 0, 0, 'all');
+  add('sf_id_t3_asc4', 3, 'ALPHA_ASCENDING', 'A→Z (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_7noA', 3, 'EXACT_LENGTH_NO_LETTER', '7H · NO A', ['A'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_8noA', 3, 'EXACT_LENGTH_NO_LETTER', '8H · NO A', ['A'], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_8noE', 3, 'EXACT_LENGTH_NO_LETTER', '8H · NO E', ['E'], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_8noAE', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO A/E', ['A', 'E'], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_7noAI', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO A/I', ['A', 'I'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7dbl', 3, 'EXACT_LENGTH_DOUBLE', '7H · KEMBAR', [], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_8dbl', 3, 'EXACT_LENGTH_DOUBLE', '8H · KEMBAR', [], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_7_2v', 3, 'EXACT_LENGTH_VOWELS', '7H · 2V', [], 7, 7, 7, 2, 'all');
+  add('sf_id_t3_8_2v', 3, 'EXACT_LENGTH_VOWELS', '8H · 2V', [], 8, 8, 8, 2, 'all');
+  add('sf_id_t3_7uniq', 3, 'EXACT_LENGTH_UNIQUE', '7H · UNIK', [], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_8uniq', 3, 'EXACT_LENGTH_UNIQUE', '8H · UNIK', [], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_9uniq', 3, 'EXACT_LENGTH_UNIQUE', '9H · UNIK', [], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_7same', 3, 'EXACT_LENGTH_SAME_SE', '7H · A=Z', [], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_8same', 3, 'EXACT_LENGTH_SAME_SE', '8H · A=Z', [], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_7midK', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH K', ['K'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midN', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH N', ['N'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midR', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH R', ['R'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midS', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH S', ['S'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midT', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH T', ['T'], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_3E', 3, 'REPEATED_SPECIFIC_LETTER', '3+ E', ['E'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3I', 3, 'REPEATED_SPECIFIC_LETTER', '3+ I', ['I'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3N', 3, 'REPEATED_SPECIFIC_LETTER', '3+ N', ['N'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3K', 3, 'REPEATED_SPECIFIC_LETTER', '3+ K', ['K'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3R', 3, 'REPEATED_SPECIFIC_LETTER', '3+ R', ['R'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3S', 3, 'REPEATED_SPECIFIC_LETTER', '3+ S', ['S'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3T', 3, 'REPEATED_SPECIFIC_LETTER', '3+ T', ['T'], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_4cons', 3, 'CONSONANT_CLUSTER_4', '4 KONSONAN', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_3vow', 3, 'VOWEL_CLUSTER_3', '3 VOKAL', [], 4, 99, 0, 0, 'all');
   // Expanded Anti-Dictionary Tier 3 Pack (+76 verified >=40 KBBI word rules)
-  add('sf_id_t3_lhand6', 3, 'LEFT_HAND_KB', 'KIRI KB (6+)', [], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_rhand5', 3, 'RIGHT_HAND_KB', 'KANAN KB (5+)', [], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_topkb6', 3, 'TOP_KEYBOARD_ROW', 'QWERTY 6+', [], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_midkb5', 3, 'MID_KEYBOARD_ROW', 'ASDF 5+', [], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_desc4', 3, 'ALPHA_DESCENDING', 'Z→A (4+)', [], 4, 99, 0, 0, 'id');
-  add('sf_id_t3_onlyVA', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL A', ["A"], 7, 99, 0, 0, 'id');
-  add('sf_id_t3_onlyVI', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL I', ["I"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_onlyVE', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL E', ["E"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_onlyVO', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL O', ["O"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_onlyVU', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL U', ["U"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_ex16', 3, 'EXACT_LENGTH', '16H', [], 16, 16, 16, 0, 'id');
-  add('sf_id_t3_ex17', 3, 'EXACT_LENGTH', '17H', [], 17, 17, 17, 0, 'id');
-  add('sf_id_t3_ex18', 3, 'EXACT_LENGTH', '18H', [], 18, 18, 18, 0, 'id');
-  add('sf_id_t3_6eqvc', 3, 'EXACT_LENGTH_EQ_VC', '6H · V=K', [], 6, 6, 6, 0, 'id');
-  add('sf_id_t3_8eqvc', 3, 'EXACT_LENGTH_EQ_VC', '8H · V=K', [], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_10eqvc', 3, 'EXACT_LENGTH_EQ_VC', '10H · V=K', [], 10, 10, 10, 0, 'id');
-  add('sf_id_t3_9_2v', 3, 'EXACT_LENGTH_VOWELS', '9H · 2V', [], 9, 9, 9, 2, 'id');
-  add('sf_id_t3_9_3v', 3, 'EXACT_LENGTH_VOWELS', '9H · 3V', [], 9, 9, 9, 3, 'id');
-  add('sf_id_t3_10_3v', 3, 'EXACT_LENGTH_VOWELS', '10H · 3V', [], 10, 10, 10, 3, 'id');
-  add('sf_id_t3_7noAE', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO A/E', ["A","E"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7noAO', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO A/O', ["A","O"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7noEI', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO E/I', ["E","I"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7noNR', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO N/R', ["N","R"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7noST', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO S/T', ["S","T"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_8noAI', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO A/I', ["A","I"], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_8noEI', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO E/I', ["E","I"], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_8noNS', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO N/S', ["N","S"], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_8noRT', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO R/T', ["R","T"], 8, 8, 8, 0, 'id');
-  add('sf_id_t3_9noAE', 3, 'EXACT_LENGTH_NO_TWO', '9H · NO A/E', ["A","E"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9noAI', 3, 'EXACT_LENGTH_NO_TWO', '9H · NO A/I', ["A","I"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_10uniq', 3, 'EXACT_LENGTH_UNIQUE', '10H · UNIK', [], 10, 10, 10, 0, 'id');
-  add('sf_id_t3_9dbl', 3, 'EXACT_LENGTH_DOUBLE', '9H · KEMBAR', [], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_10dbl', 3, 'EXACT_LENGTH_DOUBLE', '10H · KEMBAR', [], 10, 10, 10, 0, 'id');
-  add('sf_id_t3_6same', 3, 'EXACT_LENGTH_SAME_SE', '6H · A=Z', [], 6, 6, 6, 0, 'id');
-  add('sf_id_t3_9same', 3, 'EXACT_LENGTH_SAME_SE', '9H · A=Z', [], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_10same', 3, 'EXACT_LENGTH_SAME_SE', '10H · A=Z', [], 10, 10, 10, 0, 'id');
-  add('sf_id_t3_5midK', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH K', ["K"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_5midM', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH M', ["M"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_5midN', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH N', ["N"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_5midR', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH R', ["R"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_5midS', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH S', ["S"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_5midT', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH T', ["T"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_5midL', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH L', ["L"], 5, 5, 5, 0, 'id');
-  add('sf_id_t3_7midB', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH B', ["B"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midD', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH D', ["D"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midG', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH G', ["G"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midL', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH L', ["L"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midM', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH M', ["M"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_7midP', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH P', ["P"], 7, 7, 7, 0, 'id');
-  add('sf_id_t3_9midA', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH A', ["A"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9midE', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH E', ["E"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9midI', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH I', ["I"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9midN', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH N', ["N"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9midR', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH R', ["R"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9midS', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH S', ["S"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_9midT', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH T', ["T"], 9, 9, 9, 0, 'id');
-  add('sf_id_t3_pos13', 3, 'POS_PAIR_SAME', 'KE-1 = KE-3', ["1","3"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_pos14', 3, 'POS_PAIR_SAME', 'KE-1 = KE-4', ["1","4"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_pos25', 3, 'POS_PAIR_SAME', 'KE-2 = KE-5', ["2","5"], 7, 99, 0, 0, 'id');
-  add('sf_id_t3_pos2end', 3, 'POS_SECOND_EQ_END', 'KE-2 = AKHIR', [], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_altvc8', 3, 'ALTERNATING_VC', 'K-V (8+)', [], 8, 99, 0, 0, 'id');
-  add('sf_id_t3_altvc9', 3, 'ALTERNATING_VC', 'K-V (9+)', [], 9, 99, 0, 0, 'id');
-  add('sf_id_t3_4repTypes', 3, 'REPEATED_TYPES_MIN', '4 HURUF 2×+', [], 8, 99, 0, 4, 'id');
-  add('sf_id_t3_3L', 3, 'REPEATED_SPECIFIC_LETTER', '3+ L', ["L"], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3M', 3, 'REPEATED_SPECIFIC_LETTER', '3+ M', ["M"], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3P', 3, 'REPEATED_SPECIFIC_LETTER', '3+ P', ["P"], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3G', 3, 'REPEATED_SPECIFIC_LETTER', '3+ G', ["G"], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3O', 3, 'REPEATED_SPECIFIC_LETTER', '3+ O', ["O"], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_3U', 3, 'REPEATED_SPECIFIC_LETTER', '3+ U', ["U"], 7, 99, 0, 3, 'id');
-  add('sf_id_t3_4A', 3, 'REPEATED_SPECIFIC_LETTER', '4+ A', ["A"], 8, 99, 0, 4, 'id');
-  add('sf_id_t3_4E', 3, 'REPEATED_SPECIFIC_LETTER', '4+ E', ["E"], 8, 99, 0, 4, 'id');
-  add('sf_id_t3_4I', 3, 'REPEATED_SPECIFIC_LETTER', '4+ I', ["I"], 8, 99, 0, 4, 'id');
-  add('sf_id_t3_4N', 3, 'REPEATED_SPECIFIC_LETTER', '4+ N', ["N"], 8, 99, 0, 4, 'id');
-  add('sf_id_t3_no4AEIN', 3, 'NO_FOUR_LETTERS', 'NO A/E/I/N', ["A","E","I","N"], 5, 99, 0, 0, 'id');
-  add('sf_id_t3_no4AIOR', 3, 'NO_FOUR_LETTERS', 'NO A/I/O/R', ["A","I","O","R"], 6, 99, 0, 0, 'id');
-  add('sf_id_t3_no4AENT', 3, 'NO_FOUR_LETTERS', 'NO A/E/N/T', ["A","E","N","T"], 6, 99, 0, 0, 'id');
+  add('sf_id_t3_lhand6', 3, 'LEFT_HAND_KB', 'KIRI KB (6+)', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_rhand5', 3, 'RIGHT_HAND_KB', 'KANAN KB (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_topkb6', 3, 'TOP_KEYBOARD_ROW', 'QWERTY 6+', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_midkb5', 3, 'MID_KEYBOARD_ROW', 'ASDF 5+', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_desc4', 3, 'ALPHA_DESCENDING', 'Z→A (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyVA', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL A', ["A"], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyVI', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL I', ["I"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyVE', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL E', ["E"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyVO', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL O', ["O"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyVU', 3, 'ONLY_ONE_SPECIFIC_VOWEL', 'VOKAL U', ["U"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_ex16', 3, 'EXACT_LENGTH', '16H', [], 16, 16, 16, 0, 'all');
+  add('sf_id_t3_ex17', 3, 'EXACT_LENGTH', '17H', [], 17, 17, 17, 0, 'all');
+  add('sf_id_t3_ex18', 3, 'EXACT_LENGTH', '18H', [], 18, 18, 18, 0, 'all');
+  add('sf_id_t3_6eqvc', 3, 'EXACT_LENGTH_EQ_VC', '6H · V=K', [], 6, 6, 6, 0, 'all');
+  add('sf_id_t3_8eqvc', 3, 'EXACT_LENGTH_EQ_VC', '8H · V=K', [], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_10eqvc', 3, 'EXACT_LENGTH_EQ_VC', '10H · V=K', [], 10, 10, 10, 0, 'all');
+  add('sf_id_t3_9_2v', 3, 'EXACT_LENGTH_VOWELS', '9H · 2V', [], 9, 9, 9, 2, 'all');
+  add('sf_id_t3_9_3v', 3, 'EXACT_LENGTH_VOWELS', '9H · 3V', [], 9, 9, 9, 3, 'all');
+  add('sf_id_t3_10_3v', 3, 'EXACT_LENGTH_VOWELS', '10H · 3V', [], 10, 10, 10, 3, 'all');
+  add('sf_id_t3_7noAE', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO A/E', ["A","E"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7noAO', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO A/O', ["A","O"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7noEI', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO E/I', ["E","I"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7noNR', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO N/R', ["N","R"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7noST', 3, 'EXACT_LENGTH_NO_TWO', '7H · NO S/T', ["S","T"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_8noAI', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO A/I', ["A","I"], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_8noEI', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO E/I', ["E","I"], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_8noNS', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO N/S', ["N","S"], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_8noRT', 3, 'EXACT_LENGTH_NO_TWO', '8H · NO R/T', ["R","T"], 8, 8, 8, 0, 'all');
+  add('sf_id_t3_9noAE', 3, 'EXACT_LENGTH_NO_TWO', '9H · NO A/E', ["A","E"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9noAI', 3, 'EXACT_LENGTH_NO_TWO', '9H · NO A/I', ["A","I"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_10uniq', 3, 'EXACT_LENGTH_UNIQUE', '10H · UNIK', [], 10, 10, 10, 0, 'all');
+  add('sf_id_t3_9dbl', 3, 'EXACT_LENGTH_DOUBLE', '9H · KEMBAR', [], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_10dbl', 3, 'EXACT_LENGTH_DOUBLE', '10H · KEMBAR', [], 10, 10, 10, 0, 'all');
+  add('sf_id_t3_6same', 3, 'EXACT_LENGTH_SAME_SE', '6H · A=Z', [], 6, 6, 6, 0, 'all');
+  add('sf_id_t3_9same', 3, 'EXACT_LENGTH_SAME_SE', '9H · A=Z', [], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_10same', 3, 'EXACT_LENGTH_SAME_SE', '10H · A=Z', [], 10, 10, 10, 0, 'all');
+  add('sf_id_t3_5midK', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH K', ["K"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_5midM', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH M', ["M"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_5midN', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH N', ["N"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_5midR', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH R', ["R"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_5midS', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH S', ["S"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_5midT', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH T', ["T"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_5midL', 3, 'EXACT_LENGTH_MIDDLE', '5H · TENGAH L', ["L"], 5, 5, 5, 0, 'all');
+  add('sf_id_t3_7midB', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH B', ["B"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midD', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH D', ["D"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midG', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH G', ["G"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midL', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH L', ["L"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midM', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH M', ["M"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_7midP', 3, 'EXACT_LENGTH_MIDDLE', '7H · TENGAH P', ["P"], 7, 7, 7, 0, 'all');
+  add('sf_id_t3_9midA', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH A', ["A"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9midE', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH E', ["E"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9midI', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH I', ["I"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9midN', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH N', ["N"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9midR', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH R', ["R"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9midS', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH S', ["S"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_9midT', 3, 'EXACT_LENGTH_MIDDLE', '9H · TENGAH T', ["T"], 9, 9, 9, 0, 'all');
+  add('sf_id_t3_pos13', 3, 'POS_PAIR_SAME', 'KE-1 = KE-3', ["1","3"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_pos14', 3, 'POS_PAIR_SAME', 'KE-1 = KE-4', ["1","4"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_pos25', 3, 'POS_PAIR_SAME', 'KE-2 = KE-5', ["2","5"], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_pos2end', 3, 'POS_SECOND_EQ_END', 'KE-2 = AKHIR', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_altvc8', 3, 'ALTERNATING_VC', 'K-V (8+)', [], 8, 99, 0, 0, 'all');
+  add('sf_id_t3_altvc9', 3, 'ALTERNATING_VC', 'K-V (9+)', [], 9, 99, 0, 0, 'all');
+  add('sf_id_t3_4repTypes', 3, 'REPEATED_TYPES_MIN', '4 HURUF 2×+', [], 8, 99, 0, 4, 'all');
+  add('sf_id_t3_3L', 3, 'REPEATED_SPECIFIC_LETTER', '3+ L', ["L"], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3M', 3, 'REPEATED_SPECIFIC_LETTER', '3+ M', ["M"], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3P', 3, 'REPEATED_SPECIFIC_LETTER', '3+ P', ["P"], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3G', 3, 'REPEATED_SPECIFIC_LETTER', '3+ G', ["G"], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3O', 3, 'REPEATED_SPECIFIC_LETTER', '3+ O', ["O"], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_3U', 3, 'REPEATED_SPECIFIC_LETTER', '3+ U', ["U"], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_4A', 3, 'REPEATED_SPECIFIC_LETTER', '4+ A', ["A"], 8, 99, 0, 4, 'all');
+  add('sf_id_t3_4E', 3, 'REPEATED_SPECIFIC_LETTER', '4+ E', ["E"], 8, 99, 0, 4, 'all');
+  add('sf_id_t3_4I', 3, 'REPEATED_SPECIFIC_LETTER', '4+ I', ["I"], 8, 99, 0, 4, 'all');
+  add('sf_id_t3_4N', 3, 'REPEATED_SPECIFIC_LETTER', '4+ N', ["N"], 8, 99, 0, 4, 'all');
+  add('sf_id_t3_no4AEIN', 3, 'NO_FOUR_LETTERS', 'NO A/E/I/N', ["A","E","I","N"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_no4AIOR', 3, 'NO_FOUR_LETTERS', 'NO A/I/O/R', ["A","I","O","R"], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_no4AENT', 3, 'NO_FOUR_LETTERS', 'NO A/E/N/T', ["A","E","N","T"], 6, 99, 0, 0, 'all');
+  // Rare Letter-Combination Tier 3 Pack (+57 verified 67..375 KBBI word rules)
+  add('sf_id_t3_pairZK', 3, 'CONTAINS_BOTH', 'Z & K', ["Z","K"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZM', 3, 'CONTAINS_BOTH', 'Z & M', ["Z","M"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZT', 3, 'CONTAINS_BOTH', 'Z & T', ["Z","T"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZB', 3, 'CONTAINS_BOTH', 'Z & B', ["Z","B"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZL', 3, 'CONTAINS_BOTH', 'Z & L', ["Z","L"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZP', 3, 'CONTAINS_BOTH', 'Z & P', ["Z","P"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZD', 3, 'CONTAINS_BOTH', 'Z & D', ["Z","D"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZG', 3, 'CONTAINS_BOTH', 'Z & G', ["Z","G"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairZH', 3, 'CONTAINS_BOTH', 'Z & H', ["Z","H"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairVB', 3, 'CONTAINS_BOTH', 'V & B', ["V","B"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairVG', 3, 'CONTAINS_BOTH', 'V & G', ["V","G"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairVD', 3, 'CONTAINS_BOTH', 'V & D', ["V","D"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairVH', 3, 'CONTAINS_BOTH', 'V & H', ["V","H"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairFW', 3, 'CONTAINS_BOTH', 'F & W', ["F","W"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairFY', 3, 'CONTAINS_BOTH', 'F & Y', ["F","Y"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairJW', 3, 'CONTAINS_BOTH', 'J & W', ["J","W"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairJY', 3, 'CONTAINS_BOTH', 'J & Y', ["J","Y"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairCW', 3, 'CONTAINS_BOTH', 'C & W', ["C","W"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairCY', 3, 'CONTAINS_BOTH', 'C & Y', ["C","Y"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_pairWY', 3, 'CONTAINS_BOTH', 'W & Y', ["W","Y"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triZAR', 3, 'CONTAINS_ALL_THREE', 'Z,A,R', ["Z","A","R"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triZIN', 3, 'CONTAINS_ALL_THREE', 'Z,I,N', ["Z","I","N"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triZAT', 3, 'CONTAINS_ALL_THREE', 'Z,A,T', ["Z","A","T"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triZAN', 3, 'CONTAINS_ALL_THREE', 'Z,A,N', ["Z","A","N"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triJMP', 3, 'CONTAINS_ALL_THREE', 'J,M,P', ["J","M","P"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triJDL', 3, 'CONTAINS_ALL_THREE', 'J,D,L', ["J","D","L"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triCPT', 3, 'CONTAINS_ALL_THREE', 'C,P,T', ["C","P","T"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triCDR', 3, 'CONTAINS_ALL_THREE', 'C,D,R', ["C","D","R"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triWKT', 3, 'CONTAINS_ALL_THREE', 'W,K,T', ["W","K","T"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triWBR', 3, 'CONTAINS_ALL_THREE', 'W,B,R', ["W","B","R"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triWSP', 3, 'CONTAINS_ALL_THREE', 'W,S,P', ["W","S","P"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triYBR', 3, 'CONTAINS_ALL_THREE', 'Y,B,R', ["Y","B","R"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triHDP', 3, 'CONTAINS_ALL_THREE', 'H,D,P', ["H","D","P"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triHCR', 3, 'CONTAINS_ALL_THREE', 'H,C,R', ["H","C","R"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_triBJK', 3, 'CONTAINS_ALL_THREE', 'B,J,K', ["B","J","K"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_qCMPR', 3, 'CONTAINS_ALL_FOUR', 'C,M,P,R', ["C","M","P","R"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qCNTK', 3, 'CONTAINS_ALL_FOUR', 'C,N,T,K', ["C","N","T","K"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qDLMP', 3, 'CONTAINS_ALL_FOUR', 'D,L,M,P', ["D","L","M","P"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qJLNG', 3, 'CONTAINS_ALL_FOUR', 'J,L,N,G', ["J","L","N","G"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qJMPN', 3, 'CONTAINS_ALL_FOUR', 'J,M,P,N', ["J","M","P","N"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qWNTR', 3, 'CONTAINS_ALL_FOUR', 'W,N,T,R', ["W","N","T","R"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qBCRT', 3, 'CONTAINS_ALL_FOUR', 'B,C,R,T', ["B","C","R","T"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qBHSR', 3, 'CONTAINS_ALL_FOUR', 'B,H,S,R', ["B","H","S","R"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qBJRN', 3, 'CONTAINS_ALL_FOUR', 'B,J,R,N', ["B","J","R","N"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qGHRS', 3, 'CONTAINS_ALL_FOUR', 'G,H,R,S', ["G","H","R","S"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qHPST', 3, 'CONTAINS_ALL_FOUR', 'H,P,S,T', ["H","P","S","T"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_qWRNG', 3, 'CONTAINS_ALL_FOUR', 'W,R,N,G', ["W","R","N","G"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_cZnoA', 3, 'CONTAINS_NO_LETTERS', 'Z · NO A', ["Z","A"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cZnoAI', 3, 'CONTAINS_NO_LETTERS', 'Z · NO A/I', ["Z","A","I"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cZnoAE', 3, 'CONTAINS_NO_LETTERS', 'Z · NO A/E', ["Z","A","E"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cVnoAI', 3, 'CONTAINS_NO_LETTERS', 'V · NO A/I', ["V","A","I"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cVnoAE', 3, 'CONTAINS_NO_LETTERS', 'V · NO A/E', ["V","A","E"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cFnoAEI', 3, 'CONTAINS_NO_LETTERS', 'F · NO A/E/I', ["F","A","E","I"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cJnoAEI', 3, 'CONTAINS_NO_LETTERS', 'J · NO A/E/I', ["J","A","E","I"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cWnoAEI', 3, 'CONTAINS_NO_LETTERS', 'W · NO A/E/I', ["W","A","E","I"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cCnoAEI', 3, 'CONTAINS_NO_LETTERS', 'C · NO A/E/I', ["C","A","E","I"], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_cYnoAEI', 3, 'CONTAINS_NO_LETTERS', 'Y · NO A/E/I', ["Y","A","E","I"], 4, 99, 0, 0, 'all');
+  // Palindrome, Anadrom & Mirror-Symmetry Tier 3 Pack (+17 verified KBBI rules)
+  add('sf_id_t3_pal5', 3, 'PURE_PALINDROME', 'PALINDROM 5+', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_subpal4', 3, 'SUB_PALINDROME', 'ADA PAL 4+', [], 6, 99, 0, 4, 'all');
+  add('sf_id_t3_subpal5', 3, 'SUB_PALINDROME', 'ADA PAL 5+', [], 6, 99, 0, 5, 'all');
+  add('sf_id_t3_anadrom4', 3, 'SEMORDNILAP', 'DIBALIK 4+', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_anadrom5', 3, 'SEMORDNILAP', 'DIBALIK 5+', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_anadrom6', 3, 'SEMORDNILAP', 'DIBALIK 6+', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_mir2_6', 3, 'MIRROR_EDGES', 'AB···BA (6+)', [], 6, 99, 0, 2, 'all');
+  add('sf_id_t3_mir2_8', 3, 'MIRROR_EDGES', 'AB···BA (8+)', [], 8, 99, 0, 2, 'all');
+  add('sf_id_t3_mir3_6', 3, 'MIRROR_EDGES', 'ABC···CBA', [], 6, 99, 0, 3, 'all');
+  add('sf_id_t3_rep2_6', 3, 'REPEAT_EDGES', 'AB···AB (6+)', [], 6, 99, 0, 2, 'all');
+  add('sf_id_t3_rep2_8', 3, 'REPEAT_EDGES', 'AB···AB (8+)', [], 8, 99, 0, 2, 'all');
+  add('sf_id_t3_rep3_6', 3, 'REPEAT_EDGES', 'ABC···ABC', [], 6, 99, 0, 3, 'all');
+  add('sf_id_t3_halves6', 3, 'HALVES_REPEAT', 'ULANG 2× (6+)', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_vpal4', 3, 'VOWEL_PALINDROME', 'VOKAL PAL 4+', [], 5, 99, 0, 4, 'all');
+  add('sf_id_t3_vpal5', 3, 'VOWEL_PALINDROME', 'VOKAL PAL 5+', [], 6, 99, 0, 5, 'all');
+  add('sf_id_t3_cpal4', 3, 'CONS_PALINDROME', 'KONS PAL 4+', [], 5, 99, 0, 4, 'all');
+  add('sf_id_t3_cpal5', 3, 'CONS_PALINDROME', 'KONS PAL 5+', [], 6, 99, 0, 5, 'all');
+  // New Mechanics (Keyboard Geometry, V-C Structure, Alphabet Relations) & Thin-Category Pack (+76 rules)
+  add('sf_id_t1_2repTypes', 1, 'REPEATED_TYPES_MIN', '2 HURUF 2×+', [], 4, 99, 0, 2, 'all');
+  add('sf_id_t1_3repTypes', 1, 'REPEATED_TYPES_MIN', '3 HURUF 2×+', [], 6, 99, 0, 3, 'all');
+  add('sf_id_t1_vowRep', 1, 'REPEATED_VOWEL_ANY', 'VOKAL 2×+', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_consRep', 1, 'REPEATED_CONS_ANY', 'KONS 2×+', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_uniq4', 1, 'UNIQUE_LETTERS', 'UNIK (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t1_startCons', 1, 'STARTS_CONSONANT', 'AWAL KONS', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_min3c', 1, 'MIN_CONSONANTS', '3+ KONS', [], 4, 99, 0, 3, 'all');
+  add('sf_id_t1_min7c', 1, 'MIN_CONSONANTS', '7+ KONS', [], 8, 99, 0, 7, 'all');
+  add('sf_id_t1_consGtVow', 1, 'MORE_CONS_THAN_VOWELS', 'K > V', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_adj2c', 1, 'CONSONANT_CLUSTER_2', '2 KONS BERDEMPET', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_2distV', 1, 'DISTINCT_VOWELS', '2 VOKAL BEDA', [], 3, 99, 0, 2, 'all');
+  add('sf_id_t1_min5v', 1, 'MIN_VOWELS', '5+ VOKAL', [], 6, 99, 0, 5, 'all');
+  add('sf_id_t1_evenV', 1, 'EVEN_VOWELS', 'VOKAL GENAP', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_oddV', 1, 'ODD_VOWELS', 'VOKAL GANJIL', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_anyMN', 1, 'CONTAINS_ANY', 'M / N', ["M","N"], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_anyRS', 1, 'CONTAINS_ANY', 'R / S', ["R","S"], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_anyLT', 1, 'CONTAINS_ANY', 'L / T', ["L","T"], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_anyDG', 1, 'CONTAINS_ANY', 'D / G', ["D","G"], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_anyCH', 1, 'CONTAINS_ANY', 'C / H', ["C","H"], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_startLtEnd', 1, 'START_LT_END', 'AWAL < AKHIR', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_startGtEnd', 1, 'START_GT_END', 'AWAL > AKHIR', [], 3, 99, 0, 0, 'all');
+  add('sf_id_t1_vowEven5', 1, 'VOWELS_EVEN_POS', 'VOKAL GENAP (5+)', [], 5, 99, 0, 2, 'all');
+  add('sf_id_t1_vowOdd5', 1, 'VOWELS_ODD_POS', 'VOKAL GANJIL (5+)', [], 5, 99, 0, 2, 'all');
+  add('sf_id_t2_noTopKb', 2, 'NO_TOP_KB_ROW', 'NO QWERTY (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t2_noMidKb', 2, 'NO_MID_KB_ROW', 'NO ASDF (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t2_noBotKb5', 2, 'NO_BOT_KB_ROW', 'NO ZXCV (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_altHand5', 2, 'ALT_HAND_KB', 'KIRI-KANAN (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_lhand4', 2, 'LEFT_HAND_KB', 'KIRI KB (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t2_rhand4', 2, 'RIGHT_HAND_KB', 'KANAN KB (4+)', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t2_adjEnds5', 2, 'START_ADJACENT_END', 'TEPI ABJAD (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_revPair5', 2, 'REVERSE_ALPHA_PAIR', 'ABJAD MUNDUR', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_2consecPair', 2, 'CONSEC_ALPHA_PAIRS_MIN', '2+ PASANG ABC', [], 4, 99, 0, 2, 'all');
+  add('sf_id_t2_onlyKZ5', 2, 'ONLY_K_TO_Z', 'K–Z (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_vowAsc3', 2, 'VOWELS_ALPHA_ASC', 'VOKAL A→U (3+)', [], 5, 99, 0, 3, 'all');
+  add('sf_id_t2_ex2c', 2, 'EXACT_CONSONANTS_MINL', '2 KONS (5+)', [], 5, 99, 0, 2, 'all');
+  add('sf_id_t2_ex6c', 2, 'EXACT_CONSONANTS', '6 KONS', [], 7, 99, 0, 6, 'all');
+  add('sf_id_t2_ex7c', 2, 'EXACT_CONSONANTS', '7 KONS', [], 8, 99, 0, 7, 'all');
+  add('sf_id_t2_2cClust', 2, 'CONS_CLUSTERS_MIN', '2+ GUGUS KONS', [], 5, 99, 0, 2, 'all');
+  add('sf_id_t2_uniqC5', 2, 'UNIQUE_CONSONANTS', 'KONS UNIK (5+)', [], 6, 99, 0, 5, 'all');
+  add('sf_id_t2_start3c', 2, 'STARTS_THREE_CONSONANTS', 'AWAL 3 KONS', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t2_uniqV3', 2, 'UNIQUE_VOWELS', 'VOKAL UNIK (3+)', [], 5, 99, 0, 3, 'all');
+  add('sf_id_t2_vowDesc3', 2, 'VOWELS_ALPHA_DESC', 'VOKAL U→A (3+)', [], 5, 99, 0, 3, 'all');
+  add('sf_id_t2_firstMid5', 2, 'FIRST_EQ_MIDDLE', 'AWAL = TENGAH (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_lastMid5', 2, 'LAST_EQ_MIDDLE', 'TENGAH = AKHIR (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_2ndEq2ndLast5', 2, 'POS_2ND_EQ_2ND_LAST', 'KE-2 = KE-2 AKHIR', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t2_3rdEq3rdLast6', 2, 'POS_3RD_EQ_3RD_LAST', 'KE-3 = KE-3 AKHIR', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_ex8c', 3, 'EXACT_CONSONANTS', '8 KONS', [], 9, 99, 0, 8, 'all');
+  add('sf_id_t3_ex9c', 3, 'EXACT_CONSONANTS', '9 KONS', [], 10, 99, 0, 9, 'all');
+  add('sf_id_t3_ex10c', 3, 'EXACT_CONSONANTS', '10 KONS', [], 11, 99, 0, 10, 'all');
+  add('sf_id_t3_min11c', 3, 'MIN_CONSONANTS', '11+ KONS', [], 12, 99, 0, 11, 'all');
+  add('sf_id_t3_3cClust', 3, 'CONS_CLUSTERS_MIN', '3+ GUGUS KONS', [], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_uniqC6', 3, 'UNIQUE_CONSONANTS', 'KONS UNIK (6+)', [], 7, 99, 0, 6, 'all');
+  add('sf_id_t3_uniqC7', 3, 'UNIQUE_CONSONANTS', 'KONS UNIK (7+)', [], 8, 99, 0, 7, 'all');
+  add('sf_id_t3_consAsc4', 3, 'CONS_ALPHA_ASC', 'KONS A→Z (4+)', [], 5, 99, 0, 4, 'all');
+  add('sf_id_t3_consDesc4', 3, 'CONS_ALPHA_DESC', 'KONS Z→A (4+)', [], 5, 99, 0, 4, 'all');
+  add('sf_id_t3_noTopKb6', 3, 'NO_TOP_KB_ROW', 'NO QWERTY (6+)', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_noMidKb6', 3, 'NO_MID_KB_ROW', 'NO ASDF (6+)', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_noBotKb10', 3, 'NO_BOT_KB_ROW', 'NO ZXCV (10+)', [], 10, 99, 0, 0, 'all');
+  add('sf_id_t3_altHand7', 3, 'ALT_HAND_KB', 'KIRI-KANAN (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_altHand8', 3, 'ALT_HAND_KB', 'KIRI-KANAN (8+)', [], 8, 99, 0, 0, 'all');
+  add('sf_id_t3_lhand7', 3, 'LEFT_HAND_KB', 'KIRI KB (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_rhand6', 3, 'RIGHT_HAND_KB', 'KANAN KB (6+)', [], 6, 99, 0, 0, 'all');
+  add('sf_id_t3_3consecAlpha', 3, 'CONSEC_ALPHA_3', '3 ABJAD URUT', [], 4, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyAJ5', 3, 'ONLY_A_TO_J', 'A–J (5+)', [], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_onlyKZ7', 3, 'ONLY_K_TO_Z', 'K–Z (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_adjEnds7', 3, 'START_ADJACENT_END', 'TEPI ABJAD (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_vowEven7', 3, 'VOWELS_EVEN_POS', 'VOKAL GENAP (7+)', [], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_vowOdd7', 3, 'VOWELS_ODD_POS', 'VOKAL GANJIL (7+)', [], 7, 99, 0, 3, 'all');
+  add('sf_id_t3_uniqV4', 3, 'UNIQUE_VOWELS', 'VOKAL UNIK (4+)', [], 6, 99, 0, 4, 'all');
+  add('sf_id_t3_vowAsc4', 3, 'VOWELS_ALPHA_ASC', 'VOKAL A→U (4+)', [], 6, 99, 0, 4, 'all');
+  add('sf_id_t3_vowDesc4', 3, 'VOWELS_ALPHA_DESC', 'VOKAL U→A (4+)', [], 6, 99, 0, 4, 'all');
+  add('sf_id_t3_firstMid7', 3, 'FIRST_EQ_MIDDLE', 'AWAL = TENGAH (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_lastMid7', 3, 'LAST_EQ_MIDDLE', 'TENGAH = AKHIR (7+)', [], 7, 99, 0, 0, 'all');
+  add('sf_id_t3_2ndEq2ndLast8', 3, 'POS_2ND_EQ_2ND_LAST', 'KE-2 = KE-2 (8+)', [], 8, 99, 0, 0, 'all');
+  add('sf_id_t3_no5AEIRS', 3, 'NO_FIVE_LETTERS', 'NO A/E/I/R/S', ["A","E","I","R","S"], 5, 99, 0, 0, 'all');
+  add('sf_id_t3_no5AENRT', 3, 'NO_FIVE_LETTERS', 'NO A/E/N/R/T', ["A","E","N","R","T"], 5, 99, 0, 0, 'all');
 
   return list;
 }
@@ -26902,6 +27075,148 @@ function wcEvalSfRule(w, d) {
     case 'TOP_KEYBOARD_ROW': return /^[QWERTYUIOP]+$/.test(w);
     case 'MID_KEYBOARD_ROW': return /^[ASDFGHJKL]+$/.test(w);
     case 'PURE_PALINDROME': return w === w.split('').reverse().join('');
+    case 'SUB_PALINDROME': {
+      for (var spLen = c; spLen <= c + 1; spLen++) {
+        if (w.length < spLen) continue;
+        for (var si = 0; si <= w.length - spLen; si++) {
+          var spOk = true;
+          for (var sa = 0, sb = spLen - 1; sa < sb; sa++, sb--) {
+            if (w[si + sa] !== w[si + sb]) { spOk = false; break; }
+          }
+          if (spOk) return true;
+        }
+      }
+      return false;
+    }
+    case 'SEMORDNILAP': {
+      var revW = w.split('').reverse().join('');
+      if (revW === w) return false;
+      if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 0 && fullValidDictionary.has(revW)) return true;
+      if (typeof allValidWordsSets !== 'undefined' && allValidWordsSets && allValidWordsSets[revW.length] && allValidWordsSets[revW.length].has(revW)) return true;
+      return false;
+    }
+    case 'MIRROR_EDGES': {
+      if (w.length < c * 2) return false;
+      for (var mi = 0; mi < c; mi++) if (w[mi] !== w[w.length - 1 - mi]) return false;
+      return true;
+    }
+    case 'REPEAT_EDGES': return w.length >= c * 2 && w.slice(0, c) === w.slice(w.length - c);
+    case 'HALVES_REPEAT': return w.length >= 4 && w.length % 2 === 0 && w.slice(0, w.length / 2) === w.slice(w.length / 2);
+    case 'VOWEL_PALINDROME': {
+      var vp = (w.match(/[AEIOU]/g) || []).join('');
+      if (vp.length < c || new Set(vp).size < 2) return false;
+      return vp === vp.split('').reverse().join('');
+    }
+    case 'CONS_PALINDROME': {
+      var cp = (w.match(/[^AEIOU]/g) || []).join('');
+      if (cp.length < c || new Set(cp).size < 2) return false;
+      return cp === cp.split('').reverse().join('');
+    }
+    case 'REPEATED_VOWEL_ANY': {
+      var vm = {};
+      for (var vi = 0; vi < w.length; vi++) if ('AEIOU'.indexOf(w[vi]) !== -1) { vm[w[vi]] = (vm[w[vi]] || 0) + 1; if (vm[w[vi]] >= 2) return true; }
+      return false;
+    }
+    case 'REPEATED_CONS_ANY': {
+      var cm = {};
+      for (var ci2 = 0; ci2 < w.length; ci2++) if ('AEIOU'.indexOf(w[ci2]) === -1) { cm[w[ci2]] = (cm[w[ci2]] || 0) + 1; if (cm[w[ci2]] >= 2) return true; }
+      return false;
+    }
+    case 'STARTS_CONSONANT': return 'AEIOU'.indexOf(w[0]) === -1;
+    case 'MORE_CONS_THAN_VOWELS': {
+      var vcM = (w.match(/[AEIOU]/g) || []).length;
+      return (w.length - vcM) > vcM;
+    }
+    case 'CONSONANT_CLUSTER_2': return /[^AEIOU]{2}/.test(w);
+    case 'EVEN_VOWELS': {
+      var vcE = (w.match(/[AEIOU]/g) || []).length;
+      return vcE > 0 && vcE % 2 === 0;
+    }
+    case 'ODD_VOWELS': return ((w.match(/[AEIOU]/g) || []).length % 2) === 1;
+    case 'START_LT_END': return w[0] < w[w.length - 1];
+    case 'START_GT_END': return w[0] > w[w.length - 1];
+    case 'VOWELS_EVEN_POS': {
+      var veCnt = 0;
+      for (var ve = 0; ve < w.length; ve++) {
+        if ('AEIOU'.indexOf(w[ve]) !== -1) { veCnt++; if ((ve + 1) % 2 !== 0) return false; }
+      }
+      return veCnt >= c;
+    }
+    case 'VOWELS_ODD_POS': {
+      var voCnt = 0;
+      for (var vo = 0; vo < w.length; vo++) {
+        if ('AEIOU'.indexOf(w[vo]) !== -1) { voCnt++; if ((vo + 1) % 2 !== 1) return false; }
+      }
+      return voCnt >= c;
+    }
+    case 'NO_TOP_KB_ROW': return !/[QWERTYUIOP]/.test(w);
+    case 'NO_MID_KB_ROW': return !/[ASDFGHJKL]/.test(w);
+    case 'NO_BOT_KB_ROW': return !/[ZXCVBNM]/.test(w);
+    case 'ALT_HAND_KB': {
+      var leftSet = 'QWERTASDFGZXCVB';
+      for (var ah = 1; ah < w.length; ah++) {
+        if ((leftSet.indexOf(w[ah]) !== -1) === (leftSet.indexOf(w[ah - 1]) !== -1)) return false;
+      }
+      return true;
+    }
+    case 'START_ADJACENT_END': return Math.abs(w.charCodeAt(0) - w.charCodeAt(w.length - 1)) === 1;
+    case 'REVERSE_ALPHA_PAIR': {
+      for (var rp = 1; rp < w.length; rp++) if (w.charCodeAt(rp) === w.charCodeAt(rp - 1) - 1) return true;
+      return false;
+    }
+    case 'CONSEC_ALPHA_PAIRS_MIN': {
+      var cp2 = 0;
+      for (var ca2 = 1; ca2 < w.length; ca2++) if (w.charCodeAt(ca2) === w.charCodeAt(ca2 - 1) + 1) cp2++;
+      return cp2 >= c;
+    }
+    case 'CONSEC_ALPHA_3': {
+      for (var ca3 = 0; ca3 <= w.length - 3; ca3++) {
+        if (w.charCodeAt(ca3 + 1) === w.charCodeAt(ca3) + 1 && w.charCodeAt(ca3 + 2) === w.charCodeAt(ca3) + 2) return true;
+      }
+      return false;
+    }
+    case 'ONLY_A_TO_J': return /^[A-J]+$/.test(w);
+    case 'ONLY_K_TO_Z': return /^[K-Z]+$/.test(w);
+    case 'VOWELS_ALPHA_ASC': {
+      var va = w.match(/[AEIOU]/g) || [];
+      if (va.length < c || new Set(va).size < 2) return false;
+      for (var vai = 1; vai < va.length; vai++) if (va[vai] < va[vai - 1]) return false;
+      return true;
+    }
+    case 'VOWELS_ALPHA_DESC': {
+      var vd = w.match(/[AEIOU]/g) || [];
+      if (vd.length < c || new Set(vd).size < 2) return false;
+      for (var vdi = 1; vdi < vd.length; vdi++) if (vd[vdi] > vd[vdi - 1]) return false;
+      return true;
+    }
+    case 'EXACT_CONSONANTS_MINL': return (w.match(/[^AEIOU]/g) || []).length === c;
+    case 'CONS_CLUSTERS_MIN': return (w.match(/[^AEIOU]{2,}/g) || []).length >= c;
+    case 'UNIQUE_CONSONANTS': {
+      var uc = w.match(/[^AEIOU]/g) || [];
+      return uc.length >= c && new Set(uc).size === uc.length;
+    }
+    case 'UNIQUE_VOWELS': {
+      var uv = w.match(/[AEIOU]/g) || [];
+      return uv.length >= c && new Set(uv).size === uv.length;
+    }
+    case 'STARTS_THREE_CONSONANTS': return /^[^AEIOU]{3}/.test(w);
+    case 'CONS_ALPHA_ASC': {
+      var caa = w.match(/[^AEIOU]/g) || [];
+      if (caa.length < c) return false;
+      for (var cai = 1; cai < caa.length; cai++) if (caa[cai] < caa[cai - 1]) return false;
+      return true;
+    }
+    case 'CONS_ALPHA_DESC': {
+      var cad = w.match(/[^AEIOU]/g) || [];
+      if (cad.length < c) return false;
+      for (var cadi = 1; cadi < cad.length; cadi++) if (cad[cadi] > cad[cadi - 1]) return false;
+      return true;
+    }
+    case 'FIRST_EQ_MIDDLE': return w.length % 2 === 1 && w[0] === w[(w.length - 1) / 2];
+    case 'LAST_EQ_MIDDLE': return w.length % 2 === 1 && w[w.length - 1] === w[(w.length - 1) / 2];
+    case 'POS_2ND_EQ_2ND_LAST': return w.length >= 4 && w[1] === w[w.length - 2];
+    case 'POS_3RD_EQ_3RD_LAST': return w.length >= 6 && w[2] === w[w.length - 3];
+    case 'NO_FIVE_LETTERS': return p.every(function(x) { return w.indexOf(x) === -1; });
     case 'ALL_FIVE_VOWELS': return w.indexOf('A') !== -1 && w.indexOf('E') !== -1 && w.indexOf('I') !== -1 && w.indexOf('O') !== -1 && w.indexOf('U') !== -1;
     case 'ALPHA_ASCENDING': {
       for (var ai = 1; ai < w.length; ai++) if (w[ai] < w[ai - 1]) return false;
@@ -26941,6 +27256,8 @@ function wcEvalSfRule(w, d) {
       return repTypes >= c;
     }
     case 'NO_FOUR_LETTERS': return p.every(function(x) { return w.indexOf(x) === -1; });
+    case 'CONTAINS_ALL_FOUR': return p.every(function(x) { return w.indexOf(x) !== -1; });
+    case 'CONTAINS_NO_LETTERS': return w.indexOf(p[0]) !== -1 && p.slice(1).every(function(x) { return w.indexOf(x) === -1; });
     case 'STARTS_WITH_NO_LETTER': return w[0] === p[0] && w.indexOf(p[1]) === -1;
     case 'CONTAINS_WITH_VOWELS': return w.indexOf(p[0]) !== -1 && (w.match(/[AEIOU]/g) || []).length >= c;
     default: return false;
@@ -26980,6 +27297,17 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       title = isEn ? ('CONTAINS ' + p.join(', ')) : ('ADA ' + p.join(', '));
       sub = isEn ? ('Must include all three: ' + p.join(', ')) : ('Wajib memuat ketiga huruf: ' + p.join(', '));
       break;
+    case 'CONTAINS_ALL_FOUR':
+      title = isEn ? ('CONTAINS ' + p.join(', ')) : ('ADA ' + p.join(', '));
+      sub = isEn ? ('Must include all four: ' + p.join(', ')) : ('Wajib memuat keempat huruf: ' + p.join(', '));
+      break;
+    case 'CONTAINS_NO_LETTERS': {
+      var forb = p.slice(1);
+      var forbTitle = forb.length === 1 ? ('"' + forb[0] + '"') : forb.join(' / ');
+      title = isEn ? ('HAS "' + p[0] + '" · NO ' + forbTitle) : ('ADA "' + p[0] + '" · TANPA ' + forbTitle);
+      sub = isEn ? ('Must include "' + p[0] + '" without ' + forb.join(', ')) : ('Wajib memuat huruf "' + p[0] + '" tanpa satu pun huruf ' + forb.join(', '));
+      break;
+    }
     case 'STARTS_WITH':
       title = isEn ? ('STARTS WITH "' + p[0] + '"') : ('AWALAN "' + p[0] + '"');
       sub = isEn ? ('Word must begin with ' + p[0]) : ('Kata valid yang diawali "' + p[0] + '"');
@@ -27237,6 +27565,174 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       title = isEn ? ('PALINDROME (' + d.minL + '+)') : ('PALINDROM MURNI (' + d.minL + '+)');
       sub = isEn ? ('Reads identical backwards (' + d.minL + '+ letters)') : ('Min. ' + d.minL + ' huruf, dibaca sama persis dari depan & belakang');
       break;
+    case 'SUB_PALINDROME':
+      title = isEn ? ('CONTAINS ' + d.cnt + '+ PALINDROME') : ('ADA PALINDROM ' + d.cnt + '+ HURUF');
+      sub = isEn ? (d.minL + '+ letters with a ' + d.cnt + '+ letter palindrome inside') : ('Min. ' + d.minL + ' huruf, di dalamnya terdapat potongan palindrom min. ' + d.cnt + ' huruf');
+      break;
+    case 'SEMORDNILAP':
+      title = isEn ? ('REVERSIBLE WORD (' + d.minL + '+)') : ('KATA BISA DIBALIK (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters that form another valid word when reversed') : ('Min. ' + d.minL + ' huruf, jika dibalik jadi kata kamus lain yang berbeda');
+      break;
+    case 'MIRROR_EDGES':
+      title = isEn ? (d.cnt + ' MIRRORED EDGE LETTERS (' + d.minL + '+)') : (d.cnt + ' HURUF TEPI CERMIN (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters where first ' + d.cnt + ' mirror the last ' + d.cnt) : ('Min. ' + d.minL + ' huruf, ' + d.cnt + ' huruf awal merupakan kebalikan ' + d.cnt + ' huruf akhir');
+      break;
+    case 'REPEAT_EDGES':
+      title = isEn ? (d.cnt + ' MATCHING EDGE LETTERS (' + d.minL + '+)') : (d.cnt + ' HURUF AWAL = AKHIR (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters starting and ending with the same ' + d.cnt + ' letters') : ('Min. ' + d.minL + ' huruf, ' + d.cnt + ' huruf awal sama persis dengan ' + d.cnt + ' huruf akhir');
+      break;
+    case 'HALVES_REPEAT':
+      title = isEn ? ('DOUBLED WORD (' + d.minL + '+)') : ('KATA ULANG SEMPURNA (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ even letters where first half equals second half') : ('Min. ' + d.minL + ' huruf genap, separuh awal persis sama dengan separuh akhir');
+      break;
+    case 'VOWEL_PALINDROME':
+      title = isEn ? ('VOWEL PALINDROME (' + d.cnt + '+)') : ('VOKAL PALINDROM (' + d.cnt + '+ VOKAL)');
+      sub = isEn ? (d.cnt + '+ vowels (2+ types) forming a symmetrical sequence') : ('Min. ' + d.cnt + ' vokal (min. 2 jenis) dengan urutan vokal simetris kiri-kanan');
+      break;
+    case 'CONS_PALINDROME':
+      title = isEn ? ('CONSONANT PALINDROME (' + d.cnt + '+)') : ('KONSONAN PALINDROM (' + d.cnt + '+)');
+      sub = isEn ? (d.cnt + '+ consonants (2+ types) forming a symmetrical sequence') : ('Min. ' + d.cnt + ' konsonan (min. 2 jenis) dengan urutan konsonan simetris kiri-kanan');
+      break;
+    case 'REPEATED_VOWEL_ANY':
+      title = isEn ? 'SAME VOWEL USED 2×+' : 'VOKAL SAMA DIPAKAI 2×+';
+      sub = isEn ? 'At least one vowel appears two or more times' : 'Minimal ada 1 huruf vokal yang muncul dua kali atau lebih';
+      break;
+    case 'REPEATED_CONS_ANY':
+      title = isEn ? 'SAME CONSONANT USED 2×+' : 'KONSONAN SAMA DIPAKAI 2×+';
+      sub = isEn ? 'At least one consonant appears two or more times' : 'Minimal ada 1 huruf konsonan yang muncul dua kali atau lebih';
+      break;
+    case 'STARTS_CONSONANT':
+      title = isEn ? 'STARTS WITH CONSONANT' : 'AWALAN KONSONAN';
+      sub = isEn ? 'First letter must be a consonant (not A/E/I/O/U)' : 'Huruf pertama wajib huruf konsonan (bukan A/I/U/E/O)';
+      break;
+    case 'MORE_CONS_THAN_VOWELS':
+      title = isEn ? 'CONSONANTS > VOWELS' : 'KONSONAN > VOKAL';
+      sub = isEn ? 'Must have strictly more consonants than vowels' : 'Jumlah huruf konsonan wajib lebih banyak dari huruf vokal';
+      break;
+    case 'CONSONANT_CLUSTER_2':
+      title = isEn ? '2 ADJACENT CONSONANTS' : '2 KONSONAN BERDAMPINGAN';
+      sub = isEn ? 'Contains at least two consonants side by side' : 'Memuat minimal 2 huruf konsonan berurutan tanpa disela vokal';
+      break;
+    case 'EVEN_VOWELS':
+      title = isEn ? 'EVEN VOWEL COUNT' : 'JUMLAH VOKAL GENAP';
+      sub = isEn ? 'Total number of vowels must be even (2, 4, 6...)' : 'Total huruf vokal di dalam kata wajib berjumlah genap (2, 4, 6...)';
+      break;
+    case 'ODD_VOWELS':
+      title = isEn ? 'ODD VOWEL COUNT' : 'JUMLAH VOKAL GANJIL';
+      sub = isEn ? 'Total number of vowels must be odd (1, 3, 5...)' : 'Total huruf vokal di dalam kata wajib berjumlah ganjil (1, 3, 5...)';
+      break;
+    case 'START_LT_END':
+      title = isEn ? 'FIRST < LAST LETTER (A→Z)' : 'HURUF AWAL < AKHIR (A→Z)';
+      sub = isEn ? 'First letter comes earlier in the alphabet than the last' : 'Huruf pertama muncul lebih awal di urutan abjad daripada huruf terakhir';
+      break;
+    case 'START_GT_END':
+      title = isEn ? 'FIRST > LAST LETTER (Z→A)' : 'HURUF AWAL > AKHIR (Z→A)';
+      sub = isEn ? 'First letter comes later in the alphabet than the last' : 'Huruf pertama muncul lebih akhir di urutan abjad daripada huruf terakhir';
+      break;
+    case 'VOWELS_EVEN_POS':
+      title = isEn ? ('VOWELS ON EVEN POS (' + d.minL + '+)') : ('VOKAL DI POSISI GENAP (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters with all vowels only at positions 2, 4, 6...') : ('Min. ' + d.minL + ' huruf, semua vokal (min. ' + d.cnt + ') hanya di urutan ke-2, 4, 6...');
+      break;
+    case 'VOWELS_ODD_POS':
+      title = isEn ? ('VOWELS ON ODD POS (' + d.minL + '+)') : ('VOKAL DI POSISI GANJIL (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters with all vowels only at positions 1, 3, 5...') : ('Min. ' + d.minL + ' huruf, semua vokal (min. ' + d.cnt + ') hanya di urutan ke-1, 3, 5...');
+      break;
+    case 'NO_TOP_KB_ROW':
+      title = isEn ? ('NO TOP KEYBOARD ROW (' + d.minL + '+)') : ('TANPA BARIS ATAS KEYBOARD (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters without any Q W E R T Y U I O P') : ('Min. ' + d.minL + ' huruf tanpa satu pun huruf Q W E R T Y U I O P');
+      break;
+    case 'NO_MID_KB_ROW':
+      title = isEn ? ('NO MIDDLE KEYBOARD ROW (' + d.minL + '+)') : ('TANPA BARIS TENGAH KEYBOARD (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters without any A S D F G H J K L') : ('Min. ' + d.minL + ' huruf tanpa satu pun huruf A S D F G H J K L');
+      break;
+    case 'NO_BOT_KB_ROW':
+      title = isEn ? ('NO BOTTOM KEYBOARD ROW (' + d.minL + '+)') : ('TANPA BARIS BAWAH KEYBOARD (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters without any Z X C V B N M') : ('Min. ' + d.minL + ' huruf tanpa satu pun huruf Z X C V B N M');
+      break;
+    case 'ALT_HAND_KB':
+      title = isEn ? ('ALTERNATING HANDS KB (' + d.minL + '+)') : ('TANGAN KIRI-KANAN BERGANTIAN (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters alternating left & right keyboard sides') : ('Min. ' + d.minL + ' huruf diketik bergantian sisi kiri & kanan keyboard');
+      break;
+    case 'START_ADJACENT_END':
+      title = isEn ? ('ADJACENT START & END (' + d.minL + '+)') : ('AWAL & AKHIR BERSEBELAHAN ABJAD (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters whose first & last letters are neighbors in A–Z') : ('Min. ' + d.minL + ' huruf, huruf awal dan akhir bersebelahan persis di abjad A–Z');
+      break;
+    case 'REVERSE_ALPHA_PAIR':
+      title = isEn ? ('REVERSE ALPHA PAIR (' + d.minL + '+)') : ('PASANGAN ABJAD MUNDUR (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters with two adjacent letters in Z→A order') : ('Min. ' + d.minL + ' huruf memuat 2 huruf bersebelahan yang mundur 1 tingkat di abjad');
+      break;
+    case 'CONSEC_ALPHA_PAIRS_MIN':
+      title = isEn ? (d.cnt + '+ CONSECUTIVE ALPHA PAIRS') : (d.cnt + '+ PASANG ABJAD BERURUTAN');
+      sub = isEn ? ('Contains at least ' + d.cnt + ' forward A→Z neighbor pairs') : ('Memuat minimal ' + d.cnt + ' pasangan huruf yang berurutan maju di abjad A–Z');
+      break;
+    case 'CONSEC_ALPHA_3':
+      title = isEn ? '3 CONSECUTIVE ALPHA LETTERS' : '3 HURUF ABJAD BERURUTAN';
+      sub = isEn ? 'Contains 3 straight sequential letters in A→Z order' : 'Memuat 3 huruf berturut-turut yang langsung berurutan di abjad A–Z';
+      break;
+    case 'ONLY_A_TO_J':
+      title = isEn ? ('ONLY LETTERS A–J (' + d.minL + '+)') : ('HANYA HURUF A–J (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters using only A through J') : ('Min. ' + d.minL + ' huruf khusus dari rentang abjad A sampai J');
+      break;
+    case 'ONLY_K_TO_Z':
+      title = isEn ? ('ONLY LETTERS K–Z (' + d.minL + '+)') : ('HANYA HURUF K–Z (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters using only K through Z') : ('Min. ' + d.minL + ' huruf khusus dari rentang abjad K sampai Z');
+      break;
+    case 'VOWELS_ALPHA_ASC':
+      title = isEn ? ('VOWELS A→U ORDER (' + d.cnt + '+)') : ('URUTAN VOKAL MENAIK A→U (' + d.cnt + '+)');
+      sub = isEn ? (d.cnt + '+ vowels (2+ types) appearing in A→E→I→O→U order') : ('Min. ' + d.cnt + ' vokal (min. 2 jenis) dengan urutan vokal maju dari A ke U');
+      break;
+    case 'VOWELS_ALPHA_DESC':
+      title = isEn ? ('VOWELS U→A ORDER (' + d.cnt + '+)') : ('URUTAN VOKAL MENURUN U→A (' + d.cnt + '+)');
+      sub = isEn ? (d.cnt + '+ vowels (2+ types) appearing in U→O→I→E→A order') : ('Min. ' + d.cnt + ' vokal (min. 2 jenis) dengan urutan vokal mundur dari U ke A');
+      break;
+    case 'EXACT_CONSONANTS_MINL':
+      title = isEn ? ('EXACTLY ' + d.cnt + ' CONSONANTS (' + d.minL + '+)') : ('TEPAT ' + d.cnt + ' KONSONAN (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters with exactly ' + d.cnt + ' consonants') : ('Min. ' + d.minL + ' huruf dengan jumlah konsonan pas ' + d.cnt + ' huruf');
+      break;
+    case 'CONS_CLUSTERS_MIN':
+      title = isEn ? (d.cnt + '+ CONSONANT CLUSTERS') : (d.cnt + '+ GUGUS KONSONAN');
+      sub = isEn ? ('At least ' + d.cnt + ' separate consonant clusters (2+ consonants)') : ('Memuat minimal ' + d.cnt + ' kelompok konsonan berurutan yang terpisah vokal');
+      break;
+    case 'UNIQUE_CONSONANTS':
+      title = isEn ? ('ALL CONSONANTS UNIQUE (' + d.cnt + '+)') : ('SEMUA KONSONAN UNIK (' + d.cnt + '+)');
+      sub = isEn ? (d.cnt + '+ consonants with no repeated consonant letter') : ('Min. ' + d.cnt + ' konsonan dan tidak ada huruf konsonan yang diulang');
+      break;
+    case 'UNIQUE_VOWELS':
+      title = isEn ? ('ALL VOWELS UNIQUE (' + d.cnt + '+)') : ('SEMUA VOKAL UNIK (' + d.cnt + '+ VOKAL)');
+      sub = isEn ? (d.cnt + '+ vowels with no repeated vowel letter') : ('Min. ' + d.cnt + ' vokal dan setiap huruf vokal hanya muncul sekali');
+      break;
+    case 'STARTS_THREE_CONSONANTS':
+      title = isEn ? 'STARTS WITH 3 CONSONANTS' : 'AWAL 3 KONSONAN BERURUTAN';
+      sub = isEn ? 'First three letters must all be consonants' : 'Tiga huruf pertama kata wajib semuanya huruf konsonan';
+      break;
+    case 'CONS_ALPHA_ASC':
+      title = isEn ? ('CONSONANTS A→Z ORDER (' + d.cnt + '+)') : ('URUTAN KONSONAN MENAIK (' + d.cnt + '+)');
+      sub = isEn ? (d.cnt + '+ consonants strictly in A→Z order') : ('Min. ' + d.cnt + ' konsonan dengan urutan konsonan maju dari A ke Z');
+      break;
+    case 'CONS_ALPHA_DESC':
+      title = isEn ? ('CONSONANTS Z→A ORDER (' + d.cnt + '+)') : ('URUTAN KONSONAN MENURUN (' + d.cnt + '+)');
+      sub = isEn ? (d.cnt + '+ consonants strictly in Z→A order') : ('Min. ' + d.cnt + ' konsonan dengan urutan konsonan mundur dari Z ke A');
+      break;
+    case 'FIRST_EQ_MIDDLE':
+      title = isEn ? ('FIRST = MIDDLE LETTER (' + d.minL + '+)') : ('HURUF AWAL = TENGAH (' + d.minL + '+ GANJIL)');
+      sub = isEn ? (d.minL + '+ odd-length word where first letter matches center') : ('Min. ' + d.minL + ' huruf berjumlah ganjil dengan huruf pertama sama persis dengan huruf tengah');
+      break;
+    case 'LAST_EQ_MIDDLE':
+      title = isEn ? ('MIDDLE = LAST LETTER (' + d.minL + '+)') : ('HURUF TENGAH = AKHIR (' + d.minL + '+ GANJIL)');
+      sub = isEn ? (d.minL + '+ odd-length word where center letter matches last') : ('Min. ' + d.minL + ' huruf berjumlah ganjil dengan huruf tengah sama persis dengan huruf terakhir');
+      break;
+    case 'POS_2ND_EQ_2ND_LAST':
+      title = isEn ? ('2ND = 2ND-LAST LETTER (' + d.minL + '+)') : ('HURUF KE-2 = KE-2 DARI AKHIR (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters where 2nd letter equals 2nd-to-last') : ('Min. ' + d.minL + ' huruf dengan huruf ke-2 sama dengan huruf ke-2 dari akhir');
+      break;
+    case 'POS_3RD_EQ_3RD_LAST':
+      title = isEn ? ('3RD = 3RD-LAST LETTER (' + d.minL + '+)') : ('HURUF KE-3 = KE-3 DARI AKHIR (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters where 3rd letter equals 3rd-to-last') : ('Min. ' + d.minL + ' huruf dengan huruf ke-3 sama dengan huruf ke-3 dari akhir');
+      break;
+    case 'NO_FIVE_LETTERS':
+      title = isEn ? ('NO ' + p.join(' / ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(' / ') + ' (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters without ' + p.join(', ')) : ('Min. ' + d.minL + ' huruf tanpa satu pun huruf ' + p.join(', '));
+      break;
     case 'ALL_FIVE_VOWELS':
       title = isEn ? 'ALL 5 VOWELS (A E I O U)' : 'SEMUA 5 VOKAL (A, I, U, E, O)';
       sub = isEn ? 'Must contain A, E, I, O, and U' : 'Wajib memuat kelima huruf vokal A, I, U, E, dan O sekaligus';
@@ -27325,19 +27821,25 @@ function wcFormatSfRule(d, tierLabel, isEn) {
 function wcGetRuleGroup(t) {
   var u = String(t || '').toUpperCase();
   if (!u) return 'general';
-  if (u === 'STARTS_WITH' || u === 'STARTS_WITH_ANY' || u === 'STARTS_VOWEL' || u === 'STARTS_WITH_NO_LETTER') return 'starts';
-  if (u === 'ENDS_WITH' || u === 'ENDS_WITH_ANY' || u === 'ENDS_CONSONANT') return 'ends';
+  if (u === 'PURE_PALINDROME' || u === 'SUB_PALINDROME' || u === 'SEMORDNILAP' || u === 'MIRROR_EDGES' || u === 'REPEAT_EDGES' || u === 'HALVES_REPEAT' || u === 'VOWEL_PALINDROME' || u === 'CONS_PALINDROME' || u === 'PALINDROME_OR_MIN_LENGTH') return 'palindrome';
+  if (u === 'LEFT_HAND_KB' || u === 'RIGHT_HAND_KB' || u === 'TOP_KEYBOARD_ROW' || u === 'MID_KEYBOARD_ROW' || u === 'NO_TOP_KB_ROW' || u === 'NO_MID_KB_ROW' || u === 'NO_BOT_KB_ROW' || u === 'ALT_HAND_KB') return 'keyboard';
+  if (u === 'ALPHA_ASCENDING' || u === 'ALPHA_DESCENDING' || u === 'ALPHABETICAL_ORDER' || u === 'CONSECUTIVE_LETTERS' || u === 'FIRST_HALF_ALPHABET' || u === 'SECOND_HALF_ALPHABET' || u === 'START_LT_END' || u === 'START_GT_END' || u === 'START_ADJACENT_END' || u === 'REVERSE_ALPHA_PAIR' || u === 'CONSEC_ALPHA_PAIRS_MIN' || u === 'CONSEC_ALPHA_3' || u === 'ONLY_A_TO_J' || u === 'ONLY_K_TO_Z') return 'alphabet';
+  if (u === 'VOWELS_EVEN_POS' || u === 'VOWELS_ODD_POS' || u === 'UNIQUE_VOWELS' || u === 'VOWELS_ALPHA_ASC' || u === 'VOWELS_ALPHA_DESC') return 'structure';
+  if (u === 'SECOND_LETTER' || u === 'THIRD_LETTER' || u === 'SECOND_TO_LAST_LETTER' || u === 'MIDDLE_LETTER' || u === 'LETTER_BEFORE_LETTER' || u === 'POS_PAIR_SAME' || u === 'POS_SECOND_EQ_END' || u === 'FIRST_EQ_MIDDLE' || u === 'LAST_EQ_MIDDLE' || u === 'POS_2ND_EQ_2ND_LAST' || u === 'POS_3RD_EQ_3RD_LAST') return 'position';
+  if (u === 'REPEATED_VOWEL_ANY' || u === 'REPEATED_CONS_ANY') return 'repeat';
+  if (u === 'STARTS_CONSONANT' || u === 'MORE_CONS_THAN_VOWELS' || u === 'CONSONANT_CLUSTER_2' || u === 'EXACT_CONSONANTS_MINL' || u === 'CONS_CLUSTERS_MIN' || u === 'UNIQUE_CONSONANTS' || u === 'STARTS_THREE_CONSONANTS' || u === 'CONS_ALPHA_ASC' || u === 'CONS_ALPHA_DESC') return 'consonants';
   if (u === 'INFIX') return 'infix';
-  if (u === 'CONTAINS' || u === 'CONTAINS_LETTER' || u === 'CONTAINS_SUBSTRING' || u === 'CONTAINS_BOTH' || u === 'CONTAINS_MULTIPLE' || u === 'CONTAINS_ALL_THREE' || u === 'CONTAINS_WITH_VOWELS') return 'contains';
-  if (u === 'LENGTH' || u === 'LENGTH_RANGE' || u === 'LENGTH_MAX' || u === 'LENGTH_MIN' || u === 'LENGTH_EITHER' || u === 'MIN_LENGTH' || u === 'MAX_LENGTH' || u === 'EXACT_LENGTH') return 'length';
-  if (u.indexOf('EXACT_LENGTH_') === 0) return 'combo';
-  if (u.indexOf('VOWEL') !== -1) return 'vowels';
-  if (u.indexOf('CONSONANT') !== -1) return 'consonants';
+  if (u === 'STARTS_AND_ENDS') return 'confix';
+  if (u.indexOf('EXACT_LENGTH_') === 0) return 'length_combo';
+  if (u === 'LENGTH' || u === 'LENGTH_RANGE' || u === 'LENGTH_MAX' || u === 'LENGTH_MIN' || u === 'LENGTH_EITHER' || u === 'MIN_LENGTH' || u === 'MAX_LENGTH' || u === 'EXACT_LENGTH' || u === 'EVEN_LENGTH' || u === 'ODD_LENGTH' || u === 'MIN_LENGTH_STARTS' || u === 'MIN_LENGTH_NO_LETTER') return 'length';
+  if (u === 'STARTS_WITH' || u === 'STARTS_WITH_ANY' || u === 'STARTS_VOWEL' || u === 'STARTS_WITH_NO_LETTER' || u === 'STARTS_TWO_CONSONANTS' || u === 'STARTS_ENDS_VOWEL' || u === 'STARTS_ENDS_CONSONANT') return 'starts';
+  if (u === 'ENDS_WITH' || u === 'ENDS_WITH_ANY' || u === 'ENDS_WITH_MIN_LENGTH' || u === 'ENDS_CONSONANT' || u === 'ENDS_VOWEL' || u === 'ENDS_TWO_CONSONANTS' || u === 'ENDS_WITH_NO_LETTER') return 'ends';
+  if (u === 'CONTAINS' || u === 'CONTAINS_LETTER' || u === 'CONTAINS_SUBSTRING') return 'contains';
+  if (u === 'CONTAINS_BOTH' || u === 'CONTAINS_MULTIPLE' || u === 'CONTAINS_ALL_THREE' || u === 'CONTAINS_ALL_FOUR' || u === 'CONTAINS_NO_LETTERS' || u === 'CONTAINS_ANY' || u === 'CONTAINS_MIN_LENGTH' || u === 'CONTAINS_WITH_VOWELS') return 'contains_combo';
   if (u.indexOf('NO_') === 0 || u.indexOf('NOT_CONTAINS') === 0) return 'forbidden';
-  if (u === 'SECOND_LETTER' || u === 'THIRD_LETTER' || u === 'SECOND_TO_LAST_LETTER' || u === 'MIDDLE_LETTER' || u === 'LETTER_BEFORE_LETTER' || u === 'POS_PAIR_SAME' || u === 'POS_SECOND_EQ_END') return 'position';
-  if (u === 'REPEATED_TYPES_MIN') return 'repeat';
-  if (u === 'LEFT_HAND_KB' || u === 'RIGHT_HAND_KB' || u === 'TOP_KEYBOARD_ROW' || u === 'MID_KEYBOARD_ROW') return 'keyboard';
-  if (u === 'DOUBLE_LETTER' || u === 'DOUBLE_LETTERS' || u === 'TWO_DOUBLE_LETTERS' || u === 'MULTIPLE_LETTER' || u === 'REPEATED_LETTER_MIN' || u === 'REPEATED_SPECIFIC_LETTER' || u === 'UNIQUE_LETTERS' || u === 'NO_REPEAT_LETTER') return 'repeat';
+  if (u === 'DOUBLE_LETTER' || u === 'DOUBLE_LETTERS' || u === 'TWO_DOUBLE_LETTERS' || u === 'DOUBLE_VOWEL' || u === 'DOUBLE_CONSONANT' || u === 'MULTIPLE_LETTER' || u === 'REPEATED_LETTER_MIN' || u === 'REPEATED_SPECIFIC_LETTER' || u === 'REPEATED_TYPES_MIN' || u === 'UNIQUE_LETTERS' || u === 'NO_REPEAT_LETTER' || u === 'SAME_START_END') return 'repeat';
+  if (u.indexOf('VOWEL') !== -1 || u === 'ALTERNATING_VC') return 'vowels';
+  if (u.indexOf('CONSONANT') !== -1) return 'consonants';
   return 'pattern';
 }
 
@@ -27458,7 +27960,8 @@ function wcFormatWordGridRule(clue, tierLabel, isEn) {
 
 // Empirically calibrated Indonesian 3-Tier map verified against 113,813-word KBBI dictionary
 // Ensures strict difficulty escalation: Tier 1 (Mudah, >=8k words) -> Tier 2 (Sedang, ~1.8k-8.7k median) -> Tier 3 (Sulit, 127-1k median, zero English leftovers)
-var WC_ID_CALIBRATED_TIER = {"wg_ends_with_R":2,"sf_t1_e2v":2,"wg_ends_with_T":2,"wg_contains_D":1,"sf_t1_2nd_I":2,"wg_contains_Y":2,"wg_ends_with_G":2,"sf_t1_sw_A":2,"wg_contains_SA":2,"sf_t1_m2v":1,"sf_t1_c_AR":1,"sf_t1_ex3":2,"wg_contains_S":1,"sf_t1_any_BP":1,"wg_contains_N":1,"wg_ends_with_A":1,"sf_t1_sw_L":2,"sf_t1_max5":1,"wg_contains_O":1,"wg_length_min_4":1,"sf_t1_sw_T":2,"sf_t1_sw_W":2,"wg_contains_E":1,"sf_t1_both_GR":2,"wg_starts_with_V":2,"wg_starts_with_J":2,"wg_ends_with_L":2,"sf_t1_even":1,"sf_t1_c_EN":1,"wg_length_6":1,"wg_ends_consonant_true":1,"sf_id_ew_AN":1,"sf_t1_c_AL":1,"wg_contains_I":1,"wg_contains_U":1,"sf_t1_any_FG":1,"wg_contains_T":1,"wg_contains_G":1,"sf_t1_sv":1,"wg_contains_AK":1,"wg_contains_RA":1,"sf_t1_both_SN":2,"wg_ends_with_K":1,"sf_t1_sw_M":1,"wg_contains_A":1,"wg_starts_with_K":1,"sf_t1_2nd_O":2,"sf_t1_r45":1,"sf_t1_c_W5":2,"wg_ends_with_S":2,"sf_t1_4_2v":2,"wg_length_max_6":1,"wg_starts_with_I":2,"wg_starts_with_U":2,"wg_starts_with_O":2,"wg_contains_F":2,"sf_t1_both_DN":2,"sf_t1_ex4":1,"wg_starts_with_N":2,"sf_t1_c_AT":1,"sf_t1_vv":1,"wg_contains_K":1,"wg_contains_multiple_AE":2,"wg_contains_OB":2,"wg_contains_R":1,"wg_contains_TA":1,"wg_ends_with_N":1,"wg_contains_L":1,"sf_t1_ew_AL":2,"sf_t1_sw_S":1,"wg_contains_P":1,"sf_t1_min6":1,"sf_t1_c_ON":2,"sf_t1_ex5":1,"wg_length_max_7":1,"sf_t1_r56":1,"wg_contains_multiple_AI":2,"wg_contains_M":1,"sf_t1_sw_P":1,"sf_t1_sw_G":2,"wg_starts_with_Z":2,"sf_t1_sw_H":2,"sf_t1_odd":1,"sf_t1_2nd_A":2,"sf_t1_c_AN":1,"sf_t1_sw_C":2,"wg_ends_with_P":2,"sf_t1_sw_D":2,"wg_contains_KA":1,"wg_ends_with_H":2,"sf_t1_c_IN":1,"sf_t1_c_OR":2,"wg_ends_with_D":2,"sf_t1_ev":1,"sf_t1_max4":1,"sf_t1_both_RT":2,"wg_ends_with_I":1,"sf_t1_e3c":2,"sf_t1_s2c":2,"sf_t1_sw_R":2,"sf_t1_c_Y5":2,"wg_contains_IM":2,"sf_t1_sec":1,"sf_t1_both_HT":2,"sf_t1_rep2":1,"sf_t1_sw_F":2,"wg_starts_with_E":2,"sf_t1_min5":1,"wg_length_7":2,"sf_t1_2nd_E":2,"sf_t1_sw_B":1,"wg_contains_multiple_FE":2,"sf_t2_two_A":2,"wg_ends_with_NG":2,"sf_t2_two_T":2,"sf_t2_6sw_C":2,"sf_t2_all_MAN":2,"wg_contains_AM":2,"wg_contains_multiple_EG":2,"wg_contains_AP":2,"sf_t2_novv":2,"wg_contains_UM":2,"sf_t2_6sw_M":2,"wg_multiple_letter_E":2,"wg_multiple_letter_C":3,"sf_t2_6sw_S":2,"sf_t2_no_T":1,"wg_contains_IG":2,"sf_t2_c_K5":2,"wg_length_11":3,"sf_t2_uniq5":2,"sf_t2_2last_E":2,"wg_starts_with_WA":2,"sf_t2_dv":2,"wg_ends_with_US":2,"wg_contains_NYA":2,"sf_id_sw_BER":2,"sf_t2_5_noA":2,"sf_t2_se_SE":2,"wg_contains_multiple_BI":2,"wg_starts_with_CA":2,"wg_contains_multiple_MN":2,"wg_not_contains_U":1,"wg_contains_multiple_OU":2,"sf_t2_c_V5":2,"wg_starts_with_UN":2,"wg_contains_BER":2,"wg_contains_IL":2,"wg_contains_multiple_EU":2,"sf_t2_m4c":1,"sf_id_c_NY":2,"sf_t2_both_FR":2,"wg_starts_with_GL":2,"wg_starts_with_FO":2,"sf_t2_m5c":1,"wg_ends_with_ON":2,"wg_no_repeat_letter_true":2,"wg_not_contains_multiple_AN":2,"sf_t2_c_NG":1,"wg_length_8":3,"wg_contains_AD":2,"wg_contains_multiple_HS":2,"wg_contains_EP":2,"sf_id_sw_PEN":2,"sf_t2_5_2v":2,"wg_contains_multiple_TS":2,"wg_multiple_letter_R":2,"wg_contains_multiple_WA":2,"sf_t2_all_CAR":2,"wg_starts_with_BA":2,"wg_contains_OL":2,"sf_t2_any_KVX":1,"wg_multiple_letter_S":2,"sf_t2_two_O":2,"sf_t2_ew_EN":2,"sf_t2_sw_PR":2,"wg_length_range_5_7":1,"sf_t2_2nd_R":2,"sf_t2_both_PR":2,"sf_id_sw_TER":2,"sf_t2_m3v":1,"sf_id_c_KH":2,"sf_t2_ew_OR":2,"wg_contains_multiple_MO":2,"sf_t2_two_E":2,"sf_t2_5_noE":2,"sf_t2_6sw_P":2,"wg_contains_multiple_OD":2,"sf_t2_d3v":2,"sf_t2_mid_E":3,"sf_t2_sw_TR":2,"wg_multiple_letter_L":2,"wg_multiple_letter_M":2,"wg_length_9":3,"wg_contains_RI":2,"sf_t2_two_S":2,"sf_t2_no_N":1,"wg_contains_UR":2,"wg_contains_multiple_EL":2,"wg_contains_OS":2,"sf_t2_all_STR":2,"wg_contains_multiple_KT":2,"wg_contains_multiple_UY":2,"wg_contains_ID":2,"sf_t2_all_PLE":2,"wg_starts_with_DO":2,"wg_ends_with_AR":2,"wg_contains_UP":2,"sf_t2_nocc":1,"wg_contains_TER":2,"wg_contains_multiple_CK":2,"sf_t2_3rd_R":2,"sf_t2_ex4c":2,"wg_contains_ANG":2,"sf_t2_5_dbl":3,"wg_contains_IS":2,"wg_contains_SM":2,"wg_multiple_letter_N":2,"sf_t2_no_I":1,"wg_not_contains_multiple_AE":2,"sf_t2_3rd_A":2,"wg_not_contains_multiple_EI":2,"wg_starts_with_HE":2,"wg_not_contains_multiple_AP":2,"sf_t2_sw_RE":2,"wg_ends_with_OS":2,"wg_contains_multiple_AO":2,"wg_contains_EL":2,"sf_t2_5sw_C":2,"wg_contains_multiple_HY":2,"wg_contains_OT":2,"sf_t2_both_BL":2,"sf_id_sw_MEN":2,"sf_t2_no_IO":2,"wg_contains_OM":2,"sf_t2_2last_R":2,"sf_id_sw_PER":2,"sf_t2_5sw_S":2,"wg_contains_BO":2,"sf_t2_2nd_L":2,"sf_t2_5ew_E":2,"sf_t2_cR_3v":2,"sf_t2_any_XYZ":2,"wg_starts_with_MO":2,"sf_t2_2nd_U":2,"wg_contains_multiple_NP":2,"sf_t2_both_WR":2,"wg_contains_multiple_UG":2,"wg_multiple_letter_T":2,"wg_contains_AB":2,"wg_contains_SU":2,"wg_contains_multiple_EI":2,"sf_t2_any_VW":2,"sf_t2_se_BR":2,"sf_t2_bef_CT":2,"sf_t2_no_R":1,"wg_starts_with_BO":2,"wg_multiple_letter_I":2,"wg_not_contains_multiple_AS":2,"wg_ends_with_M":2,"wg_not_contains_multiple_AU":2,"wg_ends_with_IS":2,"sf_t2_6_2v":2,"sf_t2_mid_A":3,"wg_contains_multiple_GE":2,"wg_contains_multiple_SZ":3,"wg_ends_with_AS":2,"sf_t2_swS_noE":2,"wg_contains_multiple_PO":2,"sf_t2_no_A":1,"wg_contains_ET":2,"sf_t2_bef_AE":2,"wg_length_range_4_6":1,"sf_t2_3rd_N":2,"wg_starts_with_MI":2,"sf_t2_no_E":1,"wg_starts_with_IN":2,"sf_t2_sw_BR":2,"wg_contains_PL":2,"sf_t2_r67":2,"wg_starts_with_SE":2,"sf_t2_c_SP":2,"wg_starts_with_DE":2,"sf_t2_2nd_H":2,"wg_starts_with_SA":2,"wg_length_10":3,"wg_contains_multiple_PH":2,"sf_t2_no_O":1,"sf_t2_se_AE":2,"wg_contains_multiple_DT":2,"wg_starts_with_PA":2,"sf_t2_abcpair":2,"wg_contains_BL":2,"sf_t2_5sw_P":2,"wg_contains_multiple_LI":2,"sf_t2_e3v":2,"sf_t2_ew_LE":2,"wg_contains_B":1,"sf_t2_bef_SP":2,"wg_starts_with_CO":2,"sf_id_c_SY":2,"wg_starts_with_BE":2,"sf_t2_sev":2,"sf_t2_c_GR":2,"wg_starts_with_MA":2,"sf_t2_min7":2,"wg_contains_US":2,"wg_ends_with_ID":2,"wg_contains_UL":2,"sf_t2_5_cR":2,"sf_t2_c_PR":2,"sf_t2_mid_O":3,"wg_contains_multiple_HR":2,"sf_t2_5sw_B":2,"wg_contains_multiple_AU":2,"wg_contains_multiple_OR":2,"sf_t2_c_TR":2,"wg_contains_UT":2,"sf_t2_eqvc":2,"wg_contains_EM":2,"sf_t2_e1v":3,"wg_starts_with_RA":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_BP":2,"sf_t2_e2c":2,"sf_t2_se_TR":2,"wg_contains_LI":2,"sf_t2_both_CL":2,"wg_contains_OG":2,"wg_contains_multiple_LR":2,"sf_t2_any_JK":1,"wg_multiple_letter_A":2,"sf_t2_c_ND":2,"wg_contains_multiple_FL":2,"sf_t2_two_L":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_ST":2,"sf_t2_c_BR":2,"wg_contains_multiple_LT":2,"wg_contains_AS":1,"wg_contains_EG":2,"sf_t2_no_S":1,"wg_contains_multiple_KN":2,"wg_multiple_letter_O":2,"wg_contains_multiple_KC":2,"sf_t2_sw_SP":2,"wg_contains_PER":2,"wg_contains_UN":2,"wg_contains_KAN":2,"wg_starts_with_Y":2,"wg_not_contains_multiple_ERT":2,"wg_starts_with_SY":2,"wg_not_contains_multiple_ATSN":2,"sf_t3_rep3":1,"sf_t3_min8":2,"wg_contains_ALA":2,"wg_contains_V":2,"sf_t3_1vt":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AMD":2,"sf_t3_5_3v":3,"wg_not_contains_multiple_ANSR":2,"sf_t3_mid_R":3,"sf_t3_m4v":1,"wg_not_contains_multiple_MERG":2,"sf_t3_no_EA":2,"wg_not_contains_multiple_IRU":2,"sf_t3_6_dbl":3,"wg_not_contains_multiple_RNT":2,"sf_t3_no_EAI":2,"sf_t3_c_Z4":2,"sf_t3_dbl":2,"wg_contains_ERA":2,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_EAC":2,"wg_not_contains_multiple_AST":2,"sf_t3_7no_A":2,"sf_t3_r78":2,"wg_multiple_letter_U":2,"sf_t3_both_MN":2,"wg_contains_multiple_NG":2,"sf_t3_any_JQZ":2,"wg_not_contains_multiple_ENA":2,"sf_t3_d4v":2,"sf_t3_bef_BR":2,"sf_t3_no_AO":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_USDLCM":2,"sf_t3_7_3v":2,"wg_length_14":3,"wg_not_contains_multiple_EIN":2,"sf_t3_min9":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_EGI":2,"sf_t3_all_BER":2,"wg_length_range_7_9":2,"sf_t3_same5":2,"sf_id_c_MAN":2,"wg_not_contains_multiple_AND":2,"sf_t3_both_BR":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_RAN":2,"sf_t3_e1v5":3,"sf_t3_ccc":2,"sf_t3_6sw_T":2,"wg_contains_BEL":2,"sf_t3_no_RT":2,"wg_contains_J":2,"wg_not_contains_multiple_ACR":2,"sf_t3_swC_noE":2,"sf_t3_ex5c":2,"sf_t3_7no_S":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_EOS":2,"sf_t3_am":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_P":1,"wg_length_15":3,"sf_t3_7sw_R":2,"wg_not_contains_M":1,"wg_not_contains_multiple_ELN":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AEP":2,"sf_t3_se_MN":2,"wg_not_contains_multiple_SDRT":2,"sf_t3_altvc":2,"wg_not_contains_multiple_AEI":2,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_INT":2,"wg_length_12":3,"wg_not_contains_multiple_EMN":2,"sf_t3_dc":2,"wg_not_contains_multiple_ADS":2,"wg_length_13":3,"sf_t3_min10":2,"sf_t3_no_ES":2,"wg_not_contains_multiple_UOA":2,"sf_t3_vgtc":2,"wg_contains_PAN":2,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_SAOD":2,"sf_t3_qwerty":3,"wg_contains_C":2,"wg_not_contains_multiple_DEN":2,"wg_not_contains_L":1,"wg_not_contains_multiple_ETR":2,"wg_contains_Z":2,"sf_t3_6sw_M":2,"sf_t3_any_JQ":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_EIS":2,"sf_id_ew_KAN":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_EMO":2,"sf_t3_uniq6":2,"wg_not_contains_multiple_TMRE":2,"wg_contains_W":2,"sf_t3_6_noE":2,"wg_contains_EKS":2,"wg_not_contains_multiple_AIL":2,"sf_t3_c_STR":2,"wg_not_contains_multiple_EOT":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_GOA":2,"sf_t3_6_3v":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_EIT":2,"sf_t3_uniq7":2,"wg_not_contains_K":1,"wg_contains_PRO":2,"wg_not_contains_multiple_APS":2,"sf_t3_cS_3v":2,"sf_t3_7no_E":2,"sf_t3_all_GRN":2,"wg_not_contains_multiple_AMO":2,"sf_t3_6ew_R":2,"sf_t3_m6c":1,"wg_not_contains_multiple_NBS":2,"sf_t3_se_PT":2,"sf_t3_e4v":2,"sf_t3_any_XZ":2,"wg_ends_with_F":2,"wg_not_contains_multiple_AGR":2,"sf_t3_nz":3,"sf_t3_same4":2,"sf_id_ew_LAH":2,"sf_id_c_UNG":2,"sf_id_suf_SI":2,"sf_id_suf_ANG":2,"sf_id_suf_ASI":2,"sf_id_suf_IK":2,"sf_id_suf_AK":2,"sf_id_suf_AT":2,"sf_id_suf_AH":2,"sf_id_suf_IA":2,"sf_id_suf_IN":2,"sf_id_suf_NGAN":2,"sf_id_suf_IT":2,"sf_id_suf_UNG":2,"sf_id_suf_AI":2,"sf_id_suf_UK":2,"sf_id_suf_UT":2,"sf_id_suf_UR":2,"sf_id_suf_ONG":2,"sf_id_suf_UM":2,"sf_id_suf_TIK":2,"sf_id_suf_ISME":2,"sf_id_suf_SIS":2,"sf_id_suf_ENG":2,"sf_id_suf_SASI":2,"sf_id_suf_ITAS":2,"sf_id_suf_ISASI":2,"sf_id_suf_IF":2,"sf_id_suf_UH":2,"sf_id_suf_FOBIA":2,"sf_id_suf_TIS":2,"sf_id_suf_MAN":2,"sf_id_suf_LOGI":2,"sf_id_suf_TOR":2,"sf_id_suf_TIF":2,"sf_id_suf_IH":2,"sf_id_suf_OSIS":2,"sf_id_suf_NIK":2,"sf_id_suf_NAL":2,"sf_id_suf_METER":2,"sf_id_suf_ATIF":2,"sf_id_suf_WAN":2,"sf_id_suf_GRAFI":2,"sf_id_suf_KAH":2,"sf_id_suf_GEN":2,"sf_id_suf_TIKA":2,"sf_id_suf_TOMI":2,"sf_id_suf_LOG":2,"sf_id_suf_GRAF":2,"sf_id_suf_OID":2,"sf_id_suf_GRAM":2,"sf_id_suf_FILIA":2,"sf_id_suf_ISTIK":2,"sf_id_suf_RIUM":2,"sf_id_suf_EKSI":2,"sf_id_suf_IONAL":2,"sf_id_suf_NYA":2,"sf_id_suf_METRI":2,"sf_id_suf_NESIS":2,"sf_id_suf_SIF":2,"sf_id_suf_LOGIS":2,"sf_id_suf_PATI":2,"sf_id_suf_SIDA":2,"sf_id_suf_LISIS":2,"sf_id_suf_MATIK":2,"sf_id_suf_VITAS":2,"sf_id_suf_ISTIS":2,"sf_id_suf_SKOP":2,"sf_id_suf_NIUM":2,"sf_id_suf_DIUM":2,"sf_id_suf_YAT":2,"sf_id_suf_PUN":2,"sf_id_suf_GAMI":2,"sf_id_suf_MANIA":2,"sf_id_suf_SFER":2,"sf_id_suf_FON":2,"sf_id_suf_WATI":2,"sf_id_suf_NOMI":2,"sf_id_suf_DAYA":2,"sf_id_suf_SIUM":2,"sf_id_suf_KRASI":2,"sf_id_suf_KALA":2,"sf_id_suf_HARA":2,"sf_id_suf_SARI":2,"sf_id_pre_ME":1,"sf_id_pre_PE":1,"sf_id_pre_KE":2,"sf_id_pre_TE":2,"sf_id_pre_MENG":2,"sf_id_pre_MEM":2,"sf_id_pre_KO":2,"sf_id_pre_PENG":2,"sf_id_pre_MENY":2,"sf_id_pre_PEM":2,"sf_id_pre_DI":2,"sf_id_pre_PENY":2,"sf_id_pre_PRA":2,"sf_id_pre_PASCA":2,"sf_id_pre_SWA":2,"sf_id_pre_ADI":2,"sf_id_pre_MAHA":2,"sf_id_pre_TUNA":2,"sf_id_pre_ANTAR":2,"sf_id_pre_NIR":2,"sf_id_pre_DWI":2,"sf_id_pre_TRI":2,"sf_id_pre_PANCA":2,"sf_id_pre_TATA":2,"sf_id_pre_BINA":2,"sf_id_pre_ANTI":2,"sf_id_pre_PRO":2,"sf_id_pre_NON":2,"sf_id_pre_BIO":2,"sf_id_pre_PARA":2,"sf_id_pre_POLI":2,"sf_id_pre_DIS":2,"sf_id_pre_HIPER":2,"sf_id_pre_MIKRO":2,"sf_id_pre_MULTI":2,"sf_id_pre_SUB":2,"sf_id_pre_PRE":2,"sf_id_pre_INTER":2,"sf_id_pre_HIDRO":2,"sf_id_pre_MONO":2,"sf_id_pre_ISO":2,"sf_id_pre_HIPO":2,"sf_id_pre_AUTO":2,"sf_id_pre_META":2,"sf_id_pre_TRANS":2,"sf_id_pre_GEO":2,"sf_id_pre_FOTO":2,"sf_id_pre_TELE":2,"sf_id_pre_ELEKTRO":2,"sf_id_pre_EKO":2,"sf_id_pre_NEURO":2,"sf_id_pre_MAKRO":2,"sf_id_pre_NEO":2,"sf_id_pre_PSIKO":2,"sf_id_pre_MEGA":2,"sf_id_pre_HOMO":2,"sf_id_pre_SUPER":2,"sf_id_pre_AERO":2,"sf_id_pre_SEMI":2,"sf_id_pre_RADIO":2,"sf_id_pre_INTRA":2,"sf_id_pre_OTO":2,"sf_id_pre_UNI":2,"sf_id_pre_TERMO":2,"sf_id_pre_EKSTRA":2,"sf_id_pre_ZOO":2,"sf_id_pre_AGRO":2,"sf_id_pre_KONTRA":2,"sf_id_pre_ULTRA":2,"sf_id_pre_AMFI":2,"sf_id_pre_PROTO":2,"sf_id_pre_KRIPTO":2,"sf_id_pre_ASTRO":2,"sf_id_pre_MILI":2,"sf_id_pre_SOSIO":2,"sf_id_pre_KARDIO":2,"sf_id_pre_NANO":2,"sf_id_pre_DERMA":2,"sf_id_cnf_PE_AN":2,"sf_id_cnf_ME_KAN":2,"sf_id_cnf_KE_AN":2,"sf_id_cnf_MEN_KAN":2,"sf_id_cnf_ME_I":2,"sf_id_cnf_PEN_AN":2,"sf_id_cnf_MEN_I":2,"sf_id_cnf_MENG_KAN":2,"sf_id_cnf_PER_AN":2,"sf_id_cnf_PENG_AN":2,"sf_id_cnf_MEM_KAN":2,"sf_id_cnf_BER_AN":2,"sf_id_cnf_PEM_AN":2,"sf_id_cnf_MENG_I":2,"sf_id_cnf_TER_I":2,"sf_id_cnf_MENY_KAN":2,"sf_id_cnf_MEM_I":2,"sf_id_cnf_SE_AN":2,"sf_id_cnf_PENY_AN":2,"sf_id_cnf_MEMPER_KAN":2,"sf_id_cnf_TER_KAN":2,"sf_id_cnf_BER_KAN":2,"sf_id_cnf_DI_I":2,"sf_id_cnf_PER_KAN":2,"sf_id_cnf_SE_NYA":2,"sf_id_inf_ER":2,"sf_id_inf_EM":2,"sf_id_inf_IN":2,"sf_id_inf_EL":2,"sf_id_inf_AH":2,"sf_id_inf_ENG":2,"sf_id_inf_ANG":2,"sf_id_inf_NGA":2,"sf_id_inf_NGK":2,"sf_id_inf_ERA":2,"sf_id_inf_ELA":2,"sf_id_inf_NTA":2,"sf_id_inf_MBA":2,"sf_id_inf_UNG":2,"sf_id_inf_NDA":2,"sf_id_inf_MPA":2,"sf_id_inf_NYA":2,"sf_id_inf_TRA":2,"sf_id_inf_GRA":2,"sf_id_inf_STR":2,"sf_id_inf_NTR":2,"sf_id_inf_KRO":2,"sf_id_inf_NCI":2,"sf_id_inf_NDR":2,"sf_id_inf_MPL":2,"sf_id_inf_KTR":2,"sf_id_inf_SYA":2,"sf_id_inf_SKR":2,"sf_id_inf_KHA":2,"sf_id_inf_SPR":2,"sf_t3_2dbl":3,"sf_id_t3_pal3":3,"sf_id_t3_pal4":3,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":3,"sf_id_t3_am6":3,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":3,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":3,"sf_id_t3_rhand5":3,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":3,"sf_id_t3_desc4":3,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_6eqvc":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":3,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":3,"sf_id_t3_5midM":3,"sf_id_t3_5midN":3,"sf_id_t3_5midR":3,"sf_id_t3_5midS":3,"sf_id_t3_5midT":3,"sf_id_t3_5midL":3,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3};
+var WC_ID_CALIBRATED_TIER = {"wg_ends_with_R":2,"sf_t1_e2v":2,"wg_ends_with_T":2,"wg_contains_D":1,"sf_t1_2nd_I":2,"wg_contains_Y":1,"wg_ends_with_G":2,"sf_t1_sw_A":2,"wg_contains_SA":1,"sf_t1_m2v":1,"sf_t1_c_AR":1,"sf_t1_ex3":2,"wg_contains_S":1,"sf_t1_any_BP":1,"wg_contains_N":1,"wg_ends_with_A":1,"sf_t1_sw_L":2,"sf_t1_max5":1,"wg_contains_O":1,"wg_length_min_4":1,"sf_t1_sw_T":2,"sf_t1_sw_W":2,"wg_contains_E":1,"sf_t1_both_GR":2,"wg_starts_with_V":2,"wg_starts_with_J":2,"wg_ends_with_L":2,"sf_t1_even":1,"sf_t1_c_EN":1,"wg_length_6":1,"wg_ends_consonant_true":1,"sf_id_ew_AN":1,"sf_t1_c_AL":1,"wg_contains_I":1,"wg_contains_U":1,"sf_t1_any_FG":1,"wg_contains_T":1,"wg_contains_G":1,"sf_t1_sv":1,"wg_contains_AK":1,"wg_contains_RA":1,"sf_t1_both_SN":2,"wg_ends_with_K":1,"sf_t1_sw_M":1,"wg_contains_A":1,"wg_starts_with_K":1,"sf_t1_2nd_O":2,"sf_t1_r45":1,"sf_t1_c_W5":2,"wg_ends_with_S":2,"sf_t1_4_2v":2,"wg_length_max_6":1,"wg_starts_with_I":2,"wg_starts_with_U":2,"wg_starts_with_O":2,"wg_contains_F":1,"sf_t1_both_DN":2,"sf_t1_ex4":1,"wg_starts_with_N":2,"sf_t1_c_AT":1,"sf_t1_vv":1,"wg_contains_K":1,"wg_contains_multiple_AE":2,"wg_contains_OB":1,"wg_contains_R":1,"wg_contains_TA":1,"wg_ends_with_N":1,"wg_contains_L":1,"sf_t1_ew_AL":2,"sf_t1_sw_S":1,"wg_contains_P":1,"sf_t1_min6":1,"sf_t1_c_ON":1,"sf_t1_ex5":1,"wg_length_max_7":1,"sf_t1_r56":1,"wg_contains_multiple_AI":2,"wg_contains_M":1,"sf_t1_sw_P":1,"sf_t1_sw_G":2,"wg_starts_with_Z":2,"sf_t1_sw_H":2,"sf_t1_odd":1,"sf_t1_2nd_A":2,"sf_t1_c_AN":1,"sf_t1_sw_C":2,"wg_ends_with_P":2,"sf_t1_sw_D":2,"wg_contains_KA":1,"wg_ends_with_H":2,"sf_t1_c_IN":1,"sf_t1_c_OR":1,"wg_ends_with_D":2,"sf_t1_ev":1,"sf_t1_max4":1,"sf_t1_both_RT":2,"wg_ends_with_I":1,"sf_t1_e3c":2,"sf_t1_s2c":2,"sf_t1_sw_R":2,"sf_t1_c_Y5":2,"wg_contains_IM":1,"sf_t1_sec":1,"sf_t1_both_HT":2,"sf_t1_rep2":1,"sf_t1_sw_F":2,"wg_starts_with_E":2,"sf_t1_min5":1,"wg_length_7":2,"sf_t1_2nd_E":2,"sf_t1_sw_B":1,"wg_contains_multiple_FE":2,"wg_ends_with_NG":2,"sf_t2_6sw_C":2,"sf_t2_all_MAN":2,"wg_contains_AM":1,"wg_contains_multiple_EG":2,"wg_contains_AP":1,"sf_t2_novv":2,"wg_contains_UM":1,"sf_t2_6sw_M":2,"wg_multiple_letter_E":2,"wg_multiple_letter_C":3,"sf_t2_6sw_S":2,"sf_t2_no_T":1,"wg_contains_IG":1,"sf_t2_c_K5":2,"wg_length_11":3,"sf_t2_uniq5":2,"sf_t2_2last_E":2,"wg_starts_with_WA":2,"sf_t2_dv":2,"wg_ends_with_US":2,"wg_contains_NYA":1,"sf_id_sw_BER":2,"sf_t2_5_noA":2,"sf_t2_se_SE":2,"wg_contains_multiple_BI":2,"wg_starts_with_CA":2,"wg_not_contains_U":1,"wg_contains_multiple_OU":2,"sf_t2_c_V5":2,"wg_starts_with_UN":2,"wg_contains_BER":1,"wg_contains_IL":1,"wg_contains_multiple_EU":2,"sf_t2_m4c":1,"sf_id_c_NY":1,"sf_t2_both_FR":2,"wg_starts_with_GL":2,"wg_starts_with_FO":2,"sf_t2_m5c":1,"wg_ends_with_ON":2,"wg_no_repeat_letter_true":2,"wg_not_contains_multiple_AN":2,"sf_t2_c_NG":1,"wg_length_8":3,"wg_contains_AD":1,"wg_contains_multiple_HS":2,"wg_contains_EP":1,"sf_id_sw_PEN":2,"sf_t2_5_2v":2,"wg_multiple_letter_R":2,"wg_contains_multiple_WA":2,"sf_t2_all_CAR":2,"wg_starts_with_BA":2,"wg_contains_OL":1,"sf_t2_any_KVX":1,"wg_multiple_letter_S":2,"sf_t2_ew_EN":2,"sf_t2_sw_PR":2,"wg_length_range_5_7":1,"sf_t2_2nd_R":2,"sf_t2_both_PR":2,"sf_id_sw_TER":2,"sf_t2_m3v":1,"sf_id_c_KH":1,"sf_t2_ew_OR":2,"wg_contains_multiple_MO":2,"sf_t2_5_noE":2,"sf_t2_6sw_P":2,"wg_contains_multiple_OD":2,"sf_t2_d3v":2,"sf_t2_mid_E":3,"sf_t2_sw_TR":2,"wg_multiple_letter_L":2,"wg_multiple_letter_M":2,"wg_length_9":3,"wg_contains_RI":1,"sf_t2_no_N":1,"wg_contains_UR":1,"wg_contains_multiple_EL":2,"wg_contains_OS":1,"sf_t2_all_STR":2,"wg_contains_multiple_KT":2,"wg_contains_multiple_UY":2,"wg_contains_ID":1,"sf_t2_all_PLE":2,"wg_starts_with_DO":2,"wg_ends_with_AR":2,"wg_contains_UP":1,"sf_t2_nocc":1,"wg_contains_TER":1,"wg_contains_multiple_CK":2,"sf_t2_3rd_R":2,"sf_t2_ex4c":2,"wg_contains_ANG":1,"sf_t2_5_dbl":3,"wg_contains_IS":1,"wg_contains_SM":1,"wg_multiple_letter_N":2,"sf_t2_no_I":1,"wg_not_contains_multiple_AE":2,"sf_t2_3rd_A":2,"wg_not_contains_multiple_EI":2,"wg_starts_with_HE":2,"wg_not_contains_multiple_AP":2,"sf_t2_sw_RE":2,"wg_ends_with_OS":2,"wg_contains_multiple_AO":2,"wg_contains_EL":1,"sf_t2_5sw_C":2,"wg_contains_multiple_HY":2,"wg_contains_OT":1,"sf_t2_both_BL":2,"sf_id_sw_MEN":2,"sf_t2_no_IO":2,"wg_contains_OM":1,"sf_t2_2last_R":2,"sf_id_sw_PER":2,"sf_t2_5sw_S":2,"wg_contains_BO":1,"sf_t2_2nd_L":2,"sf_t2_5ew_E":2,"sf_t2_cR_3v":2,"sf_t2_any_XYZ":2,"wg_starts_with_MO":2,"sf_t2_2nd_U":2,"wg_contains_multiple_NP":2,"sf_t2_both_WR":2,"wg_contains_multiple_UG":2,"wg_multiple_letter_T":2,"wg_contains_AB":1,"wg_contains_SU":1,"wg_contains_multiple_EI":2,"sf_t2_any_VW":2,"sf_t2_se_BR":2,"sf_t2_bef_CT":2,"sf_t2_no_R":1,"wg_starts_with_BO":2,"wg_multiple_letter_I":2,"wg_not_contains_multiple_AS":2,"wg_ends_with_M":2,"wg_not_contains_multiple_AU":2,"wg_ends_with_IS":2,"sf_t2_6_2v":2,"sf_t2_mid_A":3,"wg_contains_multiple_SZ":3,"wg_ends_with_AS":2,"sf_t2_swS_noE":2,"sf_t2_no_A":1,"wg_contains_ET":1,"sf_t2_bef_AE":2,"wg_length_range_4_6":1,"sf_t2_3rd_N":2,"wg_starts_with_MI":2,"sf_t2_no_E":1,"wg_starts_with_IN":2,"sf_t2_sw_BR":2,"wg_contains_PL":1,"sf_t2_r67":2,"wg_starts_with_SE":2,"sf_t2_c_SP":1,"wg_starts_with_DE":2,"sf_t2_2nd_H":2,"wg_starts_with_SA":2,"wg_length_10":3,"wg_contains_multiple_PH":2,"sf_t2_no_O":1,"sf_t2_se_AE":2,"wg_contains_multiple_DT":2,"wg_starts_with_PA":2,"sf_t2_abcpair":2,"wg_contains_BL":1,"sf_t2_5sw_P":2,"wg_contains_multiple_LI":2,"sf_t2_e3v":2,"sf_t2_ew_LE":2,"wg_contains_B":1,"sf_t2_bef_SP":2,"wg_starts_with_CO":2,"sf_id_c_SY":1,"wg_starts_with_BE":2,"sf_t2_sev":2,"sf_t2_c_GR":1,"wg_starts_with_MA":2,"sf_t2_min7":2,"wg_contains_US":1,"wg_ends_with_ID":2,"wg_contains_UL":1,"sf_t2_5_cR":2,"sf_t2_c_PR":1,"sf_t2_mid_O":3,"wg_contains_multiple_HR":2,"sf_t2_5sw_B":2,"wg_contains_multiple_AU":2,"wg_contains_multiple_OR":2,"sf_t2_c_TR":1,"wg_contains_UT":1,"sf_t2_eqvc":2,"wg_contains_EM":1,"sf_t2_e1v":3,"wg_starts_with_RA":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_BP":2,"sf_t2_e2c":2,"sf_t2_se_TR":2,"wg_contains_LI":1,"sf_t2_both_CL":2,"wg_contains_OG":1,"wg_contains_multiple_LR":2,"sf_t2_any_JK":1,"wg_multiple_letter_A":2,"sf_t2_c_ND":1,"wg_contains_multiple_FL":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_ST":2,"sf_t2_c_BR":1,"wg_contains_multiple_LT":2,"wg_contains_AS":1,"wg_contains_EG":1,"sf_t2_no_S":1,"wg_contains_multiple_KN":2,"wg_multiple_letter_O":2,"sf_t2_sw_SP":2,"wg_contains_PER":1,"wg_contains_UN":1,"wg_contains_KAN":1,"wg_starts_with_Y":2,"wg_not_contains_multiple_ERT":2,"wg_starts_with_SY":2,"wg_not_contains_multiple_ATSN":2,"sf_t3_rep3":1,"sf_t3_min8":2,"wg_contains_ALA":1,"wg_contains_V":1,"sf_t3_1vt":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AMD":2,"sf_t3_5_3v":3,"wg_not_contains_multiple_ANSR":2,"sf_t3_mid_R":3,"sf_t3_m4v":1,"wg_not_contains_multiple_MERG":2,"wg_not_contains_multiple_IRU":2,"sf_t3_6_dbl":3,"wg_not_contains_multiple_RNT":2,"sf_t3_c_Z4":2,"sf_t3_dbl":2,"wg_contains_ERA":1,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_AST":2,"sf_t3_7no_A":2,"sf_t3_r78":2,"wg_multiple_letter_U":2,"sf_t3_both_MN":2,"wg_contains_multiple_NG":2,"sf_t3_any_JQZ":2,"wg_not_contains_multiple_ENA":2,"sf_t3_d4v":2,"sf_t3_bef_BR":2,"sf_t3_no_AO":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_USDLCM":2,"sf_t3_7_3v":2,"wg_length_14":3,"wg_not_contains_multiple_EIN":2,"sf_t3_min9":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_EGI":2,"sf_t3_all_BER":2,"wg_length_range_7_9":2,"sf_t3_same5":2,"sf_id_c_MAN":1,"wg_not_contains_multiple_AND":2,"sf_t3_both_BR":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_RAN":2,"sf_t3_e1v5":3,"sf_t3_ccc":2,"sf_t3_6sw_T":2,"wg_contains_BEL":1,"sf_t3_no_RT":2,"wg_contains_J":1,"wg_not_contains_multiple_ACR":2,"sf_t3_swC_noE":2,"sf_t3_ex5c":2,"sf_t3_7no_S":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_EOS":2,"sf_t3_am":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_P":1,"wg_length_15":3,"sf_t3_7sw_R":2,"wg_not_contains_M":1,"wg_not_contains_multiple_ELN":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AEP":2,"sf_t3_se_MN":2,"wg_not_contains_multiple_SDRT":2,"sf_t3_altvc":2,"wg_not_contains_multiple_AEI":2,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_INT":2,"wg_length_12":3,"wg_not_contains_multiple_EMN":2,"sf_t3_dc":2,"wg_not_contains_multiple_ADS":2,"wg_length_13":3,"sf_t3_min10":2,"sf_t3_no_ES":2,"wg_not_contains_multiple_UOA":2,"sf_t3_vgtc":2,"wg_contains_PAN":1,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_SAOD":2,"sf_t3_qwerty":3,"wg_contains_C":1,"wg_not_contains_multiple_DEN":2,"wg_not_contains_L":1,"wg_contains_Z":1,"sf_t3_6sw_M":2,"sf_t3_any_JQ":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_EIS":2,"sf_id_ew_KAN":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_EMO":2,"sf_t3_uniq6":2,"wg_not_contains_multiple_TMRE":2,"wg_contains_W":1,"sf_t3_6_noE":2,"wg_contains_EKS":1,"wg_not_contains_multiple_AIL":2,"sf_t3_c_STR":1,"wg_not_contains_multiple_EOT":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_GOA":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_EIT":2,"sf_t3_uniq7":2,"wg_not_contains_K":1,"wg_contains_PRO":1,"wg_not_contains_multiple_APS":2,"sf_t3_cS_3v":2,"sf_t3_7no_E":2,"sf_t3_all_GRN":2,"wg_not_contains_multiple_AMO":2,"sf_t3_6ew_R":2,"sf_t3_m6c":1,"wg_not_contains_multiple_NBS":2,"sf_t3_se_PT":2,"sf_t3_e4v":2,"sf_t3_any_XZ":2,"wg_ends_with_F":2,"wg_not_contains_multiple_AGR":2,"sf_t3_nz":3,"sf_t3_same4":2,"sf_id_ew_LAH":2,"sf_id_c_UNG":1,"sf_id_suf_SI":2,"sf_id_suf_ANG":2,"sf_id_suf_ASI":2,"sf_id_suf_IK":2,"sf_id_suf_AK":2,"sf_id_suf_AT":2,"sf_id_suf_AH":2,"sf_id_suf_IA":2,"sf_id_suf_IN":2,"sf_id_suf_NGAN":2,"sf_id_suf_IT":2,"sf_id_suf_UNG":2,"sf_id_suf_AI":2,"sf_id_suf_UK":2,"sf_id_suf_UT":2,"sf_id_suf_UR":2,"sf_id_suf_ONG":2,"sf_id_suf_UM":2,"sf_id_suf_TIK":2,"sf_id_suf_ISME":2,"sf_id_suf_SIS":2,"sf_id_suf_ENG":2,"sf_id_suf_SASI":2,"sf_id_suf_ITAS":2,"sf_id_suf_ISASI":2,"sf_id_suf_IF":2,"sf_id_suf_UH":2,"sf_id_suf_FOBIA":2,"sf_id_suf_TIS":2,"sf_id_suf_MAN":2,"sf_id_suf_LOGI":2,"sf_id_suf_TOR":2,"sf_id_suf_TIF":2,"sf_id_suf_IH":2,"sf_id_suf_OSIS":2,"sf_id_suf_NIK":2,"sf_id_suf_NAL":2,"sf_id_suf_METER":2,"sf_id_suf_ATIF":2,"sf_id_suf_WAN":2,"sf_id_suf_GRAFI":2,"sf_id_suf_KAH":2,"sf_id_suf_GEN":2,"sf_id_suf_TIKA":2,"sf_id_suf_TOMI":2,"sf_id_suf_LOG":2,"sf_id_suf_GRAF":2,"sf_id_suf_OID":2,"sf_id_suf_GRAM":2,"sf_id_suf_FILIA":2,"sf_id_suf_ISTIK":2,"sf_id_suf_RIUM":2,"sf_id_suf_EKSI":2,"sf_id_suf_IONAL":2,"sf_id_suf_NYA":2,"sf_id_suf_METRI":2,"sf_id_suf_NESIS":2,"sf_id_suf_SIF":2,"sf_id_suf_LOGIS":2,"sf_id_suf_PATI":2,"sf_id_suf_SIDA":2,"sf_id_suf_LISIS":2,"sf_id_suf_MATIK":2,"sf_id_suf_VITAS":2,"sf_id_suf_ISTIS":2,"sf_id_suf_SKOP":2,"sf_id_suf_NIUM":2,"sf_id_suf_DIUM":2,"sf_id_suf_YAT":2,"sf_id_suf_PUN":2,"sf_id_suf_GAMI":2,"sf_id_suf_MANIA":2,"sf_id_suf_SFER":2,"sf_id_suf_FON":2,"sf_id_suf_WATI":2,"sf_id_suf_NOMI":2,"sf_id_suf_DAYA":2,"sf_id_suf_SIUM":2,"sf_id_suf_KRASI":2,"sf_id_suf_KALA":2,"sf_id_suf_HARA":2,"sf_id_suf_SARI":2,"sf_id_pre_ME":1,"sf_id_pre_PE":1,"sf_id_pre_KE":2,"sf_id_pre_TE":2,"sf_id_pre_MENG":2,"sf_id_pre_MEM":2,"sf_id_pre_KO":2,"sf_id_pre_PENG":2,"sf_id_pre_MENY":2,"sf_id_pre_PEM":2,"sf_id_pre_DI":2,"sf_id_pre_PENY":2,"sf_id_pre_PRA":2,"sf_id_pre_PASCA":2,"sf_id_pre_SWA":2,"sf_id_pre_ADI":2,"sf_id_pre_MAHA":2,"sf_id_pre_TUNA":2,"sf_id_pre_ANTAR":2,"sf_id_pre_NIR":2,"sf_id_pre_DWI":2,"sf_id_pre_TRI":2,"sf_id_pre_PANCA":2,"sf_id_pre_TATA":2,"sf_id_pre_BINA":2,"sf_id_pre_ANTI":2,"sf_id_pre_PRO":2,"sf_id_pre_NON":2,"sf_id_pre_BIO":2,"sf_id_pre_PARA":2,"sf_id_pre_POLI":2,"sf_id_pre_DIS":2,"sf_id_pre_HIPER":2,"sf_id_pre_MIKRO":2,"sf_id_pre_MULTI":2,"sf_id_pre_SUB":2,"sf_id_pre_PRE":2,"sf_id_pre_INTER":2,"sf_id_pre_HIDRO":2,"sf_id_pre_MONO":2,"sf_id_pre_ISO":2,"sf_id_pre_HIPO":2,"sf_id_pre_AUTO":2,"sf_id_pre_META":2,"sf_id_pre_TRANS":2,"sf_id_pre_GEO":2,"sf_id_pre_FOTO":2,"sf_id_pre_TELE":2,"sf_id_pre_ELEKTRO":2,"sf_id_pre_EKO":2,"sf_id_pre_NEURO":2,"sf_id_pre_MAKRO":2,"sf_id_pre_NEO":2,"sf_id_pre_PSIKO":2,"sf_id_pre_MEGA":2,"sf_id_pre_HOMO":2,"sf_id_pre_SUPER":2,"sf_id_pre_AERO":2,"sf_id_pre_SEMI":2,"sf_id_pre_RADIO":2,"sf_id_pre_INTRA":2,"sf_id_pre_OTO":2,"sf_id_pre_UNI":2,"sf_id_pre_TERMO":2,"sf_id_pre_EKSTRA":2,"sf_id_pre_ZOO":2,"sf_id_pre_AGRO":2,"sf_id_pre_KONTRA":2,"sf_id_pre_ULTRA":2,"sf_id_pre_AMFI":2,"sf_id_pre_PROTO":2,"sf_id_pre_KRIPTO":2,"sf_id_pre_ASTRO":2,"sf_id_pre_MILI":2,"sf_id_pre_SOSIO":2,"sf_id_pre_KARDIO":2,"sf_id_pre_NANO":2,"sf_id_pre_DERMA":2,"sf_id_cnf_PE_AN":2,"sf_id_cnf_ME_KAN":2,"sf_id_cnf_KE_AN":2,"sf_id_cnf_MEN_KAN":2,"sf_id_cnf_ME_I":2,"sf_id_cnf_PEN_AN":2,"sf_id_cnf_MEN_I":2,"sf_id_cnf_MENG_KAN":2,"sf_id_cnf_PER_AN":2,"sf_id_cnf_PENG_AN":2,"sf_id_cnf_MEM_KAN":2,"sf_id_cnf_BER_AN":2,"sf_id_cnf_PEM_AN":2,"sf_id_cnf_MENG_I":2,"sf_id_cnf_TER_I":2,"sf_id_cnf_MENY_KAN":2,"sf_id_cnf_MEM_I":2,"sf_id_cnf_SE_AN":2,"sf_id_cnf_PENY_AN":2,"sf_id_cnf_MEMPER_KAN":2,"sf_id_cnf_TER_KAN":2,"sf_id_cnf_BER_KAN":2,"sf_id_cnf_DI_I":2,"sf_id_cnf_PER_KAN":2,"sf_id_cnf_SE_NYA":2,"sf_id_inf_ER":2,"sf_id_inf_EM":2,"sf_id_inf_IN":2,"sf_id_inf_EL":2,"sf_id_inf_AH":2,"sf_id_inf_ENG":2,"sf_id_inf_ANG":2,"sf_id_inf_NGA":2,"sf_id_inf_NGK":2,"sf_id_inf_ERA":2,"sf_id_inf_ELA":2,"sf_id_inf_NTA":2,"sf_id_inf_MBA":2,"sf_id_inf_UNG":2,"sf_id_inf_NDA":2,"sf_id_inf_MPA":2,"sf_id_inf_NYA":2,"sf_id_inf_TRA":2,"sf_id_inf_GRA":2,"sf_id_inf_STR":2,"sf_id_inf_NTR":2,"sf_id_inf_KRO":2,"sf_id_inf_NCI":2,"sf_id_inf_NDR":2,"sf_id_inf_MPL":2,"sf_id_inf_KTR":2,"sf_id_inf_SYA":2,"sf_id_inf_SKR":2,"sf_id_inf_KHA":2,"sf_id_inf_SPR":2,"sf_t3_2dbl":3,"sf_id_t3_pal3":3,"sf_id_t3_pal4":3,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":3,"sf_id_t3_am6":3,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":3,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":3,"sf_id_t3_rhand5":3,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":3,"sf_id_t3_desc4":3,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_6eqvc":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":3,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":3,"sf_id_t3_5midM":3,"sf_id_t3_5midN":3,"sf_id_t3_5midR":3,"sf_id_t3_5midS":3,"sf_id_t3_5midT":3,"sf_id_t3_5midL":3,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3,"sf_id_t3_pairZK":3,"sf_id_t3_pairZM":3,"sf_id_t3_pairZT":3,"sf_id_t3_pairZB":3,"sf_id_t3_pairZL":3,"sf_id_t3_pairZP":3,"sf_id_t3_pairZD":3,"sf_id_t3_pairZG":3,"sf_id_t3_pairZH":3,"sf_id_t3_pairVB":3,"sf_id_t3_pairVG":3,"sf_id_t3_pairVD":3,"sf_id_t3_pairVH":3,"sf_id_t3_pairFW":3,"sf_id_t3_pairFY":3,"sf_id_t3_pairJW":3,"sf_id_t3_pairJY":3,"sf_id_t3_pairCW":3,"sf_id_t3_pairCY":3,"sf_id_t3_pairWY":3,"sf_id_t3_triZAR":3,"sf_id_t3_triZIN":3,"sf_id_t3_triZAT":3,"sf_id_t3_triZAN":3,"sf_id_t3_triJMP":3,"sf_id_t3_triJDL":3,"sf_id_t3_triCPT":3,"sf_id_t3_triCDR":3,"sf_id_t3_triWKT":3,"sf_id_t3_triWBR":3,"sf_id_t3_triWSP":3,"sf_id_t3_triYBR":3,"sf_id_t3_triHDP":3,"sf_id_t3_triHCR":3,"sf_id_t3_triBJK":3,"sf_id_t3_qCMPR":3,"sf_id_t3_qCNTK":3,"sf_id_t3_qDLMP":3,"sf_id_t3_qJLNG":3,"sf_id_t3_qJMPN":3,"sf_id_t3_qWNTR":3,"sf_id_t3_qBCRT":3,"sf_id_t3_qBHSR":3,"sf_id_t3_qBJRN":3,"sf_id_t3_qGHRS":3,"sf_id_t3_qHPST":3,"sf_id_t3_qWRNG":3,"sf_id_t3_cZnoA":3,"sf_id_t3_cZnoAI":3,"sf_id_t3_cZnoAE":3,"sf_id_t3_cVnoAI":3,"sf_id_t3_cVnoAE":3,"sf_id_t3_cFnoAEI":3,"sf_id_t3_cJnoAEI":3,"sf_id_t3_cWnoAEI":3,"sf_id_t3_cCnoAEI":3,"sf_id_t3_cYnoAEI":3,"sf_id_t3_pal5":3,"sf_id_t3_subpal4":3,"sf_id_t3_subpal5":3,"sf_id_t3_anadrom4":3,"sf_id_t3_anadrom5":3,"sf_id_t3_anadrom6":3,"sf_id_t3_mir2_6":3,"sf_id_t3_mir2_8":3,"sf_id_t3_mir3_6":3,"sf_id_t3_rep2_6":3,"sf_id_t3_rep2_8":3,"sf_id_t3_rep3_6":3,"sf_id_t3_halves6":3,"sf_id_t3_vpal4":3,"sf_id_t3_vpal5":3,"sf_id_t3_cpal4":3,"sf_id_t3_cpal5":3,"sf_id_t1_2repTypes":1,"sf_id_t1_3repTypes":1,"sf_id_t1_vowRep":1,"sf_id_t1_consRep":1,"sf_id_t1_uniq4":1,"sf_id_t1_startCons":1,"sf_id_t1_min3c":1,"sf_id_t1_min7c":1,"sf_id_t1_consGtVow":1,"sf_id_t1_adj2c":1,"sf_id_t1_2distV":1,"sf_id_t1_min5v":1,"sf_id_t1_evenV":1,"sf_id_t1_oddV":1,"sf_id_t1_anyMN":1,"sf_id_t1_anyRS":1,"sf_id_t1_anyLT":1,"sf_id_t1_anyDG":1,"sf_id_t1_anyCH":1,"sf_id_t1_startLtEnd":1,"sf_id_t1_startGtEnd":1,"sf_id_t1_vowEven5":1,"sf_id_t1_vowOdd5":1,"sf_id_t2_noTopKb":2,"sf_id_t2_noMidKb":2,"sf_id_t2_noBotKb5":2,"sf_id_t2_altHand5":2,"sf_id_t2_lhand4":2,"sf_id_t2_rhand4":2,"sf_id_t2_adjEnds5":2,"sf_id_t2_revPair5":2,"sf_id_t2_2consecPair":2,"sf_id_t2_onlyKZ5":2,"sf_id_t2_vowAsc3":2,"sf_id_t2_ex2c":2,"sf_id_t2_ex6c":2,"sf_id_t2_ex7c":2,"sf_id_t2_2cClust":2,"sf_id_t2_uniqC5":2,"sf_id_t2_start3c":2,"sf_id_t2_uniqV3":2,"sf_id_t2_vowDesc3":2,"sf_id_t2_firstMid5":2,"sf_id_t2_lastMid5":2,"sf_id_t2_2ndEq2ndLast5":2,"sf_id_t2_3rdEq3rdLast6":2,"sf_id_t3_ex8c":3,"sf_id_t3_ex9c":3,"sf_id_t3_ex10c":3,"sf_id_t3_min11c":3,"sf_id_t3_3cClust":3,"sf_id_t3_uniqC6":3,"sf_id_t3_uniqC7":3,"sf_id_t3_consAsc4":3,"sf_id_t3_consDesc4":3,"sf_id_t3_noTopKb6":3,"sf_id_t3_noMidKb6":3,"sf_id_t3_noBotKb10":3,"sf_id_t3_altHand7":3,"sf_id_t3_altHand8":3,"sf_id_t3_lhand7":3,"sf_id_t3_rhand6":3,"sf_id_t3_3consecAlpha":3,"sf_id_t3_onlyAJ5":3,"sf_id_t3_onlyKZ7":3,"sf_id_t3_adjEnds7":3,"sf_id_t3_vowEven7":3,"sf_id_t3_vowOdd7":3,"sf_id_t3_uniqV4":3,"sf_id_t3_vowAsc4":3,"sf_id_t3_vowDesc4":3,"sf_id_t3_firstMid7":3,"sf_id_t3_lastMid7":3,"sf_id_t3_2ndEq2ndLast8":3,"sf_id_t3_no5AEIRS":3,"sf_id_t3_no5AENRT":3};
+var WC_EN_CALIBRATED_TIER = {"sf_t1_c_ER":1,"sf_t1_c_AN":1,"sf_t1_c_IN":1,"sf_t1_c_ST":1,"sf_t1_c_ON":1,"sf_t1_c_AR":1,"sf_t1_c_OR":1,"sf_t1_c_AL":1,"sf_t1_c_EN":1,"sf_t1_c_EA":1,"sf_t1_c_OU":1,"sf_t1_c_AT":1,"sf_t2_c_QU":1,"sf_t2_c_CH":1,"sf_t2_c_TH":1,"sf_t2_c_SH":1,"sf_t2_c_CK":1,"sf_t2_c_NG":1,"sf_t2_c_ND":1,"sf_t2_c_TR":1,"sf_t2_c_PR":1,"sf_t2_c_GR":1,"sf_t2_c_BR":1,"sf_t2_c_CR":1,"sf_t2_c_SP":1,"sf_t3_c_phgh":2,"sf_t3_c_whwr":2,"sf_t3_c_STR":1,"sf_t3_c_TCH":1,"sf_t3_c_ACK":1,"sf_t3_c_IGH":1,"sf_t3_c_EAR":1,"sf_t3_c_OUT":1,"sf_t1_sw_B":1,"sf_t1_sw_S":1,"sf_t1_sw_T":1,"sf_t1_sw_M":1,"sf_t1_sw_P":1,"sf_t1_sw_A":1,"sf_t1_sw_C":1,"sf_t1_sw_D":1,"sf_t1_sw_F":2,"sf_t1_sw_G":2,"sf_t1_sw_H":2,"sf_t1_sw_L":2,"sf_t1_sw_R":2,"sf_t1_sw_W":2,"sf_t1_sw_ST":2,"sf_t1_ew_ED":1,"sf_t1_ew_LY":1,"sf_t1_ew_ER":1,"sf_t1_ew_ING":1,"sf_t1_ew_ES":1,"sf_t1_ew_AL":1,"sf_t2_ew_ING7":2,"sf_t2_ew_LE":2,"sf_t2_se_SE":2,"sf_t2_sw_CH":2,"sf_t2_sw_SH":2,"sf_t2_sw_TR":2,"sf_t2_sw_PR":2,"sf_t2_sw_BR":2,"sf_t2_sw_RE":2,"sf_t2_sw_SP":2,"sf_t2_ew_EN":2,"sf_t2_ew_OR":2,"sf_t2_ew_IC":2,"sf_t2_ew_NT":2,"sf_t2_ew_ST":2,"sf_t2_ew_ER7":2,"sf_t2_se_CE":2,"sf_t2_se_BR":2,"sf_t2_se_TR":2,"sf_t2_se_AE":2,"sf_t3_ew_TION":2,"sf_t3_ew_MENT":2,"sf_t3_ew_NESS":2,"sf_t3_ew_ABLE":2,"sf_t3_ew_OUS":2,"sf_t3_se_MN":2,"sf_t3_se_PT":2,"sf_t1_ex3":2,"sf_t1_ex4":2,"sf_t1_ex5":2,"sf_t1_max4":2,"sf_t1_max5":1,"sf_t1_r45":2,"sf_t1_r56":1,"sf_t1_min5":1,"sf_t1_min6":1,"sf_t1_even":1,"sf_t1_odd":1,"sf_t2_6sw_C":2,"sf_t2_6sw_S":2,"sf_t2_6sw_M":2,"sf_t2_6sw_P":2,"sf_t2_ex6":2,"sf_t2_min7":2,"sf_t2_r67":1,"sf_t3_ex7":2,"sf_t3_ex8":2,"sf_t3_ex9":2,"sf_t3_min8":2,"sf_t3_min9":2,"sf_t3_min10":2,"sf_t3_r78":1,"sf_t3_7sw_R":2,"sf_t2_no_E":2,"sf_t2_no_A":2,"sf_t2_no_S":2,"sf_t2_no_O":2,"sf_t2_no_I":2,"sf_t2_no_R":2,"sf_t2_no_T":2,"sf_t2_no_N":2,"sf_t2_no_IO":2,"sf_t3_7no_E":2,"sf_t3_7no_A":2,"sf_t3_7no_S":2,"sf_t3_no_EA":2,"sf_t3_no_ES":2,"sf_t3_no_AO":2,"sf_t3_no_RT":2,"sf_t3_no_EAI":2,"sf_t3_no_RST":3,"sf_t1_sv":1,"sf_t1_ev":1,"sf_t1_vv":2,"sf_t1_m2v":1,"sf_t1_e2v":2,"sf_t2_m3v":1,"sf_t2_e1v":3,"sf_t2_e3v":2,"sf_t2_d3v":2,"sf_t2_sev":2,"sf_t2_dv":2,"sf_t2_eqvc":2,"sf_t2_novv":2,"sf_t3_m4v":1,"sf_t3_e4v":2,"sf_t3_d4v":2,"sf_t3_1vt":2,"sf_t3_vgtc":2,"sf_t1_s2c":2,"sf_t1_sec":2,"sf_t1_e3c":2,"sf_t2_e2c":2,"sf_t2_m4c":1,"sf_t2_m5c":1,"sf_t2_ex4c":2,"sf_t2_nocc":2,"sf_t3_dc":2,"sf_t3_ccc":2,"sf_t3_m6c":1,"sf_t3_ex5c":2,"sf_t3_altvc":2,"sf_t1_2nd_A":2,"sf_t1_2nd_O":2,"sf_t1_2nd_E":2,"sf_t1_2nd_I":2,"sf_t1_rep2":1,"sf_t2_uniq5":2,"sf_t2_2nd_R":2,"sf_t2_2nd_U":2,"sf_t2_2nd_L":2,"sf_t2_2nd_H":2,"sf_t2_3rd_A":2,"sf_t2_3rd_R":2,"sf_t2_3rd_N":2,"sf_t2_2last_E":2,"sf_t2_2last_R":2,"sf_t2_mid_A":3,"sf_t2_mid_E":3,"sf_t2_mid_O":3,"sf_t2_two_E":2,"sf_t2_two_A":2,"sf_t2_two_S":2,"sf_t2_two_O":2,"sf_t2_two_T":2,"sf_t2_two_L":2,"sf_t3_uniq6":2,"sf_t3_uniq7":2,"sf_t3_rep3":1,"sf_t3_mid_R":3,"sf_t1_both_RT":2,"sf_t1_both_SN":2,"sf_t1_both_DN":2,"sf_t1_both_GR":2,"sf_t1_both_HT":2,"sf_t2_both_CL":2,"sf_t2_both_PR":2,"sf_t2_both_FR":2,"sf_t2_both_WR":2,"sf_t2_both_BL":2,"sf_t2_all_STR":2,"sf_t2_all_CAR":2,"sf_t2_all_PLE":2,"sf_t2_all_MAN":2,"sf_t2_bef_AE":2,"sf_t2_bef_CT":2,"sf_t2_bef_SP":2,"sf_t3_both_MN":2,"sf_t3_both_BR":2,"sf_t3_all_BER":2,"sf_t3_all_GRN":2,"sf_t3_bef_BR":2,"sf_t1_any_BP":1,"sf_t1_any_FG":1,"sf_t1_c_W5":2,"sf_t1_c_Y5":2,"sf_t2_any_VW":2,"sf_t2_any_JK":2,"sf_t2_c_K5":2,"sf_t2_c_V5":2,"sf_t2_any_XYZ":1,"sf_t2_any_KVX":2,"sf_t3_any_XZ":2,"sf_t3_any_JQ":2,"sf_t3_any_JQZ":2,"sf_t3_c_Z4":2,"sf_t3_c_X4":2,"sf_t2_abcpair":2,"sf_t2_scr10":2,"sf_t3_dbl":2,"sf_t3_same4":2,"sf_t3_2dbl":3,"sf_t3_am":2,"sf_t3_nz":3,"sf_t3_qwerty":3,"sf_t3_scr14":2,"sf_t3_same5":2,"sf_t1_4_2v":2,"sf_t2_5sw_S":2,"sf_t2_5sw_C":2,"sf_t2_5sw_B":2,"sf_t2_5sw_P":2,"sf_t2_5ew_E":2,"sf_t2_5ew_Y":2,"sf_t2_5_2v":2,"sf_t2_6_2v":2,"sf_t2_5_dbl":3,"sf_t2_5_noE":2,"sf_t2_5_noA":2,"sf_t2_5_cR":2,"sf_t2_swS_noE":2,"sf_t2_cR_3v":2,"sf_t3_5_3v":2,"sf_t3_6_3v":2,"sf_t3_7_3v":2,"sf_t3_6sw_T":2,"sf_t3_6sw_M":2,"sf_t3_6ew_R":2,"sf_t3_6_dbl":3,"sf_t3_6_noE":2,"sf_t3_swC_noE":2,"sf_t3_cS_3v":2,"sf_id_t3_pal3":3,"sf_id_t3_pal4":3,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":3,"sf_id_t3_am6":3,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":3,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":3,"sf_id_t3_rhand5":3,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":3,"sf_id_t3_desc4":3,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":3,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":3,"sf_id_t3_5midM":3,"sf_id_t3_5midN":3,"sf_id_t3_5midR":3,"sf_id_t3_5midS":3,"sf_id_t3_5midT":3,"sf_id_t3_5midL":3,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3,"sf_id_t3_pairZK":3,"sf_id_t3_pairZM":3,"sf_id_t3_pairZT":3,"sf_id_t3_pairZB":3,"sf_id_t3_pairZL":3,"sf_id_t3_pairZP":3,"sf_id_t3_pairZD":3,"sf_id_t3_pairZG":3,"sf_id_t3_pairZH":3,"sf_id_t3_pairVB":3,"sf_id_t3_pairVG":3,"sf_id_t3_pairVD":3,"sf_id_t3_pairVH":3,"sf_id_t3_pairFW":3,"sf_id_t3_pairFY":3,"sf_id_t3_pairJW":3,"sf_id_t3_pairJY":3,"sf_id_t3_pairCW":3,"sf_id_t3_pairCY":3,"sf_id_t3_pairWY":3,"sf_id_t3_triZAR":3,"sf_id_t3_triZIN":3,"sf_id_t3_triZAT":3,"sf_id_t3_triZAN":3,"sf_id_t3_triJMP":3,"sf_id_t3_triJDL":3,"sf_id_t3_triCPT":3,"sf_id_t3_triCDR":3,"sf_id_t3_triWKT":3,"sf_id_t3_triWBR":3,"sf_id_t3_triWSP":3,"sf_id_t3_triYBR":3,"sf_id_t3_triHDP":3,"sf_id_t3_triHCR":3,"sf_id_t3_triBJK":3,"sf_id_t3_qCMPR":3,"sf_id_t3_qCNTK":3,"sf_id_t3_qDLMP":3,"sf_id_t3_qJLNG":3,"sf_id_t3_qWNTR":3,"sf_id_t3_qBCRT":3,"sf_id_t3_qBHSR":3,"sf_id_t3_qBJRN":3,"sf_id_t3_qGHRS":3,"sf_id_t3_qHPST":3,"sf_id_t3_qWRNG":3,"sf_id_t3_cZnoA":3,"sf_id_t3_cZnoAI":3,"sf_id_t3_cZnoAE":3,"sf_id_t3_cVnoAI":3,"sf_id_t3_cVnoAE":3,"sf_id_t3_cFnoAEI":3,"sf_id_t3_cJnoAEI":3,"sf_id_t3_cWnoAEI":3,"sf_id_t3_cCnoAEI":3,"sf_id_t3_cYnoAEI":3,"sf_id_t3_pal5":3,"sf_id_t3_subpal4":3,"sf_id_t3_subpal5":3,"sf_id_t3_anadrom4":3,"sf_id_t3_anadrom5":3,"sf_id_t3_anadrom6":3,"sf_id_t3_mir2_6":3,"sf_id_t3_mir2_8":3,"sf_id_t3_mir3_6":3,"sf_id_t3_rep2_6":3,"sf_id_t3_rep2_8":3,"sf_id_t3_rep3_6":3,"sf_id_t3_halves6":3,"sf_id_t3_vpal4":3,"sf_id_t3_vpal5":3,"sf_id_t3_cpal4":3,"sf_id_t3_cpal5":3,"sf_id_t1_2repTypes":1,"sf_id_t1_3repTypes":1,"sf_id_t1_vowRep":1,"sf_id_t1_consRep":1,"sf_id_t1_uniq4":1,"sf_id_t1_startCons":1,"sf_id_t1_min3c":1,"sf_id_t1_min7c":1,"sf_id_t1_consGtVow":1,"sf_id_t1_adj2c":1,"sf_id_t1_2distV":1,"sf_id_t1_min5v":1,"sf_id_t1_evenV":1,"sf_id_t1_oddV":1,"sf_id_t1_anyMN":1,"sf_id_t1_anyRS":1,"sf_id_t1_anyLT":1,"sf_id_t1_anyDG":1,"sf_id_t1_anyCH":1,"sf_id_t1_startLtEnd":1,"sf_id_t1_startGtEnd":1,"sf_id_t1_vowEven5":1,"sf_id_t1_vowOdd5":1,"sf_id_t2_noTopKb":2,"sf_id_t2_noMidKb":2,"sf_id_t2_noBotKb5":2,"sf_id_t2_altHand5":2,"sf_id_t2_lhand4":2,"sf_id_t2_rhand4":2,"sf_id_t2_adjEnds5":2,"sf_id_t2_revPair5":2,"sf_id_t2_2consecPair":2,"sf_id_t2_onlyKZ5":2,"sf_id_t2_vowAsc3":2,"sf_id_t2_ex2c":2,"sf_id_t2_ex6c":2,"sf_id_t2_ex7c":2,"sf_id_t2_2cClust":2,"sf_id_t2_uniqC5":2,"sf_id_t2_start3c":2,"sf_id_t2_uniqV3":2,"sf_id_t2_vowDesc3":2,"sf_id_t2_firstMid5":2,"sf_id_t2_lastMid5":2,"sf_id_t2_2ndEq2ndLast5":2,"sf_id_t2_3rdEq3rdLast6":2,"sf_id_t3_ex8c":3,"sf_id_t3_ex9c":3,"sf_id_t3_ex10c":3,"sf_id_t3_min11c":3,"sf_id_t3_3cClust":3,"sf_id_t3_uniqC6":3,"sf_id_t3_uniqC7":3,"sf_id_t3_consAsc4":3,"sf_id_t3_consDesc4":3,"sf_id_t3_noTopKb6":3,"sf_id_t3_noMidKb6":3,"sf_id_t3_noBotKb10":3,"sf_id_t3_altHand7":3,"sf_id_t3_altHand8":3,"sf_id_t3_lhand7":3,"sf_id_t3_rhand6":3,"sf_id_t3_3consecAlpha":3,"sf_id_t3_onlyAJ5":3,"sf_id_t3_onlyKZ7":3,"sf_id_t3_adjEnds7":3,"sf_id_t3_vowEven7":3,"sf_id_t3_vowOdd7":3,"sf_id_t3_uniqV4":3,"sf_id_t3_vowAsc4":3,"sf_id_t3_vowDesc4":3,"sf_id_t3_firstMid7":3,"sf_id_t3_lastMid7":3,"sf_id_t3_2ndEq2ndLast8":3,"sf_id_t3_no5AEIRS":3,"sf_id_t3_no5AENRT":3,"wg_length_max_7":1,"wg_length_min_4":1,"wg_contains_A":1,"wg_contains_E":1,"wg_contains_I":1,"wg_contains_O":1,"wg_contains_U":1,"wg_contains_OB":1,"wg_contains_IM":1,"wg_contains_multiple_AI":2,"wg_contains_multiple_AE":2,"wg_ends_with_E":1,"wg_ends_with_S":1,"wg_ends_with_D":1,"wg_ends_with_Y":1,"wg_ends_with_T":1,"wg_ends_with_N":1,"wg_ends_consonant_true":1,"wg_length_max_6":1,"wg_contains_D":1,"wg_contains_F":1,"wg_contains_G":1,"wg_contains_K":1,"wg_contains_L":1,"wg_contains_N":1,"wg_contains_P":1,"wg_contains_T":1,"wg_contains_X":1,"wg_contains_Y":1,"wg_ends_with_G":1,"wg_ends_with_H":2,"wg_ends_with_K":2,"wg_ends_with_L":2,"wg_ends_with_P":2,"wg_ends_with_R":1,"wg_starts_with_E":2,"wg_starts_with_I":2,"wg_starts_with_J":2,"wg_starts_with_K":2,"wg_starts_with_N":2,"wg_starts_with_O":2,"wg_starts_with_U":1,"wg_starts_with_V":2,"wg_starts_with_Z":2,"wg_length_10":3,"wg_length_11":3,"wg_length_range_4_6":1,"wg_length_range_5_7":1,"wg_not_contains_U":1,"wg_not_contains_multiple_IO":2,"wg_not_contains_multiple_GSU":2,"wg_contains_GHT":1,"wg_contains_STA":1,"wg_contains_REA":1,"wg_contains_TER":1,"wg_contains_AIN":1,"wg_contains_ING":1,"wg_contains_TION":1,"wg_contains_ATE":1,"wg_contains_PRO":1,"wg_contains_PRE":1,"wg_contains_CON":1,"wg_contains_multiple_KN":2,"wg_contains_multiple_AU":2,"wg_multiple_letter_I":2,"wg_no_repeat_letter_true":2,"wg_contains_multiple_AO":2,"wg_contains_AB":1,"wg_contains_AD":1,"wg_contains_AM":1,"wg_contains_AP":1,"wg_contains_AS":1,"wg_contains_multiple_BI":2,"wg_contains_multiple_BP":2,"wg_contains_BL":1,"wg_contains_BO":1,"wg_contains_multiple_CK":2,"wg_contains_multiple_DT":2,"wg_contains_multiple_EG":2,"wg_contains_multiple_EI":2,"wg_contains_multiple_EL":2,"wg_contains_multiple_EU":2,"wg_contains_ED":1,"wg_contains_EE":1,"wg_contains_EG":1,"wg_contains_EL":1,"wg_contains_EM":1,"wg_contains_EP":1,"wg_contains_ES":1,"wg_contains_ET":1,"wg_contains_EX":1,"wg_contains_multiple_FE":2,"wg_contains_multiple_FL":2,"wg_contains_multiple_HR":2,"wg_contains_multiple_HS":2,"wg_contains_multiple_HY":2,"wg_contains_ID":1,"wg_contains_IG":1,"wg_contains_IL":1,"wg_contains_IS":1,"wg_contains_multiple_KT":2,"wg_contains_multiple_LI":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_LR":2,"wg_contains_multiple_LT":2,"wg_contains_LI":1,"wg_contains_multiple_MO":2,"wg_contains_multiple_NP":2,"wg_contains_multiple_OD":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_OU":2,"wg_contains_multiple_OR":2,"wg_contains_OG":1,"wg_contains_OL":1,"wg_contains_OM":1,"wg_contains_OO":1,"wg_contains_OS":1,"wg_contains_OT":1,"wg_contains_multiple_PH":2,"wg_contains_PH":1,"wg_contains_PL":1,"wg_contains_RI":1,"wg_contains_multiple_ST":2,"wg_contains_multiple_SZ":2,"wg_contains_SL":1,"wg_contains_SM":1,"wg_contains_SU":1,"wg_contains_multiple_UG":2,"wg_contains_multiple_UY":2,"wg_contains_UL":1,"wg_contains_UM":1,"wg_contains_UN":1,"wg_contains_UP":1,"wg_contains_UR":1,"wg_contains_US":1,"wg_contains_UT":1,"wg_contains_multiple_WA":2,"wg_not_contains_multiple_AN":2,"wg_not_contains_multiple_AP":2,"wg_not_contains_multiple_AS":2,"wg_not_contains_multiple_AU":2,"wg_not_contains_multiple_EG":2,"wg_not_contains_multiple_EI":2,"wg_not_contains_multiple_EN":2,"wg_not_contains_multiple_EP":2,"wg_not_contains_multiple_ER":2,"wg_not_contains_multiple_ES":2,"wg_not_contains_multiple_ET":2,"wg_not_contains_multiple_IP":2,"wg_not_contains_multiple_IR":2,"wg_not_contains_multiple_IT":2,"wg_not_contains_multiple_PU":2,"wg_not_contains_multiple_TU":2,"wg_not_contains_multiple_UL":2,"wg_ends_with_AR":2,"wg_ends_with_AS":2,"wg_ends_with_ID":2,"wg_ends_with_IS":2,"wg_ends_with_ON":2,"wg_ends_with_OS":2,"wg_ends_with_US":2,"wg_multiple_letter_C":2,"wg_multiple_letter_M":2,"wg_multiple_letter_N":2,"wg_multiple_letter_R":2,"wg_starts_with_BA":2,"wg_starts_with_BE":2,"wg_starts_with_BO":2,"wg_starts_with_CA":2,"wg_starts_with_CL":2,"wg_starts_with_CO":2,"wg_starts_with_CR":2,"wg_starts_with_DE":2,"wg_starts_with_DO":2,"wg_starts_with_DR":2,"wg_starts_with_FO":2,"wg_starts_with_GL":2,"wg_starts_with_HE":2,"wg_starts_with_IN":2,"wg_starts_with_MA":2,"wg_starts_with_MI":2,"wg_starts_with_MO":2,"wg_starts_with_PA":2,"wg_starts_with_RA":2,"wg_starts_with_SA":2,"wg_starts_with_SC":2,"wg_starts_with_SE":2,"wg_starts_with_SL":2,"wg_starts_with_UN":2,"wg_starts_with_WA":2,"wg_length_12":3,"wg_length_13":3,"wg_length_14":3,"wg_length_15":3,"wg_length_range_7_9":1,"wg_not_contains_multiple_UOA":2,"wg_not_contains_multiple_STR":2,"wg_not_contains_multiple_LNE":2,"wg_not_contains_multiple_CHP":2,"wg_not_contains_multiple_MDG":2,"wg_not_contains_multiple_EOT":2,"wg_contains_J":1,"wg_contains_Q":1,"wg_contains_Z":1,"wg_contains_V":1,"wg_contains_W":1,"wg_contains_BB":1,"wg_contains_ZZ":1,"wg_contains_multiple_NG":2,"wg_starts_with_Q":2,"wg_starts_with_Y":2,"wg_ends_with_M":2,"wg_ends_with_Z":2,"wg_ends_with_X":2,"wg_ends_with_W":2,"wg_multiple_letter_U":2,"wg_contains_CL":1,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_ACR":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ADS":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_AEP":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AGR":2,"wg_not_contains_multiple_AIL":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_AMD":2,"wg_not_contains_multiple_AMO":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_AND":2,"wg_not_contains_multiple_ANSR":2,"wg_not_contains_multiple_APS":2,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_AST":2,"wg_not_contains_multiple_ATSN":2,"wg_not_contains_multiple_CES":2,"wg_not_contains_multiple_CGI":2,"wg_not_contains_multiple_COP":2,"wg_not_contains_multiple_CTU":2,"wg_not_contains_multiple_DEN":2,"wg_not_contains_multiple_DGI":2,"wg_not_contains_multiple_DIM":2,"wg_not_contains_multiple_DIS":2,"wg_not_contains_multiple_DOS":2,"wg_not_contains_multiple_EGI":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_EIN":2,"wg_not_contains_multiple_EIS":2,"wg_not_contains_multiple_EIT":2,"wg_not_contains_multiple_EMN":2,"wg_not_contains_multiple_EMO":2,"wg_not_contains_multiple_ENA":2,"wg_not_contains_multiple_EOP":2,"wg_not_contains_multiple_EOS":2,"wg_not_contains_multiple_ERT":2,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_GNU":2,"wg_not_contains_multiple_GOA":2,"wg_not_contains_multiple_GPU":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_INT":2,"wg_not_contains_multiple_IRU":2,"wg_not_contains_multiple_LOR":2,"wg_not_contains_multiple_LPU":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_MERG":2,"wg_not_contains_multiple_MOP":2,"wg_not_contains_multiple_MOS":2,"wg_not_contains_multiple_NBS":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_OPR":2,"wg_not_contains_multiple_RAN":2,"wg_not_contains_multiple_RDE":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_SAOD":2,"wg_not_contains_multiple_SDRT":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_TMRE":2,"wg_not_contains_multiple_TSLO":2,"wg_not_contains_multiple_USD":2,"wg_not_contains_multiple_USDLCM":2};
 
 function wcBuildRuleCandidates(roundNum) {
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
@@ -27474,11 +27977,11 @@ function wcBuildRuleCandidates(roundNum) {
   var seenTitles = new Set();
 
   if (isEn) {
-    // English mode: keep original 3-Tier Short Fuse + Word Grid EN merge
+    // English mode: strictly follow empirically calibrated EN 3-Tier map (zero ID-only rules, zero duplicates, anti-dictionary Tier 3)
     for (var si = 0; si < WC_SF_CATALOG.length; si++) {
       var sfDef = WC_SF_CATALOG[si];
-      if (sfDef.tier !== tierIdx) continue;
       if (sfDef.langF === 'id') continue;
+      if (WC_EN_CALIBRATED_TIER[sfDef.id] !== tierIdx) continue;
       var formattedSf = wcFormatSfRule(sfDef, tierLabel, true);
       var normKey = formattedSf.title.toUpperCase();
       if (!seenTitles.has(normKey)) {
@@ -27486,12 +27989,13 @@ function wcBuildRuleCandidates(roundNum) {
         merged.push(formattedSf);
       }
     }
-    var rawWgEn = [];
-    if (tierIdx === 1 && typeof WG_CLUE_EASY_EN !== 'undefined') rawWgEn = WG_CLUE_EASY_EN;
-    else if (tierIdx === 2 && typeof WG_CLUE_MEDIUM_EN !== 'undefined') rawWgEn = WG_CLUE_MEDIUM_EN;
-    else if (tierIdx === 3 && typeof WG_CLUE_HARD_EN !== 'undefined') rawWgEn = WG_CLUE_HARD_EN;
-    for (var wi = 0; wi < rawWgEn.length; wi++) {
-      var formattedWgEn = wcFormatWordGridRule(rawWgEn[wi], tierLabel, true);
+    var allWgEn = []
+      .concat(typeof WG_CLUE_EASY_EN !== 'undefined' ? WG_CLUE_EASY_EN : [])
+      .concat(typeof WG_CLUE_MEDIUM_EN !== 'undefined' ? WG_CLUE_MEDIUM_EN : [])
+      .concat(typeof WG_CLUE_HARD_EN !== 'undefined' ? WG_CLUE_HARD_EN : []);
+    for (var wi = 0; wi < allWgEn.length; wi++) {
+      var formattedWgEn = wcFormatWordGridRule(allWgEn[wi], tierLabel, true);
+      if (WC_EN_CALIBRATED_TIER[formattedWgEn.id] !== tierIdx) continue;
       var wgKeyEn = formattedWgEn.title.toUpperCase();
       if (!seenTitles.has(wgKeyEn)) {
         seenTitles.add(wgKeyEn);
@@ -27543,27 +28047,63 @@ function wcPickRuleForRound(roundNum) {
     wcLastRuleId = chosen.id || '';
     wcLastRuleType = chosen.ruleType || '';
     wcLastRuleGroup = chosen.ruleGroup || '';
+    if (wcLastRuleGroup) {
+      wcRecentRuleGroups.push(wcLastRuleGroup);
+      if (wcRecentRuleGroups.length > 2) wcRecentRuleGroups.shift();
+    }
     wcSaveUsedRules();
     return chosen;
   }
 
-  function findUnused(strictGroup) {
+  // Category-First Balanced Sampling: pick a random non-empty ruleGroup first (excluding recent groups),
+  // then pick a random unused rule inside that group so huge categories cannot drown out rare mechanics.
+  function findUnusedBalanced(cooldownDepth) {
+    var excluded = {};
+    if (cooldownDepth > 0 && wcRecentRuleGroups.length > 0) {
+      var startIdx = Math.max(0, wcRecentRuleGroups.length - cooldownDepth);
+      for (var ei = startIdx; ei < wcRecentRuleGroups.length; ei++) {
+        excluded[wcRecentRuleGroups[ei]] = true;
+      }
+    }
+    if (cooldownDepth > 0 && wcLastRuleGroup) excluded[wcLastRuleGroup] = true;
+
+    var buckets = {};
+    var groupList = [];
     for (var i = 0; i < candidates.length; i++) {
       var r = candidates[i];
       if (wcUsedRuleIds.has(r.id)) continue;
-      if (strictGroup) {
-        if (wcLastRuleGroup && r.ruleGroup === wcLastRuleGroup) continue;
-        if (wcLastRuleType && r.ruleType === wcLastRuleType) continue;
+      var g = r.ruleGroup || 'pattern';
+      if (cooldownDepth > 0 && excluded[g]) continue;
+      if (cooldownDepth > 0 && wcLastRuleType && r.ruleType === wcLastRuleType) continue;
+      if (!buckets[g]) {
+        buckets[g] = [];
+        groupList.push(g);
       }
-      if (!dictReady || wcCountMatchingUnusedWords(r.check, 30) >= 25) {
-        return r;
+      buckets[g].push(r);
+    }
+    if (groupList.length === 0) return null;
+
+    // Fisher-Yates shuffle category order so every available category gets equal 1/G probability
+    for (var gi = groupList.length - 1; gi > 0; gi--) {
+      var gj = Math.floor(Math.random() * (gi + 1));
+      var tmpG = groupList[gi];
+      groupList[gi] = groupList[gj];
+      groupList[gj] = tmpG;
+    }
+
+    for (var k = 0; k < groupList.length; k++) {
+      var arr = buckets[groupList[k]];
+      for (var m = 0; m < arr.length; m++) {
+        if (!dictReady || wcCountMatchingUnusedWords(arr[m].check, 30) >= 25) {
+          return arr[m];
+        }
       }
     }
     return null;
   }
 
-  // Pass 1 & 2: Pick an unused rule from this tier's live session deck
-  var picked = findUnused(true) || findUnused(false);
+  // Pass 1..3: Pick an unused rule via balanced category-first sampling (2-step cooldown -> 1-step -> any unused)
+  var picked = findUnusedBalanced(2) || findUnusedBalanced(1) || findUnusedBalanced(0);
   if (picked) return commitRule(picked);
 
   // Deck Exhausted for THIS tier only: recycle ONLY this tier's IDs while preserving other tiers' no-repeat progress
@@ -27572,7 +28112,7 @@ function wcPickRuleForRound(roundNum) {
   }
   if (wcLastRuleId) wcUsedRuleIds.add(wcLastRuleId); // Avoid immediate back-to-back repeat across deck wrap
 
-  picked = findUnused(true) || findUnused(false);
+  picked = findUnusedBalanced(2) || findUnusedBalanced(1) || findUnusedBalanced(0);
   if (picked) {
     if (wcLastRuleId && wcLastRuleId !== picked.id) wcUsedRuleIds.delete(wcLastRuleId);
     return commitRule(picked);
@@ -27687,6 +28227,272 @@ function wcRecordHofWin(champ) {
   wcSaveHof();
   renderWordClashHof(champ.id);
   return existing ? existing.wins : 1;
+}
+
+function wcSaveWinStreak() {
+  try {
+    localStorage.setItem('wordclash_winstreak_v1', JSON.stringify(wcWinStreak));
+  } catch (e) {}
+}
+
+function wcGetTopWinsLeaderId() {
+  if (!wcHofWins || wcHofWins.length === 0) return '';
+  var bestId = '';
+  var bestWins = 0;
+  for (var i = 0; i < wcHofWins.length; i++) {
+    var w = wcHofWins[i].wins || 0;
+    if (w > bestWins) {
+      bestWins = w;
+      bestId = String(wcHofWins[i].id || '');
+    }
+  }
+  return bestWins >= 1 ? bestId : '';
+}
+
+function wcRecordMatchWinStreak(champ) {
+  var cid = String(champ.id || '');
+  var cname = String(champ.name || 'Juara');
+  var broken = null;
+  if (wcWinStreak.id && wcWinStreak.id === cid) {
+    wcWinStreak.count = (wcWinStreak.count || 0) + 1;
+    wcWinStreak.name = cname;
+  } else {
+    if (wcWinStreak.id && wcWinStreak.count >= 2) {
+      broken = { id: wcWinStreak.id, name: wcWinStreak.name, count: wcWinStreak.count };
+    }
+    wcWinStreak = { id: cid, name: cname, count: 1 };
+  }
+  wcSaveWinStreak();
+  return { streak: wcWinStreak.count, broken: broken };
+}
+
+function wcGetStreakPalette(streak) {
+  if (streak >= 5) {
+    return {
+      outer: '#06b6d4', inner: '#25f4ee', spark: '#fef9c3',
+      pillBg: '#0e7490', pillBorder: '#25f4ee', speed: 0.0145,
+      rayColor: 'rgba(37, 244, 238, 0.18)', ringColor: '#25f4ee', avBorder: '#25f4ee',
+      confetti: ['#25f4ee', '#fde047', '#38bdf8', '#ffffff']
+    };
+  }
+  if (streak >= 3) {
+    return {
+      outer: '#ef4444', inner: '#fb923c', spark: '#fef08a',
+      pillBg: '#be123c', pillBorder: '#fde047', speed: 0.0115,
+      rayColor: 'rgba(254, 44, 85, 0.18)', ringColor: '#fe2c55', avBorder: '#fe2c55',
+      confetti: ['#fe2c55', '#f97316', '#fde047', '#ffffff']
+    };
+  }
+  return {
+    outer: '#f97316', inner: '#facc15', spark: '#fde047',
+    pillBg: '#c2410c', pillBorder: '#fde047', speed: 0.0085,
+    rayColor: 'rgba(249, 115, 22, 0.18)', ringColor: '#f97316', avBorder: '#fb923c',
+    confetti: ['#f97316', '#facc15', '#fde047', '#ffffff']
+  };
+}
+
+// Pre-bake HiDPI Royal Gold Crown ONCE onto offscreen canvas (0 gradient/path cost per frame!)
+function wcEnsureCrownSprite() {
+  if (wcCrownSpriteCache) return wcCrownSpriteCache;
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+  var c = document.createElement('canvas');
+  if (!c || typeof c.getContext !== 'function') return null;
+  c.width = 112;
+  c.height = 84;
+  var g = c.getContext('2d');
+  if (!g) return null;
+  g.save();
+  g.translate(56, 48);
+  g.scale(1.85, 1.85);
+
+  // Subtle underside contact shadow
+  g.fillStyle = 'rgba(0,0,0,0.32)';
+  g.beginPath();
+  g.ellipse(0, 12.5, 17, 3.6, 0, 0, Math.PI * 2);
+  g.fill();
+
+  // Back crown points for depth
+  g.fillStyle = '#b45309';
+  g.strokeStyle = '#451a03';
+  g.lineWidth = 1.8;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(-14, 8); g.lineTo(-10, -8); g.lineTo(-3, 2);
+  g.lineTo(3, 2); g.lineTo(10, -8); g.lineTo(14, 8);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Front 3-point royal gold crown
+  var grad = g.createLinearGradient(0, -16, 0, 11);
+  grad.addColorStop(0, '#fef08a');
+  grad.addColorStop(0.45, '#facc15');
+  grad.addColorStop(1, '#d97706');
+  g.fillStyle = grad;
+  g.beginPath();
+  g.moveTo(-16, 10); g.lineTo(-19, -7); g.lineTo(-8, 1);
+  g.lineTo(0, -15); g.lineTo(8, 1); g.lineTo(19, -7); g.lineTo(16, 10);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Rim band
+  g.fillStyle = '#b45309';
+  g.beginPath();
+  if (typeof g.roundRect === 'function') g.roundRect(-16, 6.2, 32, 4.6, 2);
+  else g.rect(-16, 6.2, 32, 4.6);
+  g.fill();
+  g.stroke();
+
+  // Specular center ridge
+  g.fillStyle = 'rgba(255,255,255,0.58)';
+  g.beginPath();
+  g.moveTo(0, -12.5); g.lineTo(-3.2, -1); g.lineTo(0, 1.5);
+  g.closePath();
+  g.fill();
+
+  // Crown tip pearls
+  var tips = [[-19, -7.5], [0, -15.5], [19, -7.5]];
+  for (var t = 0; t < tips.length; t++) {
+    g.beginPath();
+    g.arc(tips[t][0], tips[t][1], 2.4, 0, Math.PI * 2);
+    g.fillStyle = '#fef9c3';
+    g.fill();
+    g.stroke();
+  }
+  // Jewels (TikTok Red center, Cyan sides)
+  g.fillStyle = '#fe2c55';
+  g.beginPath(); g.arc(0, 8.5, 2.0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#25f4ee';
+  g.beginPath(); g.arc(-8.5, 8.5, 1.5, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(8.5, 8.5, 1.5, 0, Math.PI * 2); g.fill();
+
+  g.restore();
+  wcCrownSpriteCache = c;
+  return c;
+}
+
+// Zero-shadowBlur, zero-allocation procedural dancing flame halo (safe 60fps on mobile/OBS!)
+function wcDrawStreakFlameHalo(ctx, x, y, rad, streak, now, seed, isLowPower, isLightTheme, isOverlay) {
+  if (!streak || streak < 2) return;
+  var pal = wcGetStreakPalette(streak);
+  var count = isOverlay ? (isLowPower ? 8 : 14) : (isLowPower ? 6 : 10);
+  var t = now * pal.speed;
+  var step = (Math.PI * 2) / count;
+  var boost = streak >= 5 ? 1.24 : (streak >= 3 ? 1.12 : 1.0);
+  var scale = isOverlay ? 2.15 : 1.0;
+
+  // Outer flame tongues with upward draft bias
+  ctx.beginPath();
+  for (var i = 0; i < count; i++) {
+    var baseAng = -Math.PI * 0.5 + i * step;
+    var upBias = 0.5 + 0.5 * (-Math.sin(baseAng));
+    var wave = Math.sin(t + seed * 1.9 + i * 2.15);
+    var tipReach = rad + (3.6 + upBias * 6.8 + wave * 2.3) * boost * scale;
+    var angL = baseAng - step * 0.48;
+    var angR = baseAng + step * 0.48;
+    var tipAng = baseAng + Math.sin(t * 0.8 + i * 1.7 + seed) * (isOverlay ? 0.11 : 0.14);
+
+    var lx = x + Math.cos(angL) * (rad + 1.2);
+    var ly = y + Math.sin(angL) * (rad + 1.2);
+    var tx = x + Math.cos(tipAng) * tipReach;
+    var ty = y + Math.sin(tipAng) * tipReach - upBias * 2.4 * boost * scale;
+    var rx = x + Math.cos(angR) * (rad + 1.2);
+    var ry = y + Math.sin(angR) * (rad + 1.2);
+    if (i === 0) ctx.moveTo(lx, ly);
+    else ctx.lineTo(lx, ly);
+    ctx.quadraticCurveTo(tx, ty, rx, ry);
+  }
+  ctx.closePath();
+  ctx.fillStyle = pal.outer;
+  ctx.fill();
+  if (isLightTheme) {
+    ctx.strokeStyle = 'rgba(28, 20, 13, 0.36)';
+    ctx.lineWidth = isOverlay ? 1.2 : 0.95;
+    ctx.stroke();
+  }
+
+  // Inner brighter core licks
+  ctx.beginPath();
+  for (var j = 0; j < count; j++) {
+    var bAng = -Math.PI * 0.5 + (j + 0.35) * step;
+    var uBias = 0.5 + 0.5 * (-Math.sin(bAng));
+    var w2 = Math.cos(t * 1.25 + seed * 2.4 + j * 1.9);
+    var tReach = rad + (2.4 + uBias * 4.2 + w2 * 1.6) * boost * scale;
+    var aL = bAng - step * 0.36;
+    var aR = bAng + step * 0.36;
+    var xL = x + Math.cos(aL) * (rad + 0.5);
+    var yL = y + Math.sin(aL) * (rad + 0.5);
+    var xT = x + Math.cos(bAng) * tReach;
+    var yT = y + Math.sin(bAng) * tReach - uBias * 1.4 * boost * scale;
+    var xR = x + Math.cos(aR) * (rad + 0.5);
+    var yR = y + Math.sin(aR) * (rad + 0.5);
+    if (j === 0) ctx.moveTo(xL, yL);
+    else ctx.lineTo(xL, yL);
+    ctx.quadraticCurveTo(xT, yT, xR, yR);
+  }
+  ctx.closePath();
+  ctx.fillStyle = pal.inner;
+  ctx.fill();
+
+  // Deterministic rising ember sparks (zero object allocations, off in low-power mode)
+  if (!isLowPower && (isOverlay || streak >= 3)) {
+    var emberN = isOverlay ? (streak >= 5 ? 7 : 5) : (streak >= 5 ? 4 : 3);
+    ctx.fillStyle = pal.spark;
+    for (var e = 0; e < emberN; e++) {
+      var cyc = ((now * (isOverlay ? 0.0012 : 0.0014) + seed * 0.37 + e * (1 / emberN)) % 1);
+      var ex = x + Math.sin(cyc * 6.2 + seed + e * 2.3) * (rad * (isOverlay ? 1.05 : 0.85));
+      var ey = y - rad * 0.45 - cyc * (rad * (isOverlay ? 1.35 : 1.05) + (isOverlay ? 18 : 7));
+      var er = (1 - cyc) * (isOverlay ? (streak >= 5 ? 3.2 : 2.6) : (streak >= 5 ? 2.3 : 1.8));
+      if (er > 0.45) {
+        ctx.globalAlpha = (1 - cyc) * 0.9;
+        ctx.beginPath();
+        ctx.arc(ex, ey, er, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function wcDrawCrownHat(ctx, x, y, rad, now, seed, isLowPower) {
+  var sprite = wcEnsureCrownSprite();
+  if (!sprite) return;
+  var bob = isLowPower ? 0 : Math.sin(now * 0.0042 + seed) * 1.35;
+  var tilt = -0.11 + (isLowPower ? 0 : Math.sin(now * 0.0026 + seed) * 0.045);
+  var cw = rad * 1.36;
+  var ch = cw * (84 / 112);
+  ctx.save();
+  ctx.translate(x - rad * 0.05, y - rad * 0.98 + bob);
+  ctx.rotate(tilt);
+  ctx.drawImage(sprite, -cw * 0.5, -ch * 0.68, cw, ch);
+  ctx.restore();
+}
+
+function wcDrawStreakBadge(ctx, x, y, rad, streak) {
+  if (!streak || streak < 2) return;
+  var pal = wcGetStreakPalette(streak);
+  var bx = x - rad * 0.74;
+  var by = y - rad * 0.66;
+  var label = streak + '×';
+  ctx.save();
+  ctx.font = '900 8.5px Outfit, sans-serif';
+  var tw = ctx.measureText(label).width;
+  var pw = Math.max(17, tw + 7);
+  var ph = 12;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - pw * 0.5, by - ph * 0.5, pw, ph, 6);
+  else ctx.rect(bx - pw * 0.5, by - ph * 0.5, pw, ph);
+  ctx.fillStyle = pal.pillBg;
+  ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = pal.pillBorder;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, bx, by + 0.4);
+  ctx.restore();
 }
 
 function renderWordClashKoMarquee() {
@@ -28549,27 +29355,38 @@ function wcShowKoOverlay(losers, remainCount, isRevival, isNeedMorePlayers, pend
   }, wcMemorialDurationMs);
 }
 
-function wcLaunchConfettiBurst() {
+function wcLaunchConfettiBurst(streakCount) {
   var cCanvas = document.getElementById('wcConfettiCanvas');
   if (!cCanvas) return;
-  var cont = document.getElementById('wordclashContainer');
-  if (cont) {
-    var r = cont.getBoundingClientRect();
-    cCanvas.width = Math.max(320, Math.round(r.width || 380));
-    cCanvas.height = Math.max(460, Math.round(r.height || 560));
+  var ovEl = document.getElementById('wcChampOverlay') || document.getElementById('wordclashContainer');
+  var isLowP = document.body.classList.contains('low-power-mode');
+  var dpr = isLowP ? 1.5 : Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 2);
+  var cssW = 360;
+  var cssH = 520;
+  if (ovEl && typeof ovEl.getBoundingClientRect === 'function') {
+    var r = ovEl.getBoundingClientRect();
+    if (r.width >= 120 && r.height >= 120) {
+      cssW = Math.round(r.width);
+      cssH = Math.round(r.height);
+    }
   }
+  cCanvas.width = Math.round(cssW * dpr);
+  cCanvas.height = Math.round(cssH * dpr);
   var cCtx = cCanvas.getContext('2d');
-  var cw = cCanvas.width;
-  var ch = cCanvas.height;
-  var colors = ['#facc15', '#fe2c55', '#22c55e', '#38bdf8', '#f59e0b', '#ffffff'];
-  var count = document.body.classList.contains('low-power-mode') ? 36 : 82;
+  if (!cCtx) return;
+
+  wcChampStreakCount = streakCount || 0;
+  var colors = wcChampStreakCount >= 2
+    ? wcGetStreakPalette(wcChampStreakCount).confetti
+    : ['#facc15', '#fe2c55', '#22c55e', '#38bdf8', '#f59e0b', '#ffffff'];
+  var count = isLowP ? 32 : 76;
 
   wcConfettiPieces = [];
   for (var i = 0; i < count; i++) {
     var fromLeft = (i % 2 === 0);
     wcConfettiPieces.push({
-      x: fromLeft ? 20 : cw - 20,
-      y: ch * 0.72,
+      x: fromLeft ? 20 : cssW - 20,
+      y: cssH * 0.72,
       vx: (fromLeft ? 1 : -1) * (2.5 + Math.random() * 6.5),
       vy: -(7.5 + Math.random() * 8.5),
       w: 6 + Math.random() * 6,
@@ -28584,12 +29401,21 @@ function wcLaunchConfettiBurst() {
   }
 
   if (wcConfettiRafId) cancelAnimationFrame(wcConfettiRafId);
-  function tickConfetti() {
-    cCtx.clearRect(0, 0, cw, ch);
+  function tickConfetti(nowTs) {
+    var ts = nowTs || performance.now();
+    if (typeof cCtx.setTransform === 'function') cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cCtx.clearRect(0, 0, cssW, cssH);
+
+    var hasFlame = wcChampStreakCount >= 2;
+    if (hasFlame) {
+      var isSepiaTheme = document.body.classList.contains('theme-sepia');
+      wcDrawStreakFlameHalo(cCtx, cssW * 0.5, wcChampAvCenterY, 52, wcChampStreakCount, ts, 1.5, isLowP, isSepiaTheme, true);
+    }
+
     var anyAlive = false;
     for (var i = 0; i < wcConfettiPieces.length; i++) {
       var p = wcConfettiPieces[i];
-      if (p.y > ch + 20 || p.life <= 0.02) continue;
+      if (p.y > cssH + 20 || p.life <= 0.02) continue;
       anyAlive = true;
       p.vy += 0.24;
       p.vx *= 0.99;
@@ -28597,7 +29423,7 @@ function wcLaunchConfettiBurst() {
       p.y += p.vy;
       p.rot += p.vrot;
       p.spin += p.vspin;
-      if (p.y > ch * 0.85) p.life *= 0.94;
+      if (p.y > cssH * 0.85) p.life *= 0.94;
 
       cCtx.save();
       cCtx.globalAlpha = p.life;
@@ -28608,7 +29434,7 @@ function wcLaunchConfettiBurst() {
       cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       cCtx.restore();
     }
-    if (anyAlive && wcPhase === 'champion' && currentGameMode === 'wordclash') {
+    if ((anyAlive || hasFlame) && wcPhase === 'champion' && currentGameMode === 'wordclash') {
       wcConfettiRafId = requestAnimationFrame(tickConfetti);
     } else {
       wcConfettiRafId = null;
@@ -28623,6 +29449,9 @@ function wcShowChampionOverlay(champ) {
   wcPhase = 'champion';
 
   var totalWins = wcRecordHofWin(champ);
+  var streakInfo = wcRecordMatchWinStreak(champ);
+  var champStreak = streakInfo.streak || 1;
+  var brokenInfo = streakInfo.broken;
   var lastWord = champ.word || 'SURVIVOR';
   var koOv = document.getElementById('wcKoOverlay');
   if (koOv) koOv.classList.remove('show');
@@ -28641,20 +29470,54 @@ function wcShowChampionOverlay(champ) {
       ? champ.avatarUrl
       : wcMakeFallbackAvatarDataUri(champ.name, champ.color);
 
+    if (ov.style && typeof ov.style.setProperty === 'function') {
+      if (champStreak >= 2) {
+        var sPal = wcGetStreakPalette(champStreak);
+        ov.style.setProperty('--wc-ray-color', sPal.rayColor);
+        ov.style.setProperty('--wc-ring-color', sPal.ringColor);
+        ov.style.setProperty('--wc-av-border', sPal.avBorder);
+      } else {
+        ov.style.setProperty('--wc-ray-color', 'rgba(245, 158, 11, 0.14)');
+        ov.style.setProperty('--wc-ring-color', '#f59e0b');
+        ov.style.setProperty('--wc-av-border', '#f59e0b');
+      }
+    }
+
+    var streakCls = champStreak >= 5 ? 's5' : (champStreak >= 3 ? 's3' : 's2');
+    var streakPillHtml = champStreak >= 2
+      ? '<div class="wc-champ-streak-pill ' + streakCls + '"><i class="fa-solid fa-fire"></i> ' + champStreak + '× STREAK</div>'
+      : '';
+    var breakerHtml = brokenInfo
+      ? '<div class="wc-champ-breaker-pill"><i class="fa-solid fa-bolt"></i> Mematahkan ' + brokenInfo.count + '× Streak <strong>' + wcEscapeHtml(brokenInfo.name) + '</strong>!</div>'
+      : '';
+
     card.innerHTML = '<div class="wc-champ-eyebrow"><i class="fa-solid fa-crown"></i> LAST SURVIVOR</div>'
-      + '<div class="wc-champ-av-stage">'
+      + '<div class="wc-champ-av-stage" id="wcChampAvStage">'
       + '<div class="wc-champ-rays"></div>'
       + '<span class="wc-champ-ring-ripple"></span>'
       + '<img class="wc-champ-av-img" src="' + avSrc + '" onerror="this.src=\'' + wcMakeFallbackAvatarDataUri(champ.name, champ.color) + '\'" />'
       + '<i class="fa-solid fa-crown wc-champ-crown"></i>'
       + '</div>'
       + '<div class="wc-champ-name">' + wcEscapeHtml(champ.name) + '</div>'
+      + '<div class="wc-champ-pills-row">'
       + '<div class="wc-champ-win-pill"><i class="fa-solid fa-trophy"></i> ' + totalWins + ' Win</div>'
+      + streakPillHtml
+      + '</div>'
+      + breakerHtml
       + '<div class="wc-champ-word-box">Kata penentu terakhir:<strong>' + wcEscapeHtml(lastWord) + '</strong></div>'
       + '<div class="wc-champ-countdown" id="wcChampAutoCountdown"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;margin-right:4px;"></i>' + nextLabel + ' <strong style="color:#fbbf24;">' + secLeft + 'd</strong>...</div>';
 
     ov.classList.add('show');
-    wcLaunchConfettiBurst();
+    // Measure champion avatar vertical center ONCE (zero per-frame layout reflow!)
+    var avStageEl = document.getElementById('wcChampAvStage');
+    if (avStageEl && typeof avStageEl.getBoundingClientRect === 'function' && typeof ov.getBoundingClientRect === 'function') {
+      var ovR = ov.getBoundingClientRect();
+      var avR = avStageEl.getBoundingClientRect();
+      if (avR.height > 10 && ovR.height > 10) {
+        wcChampAvCenterY = (avR.top - ovR.top) + avR.height * 0.5;
+      }
+    }
+    wcLaunchConfettiBurst(champStreak);
   }
   wcUpdateHud();
 
@@ -29205,13 +30068,24 @@ function wcRenderLoop(now) {
   var pulseFast = 0.5 + 0.5 * Math.sin(now * 0.014);
   var pulseSlow = 0.5 + 0.5 * Math.sin(now * 0.005);
 
+  var topWinId = wcGetTopWinsLeaderId();
+  var activeStreakId = (wcWinStreak.id && wcWinStreak.count >= 2) ? String(wcWinStreak.id) : '';
+  var activeStreakVal = activeStreakId ? wcWinStreak.count : 0;
+
   var renderList = alive.length > 1
-    ? alive.slice().sort(function(a, b) { return (a.safe === b.safe) ? 0 : (a.safe ? 1 : -1); })
+    ? alive.slice().sort(function(a, b) {
+        var sa = (a.safe ? 2 : 0) + (topWinId && String(a.id) === topWinId ? 1 : 0);
+        var sb = (b.safe ? 2 : 0) + (topWinId && String(b.id) === topWinId ? 1 : 0);
+        return sa - sb;
+      })
     : alive;
 
   for (var pi = 0; pi < renderList.length; pi++) {
     var pl = renderList[pi];
     var rad = pl.r * pl.popScale;
+    var plIdStr = String(pl.id || '');
+    var isKingPlayer = !!(topWinId && plIdStr === topWinId);
+    var plStreak = (activeStreakId && plIdStr === activeStreakId) ? activeStreakVal : 0;
     var isSafeState = isActiveRound && pl.safe;
     var isDangerState = isActiveRound && !pl.safe;
     var shakeOffX = pl.dupShakeTime > 0 ? Math.sin(pl.dupShakeTime * 58) * 5.5 : 0;
@@ -29229,6 +30103,11 @@ function wcRenderLoop(now) {
     ctx.fillStyle = isLightTheme ? 'rgba(28, 20, 13, 0.24)' : 'rgba(0, 0, 0, 0.42)';
     ctx.fill();
     ctx.restore();
+
+    // 1b. Match Win-Streak Flame Halo (behind avatar portrait, zero shadowBlur!)
+    if (plStreak >= 2) {
+      wcDrawStreakFlameHalo(ctx, drawX, drawY, rad, plStreak, now, pi * 1.37 + 0.5, isLowPower, isLightTheme, false);
+    }
 
     // 2. Outer Animated Status Polish Ring (behind/around avatar rim)
     if (isSafeState) {
@@ -29387,6 +30266,14 @@ function wcRenderLoop(now) {
       ctx.fillText('!', bx, by + 0.5);
     }
 
+    // 5b. Top-Left Match Win-Streak Pill & Top-Wins Royal Crown Hat
+    if (plStreak >= 2) {
+      wcDrawStreakBadge(ctx, drawX, drawY, rad, plStreak);
+    }
+    if (isKingPlayer) {
+      wcDrawCrownHat(ctx, drawX, drawY, rad, now, pi * 1.37 + 0.5, isLowPower);
+    }
+
     // 6. Compact Rim-Mounted Nameplate Pill (sits snugly on avatar's lower edge so it never covers neighboring avatars)
     var maxChars = alive.length > 14 ? 8 : 10;
     var dispName = pl.name.length > maxChars ? (pl.name.slice(0, maxChars - 1) + '…') : pl.name;
@@ -29408,22 +30295,22 @@ function wcRenderLoop(now) {
       ctx.fillStyle = 'rgba(225, 29, 72, 0.96)';
       ctx.fill();
     } else if (isSafeState) {
-      ctx.fillStyle = '#15803d';
+      ctx.fillStyle = isKingPlayer ? '#b45309' : '#15803d';
       ctx.fill();
-      ctx.lineWidth = 1.1;
-      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = isKingPlayer ? '#fde047' : '#86efac';
       ctx.stroke();
     } else if (isDangerState) {
       ctx.fillStyle = 'rgba(20, 14, 22, 0.92)';
       ctx.fill();
       ctx.lineWidth = 1.1;
-      ctx.strokeStyle = (wcPhase === 'lag_grace') ? '#f97316' : '#fe2c55';
+      ctx.strokeStyle = isKingPlayer ? '#fde047' : ((wcPhase === 'lag_grace') ? '#f97316' : '#fe2c55');
       ctx.stroke();
     } else {
       ctx.fillStyle = 'rgba(15, 20, 30, 0.9)';
       ctx.fill();
-      ctx.lineWidth = 0.9;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = isKingPlayer ? 1.2 : 0.9;
+      ctx.strokeStyle = isKingPlayer ? '#fde047' : 'rgba(255, 255, 255, 0.18)';
       ctx.stroke();
     }
 
@@ -29730,7 +30617,9 @@ function resetWordClashArena(e) {
 function resetWordClashHof(e) {
   if (e) e.stopPropagation();
   wcHofWins = [];
+  wcWinStreak = { id: '', name: '', count: 0 };
   wcSaveHof();
+  wcSaveWinStreak();
   renderWordClashHof();
   if (typeof showToast === 'function') showToast('Hall of Fame Word Clash direset!', 1800);
 }

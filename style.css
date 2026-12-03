@@ -18517,7 +18517,7 @@ body.obs-compact-mode .wc-host-dock {
   border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(245, 158, 11, 0.14) 0deg 14deg,
+    var(--wc-ray-color, rgba(245, 158, 11, 0.14)) 0deg 14deg,
     transparent 14deg 30deg
   );
   -webkit-mask-image: radial-gradient(circle, black 28%, transparent 70%);
@@ -18553,7 +18553,7 @@ body.obs-compact-mode .wc-host-dock {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 3px solid #f59e0b;
+  border: 3px solid var(--wc-ring-color, #f59e0b);
   animation: wcChampRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   pointer-events: none;
 }
@@ -18568,7 +18568,7 @@ body.obs-compact-mode .wc-host-dock {
   height: 104px;
   border-radius: 50%;
   object-fit: cover;
-  border: 4px solid #f59e0b;
+  border: 4px solid var(--wc-av-border, #f59e0b);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
   position: relative;
   z-index: 2;
@@ -18612,11 +18612,19 @@ body.obs-compact-mode .wc-host-dock {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
+.wc-champ-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 8px;
+}
+
 .wc-champ-win-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
   padding: 5px 14px;
   border-radius: 999px;
   background: #16a34a;
@@ -18625,6 +18633,44 @@ body.obs-compact-mode .wc-host-dock {
   font-size: 13px;
   font-weight: 900;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.wc-champ-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  animation: wcStreakPop 0.52s 0.14s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.wc-champ-streak-pill.s2 { background: #c2410c; border: 1.5px solid #fde047; }
+.wc-champ-streak-pill.s3 { background: #be123c; border: 1.5px solid #fde047; }
+.wc-champ-streak-pill.s5 { background: #0e7490; border: 1.5px solid #25f4ee; }
+
+.wc-champ-breaker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(254, 44, 85, 0.20);
+  border: 1.5px solid rgba(254, 44, 85, 0.65);
+  color: #fecdd3;
+  font-size: 11.5px;
+  font-weight: 800;
+  animation: wcStreakPop 0.52s 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes wcStreakPop {
+  0%   { opacity: 0; transform: scale(0.62) translateY(8px); }
+  75%  { opacity: 1; transform: scale(1.07) translateY(-1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .wc-champ-word-box {
@@ -18795,6 +18841,11 @@ body.theme-sepia .wc-champ-word-box {
   color: #2b1f14;
 }
 body.theme-sepia .wc-champ-word-box strong { color: #1a5425; }
+body.theme-sepia .wc-champ-breaker-pill {
+  background: rgba(159, 18, 57, 0.16);
+  border-color: #9f1239;
+  color: #5c1026;
+}
 body.theme-sepia .wc-champ-countdown { color: #2b1f14; }
 body.theme-sepia .wc-set-row-head { color: #2b1f14; }
 body.theme-sepia .wc-set-val { color: #7c2e14; }

@@ -17507,6 +17507,153 @@ body.mode-wordclash #headerTitle {
   color: #ffffff;
 }
 
+/* Rule Category ON/OFF Filter Panel inside #wordclashSettingsGroup */
+.wc-preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.wc-preset-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 4px 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.wc-preset-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.wc-preset-btn.active {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #f59e0b;
+  color: #fde047;
+}
+
+.wc-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.wc-cat-chip {
+  font-family: 'Outfit', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(203, 213, 225, 0.55);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.wc-cat-chip:active {
+  transform: scale(0.97);
+}
+
+.wc-cat-chip.is-on {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(34, 197, 94, 0.65);
+  color: #f8fafc;
+}
+
+.wc-cat-chip .wc-cat-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wc-cat-chip .wc-cat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.wc-cat-chip.is-on .wc-cat-dot {
+  background: #22c55e;
+}
+
+.wc-cat-chip .wc-cat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-cat-chip:not(.is-on) .wc-cat-name {
+  text-decoration: line-through;
+}
+
+.wc-cat-chip .wc-cat-cnt {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.wc-cat-chip.is-on .wc-cat-cnt {
+  background: rgba(22, 163, 74, 0.38);
+  color: #bbf7d0;
+}
+
+.wc-tier-stock-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.wc-tier-pill {
+  padding: 4px 5px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+}
+
+.wc-tier-pill.is-empty {
+  background: rgba(254, 44, 85, 0.22);
+  border-color: #fe2c55;
+  color: #fecdd3;
+}
+
+.wc-cat-warn-note {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde047;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: none;
+}
+
 .wc-set-actions-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -18858,6 +19005,50 @@ body.theme-sepia .wc-set-pill.active {
   background: #be123c;
   border-color: #9f1239;
   color: #ffffff;
+}
+body.theme-sepia .wc-preset-btn {
+  background: rgba(66, 52, 40, 0.10);
+  border-color: rgba(66, 52, 40, 0.26);
+  color: #423428;
+}
+body.theme-sepia .wc-preset-btn.active {
+  background: #9a3412;
+  border-color: #7c2d12;
+  color: #ffffff;
+}
+body.theme-sepia .wc-cat-chip {
+  background: rgba(66, 52, 40, 0.08);
+  border-color: rgba(66, 52, 40, 0.24);
+  color: rgba(66, 52, 40, 0.55);
+}
+body.theme-sepia .wc-cat-chip.is-on {
+  background: #15803d;
+  border-color: #166534;
+  color: #ffffff;
+}
+body.theme-sepia .wc-cat-chip.is-on .wc-cat-dot { background: #bbf7d0; }
+body.theme-sepia .wc-cat-chip .wc-cat-cnt {
+  background: rgba(66, 52, 40, 0.14);
+  color: #5c4938;
+}
+body.theme-sepia .wc-cat-chip.is-on .wc-cat-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+body.theme-sepia .wc-tier-pill {
+  background: rgba(66, 52, 40, 0.10);
+  border-color: rgba(66, 52, 40, 0.24);
+  color: #2b1f14;
+}
+body.theme-sepia .wc-tier-pill.is-empty {
+  background: rgba(190, 18, 60, 0.18);
+  border-color: #be123c;
+  color: #881337;
+}
+body.theme-sepia .wc-cat-warn-note {
+  background: rgba(180, 83, 9, 0.16);
+  border-color: #b45309;
+  color: #7c2d12;
 }
 
 /* 5. Sage (Teh Hijau Matte) */

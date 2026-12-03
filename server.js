@@ -851,6 +851,11 @@ app.get(["/wordlist", "/kosakata", "/wordlist-manager", "/wordlist_manager.html"
   res.sendFile(path.join(__dirname, "wordlist_manager.html"));
 });
 
+// Web route: serve standalone Word Clash rule & dictionary availability checker
+app.get(["/rules", "/rule-checker", "/cek-rule", "/rule_checker.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "rule_checker.html"));
+});
+
 // 1. Status KBBI
 app.get("/api/kbbi/status", (req, res) => {
   res.json({

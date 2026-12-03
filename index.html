@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=128">
+  <link rel="stylesheet" href="style.css?v=129">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -585,6 +585,27 @@
                       <button type="button" class="wc-set-pill active" data-wc-unique="round" onclick="setWordClashUniqueScope('round', event)">Per Ronde</button>
                       <button type="button" class="wc-set-pill" data-wc-unique="match" onclick="setWordClashUniqueScope('match', event)">1 Match Penuh</button>
                     </div>
+                  </div>
+
+                  <!-- Filter Switch ON/OFF Kategori Rule -->
+                  <div class="wc-set-block" id="wcRuleCategoryBlock">
+                    <div class="wc-set-row-head">
+                      <span><i class="fa-solid fa-sliders" style="color: #f59e0b; margin-right: 4px;"></i> Filter Kategori Rule</span>
+                      <span id="wcCatSummaryVal" class="wc-set-val">17/17 · 968 Rule</span>
+                    </div>
+                    <div class="wc-preset-row" id="wcCatPresetRow">
+                      <button type="button" class="wc-preset-btn active" data-wc-preset="all" onclick="applyWordClashRulePreset('all', event)">Semua</button>
+                      <button type="button" class="wc-preset-btn" data-wc-preset="casual" onclick="applyWordClashRulePreset('casual', event)">Santai</button>
+                      <button type="button" class="wc-preset-btn" data-wc-preset="antidict" onclick="applyWordClashRulePreset('antidict', event)">Anti-Kamus</button>
+                      <button type="button" class="wc-preset-btn" data-wc-preset="pola" onclick="applyWordClashRulePreset('pola', event)">Pola &amp; KB</button>
+                    </div>
+                    <div class="wc-cat-grid" id="wcCatToggleGrid"></div>
+                    <div class="wc-tier-stock-bar">
+                      <div id="wcCatTier1Pill" class="wc-tier-pill">T1 Mudah: 178</div>
+                      <div id="wcCatTier2Pill" class="wc-tier-pill">T2 Sedang: 540</div>
+                      <div id="wcCatTier3Pill" class="wc-tier-pill">T3 Sulit: 250</div>
+                    </div>
+                    <div id="wcCatWarnNote" class="wc-cat-warn-note"></div>
                   </div>
 
                   <!-- Aksi Cepat Host Arena -->
@@ -4236,7 +4257,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=196"></script></script>
+  <script src="app.js?v=197"></script></script>
 </body>
 
 </html>

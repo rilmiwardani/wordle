@@ -25946,6 +25946,56 @@ function wcSaveUsedRules() {
     localStorage.setItem('wordclash_used_rules_v1', JSON.stringify(Array.from(wcUsedRuleIds)));
   } catch (e) {}
 }
+
+var WC_RULE_CATEGORIES = [
+  { key: 'contains',       name: 'Mengandung' },
+  { key: 'contains_combo', name: 'Kombinasi Huruf' },
+  { key: 'starts',         name: 'Awalan' },
+  { key: 'ends',           name: 'Akhiran' },
+  { key: 'infix',          name: 'Sisipan Infiks' },
+  { key: 'confix',         name: 'Konfiks' },
+  { key: 'length',         name: 'Panjang Kata' },
+  { key: 'length_combo',   name: 'Panjang + Syarat' },
+  { key: 'forbidden',      name: 'Tanpa Huruf' },
+  { key: 'vowels',         name: 'Vokal' },
+  { key: 'consonants',     name: 'Konsonan' },
+  { key: 'repeat',         name: 'Kembar & Unik' },
+  { key: 'position',       name: 'Posisi Huruf' },
+  { key: 'palindrome',     name: 'Palindrom/Simetri' },
+  { key: 'keyboard',       name: 'Keyboard HP' },
+  { key: 'alphabet',       name: 'Urutan Abjad' },
+  { key: 'structure',      name: 'Struktur Vokal' }
+];
+
+var WC_RULE_PRESETS = {
+  all:      WC_RULE_CATEGORIES.map(function(c) { return c.key; }),
+  casual:   ['contains', 'contains_combo', 'starts', 'ends', 'length', 'forbidden', 'vowels', 'consonants', 'repeat', 'position'],
+  antidict: ['contains_combo', 'length', 'length_combo', 'forbidden', 'vowels', 'consonants', 'repeat', 'position', 'palindrome', 'keyboard', 'alphabet', 'structure'],
+  pola:     ['palindrome', 'keyboard', 'alphabet', 'structure', 'position', 'repeat', 'length_combo']
+};
+
+var wcDisabledRuleGroups = new Set();
+try {
+  var _savedWcDis = localStorage.getItem('wordclash_disabled_groups_v1');
+  if (_savedWcDis) {
+    var _parsedDis = JSON.parse(_savedWcDis);
+    if (Array.isArray(_parsedDis)) {
+      for (var _di = 0; _di < _parsedDis.length; _di++) {
+        if (typeof _parsedDis[_di] === 'string' && _parsedDis[_di]) wcDisabledRuleGroups.add(_parsedDis[_di]);
+      }
+    }
+  }
+} catch (e) {}
+
+function wcSaveDisabledRuleGroups() {
+  try {
+    localStorage.setItem('wordclash_disabled_groups_v1', JSON.stringify(Array.from(wcDisabledRuleGroups)));
+  } catch (e) {}
+}
+
+function wcIsRuleGroupEnabled(groupKey) {
+  return !wcDisabledRuleGroups.has(groupKey || 'alphabet');
+}
 var wcCurrentRule = null;
 var wcRoundNumber = 1;
 var wcPhase = 'idle'; // 'idle' | 'lobby' | 'rolling' | 'playing' | 'lag_grace' | 'clash' | 'ko_overlay' | 'champion'
@@ -27823,7 +27873,7 @@ function wcGetRuleGroup(t) {
   if (!u) return 'general';
   if (u === 'PURE_PALINDROME' || u === 'SUB_PALINDROME' || u === 'SEMORDNILAP' || u === 'MIRROR_EDGES' || u === 'REPEAT_EDGES' || u === 'HALVES_REPEAT' || u === 'VOWEL_PALINDROME' || u === 'CONS_PALINDROME' || u === 'PALINDROME_OR_MIN_LENGTH') return 'palindrome';
   if (u === 'LEFT_HAND_KB' || u === 'RIGHT_HAND_KB' || u === 'TOP_KEYBOARD_ROW' || u === 'MID_KEYBOARD_ROW' || u === 'NO_TOP_KB_ROW' || u === 'NO_MID_KB_ROW' || u === 'NO_BOT_KB_ROW' || u === 'ALT_HAND_KB') return 'keyboard';
-  if (u === 'ALPHA_ASCENDING' || u === 'ALPHA_DESCENDING' || u === 'ALPHABETICAL_ORDER' || u === 'CONSECUTIVE_LETTERS' || u === 'FIRST_HALF_ALPHABET' || u === 'SECOND_HALF_ALPHABET' || u === 'START_LT_END' || u === 'START_GT_END' || u === 'START_ADJACENT_END' || u === 'REVERSE_ALPHA_PAIR' || u === 'CONSEC_ALPHA_PAIRS_MIN' || u === 'CONSEC_ALPHA_3' || u === 'ONLY_A_TO_J' || u === 'ONLY_K_TO_Z') return 'alphabet';
+  if (u === 'ALPHA_ASCENDING' || u === 'ALPHA_DESCENDING' || u === 'ALPHABETICAL_ORDER' || u === 'ALPHABETICAL_PAIR' || u === 'SCRABBLE_SCORE_MIN' || u === 'CONSECUTIVE_LETTERS' || u === 'FIRST_HALF_ALPHABET' || u === 'SECOND_HALF_ALPHABET' || u === 'START_LT_END' || u === 'START_GT_END' || u === 'START_ADJACENT_END' || u === 'REVERSE_ALPHA_PAIR' || u === 'CONSEC_ALPHA_PAIRS_MIN' || u === 'CONSEC_ALPHA_3' || u === 'ONLY_A_TO_J' || u === 'ONLY_K_TO_Z') return 'alphabet';
   if (u === 'VOWELS_EVEN_POS' || u === 'VOWELS_ODD_POS' || u === 'UNIQUE_VOWELS' || u === 'VOWELS_ALPHA_ASC' || u === 'VOWELS_ALPHA_DESC') return 'structure';
   if (u === 'SECOND_LETTER' || u === 'THIRD_LETTER' || u === 'SECOND_TO_LAST_LETTER' || u === 'MIDDLE_LETTER' || u === 'LETTER_BEFORE_LETTER' || u === 'POS_PAIR_SAME' || u === 'POS_SECOND_EQ_END' || u === 'FIRST_EQ_MIDDLE' || u === 'LAST_EQ_MIDDLE' || u === 'POS_2ND_EQ_2ND_LAST' || u === 'POS_3RD_EQ_3RD_LAST') return 'position';
   if (u === 'REPEATED_VOWEL_ANY' || u === 'REPEATED_CONS_ANY') return 'repeat';
@@ -27963,7 +28013,7 @@ function wcFormatWordGridRule(clue, tierLabel, isEn) {
 var WC_ID_CALIBRATED_TIER = {"wg_ends_with_R":2,"sf_t1_e2v":2,"wg_ends_with_T":2,"wg_contains_D":1,"sf_t1_2nd_I":2,"wg_contains_Y":1,"wg_ends_with_G":2,"sf_t1_sw_A":2,"wg_contains_SA":1,"sf_t1_m2v":1,"sf_t1_c_AR":1,"sf_t1_ex3":2,"wg_contains_S":1,"sf_t1_any_BP":1,"wg_contains_N":1,"wg_ends_with_A":1,"sf_t1_sw_L":2,"sf_t1_max5":1,"wg_contains_O":1,"wg_length_min_4":1,"sf_t1_sw_T":2,"sf_t1_sw_W":2,"wg_contains_E":1,"sf_t1_both_GR":2,"wg_starts_with_V":2,"wg_starts_with_J":2,"wg_ends_with_L":2,"sf_t1_even":1,"sf_t1_c_EN":1,"wg_length_6":1,"wg_ends_consonant_true":1,"sf_id_ew_AN":1,"sf_t1_c_AL":1,"wg_contains_I":1,"wg_contains_U":1,"sf_t1_any_FG":1,"wg_contains_T":1,"wg_contains_G":1,"sf_t1_sv":1,"wg_contains_AK":1,"wg_contains_RA":1,"sf_t1_both_SN":2,"wg_ends_with_K":1,"sf_t1_sw_M":1,"wg_contains_A":1,"wg_starts_with_K":1,"sf_t1_2nd_O":2,"sf_t1_r45":1,"sf_t1_c_W5":2,"wg_ends_with_S":2,"sf_t1_4_2v":2,"wg_length_max_6":1,"wg_starts_with_I":2,"wg_starts_with_U":2,"wg_starts_with_O":2,"wg_contains_F":1,"sf_t1_both_DN":2,"sf_t1_ex4":1,"wg_starts_with_N":2,"sf_t1_c_AT":1,"sf_t1_vv":1,"wg_contains_K":1,"wg_contains_multiple_AE":2,"wg_contains_OB":1,"wg_contains_R":1,"wg_contains_TA":1,"wg_ends_with_N":1,"wg_contains_L":1,"sf_t1_ew_AL":2,"sf_t1_sw_S":1,"wg_contains_P":1,"sf_t1_min6":1,"sf_t1_c_ON":1,"sf_t1_ex5":1,"wg_length_max_7":1,"sf_t1_r56":1,"wg_contains_multiple_AI":2,"wg_contains_M":1,"sf_t1_sw_P":1,"sf_t1_sw_G":2,"wg_starts_with_Z":2,"sf_t1_sw_H":2,"sf_t1_odd":1,"sf_t1_2nd_A":2,"sf_t1_c_AN":1,"sf_t1_sw_C":2,"wg_ends_with_P":2,"sf_t1_sw_D":2,"wg_contains_KA":1,"wg_ends_with_H":2,"sf_t1_c_IN":1,"sf_t1_c_OR":1,"wg_ends_with_D":2,"sf_t1_ev":1,"sf_t1_max4":1,"sf_t1_both_RT":2,"wg_ends_with_I":1,"sf_t1_e3c":2,"sf_t1_s2c":2,"sf_t1_sw_R":2,"sf_t1_c_Y5":2,"wg_contains_IM":1,"sf_t1_sec":1,"sf_t1_both_HT":2,"sf_t1_rep2":1,"sf_t1_sw_F":2,"wg_starts_with_E":2,"sf_t1_min5":1,"wg_length_7":2,"sf_t1_2nd_E":2,"sf_t1_sw_B":1,"wg_contains_multiple_FE":2,"wg_ends_with_NG":2,"sf_t2_6sw_C":2,"sf_t2_all_MAN":2,"wg_contains_AM":1,"wg_contains_multiple_EG":2,"wg_contains_AP":1,"sf_t2_novv":2,"wg_contains_UM":1,"sf_t2_6sw_M":2,"wg_multiple_letter_E":2,"wg_multiple_letter_C":3,"sf_t2_6sw_S":2,"sf_t2_no_T":1,"wg_contains_IG":1,"sf_t2_c_K5":2,"wg_length_11":3,"sf_t2_uniq5":2,"sf_t2_2last_E":2,"wg_starts_with_WA":2,"sf_t2_dv":2,"wg_ends_with_US":2,"wg_contains_NYA":1,"sf_id_sw_BER":2,"sf_t2_5_noA":2,"sf_t2_se_SE":2,"wg_contains_multiple_BI":2,"wg_starts_with_CA":2,"wg_not_contains_U":1,"wg_contains_multiple_OU":2,"sf_t2_c_V5":2,"wg_starts_with_UN":2,"wg_contains_BER":1,"wg_contains_IL":1,"wg_contains_multiple_EU":2,"sf_t2_m4c":1,"sf_id_c_NY":1,"sf_t2_both_FR":2,"wg_starts_with_GL":2,"wg_starts_with_FO":2,"sf_t2_m5c":1,"wg_ends_with_ON":2,"wg_no_repeat_letter_true":2,"wg_not_contains_multiple_AN":2,"sf_t2_c_NG":1,"wg_length_8":3,"wg_contains_AD":1,"wg_contains_multiple_HS":2,"wg_contains_EP":1,"sf_id_sw_PEN":2,"sf_t2_5_2v":2,"wg_multiple_letter_R":2,"wg_contains_multiple_WA":2,"sf_t2_all_CAR":2,"wg_starts_with_BA":2,"wg_contains_OL":1,"sf_t2_any_KVX":1,"wg_multiple_letter_S":2,"sf_t2_ew_EN":2,"sf_t2_sw_PR":2,"wg_length_range_5_7":1,"sf_t2_2nd_R":2,"sf_t2_both_PR":2,"sf_id_sw_TER":2,"sf_t2_m3v":1,"sf_id_c_KH":1,"sf_t2_ew_OR":2,"wg_contains_multiple_MO":2,"sf_t2_5_noE":2,"sf_t2_6sw_P":2,"wg_contains_multiple_OD":2,"sf_t2_d3v":2,"sf_t2_mid_E":3,"sf_t2_sw_TR":2,"wg_multiple_letter_L":2,"wg_multiple_letter_M":2,"wg_length_9":3,"wg_contains_RI":1,"sf_t2_no_N":1,"wg_contains_UR":1,"wg_contains_multiple_EL":2,"wg_contains_OS":1,"sf_t2_all_STR":2,"wg_contains_multiple_KT":2,"wg_contains_multiple_UY":2,"wg_contains_ID":1,"sf_t2_all_PLE":2,"wg_starts_with_DO":2,"wg_ends_with_AR":2,"wg_contains_UP":1,"sf_t2_nocc":1,"wg_contains_TER":1,"wg_contains_multiple_CK":2,"sf_t2_3rd_R":2,"sf_t2_ex4c":2,"wg_contains_ANG":1,"sf_t2_5_dbl":3,"wg_contains_IS":1,"wg_contains_SM":1,"wg_multiple_letter_N":2,"sf_t2_no_I":1,"wg_not_contains_multiple_AE":2,"sf_t2_3rd_A":2,"wg_not_contains_multiple_EI":2,"wg_starts_with_HE":2,"wg_not_contains_multiple_AP":2,"sf_t2_sw_RE":2,"wg_ends_with_OS":2,"wg_contains_multiple_AO":2,"wg_contains_EL":1,"sf_t2_5sw_C":2,"wg_contains_multiple_HY":2,"wg_contains_OT":1,"sf_t2_both_BL":2,"sf_id_sw_MEN":2,"sf_t2_no_IO":2,"wg_contains_OM":1,"sf_t2_2last_R":2,"sf_id_sw_PER":2,"sf_t2_5sw_S":2,"wg_contains_BO":1,"sf_t2_2nd_L":2,"sf_t2_5ew_E":2,"sf_t2_cR_3v":2,"sf_t2_any_XYZ":2,"wg_starts_with_MO":2,"sf_t2_2nd_U":2,"wg_contains_multiple_NP":2,"sf_t2_both_WR":2,"wg_contains_multiple_UG":2,"wg_multiple_letter_T":2,"wg_contains_AB":1,"wg_contains_SU":1,"wg_contains_multiple_EI":2,"sf_t2_any_VW":2,"sf_t2_se_BR":2,"sf_t2_bef_CT":2,"sf_t2_no_R":1,"wg_starts_with_BO":2,"wg_multiple_letter_I":2,"wg_not_contains_multiple_AS":2,"wg_ends_with_M":2,"wg_not_contains_multiple_AU":2,"wg_ends_with_IS":2,"sf_t2_6_2v":2,"sf_t2_mid_A":3,"wg_contains_multiple_SZ":3,"wg_ends_with_AS":2,"sf_t2_swS_noE":2,"sf_t2_no_A":1,"wg_contains_ET":1,"sf_t2_bef_AE":2,"wg_length_range_4_6":1,"sf_t2_3rd_N":2,"wg_starts_with_MI":2,"sf_t2_no_E":1,"wg_starts_with_IN":2,"sf_t2_sw_BR":2,"wg_contains_PL":1,"sf_t2_r67":2,"wg_starts_with_SE":2,"sf_t2_c_SP":1,"wg_starts_with_DE":2,"sf_t2_2nd_H":2,"wg_starts_with_SA":2,"wg_length_10":3,"wg_contains_multiple_PH":2,"sf_t2_no_O":1,"sf_t2_se_AE":2,"wg_contains_multiple_DT":2,"wg_starts_with_PA":2,"sf_t2_abcpair":2,"wg_contains_BL":1,"sf_t2_5sw_P":2,"wg_contains_multiple_LI":2,"sf_t2_e3v":2,"sf_t2_ew_LE":2,"wg_contains_B":1,"sf_t2_bef_SP":2,"wg_starts_with_CO":2,"sf_id_c_SY":1,"wg_starts_with_BE":2,"sf_t2_sev":2,"sf_t2_c_GR":1,"wg_starts_with_MA":2,"sf_t2_min7":2,"wg_contains_US":1,"wg_ends_with_ID":2,"wg_contains_UL":1,"sf_t2_5_cR":2,"sf_t2_c_PR":1,"sf_t2_mid_O":3,"wg_contains_multiple_HR":2,"sf_t2_5sw_B":2,"wg_contains_multiple_AU":2,"wg_contains_multiple_OR":2,"sf_t2_c_TR":1,"wg_contains_UT":1,"sf_t2_eqvc":2,"wg_contains_EM":1,"sf_t2_e1v":3,"wg_starts_with_RA":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_BP":2,"sf_t2_e2c":2,"sf_t2_se_TR":2,"wg_contains_LI":1,"sf_t2_both_CL":2,"wg_contains_OG":1,"wg_contains_multiple_LR":2,"sf_t2_any_JK":1,"wg_multiple_letter_A":2,"sf_t2_c_ND":1,"wg_contains_multiple_FL":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_ST":2,"sf_t2_c_BR":1,"wg_contains_multiple_LT":2,"wg_contains_AS":1,"wg_contains_EG":1,"sf_t2_no_S":1,"wg_contains_multiple_KN":2,"wg_multiple_letter_O":2,"sf_t2_sw_SP":2,"wg_contains_PER":1,"wg_contains_UN":1,"wg_contains_KAN":1,"wg_starts_with_Y":2,"wg_not_contains_multiple_ERT":2,"wg_starts_with_SY":2,"wg_not_contains_multiple_ATSN":2,"sf_t3_rep3":1,"sf_t3_min8":2,"wg_contains_ALA":1,"wg_contains_V":1,"sf_t3_1vt":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AMD":2,"sf_t3_5_3v":3,"wg_not_contains_multiple_ANSR":2,"sf_t3_mid_R":3,"sf_t3_m4v":1,"wg_not_contains_multiple_MERG":2,"wg_not_contains_multiple_IRU":2,"sf_t3_6_dbl":3,"wg_not_contains_multiple_RNT":2,"sf_t3_c_Z4":2,"sf_t3_dbl":2,"wg_contains_ERA":1,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_AST":2,"sf_t3_7no_A":2,"sf_t3_r78":2,"wg_multiple_letter_U":2,"sf_t3_both_MN":2,"wg_contains_multiple_NG":2,"sf_t3_any_JQZ":2,"wg_not_contains_multiple_ENA":2,"sf_t3_d4v":2,"sf_t3_bef_BR":2,"sf_t3_no_AO":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_USDLCM":2,"sf_t3_7_3v":2,"wg_length_14":3,"wg_not_contains_multiple_EIN":2,"sf_t3_min9":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_EGI":2,"sf_t3_all_BER":2,"wg_length_range_7_9":2,"sf_t3_same5":2,"sf_id_c_MAN":1,"wg_not_contains_multiple_AND":2,"sf_t3_both_BR":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_RAN":2,"sf_t3_e1v5":3,"sf_t3_ccc":2,"sf_t3_6sw_T":2,"wg_contains_BEL":1,"sf_t3_no_RT":2,"wg_contains_J":1,"wg_not_contains_multiple_ACR":2,"sf_t3_swC_noE":2,"sf_t3_ex5c":2,"sf_t3_7no_S":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_EOS":2,"sf_t3_am":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_P":1,"wg_length_15":3,"sf_t3_7sw_R":2,"wg_not_contains_M":1,"wg_not_contains_multiple_ELN":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AEP":2,"sf_t3_se_MN":2,"wg_not_contains_multiple_SDRT":2,"sf_t3_altvc":2,"wg_not_contains_multiple_AEI":2,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_INT":2,"wg_length_12":3,"wg_not_contains_multiple_EMN":2,"sf_t3_dc":2,"wg_not_contains_multiple_ADS":2,"wg_length_13":3,"sf_t3_min10":2,"sf_t3_no_ES":2,"wg_not_contains_multiple_UOA":2,"sf_t3_vgtc":2,"wg_contains_PAN":1,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_SAOD":2,"sf_t3_qwerty":3,"wg_contains_C":1,"wg_not_contains_multiple_DEN":2,"wg_not_contains_L":1,"wg_contains_Z":1,"sf_t3_6sw_M":2,"sf_t3_any_JQ":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_EIS":2,"sf_id_ew_KAN":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_EMO":2,"sf_t3_uniq6":2,"wg_not_contains_multiple_TMRE":2,"wg_contains_W":1,"sf_t3_6_noE":2,"wg_contains_EKS":1,"wg_not_contains_multiple_AIL":2,"sf_t3_c_STR":1,"wg_not_contains_multiple_EOT":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_GOA":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_EIT":2,"sf_t3_uniq7":2,"wg_not_contains_K":1,"wg_contains_PRO":1,"wg_not_contains_multiple_APS":2,"sf_t3_cS_3v":2,"sf_t3_7no_E":2,"sf_t3_all_GRN":2,"wg_not_contains_multiple_AMO":2,"sf_t3_6ew_R":2,"sf_t3_m6c":1,"wg_not_contains_multiple_NBS":2,"sf_t3_se_PT":2,"sf_t3_e4v":2,"sf_t3_any_XZ":2,"wg_ends_with_F":2,"wg_not_contains_multiple_AGR":2,"sf_t3_nz":3,"sf_t3_same4":2,"sf_id_ew_LAH":2,"sf_id_c_UNG":1,"sf_id_suf_SI":2,"sf_id_suf_ANG":2,"sf_id_suf_ASI":2,"sf_id_suf_IK":2,"sf_id_suf_AK":2,"sf_id_suf_AT":2,"sf_id_suf_AH":2,"sf_id_suf_IA":2,"sf_id_suf_IN":2,"sf_id_suf_NGAN":2,"sf_id_suf_IT":2,"sf_id_suf_UNG":2,"sf_id_suf_AI":2,"sf_id_suf_UK":2,"sf_id_suf_UT":2,"sf_id_suf_UR":2,"sf_id_suf_ONG":2,"sf_id_suf_UM":2,"sf_id_suf_TIK":2,"sf_id_suf_ISME":2,"sf_id_suf_SIS":2,"sf_id_suf_ENG":2,"sf_id_suf_SASI":2,"sf_id_suf_ITAS":2,"sf_id_suf_ISASI":2,"sf_id_suf_IF":2,"sf_id_suf_UH":2,"sf_id_suf_FOBIA":2,"sf_id_suf_TIS":2,"sf_id_suf_MAN":2,"sf_id_suf_LOGI":2,"sf_id_suf_TOR":2,"sf_id_suf_TIF":2,"sf_id_suf_IH":2,"sf_id_suf_OSIS":2,"sf_id_suf_NIK":2,"sf_id_suf_NAL":2,"sf_id_suf_METER":2,"sf_id_suf_ATIF":2,"sf_id_suf_WAN":2,"sf_id_suf_GRAFI":2,"sf_id_suf_KAH":2,"sf_id_suf_GEN":2,"sf_id_suf_TIKA":2,"sf_id_suf_TOMI":2,"sf_id_suf_LOG":2,"sf_id_suf_GRAF":2,"sf_id_suf_OID":2,"sf_id_suf_GRAM":2,"sf_id_suf_FILIA":2,"sf_id_suf_ISTIK":2,"sf_id_suf_RIUM":2,"sf_id_suf_EKSI":2,"sf_id_suf_IONAL":2,"sf_id_suf_NYA":2,"sf_id_suf_METRI":2,"sf_id_suf_NESIS":2,"sf_id_suf_SIF":2,"sf_id_suf_LOGIS":2,"sf_id_suf_PATI":2,"sf_id_suf_SIDA":2,"sf_id_suf_LISIS":2,"sf_id_suf_MATIK":2,"sf_id_suf_VITAS":2,"sf_id_suf_ISTIS":2,"sf_id_suf_SKOP":2,"sf_id_suf_NIUM":2,"sf_id_suf_DIUM":2,"sf_id_suf_YAT":2,"sf_id_suf_PUN":2,"sf_id_suf_GAMI":2,"sf_id_suf_MANIA":2,"sf_id_suf_SFER":2,"sf_id_suf_FON":2,"sf_id_suf_WATI":2,"sf_id_suf_NOMI":2,"sf_id_suf_DAYA":2,"sf_id_suf_SIUM":2,"sf_id_suf_KRASI":2,"sf_id_suf_KALA":2,"sf_id_suf_HARA":2,"sf_id_suf_SARI":2,"sf_id_pre_ME":1,"sf_id_pre_PE":1,"sf_id_pre_KE":2,"sf_id_pre_TE":2,"sf_id_pre_MENG":2,"sf_id_pre_MEM":2,"sf_id_pre_KO":2,"sf_id_pre_PENG":2,"sf_id_pre_MENY":2,"sf_id_pre_PEM":2,"sf_id_pre_DI":2,"sf_id_pre_PENY":2,"sf_id_pre_PRA":2,"sf_id_pre_PASCA":2,"sf_id_pre_SWA":2,"sf_id_pre_ADI":2,"sf_id_pre_MAHA":2,"sf_id_pre_TUNA":2,"sf_id_pre_ANTAR":2,"sf_id_pre_NIR":2,"sf_id_pre_DWI":2,"sf_id_pre_TRI":2,"sf_id_pre_PANCA":2,"sf_id_pre_TATA":2,"sf_id_pre_BINA":2,"sf_id_pre_ANTI":2,"sf_id_pre_PRO":2,"sf_id_pre_NON":2,"sf_id_pre_BIO":2,"sf_id_pre_PARA":2,"sf_id_pre_POLI":2,"sf_id_pre_DIS":2,"sf_id_pre_HIPER":2,"sf_id_pre_MIKRO":2,"sf_id_pre_MULTI":2,"sf_id_pre_SUB":2,"sf_id_pre_PRE":2,"sf_id_pre_INTER":2,"sf_id_pre_HIDRO":2,"sf_id_pre_MONO":2,"sf_id_pre_ISO":2,"sf_id_pre_HIPO":2,"sf_id_pre_AUTO":2,"sf_id_pre_META":2,"sf_id_pre_TRANS":2,"sf_id_pre_GEO":2,"sf_id_pre_FOTO":2,"sf_id_pre_TELE":2,"sf_id_pre_ELEKTRO":2,"sf_id_pre_EKO":2,"sf_id_pre_NEURO":2,"sf_id_pre_MAKRO":2,"sf_id_pre_NEO":2,"sf_id_pre_PSIKO":2,"sf_id_pre_MEGA":2,"sf_id_pre_HOMO":2,"sf_id_pre_SUPER":2,"sf_id_pre_AERO":2,"sf_id_pre_SEMI":2,"sf_id_pre_RADIO":2,"sf_id_pre_INTRA":2,"sf_id_pre_OTO":2,"sf_id_pre_UNI":2,"sf_id_pre_TERMO":2,"sf_id_pre_EKSTRA":2,"sf_id_pre_ZOO":2,"sf_id_pre_AGRO":2,"sf_id_pre_KONTRA":2,"sf_id_pre_ULTRA":2,"sf_id_pre_AMFI":2,"sf_id_pre_PROTO":2,"sf_id_pre_KRIPTO":2,"sf_id_pre_ASTRO":2,"sf_id_pre_MILI":2,"sf_id_pre_SOSIO":2,"sf_id_pre_KARDIO":2,"sf_id_pre_NANO":2,"sf_id_pre_DERMA":2,"sf_id_cnf_PE_AN":2,"sf_id_cnf_ME_KAN":2,"sf_id_cnf_KE_AN":2,"sf_id_cnf_MEN_KAN":2,"sf_id_cnf_ME_I":2,"sf_id_cnf_PEN_AN":2,"sf_id_cnf_MEN_I":2,"sf_id_cnf_MENG_KAN":2,"sf_id_cnf_PER_AN":2,"sf_id_cnf_PENG_AN":2,"sf_id_cnf_MEM_KAN":2,"sf_id_cnf_BER_AN":2,"sf_id_cnf_PEM_AN":2,"sf_id_cnf_MENG_I":2,"sf_id_cnf_TER_I":2,"sf_id_cnf_MENY_KAN":2,"sf_id_cnf_MEM_I":2,"sf_id_cnf_SE_AN":2,"sf_id_cnf_PENY_AN":2,"sf_id_cnf_MEMPER_KAN":2,"sf_id_cnf_TER_KAN":2,"sf_id_cnf_BER_KAN":2,"sf_id_cnf_DI_I":2,"sf_id_cnf_PER_KAN":2,"sf_id_cnf_SE_NYA":2,"sf_id_inf_ER":2,"sf_id_inf_EM":2,"sf_id_inf_IN":2,"sf_id_inf_EL":2,"sf_id_inf_AH":2,"sf_id_inf_ENG":2,"sf_id_inf_ANG":2,"sf_id_inf_NGA":2,"sf_id_inf_NGK":2,"sf_id_inf_ERA":2,"sf_id_inf_ELA":2,"sf_id_inf_NTA":2,"sf_id_inf_MBA":2,"sf_id_inf_UNG":2,"sf_id_inf_NDA":2,"sf_id_inf_MPA":2,"sf_id_inf_NYA":2,"sf_id_inf_TRA":2,"sf_id_inf_GRA":2,"sf_id_inf_STR":2,"sf_id_inf_NTR":2,"sf_id_inf_KRO":2,"sf_id_inf_NCI":2,"sf_id_inf_NDR":2,"sf_id_inf_MPL":2,"sf_id_inf_KTR":2,"sf_id_inf_SYA":2,"sf_id_inf_SKR":2,"sf_id_inf_KHA":2,"sf_id_inf_SPR":2,"sf_t3_2dbl":3,"sf_id_t3_pal3":3,"sf_id_t3_pal4":3,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":3,"sf_id_t3_am6":3,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":3,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":3,"sf_id_t3_rhand5":3,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":3,"sf_id_t3_desc4":3,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_6eqvc":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":3,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":3,"sf_id_t3_5midM":3,"sf_id_t3_5midN":3,"sf_id_t3_5midR":3,"sf_id_t3_5midS":3,"sf_id_t3_5midT":3,"sf_id_t3_5midL":3,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3,"sf_id_t3_pairZK":3,"sf_id_t3_pairZM":3,"sf_id_t3_pairZT":3,"sf_id_t3_pairZB":3,"sf_id_t3_pairZL":3,"sf_id_t3_pairZP":3,"sf_id_t3_pairZD":3,"sf_id_t3_pairZG":3,"sf_id_t3_pairZH":3,"sf_id_t3_pairVB":3,"sf_id_t3_pairVG":3,"sf_id_t3_pairVD":3,"sf_id_t3_pairVH":3,"sf_id_t3_pairFW":3,"sf_id_t3_pairFY":3,"sf_id_t3_pairJW":3,"sf_id_t3_pairJY":3,"sf_id_t3_pairCW":3,"sf_id_t3_pairCY":3,"sf_id_t3_pairWY":3,"sf_id_t3_triZAR":3,"sf_id_t3_triZIN":3,"sf_id_t3_triZAT":3,"sf_id_t3_triZAN":3,"sf_id_t3_triJMP":3,"sf_id_t3_triJDL":3,"sf_id_t3_triCPT":3,"sf_id_t3_triCDR":3,"sf_id_t3_triWKT":3,"sf_id_t3_triWBR":3,"sf_id_t3_triWSP":3,"sf_id_t3_triYBR":3,"sf_id_t3_triHDP":3,"sf_id_t3_triHCR":3,"sf_id_t3_triBJK":3,"sf_id_t3_qCMPR":3,"sf_id_t3_qCNTK":3,"sf_id_t3_qDLMP":3,"sf_id_t3_qJLNG":3,"sf_id_t3_qJMPN":3,"sf_id_t3_qWNTR":3,"sf_id_t3_qBCRT":3,"sf_id_t3_qBHSR":3,"sf_id_t3_qBJRN":3,"sf_id_t3_qGHRS":3,"sf_id_t3_qHPST":3,"sf_id_t3_qWRNG":3,"sf_id_t3_cZnoA":3,"sf_id_t3_cZnoAI":3,"sf_id_t3_cZnoAE":3,"sf_id_t3_cVnoAI":3,"sf_id_t3_cVnoAE":3,"sf_id_t3_cFnoAEI":3,"sf_id_t3_cJnoAEI":3,"sf_id_t3_cWnoAEI":3,"sf_id_t3_cCnoAEI":3,"sf_id_t3_cYnoAEI":3,"sf_id_t3_pal5":3,"sf_id_t3_subpal4":3,"sf_id_t3_subpal5":3,"sf_id_t3_anadrom4":3,"sf_id_t3_anadrom5":3,"sf_id_t3_anadrom6":3,"sf_id_t3_mir2_6":3,"sf_id_t3_mir2_8":3,"sf_id_t3_mir3_6":3,"sf_id_t3_rep2_6":3,"sf_id_t3_rep2_8":3,"sf_id_t3_rep3_6":3,"sf_id_t3_halves6":3,"sf_id_t3_vpal4":3,"sf_id_t3_vpal5":3,"sf_id_t3_cpal4":3,"sf_id_t3_cpal5":3,"sf_id_t1_2repTypes":1,"sf_id_t1_3repTypes":1,"sf_id_t1_vowRep":1,"sf_id_t1_consRep":1,"sf_id_t1_uniq4":1,"sf_id_t1_startCons":1,"sf_id_t1_min3c":1,"sf_id_t1_min7c":1,"sf_id_t1_consGtVow":1,"sf_id_t1_adj2c":1,"sf_id_t1_2distV":1,"sf_id_t1_min5v":1,"sf_id_t1_evenV":1,"sf_id_t1_oddV":1,"sf_id_t1_anyMN":1,"sf_id_t1_anyRS":1,"sf_id_t1_anyLT":1,"sf_id_t1_anyDG":1,"sf_id_t1_anyCH":1,"sf_id_t1_startLtEnd":1,"sf_id_t1_startGtEnd":1,"sf_id_t1_vowEven5":1,"sf_id_t1_vowOdd5":1,"sf_id_t2_noTopKb":2,"sf_id_t2_noMidKb":2,"sf_id_t2_noBotKb5":2,"sf_id_t2_altHand5":2,"sf_id_t2_lhand4":2,"sf_id_t2_rhand4":2,"sf_id_t2_adjEnds5":2,"sf_id_t2_revPair5":2,"sf_id_t2_2consecPair":2,"sf_id_t2_onlyKZ5":2,"sf_id_t2_vowAsc3":2,"sf_id_t2_ex2c":2,"sf_id_t2_ex6c":2,"sf_id_t2_ex7c":2,"sf_id_t2_2cClust":2,"sf_id_t2_uniqC5":2,"sf_id_t2_start3c":2,"sf_id_t2_uniqV3":2,"sf_id_t2_vowDesc3":2,"sf_id_t2_firstMid5":2,"sf_id_t2_lastMid5":2,"sf_id_t2_2ndEq2ndLast5":2,"sf_id_t2_3rdEq3rdLast6":2,"sf_id_t3_ex8c":3,"sf_id_t3_ex9c":3,"sf_id_t3_ex10c":3,"sf_id_t3_min11c":3,"sf_id_t3_3cClust":3,"sf_id_t3_uniqC6":3,"sf_id_t3_uniqC7":3,"sf_id_t3_consAsc4":3,"sf_id_t3_consDesc4":3,"sf_id_t3_noTopKb6":3,"sf_id_t3_noMidKb6":3,"sf_id_t3_noBotKb10":3,"sf_id_t3_altHand7":3,"sf_id_t3_altHand8":3,"sf_id_t3_lhand7":3,"sf_id_t3_rhand6":3,"sf_id_t3_3consecAlpha":3,"sf_id_t3_onlyAJ5":3,"sf_id_t3_onlyKZ7":3,"sf_id_t3_adjEnds7":3,"sf_id_t3_vowEven7":3,"sf_id_t3_vowOdd7":3,"sf_id_t3_uniqV4":3,"sf_id_t3_vowAsc4":3,"sf_id_t3_vowDesc4":3,"sf_id_t3_firstMid7":3,"sf_id_t3_lastMid7":3,"sf_id_t3_2ndEq2ndLast8":3,"sf_id_t3_no5AEIRS":3,"sf_id_t3_no5AENRT":3};
 var WC_EN_CALIBRATED_TIER = {"sf_t1_c_ER":1,"sf_t1_c_AN":1,"sf_t1_c_IN":1,"sf_t1_c_ST":1,"sf_t1_c_ON":1,"sf_t1_c_AR":1,"sf_t1_c_OR":1,"sf_t1_c_AL":1,"sf_t1_c_EN":1,"sf_t1_c_EA":1,"sf_t1_c_OU":1,"sf_t1_c_AT":1,"sf_t2_c_QU":1,"sf_t2_c_CH":1,"sf_t2_c_TH":1,"sf_t2_c_SH":1,"sf_t2_c_CK":1,"sf_t2_c_NG":1,"sf_t2_c_ND":1,"sf_t2_c_TR":1,"sf_t2_c_PR":1,"sf_t2_c_GR":1,"sf_t2_c_BR":1,"sf_t2_c_CR":1,"sf_t2_c_SP":1,"sf_t3_c_phgh":2,"sf_t3_c_whwr":2,"sf_t3_c_STR":1,"sf_t3_c_TCH":1,"sf_t3_c_ACK":1,"sf_t3_c_IGH":1,"sf_t3_c_EAR":1,"sf_t3_c_OUT":1,"sf_t1_sw_B":1,"sf_t1_sw_S":1,"sf_t1_sw_T":1,"sf_t1_sw_M":1,"sf_t1_sw_P":1,"sf_t1_sw_A":1,"sf_t1_sw_C":1,"sf_t1_sw_D":1,"sf_t1_sw_F":2,"sf_t1_sw_G":2,"sf_t1_sw_H":2,"sf_t1_sw_L":2,"sf_t1_sw_R":2,"sf_t1_sw_W":2,"sf_t1_sw_ST":2,"sf_t1_ew_ED":1,"sf_t1_ew_LY":1,"sf_t1_ew_ER":1,"sf_t1_ew_ING":1,"sf_t1_ew_ES":1,"sf_t1_ew_AL":1,"sf_t2_ew_ING7":2,"sf_t2_ew_LE":2,"sf_t2_se_SE":2,"sf_t2_sw_CH":2,"sf_t2_sw_SH":2,"sf_t2_sw_TR":2,"sf_t2_sw_PR":2,"sf_t2_sw_BR":2,"sf_t2_sw_RE":2,"sf_t2_sw_SP":2,"sf_t2_ew_EN":2,"sf_t2_ew_OR":2,"sf_t2_ew_IC":2,"sf_t2_ew_NT":2,"sf_t2_ew_ST":2,"sf_t2_ew_ER7":2,"sf_t2_se_CE":2,"sf_t2_se_BR":2,"sf_t2_se_TR":2,"sf_t2_se_AE":2,"sf_t3_ew_TION":2,"sf_t3_ew_MENT":2,"sf_t3_ew_NESS":2,"sf_t3_ew_ABLE":2,"sf_t3_ew_OUS":2,"sf_t3_se_MN":2,"sf_t3_se_PT":2,"sf_t1_ex3":2,"sf_t1_ex4":2,"sf_t1_ex5":2,"sf_t1_max4":2,"sf_t1_max5":1,"sf_t1_r45":2,"sf_t1_r56":1,"sf_t1_min5":1,"sf_t1_min6":1,"sf_t1_even":1,"sf_t1_odd":1,"sf_t2_6sw_C":2,"sf_t2_6sw_S":2,"sf_t2_6sw_M":2,"sf_t2_6sw_P":2,"sf_t2_ex6":2,"sf_t2_min7":2,"sf_t2_r67":1,"sf_t3_ex7":2,"sf_t3_ex8":2,"sf_t3_ex9":2,"sf_t3_min8":2,"sf_t3_min9":2,"sf_t3_min10":2,"sf_t3_r78":1,"sf_t3_7sw_R":2,"sf_t2_no_E":2,"sf_t2_no_A":2,"sf_t2_no_S":2,"sf_t2_no_O":2,"sf_t2_no_I":2,"sf_t2_no_R":2,"sf_t2_no_T":2,"sf_t2_no_N":2,"sf_t2_no_IO":2,"sf_t3_7no_E":2,"sf_t3_7no_A":2,"sf_t3_7no_S":2,"sf_t3_no_EA":2,"sf_t3_no_ES":2,"sf_t3_no_AO":2,"sf_t3_no_RT":2,"sf_t3_no_EAI":2,"sf_t3_no_RST":3,"sf_t1_sv":1,"sf_t1_ev":1,"sf_t1_vv":2,"sf_t1_m2v":1,"sf_t1_e2v":2,"sf_t2_m3v":1,"sf_t2_e1v":3,"sf_t2_e3v":2,"sf_t2_d3v":2,"sf_t2_sev":2,"sf_t2_dv":2,"sf_t2_eqvc":2,"sf_t2_novv":2,"sf_t3_m4v":1,"sf_t3_e4v":2,"sf_t3_d4v":2,"sf_t3_1vt":2,"sf_t3_vgtc":2,"sf_t1_s2c":2,"sf_t1_sec":2,"sf_t1_e3c":2,"sf_t2_e2c":2,"sf_t2_m4c":1,"sf_t2_m5c":1,"sf_t2_ex4c":2,"sf_t2_nocc":2,"sf_t3_dc":2,"sf_t3_ccc":2,"sf_t3_m6c":1,"sf_t3_ex5c":2,"sf_t3_altvc":2,"sf_t1_2nd_A":2,"sf_t1_2nd_O":2,"sf_t1_2nd_E":2,"sf_t1_2nd_I":2,"sf_t1_rep2":1,"sf_t2_uniq5":2,"sf_t2_2nd_R":2,"sf_t2_2nd_U":2,"sf_t2_2nd_L":2,"sf_t2_2nd_H":2,"sf_t2_3rd_A":2,"sf_t2_3rd_R":2,"sf_t2_3rd_N":2,"sf_t2_2last_E":2,"sf_t2_2last_R":2,"sf_t2_mid_A":3,"sf_t2_mid_E":3,"sf_t2_mid_O":3,"sf_t2_two_E":2,"sf_t2_two_A":2,"sf_t2_two_S":2,"sf_t2_two_O":2,"sf_t2_two_T":2,"sf_t2_two_L":2,"sf_t3_uniq6":2,"sf_t3_uniq7":2,"sf_t3_rep3":1,"sf_t3_mid_R":3,"sf_t1_both_RT":2,"sf_t1_both_SN":2,"sf_t1_both_DN":2,"sf_t1_both_GR":2,"sf_t1_both_HT":2,"sf_t2_both_CL":2,"sf_t2_both_PR":2,"sf_t2_both_FR":2,"sf_t2_both_WR":2,"sf_t2_both_BL":2,"sf_t2_all_STR":2,"sf_t2_all_CAR":2,"sf_t2_all_PLE":2,"sf_t2_all_MAN":2,"sf_t2_bef_AE":2,"sf_t2_bef_CT":2,"sf_t2_bef_SP":2,"sf_t3_both_MN":2,"sf_t3_both_BR":2,"sf_t3_all_BER":2,"sf_t3_all_GRN":2,"sf_t3_bef_BR":2,"sf_t1_any_BP":1,"sf_t1_any_FG":1,"sf_t1_c_W5":2,"sf_t1_c_Y5":2,"sf_t2_any_VW":2,"sf_t2_any_JK":2,"sf_t2_c_K5":2,"sf_t2_c_V5":2,"sf_t2_any_XYZ":1,"sf_t2_any_KVX":2,"sf_t3_any_XZ":2,"sf_t3_any_JQ":2,"sf_t3_any_JQZ":2,"sf_t3_c_Z4":2,"sf_t3_c_X4":2,"sf_t2_abcpair":2,"sf_t2_scr10":2,"sf_t3_dbl":2,"sf_t3_same4":2,"sf_t3_2dbl":3,"sf_t3_am":2,"sf_t3_nz":3,"sf_t3_qwerty":3,"sf_t3_scr14":2,"sf_t3_same5":2,"sf_t1_4_2v":2,"sf_t2_5sw_S":2,"sf_t2_5sw_C":2,"sf_t2_5sw_B":2,"sf_t2_5sw_P":2,"sf_t2_5ew_E":2,"sf_t2_5ew_Y":2,"sf_t2_5_2v":2,"sf_t2_6_2v":2,"sf_t2_5_dbl":3,"sf_t2_5_noE":2,"sf_t2_5_noA":2,"sf_t2_5_cR":2,"sf_t2_swS_noE":2,"sf_t2_cR_3v":2,"sf_t3_5_3v":2,"sf_t3_6_3v":2,"sf_t3_7_3v":2,"sf_t3_6sw_T":2,"sf_t3_6sw_M":2,"sf_t3_6ew_R":2,"sf_t3_6_dbl":3,"sf_t3_6_noE":2,"sf_t3_swC_noE":2,"sf_t3_cS_3v":2,"sf_id_t3_pal3":3,"sf_id_t3_pal4":3,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":3,"sf_id_t3_am6":3,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":3,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":3,"sf_id_t3_rhand5":3,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":3,"sf_id_t3_desc4":3,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":3,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":3,"sf_id_t3_5midM":3,"sf_id_t3_5midN":3,"sf_id_t3_5midR":3,"sf_id_t3_5midS":3,"sf_id_t3_5midT":3,"sf_id_t3_5midL":3,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3,"sf_id_t3_pairZK":3,"sf_id_t3_pairZM":3,"sf_id_t3_pairZT":3,"sf_id_t3_pairZB":3,"sf_id_t3_pairZL":3,"sf_id_t3_pairZP":3,"sf_id_t3_pairZD":3,"sf_id_t3_pairZG":3,"sf_id_t3_pairZH":3,"sf_id_t3_pairVB":3,"sf_id_t3_pairVG":3,"sf_id_t3_pairVD":3,"sf_id_t3_pairVH":3,"sf_id_t3_pairFW":3,"sf_id_t3_pairFY":3,"sf_id_t3_pairJW":3,"sf_id_t3_pairJY":3,"sf_id_t3_pairCW":3,"sf_id_t3_pairCY":3,"sf_id_t3_pairWY":3,"sf_id_t3_triZAR":3,"sf_id_t3_triZIN":3,"sf_id_t3_triZAT":3,"sf_id_t3_triZAN":3,"sf_id_t3_triJMP":3,"sf_id_t3_triJDL":3,"sf_id_t3_triCPT":3,"sf_id_t3_triCDR":3,"sf_id_t3_triWKT":3,"sf_id_t3_triWBR":3,"sf_id_t3_triWSP":3,"sf_id_t3_triYBR":3,"sf_id_t3_triHDP":3,"sf_id_t3_triHCR":3,"sf_id_t3_triBJK":3,"sf_id_t3_qCMPR":3,"sf_id_t3_qCNTK":3,"sf_id_t3_qDLMP":3,"sf_id_t3_qJLNG":3,"sf_id_t3_qWNTR":3,"sf_id_t3_qBCRT":3,"sf_id_t3_qBHSR":3,"sf_id_t3_qBJRN":3,"sf_id_t3_qGHRS":3,"sf_id_t3_qHPST":3,"sf_id_t3_qWRNG":3,"sf_id_t3_cZnoA":3,"sf_id_t3_cZnoAI":3,"sf_id_t3_cZnoAE":3,"sf_id_t3_cVnoAI":3,"sf_id_t3_cVnoAE":3,"sf_id_t3_cFnoAEI":3,"sf_id_t3_cJnoAEI":3,"sf_id_t3_cWnoAEI":3,"sf_id_t3_cCnoAEI":3,"sf_id_t3_cYnoAEI":3,"sf_id_t3_pal5":3,"sf_id_t3_subpal4":3,"sf_id_t3_subpal5":3,"sf_id_t3_anadrom4":3,"sf_id_t3_anadrom5":3,"sf_id_t3_anadrom6":3,"sf_id_t3_mir2_6":3,"sf_id_t3_mir2_8":3,"sf_id_t3_mir3_6":3,"sf_id_t3_rep2_6":3,"sf_id_t3_rep2_8":3,"sf_id_t3_rep3_6":3,"sf_id_t3_halves6":3,"sf_id_t3_vpal4":3,"sf_id_t3_vpal5":3,"sf_id_t3_cpal4":3,"sf_id_t3_cpal5":3,"sf_id_t1_2repTypes":1,"sf_id_t1_3repTypes":1,"sf_id_t1_vowRep":1,"sf_id_t1_consRep":1,"sf_id_t1_uniq4":1,"sf_id_t1_startCons":1,"sf_id_t1_min3c":1,"sf_id_t1_min7c":1,"sf_id_t1_consGtVow":1,"sf_id_t1_adj2c":1,"sf_id_t1_2distV":1,"sf_id_t1_min5v":1,"sf_id_t1_evenV":1,"sf_id_t1_oddV":1,"sf_id_t1_anyMN":1,"sf_id_t1_anyRS":1,"sf_id_t1_anyLT":1,"sf_id_t1_anyDG":1,"sf_id_t1_anyCH":1,"sf_id_t1_startLtEnd":1,"sf_id_t1_startGtEnd":1,"sf_id_t1_vowEven5":1,"sf_id_t1_vowOdd5":1,"sf_id_t2_noTopKb":2,"sf_id_t2_noMidKb":2,"sf_id_t2_noBotKb5":2,"sf_id_t2_altHand5":2,"sf_id_t2_lhand4":2,"sf_id_t2_rhand4":2,"sf_id_t2_adjEnds5":2,"sf_id_t2_revPair5":2,"sf_id_t2_2consecPair":2,"sf_id_t2_onlyKZ5":2,"sf_id_t2_vowAsc3":2,"sf_id_t2_ex2c":2,"sf_id_t2_ex6c":2,"sf_id_t2_ex7c":2,"sf_id_t2_2cClust":2,"sf_id_t2_uniqC5":2,"sf_id_t2_start3c":2,"sf_id_t2_uniqV3":2,"sf_id_t2_vowDesc3":2,"sf_id_t2_firstMid5":2,"sf_id_t2_lastMid5":2,"sf_id_t2_2ndEq2ndLast5":2,"sf_id_t2_3rdEq3rdLast6":2,"sf_id_t3_ex8c":3,"sf_id_t3_ex9c":3,"sf_id_t3_ex10c":3,"sf_id_t3_min11c":3,"sf_id_t3_3cClust":3,"sf_id_t3_uniqC6":3,"sf_id_t3_uniqC7":3,"sf_id_t3_consAsc4":3,"sf_id_t3_consDesc4":3,"sf_id_t3_noTopKb6":3,"sf_id_t3_noMidKb6":3,"sf_id_t3_noBotKb10":3,"sf_id_t3_altHand7":3,"sf_id_t3_altHand8":3,"sf_id_t3_lhand7":3,"sf_id_t3_rhand6":3,"sf_id_t3_3consecAlpha":3,"sf_id_t3_onlyAJ5":3,"sf_id_t3_onlyKZ7":3,"sf_id_t3_adjEnds7":3,"sf_id_t3_vowEven7":3,"sf_id_t3_vowOdd7":3,"sf_id_t3_uniqV4":3,"sf_id_t3_vowAsc4":3,"sf_id_t3_vowDesc4":3,"sf_id_t3_firstMid7":3,"sf_id_t3_lastMid7":3,"sf_id_t3_2ndEq2ndLast8":3,"sf_id_t3_no5AEIRS":3,"sf_id_t3_no5AENRT":3,"wg_length_max_7":1,"wg_length_min_4":1,"wg_contains_A":1,"wg_contains_E":1,"wg_contains_I":1,"wg_contains_O":1,"wg_contains_U":1,"wg_contains_OB":1,"wg_contains_IM":1,"wg_contains_multiple_AI":2,"wg_contains_multiple_AE":2,"wg_ends_with_E":1,"wg_ends_with_S":1,"wg_ends_with_D":1,"wg_ends_with_Y":1,"wg_ends_with_T":1,"wg_ends_with_N":1,"wg_ends_consonant_true":1,"wg_length_max_6":1,"wg_contains_D":1,"wg_contains_F":1,"wg_contains_G":1,"wg_contains_K":1,"wg_contains_L":1,"wg_contains_N":1,"wg_contains_P":1,"wg_contains_T":1,"wg_contains_X":1,"wg_contains_Y":1,"wg_ends_with_G":1,"wg_ends_with_H":2,"wg_ends_with_K":2,"wg_ends_with_L":2,"wg_ends_with_P":2,"wg_ends_with_R":1,"wg_starts_with_E":2,"wg_starts_with_I":2,"wg_starts_with_J":2,"wg_starts_with_K":2,"wg_starts_with_N":2,"wg_starts_with_O":2,"wg_starts_with_U":1,"wg_starts_with_V":2,"wg_starts_with_Z":2,"wg_length_10":3,"wg_length_11":3,"wg_length_range_4_6":1,"wg_length_range_5_7":1,"wg_not_contains_U":1,"wg_not_contains_multiple_IO":2,"wg_not_contains_multiple_GSU":2,"wg_contains_GHT":1,"wg_contains_STA":1,"wg_contains_REA":1,"wg_contains_TER":1,"wg_contains_AIN":1,"wg_contains_ING":1,"wg_contains_TION":1,"wg_contains_ATE":1,"wg_contains_PRO":1,"wg_contains_PRE":1,"wg_contains_CON":1,"wg_contains_multiple_KN":2,"wg_contains_multiple_AU":2,"wg_multiple_letter_I":2,"wg_no_repeat_letter_true":2,"wg_contains_multiple_AO":2,"wg_contains_AB":1,"wg_contains_AD":1,"wg_contains_AM":1,"wg_contains_AP":1,"wg_contains_AS":1,"wg_contains_multiple_BI":2,"wg_contains_multiple_BP":2,"wg_contains_BL":1,"wg_contains_BO":1,"wg_contains_multiple_CK":2,"wg_contains_multiple_DT":2,"wg_contains_multiple_EG":2,"wg_contains_multiple_EI":2,"wg_contains_multiple_EL":2,"wg_contains_multiple_EU":2,"wg_contains_ED":1,"wg_contains_EE":1,"wg_contains_EG":1,"wg_contains_EL":1,"wg_contains_EM":1,"wg_contains_EP":1,"wg_contains_ES":1,"wg_contains_ET":1,"wg_contains_EX":1,"wg_contains_multiple_FE":2,"wg_contains_multiple_FL":2,"wg_contains_multiple_HR":2,"wg_contains_multiple_HS":2,"wg_contains_multiple_HY":2,"wg_contains_ID":1,"wg_contains_IG":1,"wg_contains_IL":1,"wg_contains_IS":1,"wg_contains_multiple_KT":2,"wg_contains_multiple_LI":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_LR":2,"wg_contains_multiple_LT":2,"wg_contains_LI":1,"wg_contains_multiple_MO":2,"wg_contains_multiple_NP":2,"wg_contains_multiple_OD":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_OU":2,"wg_contains_multiple_OR":2,"wg_contains_OG":1,"wg_contains_OL":1,"wg_contains_OM":1,"wg_contains_OO":1,"wg_contains_OS":1,"wg_contains_OT":1,"wg_contains_multiple_PH":2,"wg_contains_PH":1,"wg_contains_PL":1,"wg_contains_RI":1,"wg_contains_multiple_ST":2,"wg_contains_multiple_SZ":2,"wg_contains_SL":1,"wg_contains_SM":1,"wg_contains_SU":1,"wg_contains_multiple_UG":2,"wg_contains_multiple_UY":2,"wg_contains_UL":1,"wg_contains_UM":1,"wg_contains_UN":1,"wg_contains_UP":1,"wg_contains_UR":1,"wg_contains_US":1,"wg_contains_UT":1,"wg_contains_multiple_WA":2,"wg_not_contains_multiple_AN":2,"wg_not_contains_multiple_AP":2,"wg_not_contains_multiple_AS":2,"wg_not_contains_multiple_AU":2,"wg_not_contains_multiple_EG":2,"wg_not_contains_multiple_EI":2,"wg_not_contains_multiple_EN":2,"wg_not_contains_multiple_EP":2,"wg_not_contains_multiple_ER":2,"wg_not_contains_multiple_ES":2,"wg_not_contains_multiple_ET":2,"wg_not_contains_multiple_IP":2,"wg_not_contains_multiple_IR":2,"wg_not_contains_multiple_IT":2,"wg_not_contains_multiple_PU":2,"wg_not_contains_multiple_TU":2,"wg_not_contains_multiple_UL":2,"wg_ends_with_AR":2,"wg_ends_with_AS":2,"wg_ends_with_ID":2,"wg_ends_with_IS":2,"wg_ends_with_ON":2,"wg_ends_with_OS":2,"wg_ends_with_US":2,"wg_multiple_letter_C":2,"wg_multiple_letter_M":2,"wg_multiple_letter_N":2,"wg_multiple_letter_R":2,"wg_starts_with_BA":2,"wg_starts_with_BE":2,"wg_starts_with_BO":2,"wg_starts_with_CA":2,"wg_starts_with_CL":2,"wg_starts_with_CO":2,"wg_starts_with_CR":2,"wg_starts_with_DE":2,"wg_starts_with_DO":2,"wg_starts_with_DR":2,"wg_starts_with_FO":2,"wg_starts_with_GL":2,"wg_starts_with_HE":2,"wg_starts_with_IN":2,"wg_starts_with_MA":2,"wg_starts_with_MI":2,"wg_starts_with_MO":2,"wg_starts_with_PA":2,"wg_starts_with_RA":2,"wg_starts_with_SA":2,"wg_starts_with_SC":2,"wg_starts_with_SE":2,"wg_starts_with_SL":2,"wg_starts_with_UN":2,"wg_starts_with_WA":2,"wg_length_12":3,"wg_length_13":3,"wg_length_14":3,"wg_length_15":3,"wg_length_range_7_9":1,"wg_not_contains_multiple_UOA":2,"wg_not_contains_multiple_STR":2,"wg_not_contains_multiple_LNE":2,"wg_not_contains_multiple_CHP":2,"wg_not_contains_multiple_MDG":2,"wg_not_contains_multiple_EOT":2,"wg_contains_J":1,"wg_contains_Q":1,"wg_contains_Z":1,"wg_contains_V":1,"wg_contains_W":1,"wg_contains_BB":1,"wg_contains_ZZ":1,"wg_contains_multiple_NG":2,"wg_starts_with_Q":2,"wg_starts_with_Y":2,"wg_ends_with_M":2,"wg_ends_with_Z":2,"wg_ends_with_X":2,"wg_ends_with_W":2,"wg_multiple_letter_U":2,"wg_contains_CL":1,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_ACR":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ADS":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_AEP":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AGR":2,"wg_not_contains_multiple_AIL":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_AMD":2,"wg_not_contains_multiple_AMO":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_AND":2,"wg_not_contains_multiple_ANSR":2,"wg_not_contains_multiple_APS":2,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_AST":2,"wg_not_contains_multiple_ATSN":2,"wg_not_contains_multiple_CES":2,"wg_not_contains_multiple_CGI":2,"wg_not_contains_multiple_COP":2,"wg_not_contains_multiple_CTU":2,"wg_not_contains_multiple_DEN":2,"wg_not_contains_multiple_DGI":2,"wg_not_contains_multiple_DIM":2,"wg_not_contains_multiple_DIS":2,"wg_not_contains_multiple_DOS":2,"wg_not_contains_multiple_EGI":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_EIN":2,"wg_not_contains_multiple_EIS":2,"wg_not_contains_multiple_EIT":2,"wg_not_contains_multiple_EMN":2,"wg_not_contains_multiple_EMO":2,"wg_not_contains_multiple_ENA":2,"wg_not_contains_multiple_EOP":2,"wg_not_contains_multiple_EOS":2,"wg_not_contains_multiple_ERT":2,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_GNU":2,"wg_not_contains_multiple_GOA":2,"wg_not_contains_multiple_GPU":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_INT":2,"wg_not_contains_multiple_IRU":2,"wg_not_contains_multiple_LOR":2,"wg_not_contains_multiple_LPU":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_MERG":2,"wg_not_contains_multiple_MOP":2,"wg_not_contains_multiple_MOS":2,"wg_not_contains_multiple_NBS":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_OPR":2,"wg_not_contains_multiple_RAN":2,"wg_not_contains_multiple_RDE":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_SAOD":2,"wg_not_contains_multiple_SDRT":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_TMRE":2,"wg_not_contains_multiple_TSLO":2,"wg_not_contains_multiple_USD":2,"wg_not_contains_multiple_USDLCM":2};
 
-function wcBuildRuleCandidates(roundNum) {
+function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter) {
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
   // Short Fuse 3-Tier pacing: Wave 1-2 = Tier 1 (Mudah), Wave 3-4 = Tier 2 (Sedang), Wave 5+ = Tier 3 (Sulit)
   var tierIdx = roundNum <= 2 ? 1 : (roundNum <= 4 ? 2 : 3);
@@ -28027,6 +28077,29 @@ function wcBuildRuleCandidates(roundNum) {
         seenTitles.add(wgKeyId);
         merged.push(formattedWgId);
       }
+    }
+  }
+
+  // Apply user ON/OFF rule category filter (with automatic cross-tier fallback if this tier has 0 enabled rules)
+  if (!ignoreCategoryFilter && wcDisabledRuleGroups.size > 0) {
+    var filteredMerged = merged.filter(function(r) { return wcIsRuleGroupEnabled(r.ruleGroup); });
+    if (filteredMerged.length > 0) {
+      merged = filteredMerged;
+    } else {
+      var fallbackSeen = new Set();
+      var fallbackList = [];
+      var fallbackRounds = [1, 3, 5];
+      for (var fi = 0; fi < fallbackRounds.length; fi++) {
+        var rawTier = wcBuildRuleCandidates(fallbackRounds[fi], true);
+        for (var fj = 0; fj < rawTier.length; fj++) {
+          var fr = rawTier[fj];
+          if (!wcIsRuleGroupEnabled(fr.ruleGroup)) continue;
+          if (fallbackSeen.has(fr.id)) continue;
+          fallbackSeen.add(fr.id);
+          fallbackList.push(fr);
+        }
+      }
+      if (fallbackList.length > 0) merged = fallbackList;
     }
   }
 
@@ -30703,6 +30776,132 @@ function syncWordClashSettingsUI() {
 
   wcUpdateBotButtonsUI();
   syncWordClashHostDockUI();
+  renderWordClashRuleCategoryPanel();
+}
+
+function wcDetectActiveRulePreset() {
+  var enabledKeys = WC_RULE_CATEGORIES.filter(function(c) { return wcIsRuleGroupEnabled(c.key); }).map(function(c) { return c.key; }).sort().join(',');
+  for (var pk in WC_RULE_PRESETS) {
+    var pSorted = WC_RULE_PRESETS[pk].slice().sort().join(',');
+    if (pSorted === enabledKeys) return pk;
+  }
+  return '';
+}
+
+function renderWordClashRuleCategoryPanel() {
+  var grid = document.getElementById('wcCatToggleGrid');
+  if (!grid) return;
+
+  var rawT1 = wcBuildRuleCandidates(1, true);
+  var rawT2 = wcBuildRuleCandidates(3, true);
+  var rawT3 = wcBuildRuleCandidates(5, true);
+
+  var counts = {};
+  function tally(list, tierKey) {
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i].ruleGroup || 'alphabet';
+      if (!counts[g]) counts[g] = { t1: 0, t2: 0, t3: 0, total: 0 };
+      counts[g][tierKey] += 1;
+      counts[g].total += 1;
+    }
+  }
+  tally(rawT1, 't1');
+  tally(rawT2, 't2');
+  tally(rawT3, 't3');
+
+  var sumT1 = 0, sumT2 = 0, sumT3 = 0, enabledCatCount = 0, visibleCatCount = 0;
+  var html = '';
+  for (var ci = 0; ci < WC_RULE_CATEGORIES.length; ci++) {
+    var cat = WC_RULE_CATEGORIES[ci];
+    var cInfo = counts[cat.key] || { t1: 0, t2: 0, t3: 0, total: 0 };
+    if (cInfo.total === 0) continue; // Hide ID-only categories like Infiks when in EN mode
+    visibleCatCount++;
+    var isOn = wcIsRuleGroupEnabled(cat.key);
+    if (isOn) {
+      enabledCatCount++;
+      sumT1 += cInfo.t1;
+      sumT2 += cInfo.t2;
+      sumT3 += cInfo.t3;
+    }
+    html += '<button type="button" class="wc-cat-chip' + (isOn ? ' is-on' : '') + '" data-wc-cat="' + cat.key + '" onclick="toggleWordClashRuleGroup(\'' + cat.key + '\', event)">'
+      + '<span class="wc-cat-left"><span class="wc-cat-dot"></span><span class="wc-cat-name">' + cat.name + '</span></span>'
+      + '<span class="wc-cat-cnt">' + cInfo.total + '</span>'
+      + '</button>';
+  }
+  grid.innerHTML = html;
+
+  var sumEl = document.getElementById('wcCatSummaryVal');
+  if (sumEl) sumEl.textContent = enabledCatCount + '/' + visibleCatCount + ' · ' + (sumT1 + sumT2 + sumT3) + ' Rule';
+
+  var p1 = document.getElementById('wcCatTier1Pill');
+  var p2 = document.getElementById('wcCatTier2Pill');
+  var p3 = document.getElementById('wcCatTier3Pill');
+  if (p1) { p1.textContent = 'T1 Mudah: ' + sumT1; p1.classList.toggle('is-empty', sumT1 === 0); }
+  if (p2) { p2.textContent = 'T2 Sedang: ' + sumT2; p2.classList.toggle('is-empty', sumT2 === 0); }
+  if (p3) { p3.textContent = 'T3 Sulit: ' + sumT3; p3.classList.toggle('is-empty', sumT3 === 0); }
+
+  var activePreset = wcDetectActiveRulePreset();
+  document.querySelectorAll('[data-wc-preset]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-preset') === activePreset);
+  });
+
+  var warnEl = document.getElementById('wcCatWarnNote');
+  if (warnEl) {
+    var emptyT = [];
+    if (sumT1 === 0) emptyT.push('Tier 1');
+    if (sumT2 === 0) emptyT.push('Tier 2');
+    if (sumT3 === 0) emptyT.push('Tier 3');
+    if (emptyT.length > 0) {
+      warnEl.textContent = emptyT.join(' & ') + ' kosong — ronde tersebut otomatis memakai kategori aktif yang tersedia.';
+      warnEl.style.display = 'block';
+    } else {
+      warnEl.style.display = 'none';
+    }
+  }
+}
+
+function toggleWordClashRuleGroup(groupKey, e) {
+  if (e) e.stopPropagation();
+  if (!groupKey) return;
+  if (wcIsRuleGroupEnabled(groupKey)) {
+    // Guard: keep at least 1 category that actually has rules in current language enabled
+    var rawAll = wcBuildRuleCandidates(1, true).concat(wcBuildRuleCandidates(3, true)).concat(wcBuildRuleCandidates(5, true));
+    var remainingGroups = new Set();
+    for (var i = 0; i < rawAll.length; i++) {
+      var g = rawAll[i].ruleGroup || 'alphabet';
+      if (g !== groupKey && wcIsRuleGroupEnabled(g)) remainingGroups.add(g);
+    }
+    if (remainingGroups.size === 0) {
+      var warnEl = document.getElementById('wcCatWarnNote');
+      if (warnEl) {
+        warnEl.textContent = 'Minimal 1 kategori harus tetap aktif agar game bisa berjalan.';
+        warnEl.style.display = 'block';
+      }
+      if (typeof showToast === 'function') showToast('Minimal 1 kategori rule harus tetap aktif!', 1800);
+      return;
+    }
+    wcDisabledRuleGroups.add(groupKey);
+  } else {
+    wcDisabledRuleGroups.delete(groupKey);
+  }
+  wcSaveDisabledRuleGroups();
+  renderWordClashRuleCategoryPanel();
+}
+
+function applyWordClashRulePreset(presetKey, e) {
+  if (e) e.stopPropagation();
+  var keepList = WC_RULE_PRESETS[presetKey];
+  if (!keepList) return;
+  var keepSet = new Set(keepList);
+  wcDisabledRuleGroups.clear();
+  for (var i = 0; i < WC_RULE_CATEGORIES.length; i++) {
+    var k = WC_RULE_CATEGORIES[i].key;
+    if (!keepSet.has(k)) wcDisabledRuleGroups.add(k);
+  }
+  wcSaveDisabledRuleGroups();
+  renderWordClashRuleCategoryPanel();
+  var labels = { all: 'Semua Kategori', casual: 'Preset Santai', antidict: 'Preset Anti-Kamus', pola: 'Preset Pola & Keyboard' };
+  if (typeof showToast === 'function') showToast('Filter Rule: ' + (labels[presetKey] || presetKey), 1600);
 }
 
 function setWordClashJoinMode(mode, e) {
@@ -30813,6 +31012,9 @@ window.wcStartLagGracePhase = wcStartLagGracePhase;
 window.wcAdvanceFromMemorial = wcAdvanceFromMemorial;
 window.toggleWordClashHostDock = toggleWordClashHostDock;
 window.setWordClashHostDockCollapsed = setWordClashHostDockCollapsed;
+window.toggleWordClashRuleGroup = toggleWordClashRuleGroup;
+window.applyWordClashRulePreset = applyWordClashRulePreset;
+window.renderWordClashRuleCategoryPanel = renderWordClashRuleCategoryPanel;
 window.toggleWordClashPause = toggleWordClashPause;
 window.rerollWordClashRule = rerollWordClashRule;
 window.extendWordClashTime = extendWordClashTime;

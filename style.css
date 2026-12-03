@@ -17861,7 +17861,7 @@ body.mode-wordclash #headerTitle {
 .wc-arena-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 0.96;
+  aspect-ratio: 1 / 1;
   max-height: 365px;
   min-height: 290px;
   border-radius: 16px;

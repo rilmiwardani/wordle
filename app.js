@@ -29015,8 +29015,8 @@ function wcStartLobbyPhase() {
   if (titleEl) titleEl.innerHTML = wcFormatRuleTitleHtml('KETIK "JOIN" ATAU KATA BEBAS');
   if (subEl) {
     subEl.textContent = wcSettings.joinMode === 'lobby'
-      ? 'Tunggu host menekan Mulai Match'
-      : ('Match mulai otomatis dalam ' + lobbySec + ' detik');
+      ? 'Min. 3 huruf di chat · Tunggu host menekan Mulai Match'
+      : ('Min. 3 huruf di chat · Match mulai otomatis dalam ' + lobbySec + ' detik');
   }
   if (koOv) koOv.classList.remove('show');
   if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag', 'is-battle');
@@ -29543,15 +29543,20 @@ function processWordClashChat(rawComment, userData) {
   if (!rawComment || !userData) return;
   if (wcPhase !== 'lobby' && wcPhase !== 'rolling' && wcPhase !== 'playing' && wcPhase !== 'lag_grace') return;
 
-  var trimmed = String(rawComment).trim();
+  // Strip leading @mention replies (e.g. "@host M.A.K.A.N" or "@host M A K A N")
+  var trimmed = String(rawComment).trim().replace(/^(?:@\S+\s+)+/, '').trim();
   if (!trimmed) return;
 
   var userId = String(userData.uniqueId || userData.userId || userData.nickname || 'viewer').toLowerCase();
   var displayName = userData.nickname || userData.uniqueId || 'Penonton';
   var avatarUrl = userData.profilePictureUrl || '';
 
-  // Lobby Phase (and R1 Rolling grace window): accept JOIN OR ANY free word/chat!
+  // Lobby Phase (and R1 Rolling grace window): accept JOIN OR free text containing at least one 3+ letter word (anti 1-2 char / symbol spam)
   if (wcPhase === 'lobby' || (wcPhase === 'rolling' && wcRouletteRoundNum === 1)) {
+    var hasValidJoinWord = trimmed.split(/\s+/).some(function(tk) {
+      return tk.replace(/[^a-zA-Z]/g, '').length >= 3;
+    });
+    if (!hasValidJoinWord) return;
     if (wcPlayers.length >= wcSettings.maxPlayers) return;
     if (wcPlayers.some(function(p) { return p.id === userId; })) return;
     var newP = wcSpawnPlayerObj(userId, displayName, avatarUrl, false);
@@ -29570,15 +29575,47 @@ function processWordClashChat(rawComment, userData) {
     return;
   }
 
+  // Playing / Lag-Grace Phase: support TikTok comment filter bypasses (dots/dashes/symbols & spaced letters like "M A K A N" or "MA KAN")
   var tokens = trimmed.split(/\s+/);
-  // Only process concise 1-word replies during active answering phase
-  if (tokens.length > 2) return;
-  var cleanWord = tokens[0].toUpperCase().replace(/[^A-Z]/g, '');
+  var joinedAlpha = trimmed.toUpperCase().replace(/[^A-Z]/g, '');
+  var cleanWord = '';
+  var isConciseGuess = false;
+
+  if (tokens.length === 1) {
+    cleanWord = joinedAlpha;
+    isConciseGuess = true;
+  } else {
+    var allSingleLetters = tokens.length >= 3 && tokens.length <= 20 && tokens.every(function(tk) {
+      return tk.replace(/[^a-zA-Z]/g, '').length === 1;
+    });
+    if (allSingleLetters) {
+      cleanWord = joinedAlpha;
+      isConciseGuess = true;
+    } else if (tokens.length >= 2 && tokens.length <= 3 && joinedAlpha.length >= 3 && joinedAlpha.length <= 35 && wcIsValidDictionaryWord(joinedAlpha)) {
+      cleanWord = joinedAlpha;
+      isConciseGuess = true;
+    } else if (tokens.length === 2) {
+      cleanWord = tokens[0].toUpperCase().replace(/[^A-Z]/g, '');
+      isConciseGuess = false;
+    } else {
+      return; // Ignore normal multi-word chat sentences
+    }
+  }
   if (!cleanWord) return;
 
   // Playing Phase
   if (!wcCurrentRule) return;
   if (cleanWord.length < 3 || cleanWord.length > 35) return;
+
+  // Respect global Bad Words Filter (STOPWORDS) so profanity never enters the arena or champion overlay
+  if (typeof isBadWordsFilterOn !== 'undefined' && isBadWordsFilterOn && typeof STOPWORDS !== 'undefined' && Array.isArray(STOPWORDS)) {
+    for (var bwi = 0; bwi < STOPWORDS.length; bwi++) {
+      var badW = STOPWORDS[bwi];
+      if (cleanWord === badW || (badW.length >= 5 && cleanWord.indexOf(badW) !== -1)) {
+        return;
+      }
+    }
+  }
 
   var player = wcPlayers.find(function(p) { return p.id === userId; });
 
@@ -29612,13 +29649,13 @@ function processWordClashChat(rawComment, userData) {
     return;
   }
 
-  // Dictionary + Rule check (show crisp short shake alert on single-word guesses; never eliminates player)
+  // Dictionary + Rule check (show crisp short shake alert on concise/spaced guesses; never eliminates player)
   if (!wcIsValidDictionaryWord(cleanWord)) {
-    if (tokens.length === 1) wcTriggerInvalidReject(player, cleanWord, 'dict');
+    if (isConciseGuess) wcTriggerInvalidReject(player, cleanWord, 'dict');
     return;
   }
   if (!wcCurrentRule.check(cleanWord)) {
-    if (tokens.length === 1) wcTriggerInvalidReject(player, cleanWord, 'rule');
+    if (isConciseGuess) wcTriggerInvalidReject(player, cleanWord, 'rule');
     return;
   }
 

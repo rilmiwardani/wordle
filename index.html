@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=116">
+  <link rel="stylesheet" href="style.css?v=126">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -373,6 +373,18 @@
               </div>
             </div>
           </div>
+
+          <!-- 26. Word Clash (Arena Survival Battle) -->
+          <div class="game-card card-wordclash" onclick="selectGame('wordclash')" id="cardWordClash">
+            <div class="card-visual" style="display: flex; align-items: center; justify-content: center; gap: 3px;">
+              <i class="fa-solid fa-meteor" style="font-size: 19px; color: #fe2c55;"></i>
+            </div>
+            <div class="card-body">
+              <div class="card-top-row">
+                <span class="card-title">WORD CLASH</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -472,12 +484,126 @@
         </div>
         <div class="header-title" id="headerTitle">WORDLE</div>
         <div class="header-right">
+          <button type="button" id="headerCollapseBtn" class="settings-btn" title="Sembunyikan Header (Mode Dropdown)"
+            onclick="toggleHeaderCollapsedMode(event)"><i class="fa-solid fa-chevron-up" id="headerCollapseIcon"></i></button>
           <button id="themeToggleBtn" class="settings-btn" title="Ganti Tema (Gelap / Sepia Cream)"
             onclick="toggleVisualTheme(event)"><i class="fa-solid fa-palette" id="headerThemeIcon"></i></button>
           <div class="settings-wrapper">
             <button id="settingsBtn" class="settings-btn" onclick="toggleSettings(event)"><i
                 class="fa-solid fa-gear"></i></button>
             <div class="settings-dropdown" id="settingsDropdown">
+
+              <!-- Dedicated Group: WORD CLASH Arena Control (Only visible in Word Clash mode) -->
+              <div class="settings-group wc-dedicated-settings-group open" id="wordclashSettingsGroup" style="display: none;">
+                <div class="settings-group-header wc-settings-banner-header" onclick="toggleSettingsGroup(this, event)">
+                  <span><i class="fa-solid fa-meteor" style="color: #fe2c55; margin-right: 8px;"></i> Kontrol Arena Word Clash</span>
+                  <span class="arrow">▼</span>
+                </div>
+                <div class="settings-group-content" style="padding: 10px 12px;" onclick="event.stopPropagation()">
+                  <!-- Mode Masuk Arena -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Mode Masuk Arena</span>
+                      <span id="wcJoinModeLabel" class="wc-set-val">Auto-Join R1</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill active" data-wc-join="auto" onclick="setWordClashJoinMode('auto', event)">
+                        <i class="fa-solid fa-bolt"></i> Auto-Join R1
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-join="lobby" onclick="setWordClashJoinMode('lobby', event)">
+                        <i class="fa-solid fa-door-open"></i> Lobby JOIN
+                      </button>
+                    </div>
+                    <div class="settings-subtext" style="margin-top: 4px;">Auto-Join: Lobby langsung hitung mundur sesuai Durasi Lobby lalu mulai otomatis tanpa syarat minimal pemain. Lobby Manual: tunggu host tekan Mulai Match.</div>
+                  </div>
+
+                  <!-- Durasi Lobby Auto -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Durasi Lobby Auto</span>
+                      <span id="wcLobbyTimeLabel" class="wc-set-val">15 Detik</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill" data-wc-lobby="10" onclick="setWordClashLobbyDuration(10, event)">10s</button>
+                      <button type="button" class="wc-set-pill active" data-wc-lobby="15" onclick="setWordClashLobbyDuration(15, event)">15s</button>
+                      <button type="button" class="wc-set-pill" data-wc-lobby="20" onclick="setWordClashLobbyDuration(20, event)">20s</button>
+                      <button type="button" class="wc-set-pill" data-wc-lobby="30" onclick="setWordClashLobbyDuration(30, event)">30s</button>
+                      <button type="button" class="wc-set-pill" data-wc-lobby="45" onclick="setWordClashLobbyDuration(45, event)">45s</button>
+                    </div>
+                  </div>
+
+                  <!-- Durasi Sumbu Ronde 1 -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Durasi Sumbu Awal</span>
+                      <span id="wcBaseTimeLabel" class="wc-set-val">25 Detik</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill" data-wc-time="15" onclick="setWordClashBaseTime(15, event)">15s</button>
+                      <button type="button" class="wc-set-pill" data-wc-time="20" onclick="setWordClashBaseTime(20, event)">20s</button>
+                      <button type="button" class="wc-set-pill active" data-wc-time="25" onclick="setWordClashBaseTime(25, event)">25s</button>
+                      <button type="button" class="wc-set-pill" data-wc-time="30" onclick="setWordClashBaseTime(30, event)">30s</button>
+                      <button type="button" class="wc-set-pill" data-wc-time="40" onclick="setWordClashBaseTime(40, event)">40s</button>
+                    </div>
+                  </div>
+
+                  <!-- Pengurangan Waktu per Ronde -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Potong Waktu / Ronde</span>
+                      <span id="wcTimeStepLabel" class="wc-set-val">-3 Detik</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill" data-wc-step="0" onclick="setWordClashTimeStep(0, event)">0s</button>
+                      <button type="button" class="wc-set-pill" data-wc-step="2" onclick="setWordClashTimeStep(2, event)">-2s</button>
+                      <button type="button" class="wc-set-pill active" data-wc-step="3" onclick="setWordClashTimeStep(3, event)">-3s</button>
+                      <button type="button" class="wc-set-pill" data-wc-step="5" onclick="setWordClashTimeStep(5, event)">-5s</button>
+                    </div>
+                  </div>
+
+                  <!-- Maksimal Pemain Arena -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Maks Pemain di Arena</span>
+                      <span id="wcMaxPlayersLabel" class="wc-set-val">30 Pemain</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill" data-wc-max="12" onclick="setWordClashMaxPlayers(12, event)">12</button>
+                      <button type="button" class="wc-set-pill" data-wc-max="20" onclick="setWordClashMaxPlayers(20, event)">20</button>
+                      <button type="button" class="wc-set-pill active" data-wc-max="30" onclick="setWordClashMaxPlayers(30, event)">30</button>
+                      <button type="button" class="wc-set-pill" data-wc-max="40" onclick="setWordClashMaxPlayers(40, event)">40</button>
+                    </div>
+                  </div>
+
+                  <!-- Batas Kata Unik -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Aturan Kata Unik</span>
+                      <span id="wcUniqueScopeLabel" class="wc-set-val">Per Ronde</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill active" data-wc-unique="round" onclick="setWordClashUniqueScope('round', event)">Per Ronde</button>
+                      <button type="button" class="wc-set-pill" data-wc-unique="match" onclick="setWordClashUniqueScope('match', event)">1 Match Penuh</button>
+                    </div>
+                  </div>
+
+                  <!-- Aksi Cepat Host Arena -->
+                  <div class="wc-set-actions-grid">
+                    <button type="button" class="wc-set-action-btn is-primary" onclick="triggerWordClashPrimaryAction(event)">
+                      <i class="fa-solid fa-burst"></i> Mulai / Picu Battle
+                    </button>
+                    <button type="button" class="wc-set-action-btn is-bot" id="wcBotDemoSettingBtn" onclick="toggleWordClashBotDemo(event)">
+                      <i class="fa-solid fa-robot"></i> Simulasi Bot
+                    </button>
+                    <button type="button" class="wc-set-action-btn" onclick="resetWordClashArena(event)">
+                      <i class="fa-solid fa-rotate-right"></i> Reset Arena
+                    </button>
+                    <button type="button" class="wc-set-action-btn is-danger" onclick="resetWordClashHof(event)">
+                      <i class="fa-solid fa-trash-can"></i> Reset HOF
+                    </button>
+                  </div>
+                </div>
+              </div>
 
               <!-- Group 1: 🌐 Bahasa & Pilihan Game -->
               <div class="settings-group">
@@ -817,6 +943,18 @@
                         <div class="game-card-desc">4 Warna Kotak Jujur &amp; 1 Warna Kotak Bohong Tiap Baris!</div>
                       </div>
                     </div>
+
+                    <!-- Word Clash -->
+                    <div class="game-card" data-value="wordclash" onclick="selectCustomGame('wordclash', event)">
+                      <div class="game-card-icon badge-wordclash"
+                        style="background: rgba(254, 44, 85, 0.2); border-color: rgba(245, 158, 11, 0.55);">
+                        <i class="fa-solid fa-meteor" style="font-size: 15px; color: #fe2c55;"></i>
+                      </div>
+                      <div class="game-card-text">
+                        <div class="game-card-title">Word Clash</div>
+                        <div class="game-card-desc">Arena Survival Battle • Jawab Kata Unik Sebelum Sumbu Habis!</div>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- Language selection row -->
@@ -833,7 +971,7 @@
               </div>
 
               <!-- Group 2: 📏 Panjang Kata -->
-              <div class="settings-group">
+              <div class="settings-group hide-in-wordclash">
                 <div class="settings-group-header" onclick="toggleSettingsGroup(this, event)">
                   <span><i class="fa-solid fa-ruler-horizontal" style="color: #facc15; margin-right: 8px;"></i> Panjang
                     Kata</span>
@@ -863,7 +1001,7 @@
               </div>
 
               <!-- Group 3: 🎯 Aturan Permainan -->
-              <div class="settings-group">
+              <div class="settings-group hide-in-wordclash">
                 <div class="settings-group-header" onclick="toggleSettingsGroup(this, event)">
                   <span><i class="fa-solid fa-bullseye" style="color: #f43f5e; margin-right: 8px;"></i> Aturan
                     Permainan</span>
@@ -1061,24 +1199,24 @@
                   <span class="arrow">▼</span>
                 </div>
                 <div class="settings-group-content">
-                  <div class="display-rows-control" onclick="event.stopPropagation()" style="margin-bottom: 8px;">
+                  <div class="display-rows-control hide-in-wordclash" onclick="event.stopPropagation()" style="margin-bottom: 8px;">
                     <button class="rows-btn" onclick="changeDisplayRows(-1, event)">−</button>
                     <span class="rows-label">Baris Tebakan: <strong id="displayRowsLabel">6</strong></span>
                     <button class="rows-btn" onclick="changeDisplayRows(1, event)">+</button>
                   </div>
-                  <div class="display-rows-control" onclick="event.stopPropagation()" style="margin-bottom: 12px;">
+                  <div class="display-rows-control hide-in-wordclash" onclick="event.stopPropagation()" style="margin-bottom: 12px;">
                     <button class="rows-btn" onclick="changeBoardScale(-10, event)">−</button>
                     <span class="rows-label">Ukuran Kotak: <strong id="boardScaleLabel">100%</strong></span>
                     <button class="rows-btn" onclick="changeBoardScale(10, event)">+</button>
                   </div>
-                  <label class="settings-toggle-row" onclick="event.stopPropagation()">
+                  <label class="settings-toggle-row hide-in-wordclash" onclick="event.stopPropagation()">
                     <span class="settings-toggle-label">Bar Top Supporter (Gift / Like / Share)</span>
                     <div class="toggle-switch">
                       <input type="checkbox" id="marqueeToggle" checked onchange="toggleMarquee(this.checked)">
                       <div class="toggle-track"></div>
                     </div>
                   </label>
-                  <div class="settings-toggle-row settings-card-box" id="supporterStyleControlRow"
+                  <div class="settings-toggle-row settings-card-box hide-in-wordclash" id="supporterStyleControlRow"
                     onclick="event.stopPropagation()" style="margin: 4px 0 8px; gap: 5px; padding: 8px 12px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
                       <span class="settings-control-title">Gaya Bar Top Supporter:</span>
@@ -1164,7 +1302,7 @@
                       <option value="random">Gerak: Acak Semua Gaya (Random)</option>
                     </select>
                   </div>
-                  <div class="settings-toggle-row settings-card-box" id="symblePaletteControlRow"
+                  <div class="settings-toggle-row settings-card-box hide-in-wordclash" id="symblePaletteControlRow"
                     onclick="event.stopPropagation()" style="margin: 4px 0; gap: 4px; padding: 8px 12px;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                       <span class="settings-control-title">Gaya &amp; Palet Symble (Soft Matte):</span>
@@ -1199,7 +1337,7 @@
                       <div class="toggle-track"></div>
                     </div>
                   </label>
-                  <div class="settings-toggle-row settings-card-box" id="flipSpeedControlRow"
+                  <div class="settings-toggle-row settings-card-box hide-in-wordclash" id="flipSpeedControlRow"
                     onclick="event.stopPropagation()" style="margin: 4px 0; gap: 4px; padding: 8px 12px;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                       <span class="settings-control-title">Kecepatan Flip Huruf:</span>
@@ -1246,6 +1384,14 @@
                     <div class="toggle-switch">
                       <input type="checkbox" id="autoFullscreenToggle" checked
                         onchange="toggleAutoFullscreen(this.checked)">
+                      <div class="toggle-track"></div>
+                    </div>
+                  </label>
+                  <label class="settings-toggle-row" onclick="event.stopPropagation()" style="margin-top: 6px;">
+                    <span class="settings-toggle-label">Sembunyikan Header (Mode Dropdown)</span>
+                    <div class="toggle-switch">
+                      <input type="checkbox" id="headerCollapsedToggle"
+                        onchange="setHeaderCollapsedMode(this.checked)">
                       <div class="toggle-track"></div>
                     </div>
                   </label>
@@ -1616,7 +1762,7 @@
               </div>
 
               <!-- Group: 🏆 Turnamen & Rotasi Game -->
-              <div class="settings-group">
+              <div class="settings-group hide-in-wordclash">
                 <div class="settings-group-header" onclick="toggleSettingsGroup(this, event)">
                   <span><i class="fa-solid fa-trophy" style="color: #ffd700; margin-right: 8px;"></i> Turnamen & Rotasi
                     Game</span>
@@ -1809,7 +1955,7 @@
               </div>
 
               <!-- Group: 🪑 Pengaturan Sambung Kata (Meja Bundar) -->
-              <div class="settings-group">
+              <div class="settings-group hide-in-wordclash">
                 <div class="settings-group-header" onclick="toggleSettingsGroup(this, event)">
                   <span><i class="fa-solid fa-users-rays" style="color: #25f4ee; margin-right: 8px;"></i> Sambung Kata
                     (Meja Bundar)</span>
@@ -2156,6 +2302,12 @@
         <div class="lang-badge tourney-badge" id="tourneyBadge" title="Mode Turnamen Rotasi Otomatis Aktif"
           style="display: none;"><span id="tourneyBadgeText">Target: 50 Poin</span></div>
       </div>
+
+      <!-- Attached Pull-Down Drawer Tab (Visible when Header is collapsed) -->
+      <button type="button" id="headerPullTab" class="header-pull-tab" onclick="toggleHeaderDropdown(event)"
+        title="Tampilkan / Lipat Header">
+        <i class="fa-solid fa-chevron-down" id="headerPullTabIcon"></i>
+      </button>
     </header>
 
     <!-- OBS Share Link & Running Ticker Banner -->
@@ -2976,6 +3128,103 @@
             <span id="antiwordleChatHintText">Setiap kata lolos = <strong>+5 Pts</strong>. Hati-hati jangan kena kata
               bom!</span>
           </div>
+        </div>
+      </div>
+
+      <!-- WORD CLASH (Arena Survival Battle) Container -->
+      <div id="wordclashContainer" class="wc-container" style="display: none;">
+        <!-- Horizontal Hall of Fame Bar (Win Count Based, No Points) -->
+        <div class="wc-hof-bar" id="wcHofBar">
+          <span class="wc-hof-label"><i class="fa-solid fa-crown"></i> HOF</span>
+          <div class="wc-hof-list" id="wcHofList">
+            <span class="wc-hof-empty">Menunggu juara pertama...</span>
+          </div>
+        </div>
+
+        <!-- Escalating Rule Card (Distinct visual colors: Lobby / Rolling 5s / Active Rule) -->
+        <div class="wc-rule-card wc-state-lobby" id="wcRuleCard">
+          <div class="wc-rule-meta">
+            <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
+            <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK JOIN / KATA BEBAS</span>
+          </div>
+          <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" ATAU KATA BEBAS</div>
+          <div class="wc-rule-sub" id="wcRuleSub">Match mulai otomatis setelah waktu lobby selesai</div>
+          <div class="wc-roll-progress" id="wcRollProgress">
+            <div class="wc-roll-progress-fill" id="wcRollProgressFill"></div>
+          </div>
+        </div>
+
+        <!-- Burning Fuse Timer Row -->
+        <div class="wc-fuse-row" id="wcFuseRow">
+          <span class="wc-timer-num" id="wcTimerNum"><i class="fa-solid fa-stopwatch"></i> 25.0s</span>
+          <div class="wc-fuse-track">
+            <div class="wc-fuse-fill" id="wcFuseFill">
+              <div class="wc-fuse-spark"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Circular 2D Battle Arena -->
+        <div class="wc-arena-box" id="wcArenaBox">
+          <div class="wc-arena-hud">
+            <span class="wc-hud-pill safe" id="wcSafeCountPill"><i class="fa-solid fa-check"></i> 0 Aman</span>
+            <span class="wc-hud-pill lang" id="wcLangPill"><i class="fa-solid fa-globe"></i> ID</span>
+            <span class="wc-hud-pill danger" id="wcDangerCountPill"><i class="fa-solid fa-skull"></i> 0 Bahaya</span>
+          </div>
+          <canvas id="wcArenaCanvas" width="360" height="360"></canvas>
+
+          <!-- Waiting / Lobby Prompt Overlay (Non-intrusive bottom pill inside arena) -->
+          <div class="wc-lobby-hint" id="wcLobbyHint" style="display: none;">
+            <span id="wcLobbyHintText"><i class="fa-solid fa-comments"></i> Ketik kata valid di chat untuk masuk arena!</span>
+          </div>
+
+          <!-- Round Knock-Out Summary Overlay -->
+          <div class="wc-ko-overlay" id="wcKoOverlay"></div>
+        </div>
+
+        <!-- Smooth Knock-Out Marquee Ticker with Strikethrough Nicknames -->
+        <div class="wc-ko-marquee-bar" id="wcKoMarqueeBar">
+          <span class="wc-ko-marquee-badge" id="wcKoMarqueeBadge"><i class="fa-solid fa-skull"></i> KO 0</span>
+          <div class="wc-ko-marquee-viewport" id="wcKoMarqueeViewport">
+            <span class="wc-ko-marquee-empty">Belum ada pemain gugur • Bertahan di arena!</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Host Control Drawer (Stays above TikTok 15% Danger Zone; folds to slim pill) -->
+        <div class="wc-host-dock" id="wcHostDock">
+          <button type="button" class="wc-host-dock-toggle" id="wcHostDockToggle" onclick="toggleWordClashHostDock(event)" aria-expanded="true" title="Lipat / Buka Kontrol Host">
+            <span class="wc-host-dock-label"><i class="fa-solid fa-sliders"></i> Kontrol Host</span>
+            <span class="wc-host-dock-status" id="wcHostDockStatus" style="display:none;"><i class="fa-solid fa-pause"></i> PAUSED</span>
+            <i class="fa-solid fa-chevron-up wc-host-dock-chevron" id="wcHostDockChevron"></i>
+          </button>
+          <div class="wc-host-dock-body" id="wcHostDockBody">
+            <div class="wc-host-quickbar" id="wcHostQuickBar">
+              <button type="button" class="wc-qbtn is-primary" id="wcQuickPrimaryBtn" onclick="triggerWordClashPrimaryAction(event)" title="Lanjut / Picu fase berikutnya">
+                <i class="fa-solid fa-burst" id="wcQuickPrimaryIcon"></i> <span id="wcQuickPrimaryLabel">Mulai Match</span>
+              </button>
+              <button type="button" class="wc-qbtn is-pause" id="wcQuickPauseBtn" onclick="toggleWordClashPause(event)" title="Jeda atau lanjutkan timer arena">
+                <i class="fa-solid fa-pause" id="wcQuickPauseIcon"></i> <span id="wcQuickPauseLabel">Jeda</span>
+              </button>
+              <button type="button" class="wc-qbtn" id="wcQuickRerollBtn" onclick="rerollWordClashRule(event)" title="Acak aturan baru untuk ronde ini">
+                <i class="fa-solid fa-shuffle"></i> <span>Acak Rule</span>
+              </button>
+              <button type="button" class="wc-qbtn" id="wcQuickExtendBtn" onclick="extendWordClashTime(10, event)" title="Tambah waktu 10 detik">
+                <i class="fa-solid fa-clock-rotate-left"></i> <span>+10 Detik</span>
+              </button>
+              <button type="button" class="wc-qbtn is-bot" id="wcQuickBotBtn" onclick="toggleWordClashBotDemo(event)" title="Aktifkan / matikan simulasi bot">
+                <i class="fa-solid fa-robot"></i> <span id="wcQuickBotLabel">Bot Demo</span>
+              </button>
+              <button type="button" class="wc-qbtn" id="wcQuickResetBtn" onclick="resetWordClashArena(event)" title="Reset arena kembali ke Lobby">
+                <i class="fa-solid fa-rotate-right"></i> <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Festive Full-Arena LAST SURVIVOR Overlay with Confetti Canvas -->
+        <div class="wc-champ-overlay" id="wcChampOverlay">
+          <canvas id="wcConfettiCanvas" width="380" height="580"></canvas>
+          <div class="wc-champ-card" id="wcChampCard"></div>
         </div>
       </div>
 
@@ -3987,7 +4236,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=152"></script>
+  <script src="app.js?v=175"></script></script>
 </body>
 
 </html>

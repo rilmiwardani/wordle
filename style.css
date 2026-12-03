@@ -17404,3 +17404,1794 @@ body.theme-sepia.theme-sage .lb-pulse-dot {
 
 
 
+
+
+/* ============================================================================
+   WORD CLASH — DEDICATED ARENA SURVIVAL MODE & SETTINGS UI
+   ============================================================================ */
+
+/* Hide Wordle-only chrome & settings when Word Clash mode is active */
+body.mode-wordclash #leaderboardContainer,
+body.mode-wordclash #floatingLeaderboardWidget,
+body.mode-wordclash #gameInstruction,
+body.mode-wordclash #hintContainer,
+body.mode-wordclash #bestGuessContainer,
+body.mode-wordclash #headerStatusBar,
+body.mode-wordclash #marqueeContainer,
+body.mode-wordclash .hide-in-wordclash {
+  display: none !important;
+}
+
+body.mode-wordclash #wordclashSettingsGroup {
+  display: block !important;
+}
+
+body.mode-wordclash .settings-dropdown {
+  border-color: rgba(254, 44, 85, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+
+body.mode-wordclash header {
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+}
+
+body.mode-wordclash #headerTitle {
+  color: #ffffff;
+  letter-spacing: 1.4px;
+}
+
+/* Dedicated Word Clash Settings Controls inside #settingsDropdown */
+.wc-settings-banner-header {
+  background: linear-gradient(90deg, rgba(254, 44, 85, 0.22), rgba(245, 158, 11, 0.16)) !important;
+  border-bottom: 1px solid rgba(254, 44, 85, 0.35);
+}
+
+.wc-set-block {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wc-set-block:last-of-type {
+  border-bottom: none;
+  margin-bottom: 8px;
+  padding-bottom: 0;
+}
+
+.wc-set-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.wc-set-val {
+  color: #fbbf24;
+  font-weight: 800;
+}
+
+.wc-set-pill-row {
+  display: flex;
+  gap: 5px;
+}
+
+.wc-set-pill {
+  flex: 1;
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.wc-set-pill:active {
+  transform: scale(0.96);
+}
+
+.wc-set-pill.active {
+  background: rgba(254, 44, 85, 0.24);
+  border-color: #fe2c55;
+  color: #ffffff;
+}
+
+.wc-set-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wc-set-action-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 7px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.wc-set-action-btn:active {
+  transform: scale(0.96);
+}
+
+.wc-set-action-btn.is-primary {
+  background: #fe2c55;
+  border-color: #fb7185;
+  color: #ffffff;
+}
+
+.wc-set-action-btn.is-bot {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+}
+
+.wc-set-action-btn.is-bot.is-active {
+  background: #16a34a;
+  border-color: #4ade80;
+  color: #ffffff;
+}
+
+.wc-set-action-btn.is-danger {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+/* Main Word Clash Container (9:16 Mobile-First Arena) */
+.wc-container {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 2px 4px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.wc-container.wc-shake {
+  animation: wcArenaMicroShake 0.34s ease-in-out;
+}
+
+@keyframes wcArenaMicroShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -2px); }
+  60% { transform: translate(-3px, -1px); }
+  80% { transform: translate(3px, 1px); }
+}
+
+/* Horizontal Hall of Fame Strip (Win Count Based, No Points) */
+.wc-hof-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(15, 20, 30, 0.72);
+  border: 1.5px solid rgba(245, 158, 11, 0.36);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.wc-hof-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #f59e0b;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  flex-shrink: 0;
+}
+
+.wc-hof-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.wc-hof-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex: 1;
+  min-width: 0;
+  max-width: 122px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.wc-hof-item.rank-1 {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.08));
+  border-color: rgba(245, 158, 11, 0.58);
+}
+
+.wc-hof-item.hof-pop {
+  animation: wcHofPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes wcHofPop {
+  0% { transform: scale(0.85); }
+  55% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.wc-hof-av-wrap {
+  position: relative;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+.wc-hof-av {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #94a3b8;
+  display: block;
+}
+
+.wc-hof-item.rank-1 .wc-hof-av { border-color: #f59e0b; }
+.wc-hof-item.rank-2 .wc-hof-av { border-color: #cbd5e1; }
+.wc-hof-item.rank-3 .wc-hof-av { border-color: #cd7f32; }
+
+.wc-hof-rank-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  font-size: 6.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #475569;
+  color: #ffffff;
+}
+
+.wc-hof-item.rank-1 .wc-hof-rank-dot { background: #f59e0b; color: #111827; }
+.wc-hof-item.rank-2 .wc-hof-rank-dot { background: #cbd5e1; color: #0f172a; }
+.wc-hof-item.rank-3 .wc-hof-rank-dot { background: #cd7f32; color: #ffffff; }
+
+.wc-hof-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+  min-width: 0;
+}
+
+.wc-hof-name {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wc-hof-wins {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #fbbf24;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.wc-hof-empty {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* Escalating Rule Card */
+.wc-rule-card {
+  border-radius: 14px;
+  padding: 9px 12px;
+  background: rgba(15, 20, 30, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  text-align: center;
+}
+
+.wc-rule-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.wc-tier-tag {
+  color: #f59e0b;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wc-norepeat-tag {
+  color: #94a3b8;
+}
+
+.wc-rule-title {
+  font-size: 17.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.wc-rule-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 3px;
+}
+
+/* Burning Fuse Timer Bar */
+.wc-fuse-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 2px;
+}
+
+.wc-timer-num {
+  font-size: 13px;
+  font-weight: 900;
+  color: #fbbf24;
+  min-width: 60px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wc-timer-num.danger {
+  color: #fe2c55;
+}
+
+.wc-timer-num.lag {
+  color: #fb923c;
+}
+
+.wc-fuse-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(15, 20, 30, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: visible;
+}
+
+.wc-fuse-fill {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d97706 0%, #f59e0b 65%, #fde047 100%);
+  transition: width 0.08s linear;
+}
+
+.wc-fuse-fill.danger {
+  background: linear-gradient(90deg, #be123c 0%, #fe2c55 70%, #fda4af 100%);
+}
+
+.wc-fuse-fill.lag {
+  background: linear-gradient(90deg, #c2410c 0%, #f97316 65%, #fdba74 100%);
+}
+
+.wc-fuse-spark {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fef08a;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  animation: wcSparkJitter 0.16s infinite alternate;
+}
+
+.wc-fuse-fill.danger .wc-fuse-spark {
+  background: #fecdd3;
+}
+
+@keyframes wcSparkJitter {
+  0%   { transform: translateY(-50%) scale(0.88); }
+  100% { transform: translateY(-50%) scale(1.16); }
+}
+
+/* Circular 2D Battle Arena Box */
+.wc-arena-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.96;
+  max-height: 365px;
+  min-height: 290px;
+  border-radius: 16px;
+  background: rgba(8, 11, 17, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Final 5-Second Blinking Red Warning Outline around Battle Arena */
+.wc-arena-box.is-warning {
+  animation: wcArenaDangerOutline 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes wcArenaDangerOutline {
+  0% {
+    border-color: rgba(254, 44, 85, 0.38);
+    box-shadow: inset 0 0 0 1px rgba(254, 44, 85, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  100% {
+    border-color: #fe2c55;
+    box-shadow: inset 0 0 0 3px rgba(254, 44, 85, 0.5), 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+}
+
+#wcArenaCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wc-arena-hud {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.wc-hud-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 20, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wc-hud-pill.safe   { color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
+.wc-hud-pill.lang   { color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); font-size: 9px; }
+.wc-hud-pill.danger { color: #fda4af; border-color: rgba(254, 44, 85, 0.45); }
+
+/* Waiting / Lobby Hint Pill inside Arena Bottom */
+.wc-lobby-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 20, 30, 0.92);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Floating Answer & Duplicate Rejection Pills inside Arena */
+.wc-answer-float {
+  position: absolute;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 248px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  background: rgba(16, 22, 34, 0.96);
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  animation: wcFloatAnswerPop 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wc-answer-av {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #f59e0b;
+  flex-shrink: 0;
+}
+
+.wc-answer-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.wc-answer-user {
+  font-size: 9px;
+  font-weight: 700;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wc-answer-word {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wc-answer-float.is-dup {
+  background: rgba(34, 12, 18, 0.96);
+  border-color: #fe2c55;
+  animation: wcDupFloatShake 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wc-answer-float.is-dup .wc-answer-word {
+  font-size: 10px;
+  color: #fda4af;
+  letter-spacing: 0.3px;
+}
+
+@keyframes wcFloatAnswerPop {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+  14%  { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  78%  { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(0.9); }
+}
+
+@keyframes wcDupFloatShake {
+  0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.82); }
+  12%  { opacity: 1; transform: translate(calc(-50% - 5px), 0) scale(1.04); }
+  22%  { opacity: 1; transform: translate(calc(-50% + 5px), -2px) scale(1.02); }
+  32%  { opacity: 1; transform: translate(calc(-50% - 3px), -4px) scale(1); }
+  78%  { opacity: 1; transform: translate(-50%, -12px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -22px) scale(0.9); }
+}
+
+/* Round Knock-Out Summary Overlay inside Arena */
+.wc-ko-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(10, 13, 20, 0.92);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  animation: wcOverlayFadeIn 0.25s ease forwards;
+}
+
+.wc-ko-overlay.show {
+  display: flex;
+}
+
+@keyframes wcOverlayFadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.wc-ko-title {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fe2c55;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.wc-ko-title.win { color: #fbbf24; }
+
+.wc-ko-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+.wc-ko-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 316px;
+  max-height: 192px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.wc-ko-grid.cols-1 {
+  grid-template-columns: minmax(0, 180px);
+  justify-content: center;
+}
+
+.wc-ko-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wc-ko-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wc-ko-grid.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wc-ko-grid.cols-compact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.wc-ko-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 6px;
+  border-radius: 12px;
+  background: rgba(254, 44, 85, 0.14);
+  border: 1.5px solid rgba(254, 44, 85, 0.42);
+  box-sizing: border-box;
+}
+
+.wc-ko-card-av-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wc-ko-card img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(92%) contrast(1.06);
+  border: 2px solid rgba(254, 44, 85, 0.72);
+}
+
+.wc-ko-grid.cols-1 .wc-ko-card {
+  padding: 12px 14px;
+  gap: 6px;
+}
+.wc-ko-grid.cols-1 .wc-ko-card img {
+  width: 58px;
+  height: 58px;
+  border-width: 2.5px;
+}
+.wc-ko-grid.cols-1 .wc-ko-card-name {
+  font-size: 13px;
+}
+
+.wc-ko-grid.cols-3 .wc-ko-card {
+  padding: 5px 4px;
+  gap: 3px;
+}
+.wc-ko-grid.cols-3 .wc-ko-card img {
+  width: 30px;
+  height: 30px;
+}
+.wc-ko-grid.cols-3 .wc-ko-card-name {
+  font-size: 9.5px;
+}
+
+.wc-ko-grid.cols-4 .wc-ko-card {
+  padding: 4px 3px;
+  gap: 2px;
+  border-radius: 9px;
+}
+.wc-ko-grid.cols-4 .wc-ko-card img {
+  width: 24px;
+  height: 24px;
+}
+.wc-ko-grid.cols-4 .wc-ko-card-name {
+  font-size: 8.5px;
+}
+
+.wc-ko-card-skull {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #be123c;
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  font-size: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wc-ko-card-name {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fecdd3;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wc-ko-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  background: rgba(254, 44, 85, 0.16);
+  border: 1px solid rgba(254, 44, 85, 0.45);
+  font-size: 10px;
+  font-weight: 800;
+  color: #fecdd3;
+}
+
+.wc-ko-chip img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(85%);
+}
+
+body.theme-sepia .wc-ko-card {
+  background: rgba(159, 18, 57, 0.12);
+  border-color: rgba(159, 18, 57, 0.42);
+}
+body.theme-sepia .wc-ko-card-name {
+  color: #fff1f2;
+}
+
+.wc-ko-foot {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+/* Smooth Knock-Out Marquee Bar below Arena */
+.wc-ko-marquee-bar {
+  width: 100%;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(15, 20, 30, 0.78);
+  border: 1px solid rgba(254, 44, 85, 0.34);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.wc-ko-marquee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(254, 44, 85, 0.22);
+  border: 1px solid rgba(254, 44, 85, 0.45);
+  color: #fda4af;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.wc-ko-marquee-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+}
+
+.wc-ko-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  will-change: transform;
+  animation: wcKoTickerScroll 18s linear infinite;
+}
+
+.wc-ko-marquee-bar:hover .wc-ko-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes wcKoTickerScroll {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.wc-ko-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(226, 232, 240, 0.76);
+}
+
+.wc-ko-marquee-item img {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(90%);
+  opacity: 0.85;
+  border: 1px solid rgba(254, 44, 85, 0.55);
+}
+
+.wc-ko-strike {
+  text-decoration: line-through;
+  text-decoration-color: #fe2c55;
+  text-decoration-thickness: 1.8px;
+}
+
+.wc-ko-rtag {
+  font-size: 8px;
+  font-weight: 900;
+  color: #fb7185;
+  opacity: 0.88;
+}
+
+.wc-ko-sep {
+  color: rgba(254, 44, 85, 0.45);
+  font-size: 8px;
+}
+
+.wc-ko-marquee-empty {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding-left: 4px;
+}
+
+/* Collapsible Host Control Drawer (2x3 Grid + Slim Fold Tab) */
+.wc-host-dock {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+body.obs-compact-mode .wc-host-dock {
+  display: none !important;
+}
+
+.wc-host-dock-toggle {
+  width: 100%;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 20, 30, 0.72);
+  color: #cbd5e1;
+  font-family: 'Outfit', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.18s ease, width 0.2s ease;
+}
+
+.wc-host-dock-toggle:hover {
+  background: rgba(24, 32, 48, 0.92);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.wc-host-dock-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wc-host-dock-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.24);
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  color: #fde047;
+  font-size: 8.5px;
+  font-weight: 900;
+}
+
+.wc-host-dock-chevron {
+  font-size: 9px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-host-dock-body {
+  width: 100%;
+  overflow: hidden;
+  max-height: 92px;
+  opacity: 1;
+  transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+/* Folded / Collapsed State: ultra-slim centered pill so live viewport stays clean */
+.wc-host-dock.is-collapsed {
+  gap: 0;
+}
+
+.wc-host-dock.is-collapsed .wc-host-dock-toggle {
+  width: auto;
+  min-width: 128px;
+  height: 20px;
+  padding: 0 11px;
+  border-radius: 999px;
+  opacity: 0.52;
+}
+
+.wc-host-dock.is-collapsed .wc-host-dock-toggle:hover {
+  opacity: 1;
+}
+
+.wc-host-dock.is-collapsed .wc-host-dock-chevron {
+  transform: rotate(180deg);
+}
+
+.wc-host-dock.is-collapsed .wc-host-dock-body {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wc-host-quickbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+
+.wc-qbtn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 6px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 20, 30, 0.78);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.wc-qbtn:active { transform: scale(0.96); }
+.wc-qbtn.is-primary { background: rgba(254, 44, 85, 0.88); border-color: #fb7185; color: #ffffff; }
+.wc-qbtn.is-pause.is-paused { background: #d97706; border-color: #fde047; color: #ffffff; }
+.wc-qbtn.is-bot { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+.wc-qbtn.is-bot.is-active { background: #16a34a; border-color: #4ade80; color: #ffffff; }
+
+/* Festive LAST SURVIVOR Overlay with Confetti Canvas */
+.wc-champ-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(16, 21, 32, 0.95), rgba(10, 13, 20, 0.98));
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  overflow: hidden;
+  animation: wcOverlayFadeIn 0.3s ease forwards;
+}
+
+.wc-champ-overlay.show {
+  display: flex;
+}
+
+#wcConfettiCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wc-champ-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.wc-champ-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  margin-top: -120px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(245, 158, 11, 0.14) 0deg 14deg,
+    transparent 14deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, black 28%, transparent 70%);
+  mask-image: radial-gradient(circle, black 28%, transparent 70%);
+  animation: wcChampSpinRays 14s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes wcChampSpinRays {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.wc-champ-av-stage {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin: 10px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: wcChampAvPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes wcChampAvPop {
+  0%   { opacity: 0; transform: scale(0.35) translateY(18px); }
+  68%  { opacity: 1; transform: scale(1.08) translateY(-3px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.wc-champ-ring-ripple {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid #f59e0b;
+  animation: wcChampRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes wcChampRipple {
+  0%   { transform: scale(0.96); opacity: 0.9; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+.wc-champ-av-img {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #f59e0b;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  position: relative;
+  z-index: 2;
+}
+
+.wc-champ-crown {
+  position: absolute;
+  top: -18px;
+  right: -2px;
+  font-size: 30px;
+  color: #facc15;
+  z-index: 5;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+  animation: wcChampCrownDrop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s both;
+}
+
+@keyframes wcChampCrownDrop {
+  0%   { opacity: 0; transform: translateY(-28px) scale(0.3) rotate(-25deg); }
+  65%  { opacity: 1; transform: translateY(4px) scale(1.18) rotate(14deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(12deg); }
+}
+
+.wc-champ-eyebrow {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #f59e0b;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  margin-bottom: 4px;
+}
+
+.wc-champ-name {
+  font-size: 23px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.wc-champ-win-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #16a34a;
+  border: 1.5px solid #86efac;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.wc-champ-word-box {
+  margin-top: 12px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.wc-champ-word-box strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  color: #4ade80;
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+
+.wc-champ-countdown {
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+/* Low-Power & Reduced Animation Safety */
+body.low-power-mode .wc-champ-rays,
+body.no-animations .wc-champ-rays,
+body.low-power-mode .wc-champ-ring-ripple,
+body.no-animations .wc-champ-ring-ripple {
+  animation: none !important;
+}
+
+/* ── THEME OVERRIDES FOR WORD CLASH (ALL 6 EYE-COMFORT THEMES) ── */
+
+/* 1. Espresso (Kopi Gelap) */
+body.theme-espresso .wc-hof-bar,
+body.theme-espresso .wc-rule-card,
+body.theme-espresso .wc-ko-marquee-bar {
+  background: rgba(34, 24, 18, 0.85);
+  border-color: rgba(217, 152, 48, 0.35);
+}
+body.theme-espresso .wc-arena-box {
+  background: rgba(24, 17, 13, 0.88);
+  border-color: rgba(217, 152, 48, 0.25);
+}
+
+/* 2. Forest (Hutan Malam) */
+body.theme-forest .wc-hof-bar,
+body.theme-forest .wc-rule-card,
+body.theme-forest .wc-ko-marquee-bar {
+  background: rgba(14, 29, 24, 0.85);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+body.theme-forest .wc-arena-box {
+  background: rgba(10, 21, 17, 0.88);
+  border-color: rgba(52, 211, 153, 0.24);
+}
+
+/* 3. Nord (Batu Sabak) */
+body.theme-nord .wc-hof-bar,
+body.theme-nord .wc-rule-card,
+body.theme-nord .wc-ko-marquee-bar {
+  background: rgba(35, 42, 54, 0.86);
+  border-color: rgba(136, 192, 208, 0.32);
+}
+body.theme-nord .wc-arena-box {
+  background: rgba(26, 32, 42, 0.88);
+  border-color: rgba(136, 192, 208, 0.24);
+}
+
+/* 4. Sepia Teduh (Default Daylight Kraft Paper) */
+body.theme-sepia.mode-wordclash #headerTitle {
+  color: #1c140d;
+}
+body.theme-sepia .wc-hof-bar {
+  background: #9f8e79;
+  border-color: #756450;
+}
+body.theme-sepia .wc-hof-label {
+  background: rgba(124, 46, 20, 0.14);
+  border-color: rgba(124, 46, 20, 0.4);
+  color: #6b2910;
+}
+body.theme-sepia .wc-hof-item {
+  background: #ad9c87;
+  border-color: #7d6b56;
+}
+body.theme-sepia .wc-hof-item.rank-1 {
+  background: linear-gradient(135deg, #bfa680, #b09670);
+  border-color: #966418;
+}
+body.theme-sepia .wc-hof-name { color: #1c140d; }
+body.theme-sepia .wc-hof-wins { color: #6b350f; }
+body.theme-sepia .wc-hof-empty { color: #3f3023; }
+body.theme-sepia .wc-rule-card {
+  background: #a5947f;
+  border-color: #756450;
+}
+body.theme-sepia .wc-rule-title { color: #1c140d; text-shadow: none; }
+body.theme-sepia .wc-rule-sub,
+body.theme-sepia .wc-norepeat-tag { color: #3f3023; }
+body.theme-sepia .wc-tier-tag { color: #7c2e14; }
+body.theme-sepia .wc-timer-num { color: #6b2910; }
+body.theme-sepia .wc-fuse-track {
+  background: rgba(28, 20, 13, 0.2);
+  border-color: #6b5a47;
+}
+body.theme-sepia .wc-arena-box {
+  background: #877662;
+  border-color: #6b5a47;
+}
+body.theme-sepia .wc-hud-pill {
+  background: rgba(28, 20, 13, 0.82);
+}
+body.theme-sepia .wc-ko-marquee-bar {
+  background: #9f8e79;
+  border-color: #756450;
+}
+body.theme-sepia .wc-ko-marquee-badge {
+  background: rgba(185, 28, 28, 0.16);
+  border-color: rgba(185, 28, 28, 0.45);
+  color: #7f1d1d;
+}
+body.theme-sepia .wc-ko-marquee-item { color: #3f3023; }
+body.theme-sepia .wc-ko-strike { text-decoration-color: #b91c1c; }
+body.theme-sepia .wc-ko-rtag { color: #991b1b; }
+body.theme-sepia .wc-ko-marquee-empty { color: #3f3023; }
+body.theme-sepia .wc-host-dock-toggle {
+  background: #ad9c87;
+  border-color: #756450;
+  color: #1c140d;
+}
+body.theme-sepia .wc-host-dock-toggle:hover {
+  background: #9f8e79;
+  color: #120b06;
+}
+body.theme-sepia .wc-host-dock-status {
+  background: #b45309;
+  border-color: #78350f;
+  color: #ffffff;
+}
+body.theme-sepia .wc-qbtn {
+  background: #ad9c87;
+  border-color: #756450;
+  color: #1c140d;
+}
+body.theme-sepia .wc-qbtn.is-primary { background: #be123c; border-color: #9f1239; color: #ffffff; }
+body.theme-sepia .wc-qbtn.is-pause.is-paused { background: #b45309; border-color: #78350f; color: #ffffff; }
+body.theme-sepia .wc-qbtn.is-bot { background: #c2872b; border-color: #8f5c11; color: #ffffff; }
+body.theme-sepia .wc-qbtn.is-bot.is-active { background: #16a34a; border-color: #15803d; color: #ffffff; }
+body.theme-sepia .wc-champ-overlay {
+  background: linear-gradient(160deg, rgba(143, 126, 106, 0.97), rgba(120, 104, 86, 0.98));
+}
+body.theme-sepia .wc-champ-eyebrow {
+  color: #5c280d;
+  background: rgba(124, 46, 20, 0.16);
+  border-color: rgba(124, 46, 20, 0.42);
+}
+body.theme-sepia .wc-champ-name { color: #1c140d; text-shadow: none; }
+body.theme-sepia .wc-champ-word-box {
+  background: rgba(28, 20, 13, 0.12);
+  border-color: rgba(28, 20, 13, 0.25);
+  color: #2b1f14;
+}
+body.theme-sepia .wc-champ-word-box strong { color: #1a5425; }
+body.theme-sepia .wc-champ-countdown { color: #2b1f14; }
+body.theme-sepia .wc-set-row-head { color: #2b1f14; }
+body.theme-sepia .wc-set-val { color: #7c2e14; }
+body.theme-sepia .wc-set-pill {
+  background: #ad9c87;
+  border-color: #756450;
+  color: #1c140d;
+}
+body.theme-sepia .wc-set-pill.active {
+  background: #be123c;
+  border-color: #9f1239;
+  color: #ffffff;
+}
+
+/* 5. Sage (Teh Hijau Matte) */
+body.theme-sepia.theme-sage .wc-hof-bar,
+body.theme-sepia.theme-sage .wc-rule-card,
+body.theme-sepia.theme-sage .wc-ko-marquee-bar {
+  background: #9ead9f;
+  border-color: #637365;
+}
+body.theme-sepia.theme-sage .wc-hof-item {
+  background: #adbcae;
+  border-color: #6c7d6e;
+}
+body.theme-sepia.theme-sage .wc-arena-box {
+  background: #819182;
+  border-color: #5b6b5d;
+}
+body.theme-sepia.theme-sage .wc-tier-tag,
+body.theme-sepia.theme-sage .wc-timer-num {
+  color: #184a2b;
+}
+body.theme-sepia.theme-sage .wc-champ-overlay {
+  background: linear-gradient(160deg, rgba(134, 150, 135, 0.97), rgba(110, 126, 111, 0.98));
+}
+
+
+/* ============================================================================
+   WORD CLASH — 3 DISTINCT RULE-CARD VISUAL STATES (LOBBY / ROLLING 5s / ACTIVE)
+   ============================================================================ */
+
+.wc-rule-card {
+  position: relative;
+  overflow: hidden;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.18s ease;
+}
+
+/* 1. LOBBY / OPEN JOIN STATE — Distinct Ocean Sky-Blue Accent */
+.wc-rule-card.wc-state-lobby {
+  background: linear-gradient(150deg, rgba(14, 116, 144, 0.34), rgba(15, 23, 42, 0.88)) !important;
+  border-color: #38bdf8 !important;
+}
+.wc-rule-card.wc-state-lobby .wc-tier-tag {
+  color: #38bdf8 !important;
+}
+.wc-rule-card.wc-state-lobby .wc-norepeat-tag {
+  color: #bae6fd !important;
+}
+.wc-rule-card.wc-state-lobby .wc-rule-title {
+  color: #f0f9ff !important;
+}
+.wc-rule-card.wc-state-lobby .wc-rule-sub {
+  color: #bae6fd !important;
+}
+
+/* 2. 5-SECOND RANDOM RULE ROULETTE STATE — Distinct Warm Amber Gold Accent */
+.wc-rule-card.wc-state-rolling {
+  background: linear-gradient(150deg, rgba(180, 83, 9, 0.38), rgba(28, 20, 10, 0.92)) !important;
+  border-color: #f59e0b !important;
+}
+.wc-rule-card.wc-state-rolling .wc-tier-tag {
+  color: #fde047 !important;
+}
+.wc-rule-card.wc-state-rolling .wc-norepeat-tag {
+  color: #fed7aa !important;
+}
+.wc-rule-card.wc-state-rolling .wc-rule-title {
+  color: #fef08a !important;
+}
+.wc-rule-card.wc-state-rolling .wc-rule-sub {
+  color: #fde68a !important;
+}
+
+/* 3. ACTIVE / LOCKED BATTLE RULE STATE — Crisp High-Contrast Emerald/Battle Dark */
+.wc-rule-card.wc-state-active {
+  background: linear-gradient(150deg, rgba(22, 101, 52, 0.34), rgba(12, 18, 28, 0.9)) !important;
+  border-color: #22c55e !important;
+}
+.wc-rule-card.wc-state-active .wc-tier-tag {
+  color: #4ade80 !important;
+}
+.wc-rule-card.wc-state-active .wc-norepeat-tag {
+  color: #cbd5e1 !important;
+}
+.wc-rule-card.wc-state-active .wc-rule-title {
+  color: #ffffff !important;
+}
+
+/* Roulette Text Swap & Lock-In Micro-Animations */
+.wc-rule-title.wc-roll-tick {
+  animation: wcRuleRollTick 0.14s ease-out;
+}
+@keyframes wcRuleRollTick {
+  0%   { opacity: 0.45; transform: translateY(-5px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wc-rule-card.wc-lock-flash {
+  animation: wcRuleLockPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes wcRuleLockPop {
+  0%   { transform: scale(0.96); }
+  50%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* Bottom 5-Second Roulette Progress Strip inside Rule Card */
+.wc-roll-progress {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.wc-rule-card.wc-state-rolling .wc-roll-progress {
+  display: block;
+}
+.wc-roll-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+  transition: width 0.08s linear;
+}
+
+/* ── DAYLIGHT SEPIA & SAGE THEME OVERRIDES FOR THE 3 RULE-CARD STATES ── */
+body.theme-sepia .wc-rule-card.wc-state-lobby {
+  background: linear-gradient(150deg, #8aa0ad, #7d93a1) !important;
+  border-color: #1d5b79 !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-lobby .wc-tier-tag { color: #0c3b54 !important; }
+body.theme-sepia .wc-rule-card.wc-state-lobby .wc-norepeat-tag { color: #16445c !important; }
+body.theme-sepia .wc-rule-card.wc-state-lobby .wc-rule-title { color: #0b2230 !important; }
+body.theme-sepia .wc-rule-card.wc-state-lobby .wc-rule-sub { color: #153547 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-rolling {
+  background: linear-gradient(150deg, #c7a96f, #b8985c) !important;
+  border-color: #8c5308 !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-tier-tag { color: #5e3104 !important; }
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-norepeat-tag { color: #4a2a0a !important; }
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-rule-title { color: #261403 !important; }
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-rule-sub { color: #3b2207 !important; }
+body.theme-sepia .wc-roll-progress-fill {
+  background: linear-gradient(90deg, #9a5b0c 0%, #d97706 100%);
+}
+
+body.theme-sepia .wc-rule-card.wc-state-active {
+  background: linear-gradient(150deg, #94a88d, #84997d) !important;
+  border-color: #1f6b35 !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-active .wc-tier-tag { color: #134a23 !important; }
+body.theme-sepia .wc-rule-card.wc-state-active .wc-norepeat-tag { color: #243b29 !important; }
+body.theme-sepia .wc-rule-card.wc-state-active .wc-rule-title { color: #0f2114 !important; }
+body.theme-sepia .wc-rule-card.wc-state-active .wc-rule-sub { color: #1d3624 !important; }
+
+
+/* 3B. STREAM LAG GRACE (+3.0s) STATE — High-Contrast Warm Burnt-Orange Urgent Accent */
+.wc-rule-card.wc-state-lag {
+  background: linear-gradient(150deg, rgba(194, 65, 12, 0.44), rgba(30, 14, 8, 0.94)) !important;
+  border-color: #f97316 !important;
+}
+.wc-rule-card.wc-state-lag .wc-tier-tag {
+  color: #fdba74 !important;
+}
+.wc-rule-card.wc-state-lag .wc-norepeat-tag {
+  color: #ffedd5 !important;
+}
+.wc-rule-card.wc-state-lag .wc-rule-title {
+  color: #ffffff !important;
+}
+.wc-rule-card.wc-state-lag .wc-rule-sub {
+  color: #fed7aa !important;
+}
+
+.wc-arena-box.is-lag {
+  animation: wcArenaLagOutline 0.55s ease-in-out infinite alternate;
+}
+@keyframes wcArenaLagOutline {
+  0% {
+    border-color: rgba(249, 115, 22, 0.48);
+    box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.24), 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  100% {
+    border-color: #f97316;
+    box-shadow: inset 0 0 0 3px rgba(249, 115, 22, 0.52), 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+}
+
+body.theme-sepia .wc-rule-card.wc-state-lag {
+  background: linear-gradient(150deg, #c98f66, #b87e55) !important;
+  border-color: #9a3412 !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-lag .wc-tier-tag { color: #5c1e07 !important; }
+body.theme-sepia .wc-rule-card.wc-state-lag .wc-norepeat-tag { color: #5c1e07 !important; }
+body.theme-sepia .wc-rule-card.wc-state-lag .wc-rule-title { color: #260b03 !important; }
+body.theme-sepia .wc-rule-card.wc-state-lag .wc-rule-sub { color: #3d1507 !important; }
+body.theme-sepia .wc-timer-num.lag {
+  color: #9a3412 !important;
+}
+
+/* 4. DEDICATED 3-SECOND CLASH / BATTLE STATE — High-Contrast Crimson Battle Accent */
+.wc-rule-card.wc-state-clash {
+  background: linear-gradient(150deg, rgba(190, 18, 60, 0.42), rgba(26, 10, 16, 0.94)) !important;
+  border-color: #fe2c55 !important;
+}
+.wc-rule-card.wc-state-clash .wc-tier-tag {
+  color: #fda4af !important;
+}
+.wc-rule-card.wc-state-clash .wc-norepeat-tag {
+  color: #fecdd3 !important;
+}
+.wc-rule-card.wc-state-clash .wc-rule-title {
+  color: #ffffff !important;
+}
+.wc-rule-card.wc-state-clash .wc-rule-sub {
+  color: #fecdd3 !important;
+}
+
+.wc-arena-box.is-battle {
+  border-color: #fe2c55 !important;
+  box-shadow: inset 0 0 0 2px rgba(254, 44, 85, 0.36), 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Daylight Sepia & Sage override for Crimson Clash State */
+body.theme-sepia .wc-rule-card.wc-state-clash {
+  background: linear-gradient(150deg, #b88282, #a87171) !important;
+  border-color: #9f1239 !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-clash .wc-tier-tag { color: #5e0920 !important; }
+body.theme-sepia .wc-rule-card.wc-state-clash .wc-norepeat-tag { color: #5e0920 !important; }
+body.theme-sepia .wc-rule-card.wc-state-clash .wc-rule-title { color: #26050c !important; }
+body.theme-sepia .wc-rule-card.wc-state-clash .wc-rule-sub { color: #3d0b16 !important; }
+
+
+/* ============================================================================
+   COLLAPSIBLE SLIDE-DOWN HEADER (OPSI 1 — FULL HEADER DROPDOWN DRAWER)
+   ============================================================================ */
+
+.header-pull-tab {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 18px;
+  padding: 0;
+  border-radius: 0 0 11px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: none;
+  background: rgba(15, 20, 30, 0.84);
+  color: rgba(241, 245, 249, 0.85);
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0.48;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.18s ease, background 0.18s ease, color 0.18s ease, height 0.15s ease;
+  pointer-events: auto;
+  z-index: 5060;
+}
+
+.header-pull-tab:hover,
+.header-pull-tab:focus-visible {
+  opacity: 1;
+  height: 21px;
+  background: rgba(20, 26, 38, 0.96);
+  color: #ffffff;
+}
+
+.header-pull-tab i {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active Collapsed Mode: Header tucks off-screen above top edge (0px flow height) */
+body.header-collapsed .game-container {
+  padding-top: 16px !important;
+}
+
+body.header-collapsed header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 50% !important;
+  width: min(100%, 540px) !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 10px 14px 10px !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 16px 16px;
+  background: rgba(14, 18, 26, 0.96);
+  box-shadow: none;
+  transform: translate(-50%, -100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  overflow: visible !important;
+  z-index: 5050 !important;
+}
+
+body.header-collapsed .header-pull-tab {
+  display: inline-flex;
+}
+
+/* Open Dropdown State: Header slides cleanly down over the top of the screen */
+body.header-collapsed.header-dropdown-open header {
+  transform: translate(-50%, 0);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+}
+
+body.header-collapsed.header-dropdown-open .header-pull-tab {
+  opacity: 0.95;
+  background: rgba(14, 18, 26, 0.96);
+}
+
+body.header-collapsed.header-dropdown-open .header-pull-tab i {
+  transform: rotate(180deg);
+}
+
+/* Pin button visual highlight when in collapsed dropdown mode */
+body.header-collapsed #headerCollapseBtn {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+/* ── THEME OVERRIDES FOR SLIDE-DOWN HEADER & PULL TAB (ALL 6 THEMES) ── */
+body.theme-espresso.header-collapsed header,
+body.theme-espresso.header-collapsed .header-pull-tab {
+  background: rgba(28, 19, 14, 0.96);
+  border-color: rgba(217, 152, 48, 0.32);
+}
+
+body.theme-forest.header-collapsed header,
+body.theme-forest.header-collapsed .header-pull-tab {
+  background: rgba(12, 26, 21, 0.96);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+body.theme-nord.header-collapsed header,
+body.theme-nord.header-collapsed .header-pull-tab {
+  background: rgba(30, 36, 46, 0.96);
+  border-color: rgba(136, 192, 208, 0.3);
+}
+
+body.theme-sepia.header-collapsed header,
+body.theme-sepia.header-collapsed .header-pull-tab {
+  background: #9f8e79;
+  border-color: #756450;
+  color: #1c140d;
+}
+body.theme-sepia.header-collapsed #headerCollapseBtn {
+  color: #7c2e14;
+  border-color: rgba(124, 46, 20, 0.45);
+}
+
+body.theme-sepia.theme-sage.header-collapsed header,
+body.theme-sepia.theme-sage.header-collapsed .header-pull-tab {
+  background: #9ead9f;
+  border-color: #637365;
+  color: #184a2b;
+}
+body.theme-sepia.theme-sage.header-collapsed #headerCollapseBtn {
+  color: #184a2b;
+  border-color: rgba(36, 104, 59, 0.45);
+}
+
+/* Inline High-Contrast Key Highlight inside Word Clash Rule Title (Zero Extra Width) */
+.wc-rule-hl {
+  color: #fde047;
+  font-weight: 900;
+}
+.wc-rule-card.wc-state-rolling .wc-rule-hl {
+  color: #ffffff;
+}
+.wc-rule-card.wc-state-lag .wc-rule-hl {
+  color: #fef08a;
+}
+body.theme-sepia .wc-rule-hl {
+  color: #5c1e07;
+  background: rgba(254, 240, 138, 0.56);
+  padding: 0 3px;
+  border-radius: 4px;
+}
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-rule-hl {
+  color: #1c0e02;
+  background: rgba(255, 251, 235, 0.65);
+}

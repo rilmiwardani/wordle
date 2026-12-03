@@ -370,7 +370,7 @@ function getActiveBoardMaskRect() {
     'board', 'fillBlanksBoard', 'wordtangoContainer', 'wordgridContainer',
     'squarewordContainer', 'betweenleContainer', 'cascadleContainer',
     'wanderwordsContainer', 'wordclusterContainer', 'wordmatchContainer',
-    'wordpyramidContainer', 'sambungkataContainer', 'antiwordleContainer'
+    'wordpyramidContainer', 'sambungkataContainer', 'antiwordleContainer', 'wordclashContainer'
   ];
   for (let i = 0; i < candidateIds.length; i++) {
     const el = document.getElementById(candidateIds[i]);
@@ -2461,7 +2461,8 @@ const ALL_SPECIAL_PTS_PREFIXES = [
   'pts_warmle_',
   'pts_shuntle_',
   'pts_symble_',
-  'pts_fibble_'
+  'pts_fibble_',
+  'pts_wordclash_'
 ];
 
 function isOtherGameModeKey(key) {
@@ -2504,7 +2505,8 @@ const GAME_MODE_PRETTY_NAMES = {
   warmle: 'Warmle',
   shuntle: 'Shuntle',
   symble: 'Symble',
-  fibble: 'Fibble'
+  fibble: 'Fibble',
+  wordclash: 'Word Clash'
 };
 
 let tourneySettings = {
@@ -2567,6 +2569,7 @@ function getPtsPrefix() {
   if (currentGameMode === 'shuntle') return 'pts_shuntle_';
   if (currentGameMode === 'symble') return 'pts_symble_';
   if (currentGameMode === 'fibble') return 'pts_fibble_';
+  if (currentGameMode === 'wordclash') return 'pts_wordclash_';
   return 'pts_';
 }
 
@@ -6298,7 +6301,8 @@ function selectGame(mode) {
     warmle: 'WARMLE',
     shuntle: 'SHUNTLE',
     symble: 'SYMBLE',
-    fibble: 'FIBBLE'
+    fibble: 'FIBBLE',
+    wordclash: 'WORD CLASH'
   };
   const titleName = gameNames[mode] || mode.toUpperCase();
 
@@ -6513,6 +6517,14 @@ const GAME_MODES_META = {
     color: '#f43f5e',
     badge: '1 KOTAK BOHONG',
     tiles: ['F', 'I', 'B', 'S']
+  },
+  wordclash: {
+    title: 'WORD CLASH',
+    tagline: 'Arena Survival Battle • Jawab Kata Unik Sebelum Sumbu Habis!',
+    icon: 'fa-meteor',
+    color: '#fe2c55',
+    badge: 'ARENA SURVIVAL',
+    tiles: ['C', 'L', 'A', 'S']
   }
 };
 
@@ -6666,6 +6678,7 @@ function switchGameMode(e) {
   else if (currentGameMode === 'warmle') nextMode = 'shuntle';
   else if (currentGameMode === 'shuntle') nextMode = 'symble';
   else if (currentGameMode === 'symble') nextMode = 'fibble';
+  else if (currentGameMode === 'fibble') nextMode = 'wordclash';
   else nextMode = 'wordle';
 
   changeGameModeDirect(nextMode, e);
@@ -6675,6 +6688,7 @@ function changeGameModeDirect(mode, e) {
   if (e) e.stopPropagation();
   const dropdown = document.getElementById('settingsDropdown');
   if (dropdown) dropdown.classList.remove('open');
+  if (typeof closeHeaderDropdownIfCollapsed === 'function') closeHeaderDropdownIfCollapsed();
   
   if (wgHintInterval) {
     clearInterval(wgHintInterval);
@@ -6758,6 +6772,12 @@ function applyGameModeUI() {
   if (symbleInfoBar) symbleInfoBar.style.display = 'none';
   const fibbleInfoBar = document.getElementById('fibbleInfoBar');
   if (fibbleInfoBar) fibbleInfoBar.style.display = 'none';
+  const wordclashContainer = document.getElementById('wordclashContainer');
+  if (wordclashContainer) wordclashContainer.style.display = 'none';
+  document.body.classList.toggle('mode-wordclash', currentGameMode === 'wordclash');
+  if (currentGameMode !== 'wordclash' && typeof stopWordClashEngine === 'function') {
+    stopWordClashEngine();
+  }
   if (currentGameMode !== 'wordmatch') {
     if (typeof stopWordMatchAutoReveal === 'function') stopWordMatchAutoReveal();
   }
@@ -7065,7 +7085,19 @@ function applyGameModeUI() {
       boardObj.className = '';
     }
     if (typeof updateFibbleInfoBarUI === 'function') updateFibbleInfoBarUI();
+    if (switchBtn) switchBtn.textContent = 'Switch to Word Clash';
+  } else if (currentGameMode === 'wordclash') {
+    if (headerTitle) headerTitle.textContent = 'WORD CLASH';
+    if (hintContainer) hintContainer.style.display = 'none';
+    if (bestGuessContainer) bestGuessContainer.style.display = 'none';
+    if (boardObj) {
+      boardObj.style.display = 'none';
+      boardObj.innerHTML = '';
+      boardObj.className = '';
+    }
+    if (wordclashContainer) wordclashContainer.style.display = 'flex';
     if (switchBtn) switchBtn.textContent = 'Switch to Wordle';
+    if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
   } else {
     if (headerTitle) headerTitle.textContent = 'WORDLE';
     if (hintContainer) hintContainer.style.display = isShowHintsDiscovered ? '' : 'none';
@@ -9472,6 +9504,10 @@ function hasActiveGameRound() {
     const skContainer = document.getElementById('sambungKataContainer');
     return !!(skContainer && skContainer.style.display === 'flex');
   }
+  if (currentGameMode === 'wordclash') {
+    const wcContainer = document.getElementById('wordclashContainer');
+    return !!(wcContainer && wcContainer.style.display === 'flex');
+  }
   return !!currentWord;
 }
 
@@ -9531,6 +9567,10 @@ function startNewRound() {
   if (currentGameMode === 'sambungkata') {
     sambungKataRound = round;
     startSambungKataGame();
+    return;
+  }
+  if (currentGameMode === 'wordclash') {
+    if (typeof initWordClashGame === 'function') initWordClashGame(true);
     return;
   }
   if (currentGameMode === 'antiwordle') {
@@ -12723,6 +12763,12 @@ function handleChatGuess(data, optionalUserData) {
     return;
   }
 
+  // Khusus Mode Word Clash: langsung proses chat penonton (JOIN / jawaban kata unik)
+  if (currentGameMode === 'wordclash') {
+    if (typeof processWordClashChat === 'function') processWordClashChat(data.comment, data);
+    return;
+  }
+
   const isCurrentOver = (currentGameMode === 'antiwordle') ? antiwordleIsGameOver : ((currentGameMode === 'betweenle') ? betweenleIsGameOver : ((currentGameMode === 'cascadle') ? cascadleIsGameOver : ((currentGameMode === 'wanderwords') ? wanderWordsIsGameOver : ((currentGameMode === 'wordpyramid') ? wordPyramidIsGameOver : isGameOver))));
   if (isCurrentOver) return;
 
@@ -13057,6 +13103,11 @@ function processGuess(guessWord, userData, queueLen = 0) {
 
   if (currentGameMode === 'sambungkata') {
     processSambungKataGuess(guessWord, userData);
+    return;
+  }
+
+  if (currentGameMode === 'wordclash') {
+    if (typeof processWordClashChat === 'function') processWordClashChat(guessWord, userData);
     return;
   }
 
@@ -25819,3 +25870,3827 @@ window.revealNextFibbleLie = revealNextFibbleLie;
 window.revealAllFibbleLiesOnBoard = revealAllFibbleLiesOnBoard;
 window.updateFibbleInfoBarUI = updateFibbleInfoBarUI;
 window.onFibbleAfterGuess = onFibbleAfterGuess;
+
+
+// ============================================================================
+// WORD CLASH ENGINE (ARENA SURVIVAL BATTLE)
+// ============================================================================
+
+var wcSettings = {
+  joinMode: 'auto',      // 'auto' (Auto-Join R1) | 'lobby' (Lobby JOIN)
+  lobbyDuration: 15,     // 10..45s auto lobby countdown
+  baseDuration: 25,      // 15..40s
+  timeStep: 3,           // 0, 2, 3, 5s deducted per round
+  maxPlayers: 30,        // 12, 20, 30, 40
+  uniqueScope: 'round'   // 'round' | 'match'
+};
+
+try {
+  var _savedWcSet = localStorage.getItem('wordclash_settings_v1');
+  if (_savedWcSet) {
+    var _parsedWc = JSON.parse(_savedWcSet);
+    if (_parsedWc && typeof _parsedWc === 'object') {
+      wcSettings = Object.assign({}, wcSettings, _parsedWc);
+    }
+  }
+} catch (e) {}
+
+var wcHofWins = [];
+try {
+  var _savedWcHof = localStorage.getItem('wordclash_hof_wins');
+  if (_savedWcHof) {
+    var _parsedHof = JSON.parse(_savedWcHof);
+    if (Array.isArray(_parsedHof)) wcHofWins = _parsedHof;
+  }
+} catch (e) {}
+
+var wcPlayers = [];
+var wcKnockedOut = [];
+var wcParticles = [];
+var wcShockwaves = [];
+var wcUsedWords = new Set();
+var wcUsedRuleIds = new Set();
+try {
+  var _savedWcUsed = localStorage.getItem('wordclash_used_rules_v1');
+  if (_savedWcUsed) {
+    var _parsedUsed = JSON.parse(_savedWcUsed);
+    if (Array.isArray(_parsedUsed)) {
+      for (var _ui = 0; _ui < _parsedUsed.length; _ui++) {
+        if (typeof _parsedUsed[_ui] === 'string' && _parsedUsed[_ui]) wcUsedRuleIds.add(_parsedUsed[_ui]);
+      }
+    }
+  }
+} catch (e) {}
+
+function wcSaveUsedRules() {
+  try {
+    localStorage.setItem('wordclash_used_rules_v1', JSON.stringify(Array.from(wcUsedRuleIds)));
+  } catch (e) {}
+}
+var wcCurrentRule = null;
+var wcRoundNumber = 1;
+var wcPhase = 'idle'; // 'idle' | 'lobby' | 'rolling' | 'playing' | 'lag_grace' | 'clash' | 'ko_overlay' | 'champion'
+var wcTimeLeft = 25;
+var wcMaxTime = 25;
+var wcTimerStarted = false;
+var wcLastTickSec = -1;
+var wcLastRuleId = '';
+var wcLastRuleType = '';
+var wcLastRuleGroup = '';
+var wcRafId = null;
+var wcLastFrameTs = 0;
+var wcConfettiRafId = null;
+var wcConfettiPieces = [];
+var wcTimers = [];
+var wcNextMatchInterval = null;
+var wcLobbyAutoInterval = null;
+var wcLobbyAutoSec = 0;
+var wcLobbyStartTs = 0;
+var wcLobbyDurationMs = 15000;
+var wcRouletteStartTs = 0;
+var wcRouletteDurationMs = 5000;
+var wcRoulettePendingRule = null;
+var wcRouletteRoundNum = 1;
+var wcRouletteStepTimer = null;
+var wcRouletteLockedBeat = false;
+var wcLagStartTs = 0;
+var wcLagDurationMs = 3000;
+var wcLagLastTickSec = -1;
+var wcClashStartTs = 0;
+var wcClashDurationMs = 3000;
+var wcClashLosersSnapshot = [];
+var wcClashLastBumpSoundTs = 0;
+var wcClashLastSweepTs = 0;
+var wcMemorialStartTs = 0;
+var wcMemorialDurationMs = 3000;
+var wcMemorialPendingChamp = null;
+var wcMemorialNextRound = 1;
+var wcMemorialNextAction = 'next_round';
+var wcPaused = false;
+var wcPausedAtTs = 0;
+var wcRouletteResumeFn = null;
+var wcHostDockCollapsed = false;
+try {
+  wcHostDockCollapsed = localStorage.getItem('wordclash_host_dock_collapsed') === 'true';
+} catch (e) {}
+var wcBotDemoActive = false;
+var wcBotTimers = [];
+var wcLastInvalidSoundTs = 0;
+var wcLastSafeSoundTs = 0;
+var wcAvatarCache = {};
+
+var WC_AVATAR_COLORS = [
+  '#b45309', '#0369a1', '#6d28d9', '#be123c', '#0f766e', '#4338ca',
+  '#c2410c', '#15803d', '#a21caf', '#1d4ed8', '#9a3412', '#047857'
+];
+
+var WC_BOT_ROSTER = [
+  'Arumi', 'Fajar', 'Dinda', 'Rizky', 'Nadia', 'Bima',
+  'Syazana', 'Ethan', 'Klara', 'Galih', 'Salsa', 'Vino'
+];
+
+var WC_CANVAS_W = 360;
+var WC_CANVAS_H = 360;
+var WC_CX = 180;
+var WC_CY = 188;
+var WC_ARENA_R = 148;
+
+function wcSaveSettings() {
+  try { localStorage.setItem('wordclash_settings_v1', JSON.stringify(wcSettings)); } catch (e) {}
+}
+
+function wcSaveHof() {
+  try {
+    var clean = wcHofWins.slice(0, 30).map(function(h) {
+      return {
+        id: h.id,
+        name: h.name,
+        wins: h.wins,
+        color: h.color,
+        avatarUrl: h.avatarUrl || ''
+      };
+    });
+    localStorage.setItem('wordclash_hof_wins', JSON.stringify(clean));
+  } catch (e) {}
+}
+
+function wcClearTimers() {
+  for (var i = 0; i < wcTimers.length; i++) clearTimeout(wcTimers[i]);
+  wcTimers = [];
+  if (wcNextMatchInterval) {
+    clearInterval(wcNextMatchInterval);
+    wcNextMatchInterval = null;
+  }
+  if (wcLobbyAutoInterval) {
+    clearInterval(wcLobbyAutoInterval);
+    wcLobbyAutoInterval = null;
+  }
+  if (wcRouletteStepTimer) {
+    clearTimeout(wcRouletteStepTimer);
+    wcRouletteStepTimer = null;
+  }
+  wcLobbyAutoSec = 0;
+}
+
+function wcClearBotTimers() {
+  for (var i = 0; i < wcBotTimers.length; i++) clearTimeout(wcBotTimers[i]);
+  wcBotTimers = [];
+}
+
+function wcScheduleTimeout(fn, ms) {
+  var id = setTimeout(function() {
+    var idx = wcTimers.indexOf(id);
+    if (idx !== -1) wcTimers.splice(idx, 1);
+    fn();
+  }, ms);
+  wcTimers.push(id);
+  return id;
+}
+
+function wcEscapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function wcFormatRuleTitleHtml(rawTitle) {
+  var safe = wcEscapeHtml(rawTitle);
+  var hitCount = 0;
+  function wrap(m) {
+    hitCount++;
+    return '<span class="wc-rule-hl">' + m + '</span>';
+  }
+
+  // Pass 1: Highlight quoted targets ("A", "PEN", "JOIN"), letter ranges (A–M, N–Z, V/C),
+  // letter lists (R / S / T, A & E, C, J, Y, J OR Q OR Z), and numbers/quantifiers (5–7, 7+, 2×+, KE-2, 2ND, 3RD)
+  var out = safe.replace(
+    /&quot;[^&]+&quot;|[A-Z]\u2013[A-Z]|V\/C|(?:KE-)?\d+(?:\u2013\d+)?(?:\u00d7\+|\+|ND|RD|ST|TH)?|\b[A-Z]{1,2}(?=\s*(?:\/|&amp;|,)|\s+(?:ATAU|OR)\s+[A-Z]{1,2}\b)|(?<=(?:\/|&amp;|,|\bATAU|\bOR)\s+)[A-Z]{1,2}\b/g,
+    function(m) { return wrap(m); }
+  );
+
+  // Pass 2: For pure structural rules without quotes/digits/letter-lists (e.g. JUMLAH HURUF GENAP, HURUF KEMBAR, VOKAL = KONSONAN)
+  if (hitCount === 0) {
+    out = safe.replace(
+      /\b(GENAP|GANJIL|EVEN|ODD|VOKAL|KONSONAN|VOWELS?|CONSONANTS?|KEMBAR|DOUBLE|PALINDROM|PALINDROME|UNIK|UNIQUE|BERULANG|REPEAT|ABC|ABJAD|KEYBOARD|BERDEMPET|TOUCHING)\b/g,
+      function(m) { return wrap(m); }
+    );
+  }
+  return out;
+}
+
+function wcMakeFallbackAvatarDataUri(name, bg) {
+  var ch = (String(name || '?').replace(/[^A-Za-z0-9]/g, '')[0] || '?').toUpperCase();
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">'
+    + '<rect width="80" height="80" rx="40" fill="' + bg + '"/>'
+    + '<circle cx="40" cy="30" r="14" fill="rgba(255,255,255,0.92)"/>'
+    + '<path d="M16 74 C16 52, 64 52, 64 74 Z" fill="rgba(255,255,255,0.88)"/>'
+    + '<text x="40" y="35" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="14" fill="' + bg + '">' + ch + '</text>'
+    + '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function wcGetAvatarObj(userId, name, avatarUrl, color) {
+  var fallbackSrc = wcMakeFallbackAvatarDataUri(name, color);
+  var key = (avatarUrl && avatarUrl.length > 8) ? avatarUrl : ('fb_' + userId);
+  if (wcAvatarCache[key]) return wcAvatarCache[key];
+
+  var fallbackImg = new Image();
+  fallbackImg.src = fallbackSrc;
+
+  var entry = {
+    img: fallbackImg,
+    src: fallbackSrc,
+    loaded: true
+  };
+
+  if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+    var realImg = new Image();
+    realImg.crossOrigin = 'anonymous';
+    realImg.onload = function() {
+      entry.img = realImg;
+      entry.src = avatarUrl;
+      entry.loaded = true;
+    };
+    realImg.onerror = function() {
+      // Retry without crossOrigin for display in HTML tags (canvas falls back cleanly if tainted)
+      entry.src = fallbackSrc;
+    };
+    realImg.src = avatarUrl;
+  }
+
+  wcAvatarCache[key] = entry;
+  return entry;
+}
+
+function wcPickColorForId(id) {
+  var s = String(id || 'user');
+  var h = 0;
+  for (var i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+  return WC_AVATAR_COLORS[Math.abs(h) % WC_AVATAR_COLORS.length];
+}
+
+function wcIsValidDictionaryWord(word) {
+  if (!word || word.length < 3 || word.length > 35) return false;
+  if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 0) {
+    if (fullValidDictionary.has(word)) return true;
+  }
+  if (typeof allValidWordsSets !== 'undefined' && allValidWordsSets && allValidWordsSets[word.length]) {
+    if (allValidWordsSets[word.length].has(word)) return true;
+  }
+  // If dictionary hasn't finished loading yet, fall back gracefully to clean A-Z word length >= 4
+  var dictReady = (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 50);
+  if (!dictReady && word.length >= 4) return true;
+  return false;
+}
+
+function wcCountMatchingUnusedWords(checkFn, maxScan) {
+  var count = 0;
+  var limit = maxScan || 40;
+  if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 0) {
+    var iter = fullValidDictionary.values();
+    var step = iter.next();
+    while (!step.done) {
+      var w = step.value;
+      if (w && w.length >= 3 && !wcUsedWords.has(w) && checkFn(w)) {
+        count++;
+        if (count >= limit) return count;
+      }
+      step = iter.next();
+    }
+  }
+  return count;
+}
+
+function wcFindSampleWordsForRule(checkFn, limitCount) {
+  var out = [];
+  var maxWant = limitCount || 18;
+  if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 0) {
+    var allArr = [];
+    fullValidDictionary.forEach(function(w) {
+      if (w && w.length >= 4 && w.length <= 9 && !wcUsedWords.has(w) && checkFn(w)) {
+        allArr.push(w);
+      }
+    });
+    for (var i = allArr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = allArr[i]; allArr[i] = allArr[j]; allArr[j] = tmp;
+    }
+    out = allArr.slice(0, maxWant);
+  }
+  return out;
+}
+
+var WC_SCRABBLE_PTS = {
+  A:1, B:3, C:3, D:2, E:1, F:4, G:2, H:4, I:1, J:8, K:5, L:1, M:3,
+  N:1, O:1, P:3, Q:10, R:1, S:1, T:1, U:1, V:4, W:4, X:8, Y:4, Z:10
+};
+
+function wcIsVowelChar(c) {
+  return c === 'A' || c === 'E' || c === 'I' || c === 'O' || c === 'U';
+}
+
+// Compact catalog of all 259 Short Fuse rules + 17 Indonesian KBBI natural replacements
+// Entry format: [id, tier(1..3), type, token, params[], minLen, maxLen, exactLen, count, langFilter('all'|'en'|'id')]
+function wcBuildShortFuseCatalog() {
+  var list = [];
+  function add(id, tier, type, token, params, minL, maxL, exactL, cnt, langF) {
+    list.push({
+      id: id, tier: tier, type: type, token: token,
+      params: params || [], minL: minL || 3, maxL: maxL || 99,
+      exactL: exactL || 0, cnt: cnt || 0, langF: langF || 'all'
+    });
+  }
+
+  // ── 1. SUBSTRING (33 Short Fuse + 8 ID replacements) ──
+  ['ER','AN','IN','ST','ON','AR','OR','AL','EN','EA','OU','AT'].forEach(function(p) {
+    add('sf_t1_c_' + p, 1, 'CONTAINS', p, [p], 3, 99, 0, 0, 'all');
+  });
+  ['QU','CH','TH','SH','CK','NG','ND','TR','PR','GR','BR','CR','SP'].forEach(function(p) {
+    add('sf_t2_c_' + p, 2, 'CONTAINS', p, [p], 3, 99, 0, 0, 'all');
+  });
+  add('sf_t3_c_phgh', 3, 'CONTAINS_ANY', 'PH / GH', ['PH','GH'], 3, 99, 0, 0, 'all');
+  add('sf_t3_c_whwr', 3, 'CONTAINS_ANY', 'WH / WR', ['WH','WR'], 3, 99, 0, 0, 'all');
+  ['STR','TCH','ACK','IGH','EAR','OUT'].forEach(function(p) {
+    add('sf_t3_c_' + p, 3, 'CONTAINS', p, [p], 3, 99, 0, 0, 'all');
+  });
+  // Indonesian natural substring bonus (replacing sparse EN clusters in KBBI)
+  ['NY','SY','KH','ANG','ING','UNG','KAN','MAN'].forEach(function(p, i) {
+    add('sf_id_c_' + p, i < 3 ? 2 : 3, 'CONTAINS', p, [p], 4, 99, 0, 0, 'id');
+  });
+
+  // ── 2. AFFIX (48 Short Fuse + 9 ID replacements) ──
+  ['B','S','T','M','P','A','C','D','F','G','H','L','R','W'].forEach(function(p) {
+    add('sf_t1_sw_' + p, 1, 'STARTS_WITH', p + '···', [p], 3, 99, 0, 0, 'all');
+  });
+  add('sf_t1_sw_ST', 1, 'STARTS_WITH', 'ST···', ['ST'], 3, 99, 0, 0, 'all');
+  ['ED','LY','ER','ING','ES','AL'].forEach(function(p) {
+    add('sf_t1_ew_' + p, 1, 'ENDS_WITH', '···' + p, [p], 3, 99, 0, 0, 'all');
+  });
+  add('sf_t2_ew_ING7', 2, 'ENDS_WITH_MIN_LENGTH', 'ING · 7+', ['ING'], 7, 99, 0, 0, 'all');
+  add('sf_t2_ew_LE', 2, 'ENDS_WITH', '···LE', ['LE'], 3, 99, 0, 0, 'all');
+  add('sf_t2_se_SE', 2, 'STARTS_AND_ENDS', 'S···E', ['S','E'], 4, 99, 0, 0, 'all');
+  ['CH','SH','TR','PR','BR','RE','SP'].forEach(function(p) {
+    add('sf_t2_sw_' + p, 2, 'STARTS_WITH', p + '···', [p], 3, 99, 0, 0, 'all');
+  });
+  ['EN','OR','IC','NT','ST'].forEach(function(p) {
+    add('sf_t2_ew_' + p, 2, 'ENDS_WITH', '···' + p, [p], 3, 99, 0, 0, 'all');
+  });
+  add('sf_t2_ew_ER7', 2, 'ENDS_WITH_MIN_LENGTH', 'ER · 7+', ['ER'], 7, 99, 0, 0, 'all');
+  [['C','E'],['B','R'],['T','R'],['A','E']].forEach(function(pr) {
+    add('sf_t2_se_' + pr[0] + pr[1], 2, 'STARTS_AND_ENDS', pr[0] + '···' + pr[1], pr, 4, 99, 0, 0, 'all');
+  });
+  ['TION','MENT','NESS','ABLE','OUS'].forEach(function(p) {
+    add('sf_t3_ew_' + p, 3, 'ENDS_WITH', '···' + p, [p], 3, 99, 0, 0, 'all');
+  });
+  add('sf_t3_se_MN', 3, 'STARTS_AND_ENDS', 'M···N', ['M','N'], 4, 99, 0, 0, 'all');
+  add('sf_t3_se_PT', 3, 'STARTS_AND_ENDS', 'P···T', ['P','T'], 4, 99, 0, 0, 'all');
+  // Indonesian natural affix bonus (replacing EN-only -LY/-NESS/-ABLE/-TION/-MENT/-OUS in KBBI)
+  ['BER','TER','MEN','PEN','PER'].forEach(function(p) {
+    add('sf_id_sw_' + p, 2, 'STARTS_WITH', p + '···', [p], 5, 99, 0, 0, 'id');
+  });
+  ['AN','KAN','NYA','LAH'].forEach(function(p, i) {
+    add('sf_id_ew_' + p, i === 0 ? 1 : 3, 'ENDS_WITH', '···' + p, [p], 4, 99, 0, 0, 'id');
+  });
+
+  // ── 3. LENGTH (27) ──
+  add('sf_t1_ex3', 1, 'EXACT_LENGTH', '3', [], 3, 99, 3, 0, 'all');
+  add('sf_t1_ex4', 1, 'EXACT_LENGTH', '4', [], 3, 99, 4, 0, 'all');
+  add('sf_t1_ex5', 1, 'EXACT_LENGTH', '5', [], 3, 99, 5, 0, 'all');
+  add('sf_t1_max4', 1, 'MAX_LENGTH', '3–4', [], 3, 4, 0, 0, 'all');
+  add('sf_t1_max5', 1, 'MAX_LENGTH', '≤ 5', [], 3, 5, 0, 0, 'all');
+  add('sf_t1_r45', 1, 'LENGTH_RANGE', '4–5', [], 4, 5, 0, 0, 'all');
+  add('sf_t1_r56', 1, 'LENGTH_RANGE', '5–6', [], 5, 6, 0, 0, 'all');
+  add('sf_t1_min5', 1, 'MIN_LENGTH', '5+', [], 5, 99, 0, 0, 'all');
+  add('sf_t1_min6', 1, 'MIN_LENGTH', '6+', [], 6, 99, 0, 0, 'all');
+  add('sf_t1_even', 1, 'EVEN_LENGTH', 'GENAP', [], 4, 99, 0, 0, 'all');
+  add('sf_t1_odd', 1, 'ODD_LENGTH', 'GANJIL', [], 5, 99, 0, 0, 'all');
+  ['C','S','M','P'].forEach(function(p) {
+    add('sf_t2_6sw_' + p, 2, 'MIN_LENGTH_STARTS', '6+ / ' + p, [p], 6, 99, 0, 0, 'all');
+  });
+  add('sf_t2_ex5', 2, 'EXACT_LENGTH', '5', [], 3, 99, 5, 0, 'all');
+  add('sf_t2_ex6', 2, 'EXACT_LENGTH', '6', [], 3, 99, 6, 0, 'all');
+  add('sf_t2_min7', 2, 'MIN_LENGTH', '7+', [], 7, 99, 0, 0, 'all');
+  add('sf_t2_r67', 2, 'LENGTH_RANGE', '6–7', [], 6, 7, 0, 0, 'all');
+  add('sf_t3_ex7', 3, 'EXACT_LENGTH', '7', [], 3, 99, 7, 0, 'all');
+  add('sf_t3_ex8', 3, 'EXACT_LENGTH', '8', [], 3, 99, 8, 0, 'all');
+  add('sf_t3_ex9', 3, 'EXACT_LENGTH', '9', [], 3, 99, 9, 0, 'all');
+  add('sf_t3_min8', 3, 'MIN_LENGTH', '8+', [], 8, 99, 0, 0, 'all');
+  add('sf_t3_min9', 3, 'MIN_LENGTH', '9+', [], 9, 99, 0, 0, 'all');
+  add('sf_t3_min10', 3, 'MIN_LENGTH', '10+', [], 10, 99, 0, 0, 'all');
+  add('sf_t3_r78', 3, 'LENGTH_RANGE', '7–8', [], 7, 8, 0, 0, 'all');
+  add('sf_t3_7sw_R', 3, 'MIN_LENGTH_STARTS', '7+ / R', ['R'], 7, 99, 0, 0, 'all');
+
+  // ── 4. FORBIDDEN (18) ──
+  ['E','A','S','O','I','R','T','N'].forEach(function(p) {
+    add('sf_t2_no_' + p, 2, 'NO_LETTER', 'NO ' + p, [p], 5, 99, 0, 0, 'all');
+  });
+  add('sf_t2_no_IO', 2, 'NO_TWO_LETTERS', 'NO I / O', ['I','O'], 5, 99, 0, 0, 'all');
+  ['E','A','S'].forEach(function(p) {
+    add('sf_t3_7no_' + p, 3, 'MIN_LENGTH_NO_LETTER', '7+ · NO ' + p, [p], 7, 99, 0, 0, 'all');
+  });
+  add('sf_t3_no_EA', 3, 'NO_TWO_LETTERS', 'NO E / A', ['E','A'], 4, 99, 0, 0, 'all');
+  add('sf_t3_no_ES', 3, 'NO_TWO_LETTERS', 'NO E / S', ['E','S'], 5, 99, 0, 0, 'all');
+  add('sf_t3_no_AO', 3, 'NO_TWO_LETTERS', 'NO A / O', ['A','O'], 5, 99, 0, 0, 'all');
+  add('sf_t3_no_RT', 3, 'NO_TWO_LETTERS', 'NO R / T', ['R','T'], 5, 99, 0, 0, 'all');
+  add('sf_t3_no_EAI', 3, 'NO_THREE_LETTERS', 'NO E/A/I', ['E','A','I'], 4, 99, 0, 0, 'all');
+  add('sf_t3_no_RST', 3, 'NO_THREE_LETTERS', 'NO R/S/T', ['R','S','T'], 5, 99, 0, 0, 'all');
+
+  // ── 5. VOWELS (19) ──
+  add('sf_t1_sv', 1, 'STARTS_VOWEL', 'AEIOU···', [], 4, 99, 0, 0, 'all');
+  add('sf_t1_ev', 1, 'ENDS_VOWEL', '···AEIOU', [], 4, 99, 0, 0, 'all');
+  add('sf_t1_vv', 1, 'CONSECUTIVE_VOWELS', 'VV', [], 3, 99, 0, 0, 'all');
+  add('sf_t1_m2v', 1, 'MIN_VOWELS', '2+ V', [], 4, 99, 0, 2, 'all');
+  add('sf_t1_e2v', 1, 'EXACT_VOWELS', '2 VOKAL', [], 5, 99, 0, 2, 'all');
+  add('sf_t2_m3v', 2, 'MIN_VOWELS', '3+ V', [], 3, 99, 0, 3, 'all');
+  add('sf_t2_e1v', 2, 'EXACT_VOWELS', '1 VOKAL', [], 4, 99, 0, 1, 'all');
+  add('sf_t2_e3v', 2, 'EXACT_VOWELS', '3 VOKAL', [], 4, 99, 0, 3, 'all');
+  add('sf_t2_d3v', 2, 'DISTINCT_VOWELS', '3 V BEDA', [], 5, 99, 0, 3, 'all');
+  add('sf_t2_sev', 2, 'STARTS_AND_ENDS_VOWEL', 'V···V', [], 4, 99, 0, 0, 'all');
+  add('sf_t2_dv', 2, 'DOUBLE_VOWEL', 'AA / EE', [], 4, 99, 0, 0, 'all');
+  add('sf_t2_eqvc', 2, 'EQUAL_VOWELS_CONSONANTS', 'V = C', [], 4, 99, 0, 0, 'all');
+  add('sf_t2_novv', 2, 'NO_CONSECUTIVE_VOWELS', 'NO VV', [], 6, 99, 0, 0, 'all');
+  add('sf_t3_m4v', 3, 'MIN_VOWELS', '4+ V', [], 4, 99, 0, 4, 'all');
+  add('sf_t3_e1v5', 3, 'EXACT_VOWELS', '1V · 5+', [], 5, 99, 0, 1, 'all');
+  add('sf_t3_e4v', 3, 'EXACT_VOWELS', '4 VOKAL', [], 6, 99, 0, 4, 'all');
+  add('sf_t3_d4v', 3, 'DISTINCT_VOWELS', '4 V BEDA', [], 6, 99, 0, 4, 'all');
+  add('sf_t3_1vt', 3, 'SINGLE_VOWEL_TYPE', '1 JENIS V', [], 5, 99, 0, 0, 'all');
+  add('sf_t3_vgtc', 3, 'MORE_VOWELS_THAN_CONSONANTS', 'V > C', [], 4, 99, 0, 0, 'all');
+
+  // ── 6. CONSONANTS (13) ──
+  add('sf_t1_s2c', 1, 'STARTS_TWO_CONSONANTS', 'CC···', [], 4, 99, 0, 0, 'all');
+  add('sf_t1_sec', 1, 'STARTS_AND_ENDS_CONSONANT', 'C···C', [], 5, 99, 0, 0, 'all');
+  add('sf_t1_e3c', 1, 'EXACT_CONSONANTS', '3 K', [], 4, 99, 0, 3, 'all');
+  add('sf_t2_e2c', 2, 'ENDS_TWO_CONSONANTS', '···CC', [], 4, 99, 0, 0, 'all');
+  add('sf_t2_m4c', 2, 'MIN_CONSONANTS', '4+ K', [], 4, 99, 0, 4, 'all');
+  add('sf_t2_m5c', 2, 'MIN_CONSONANTS', '5+ K', [], 5, 99, 0, 5, 'all');
+  add('sf_t2_ex4c', 2, 'EXACT_CONSONANTS', '4 K', [], 5, 99, 0, 4, 'all');
+  add('sf_t2_nocc', 2, 'NO_CONSECUTIVE_CONSONANTS', 'NO CC', [], 5, 99, 0, 0, 'all');
+  add('sf_t3_dc', 3, 'DOUBLE_CONSONANT', 'TT / LL', [], 3, 99, 0, 0, 'all');
+  add('sf_t3_ccc', 3, 'CONSONANT_CLUSTER', 'CCC', [], 3, 99, 0, 3, 'all');
+  add('sf_t3_m6c', 3, 'MIN_CONSONANTS', '6+ K', [], 6, 99, 0, 6, 'all');
+  add('sf_t3_ex5c', 3, 'EXACT_CONSONANTS', '5 K', [], 6, 99, 0, 5, 'all');
+  add('sf_t3_altvc', 3, 'ALTERNATING_VC', 'K-V-K-V', [], 5, 99, 0, 0, 'all');
+
+  // ── 7. STRUCTURE & POSITIONS (28) ──
+  ['A','O','E','I'].forEach(function(p) {
+    add('sf_t1_2nd_' + p, 1, 'SECOND_LETTER', '_' + p + '···', [p], 4, 99, 0, 0, 'all');
+  });
+  add('sf_t1_rep2', 1, 'REPEATED_LETTER_MIN', '2× SAMA', [], 4, 99, 0, 2, 'all');
+  add('sf_t2_uniq5', 2, 'UNIQUE_LETTERS', 'UNIK 5+', [], 5, 99, 0, 0, 'all');
+  ['R','U','L','H'].forEach(function(p) {
+    add('sf_t2_2nd_' + p, 2, 'SECOND_LETTER', '_' + p + '···', [p], 4, 99, 0, 0, 'all');
+  });
+  ['A','R','N'].forEach(function(p) {
+    add('sf_t2_3rd_' + p, 2, 'THIRD_LETTER', '__' + p + '··', [p], 4, 99, 0, 0, 'all');
+  });
+  ['E','R'].forEach(function(p) {
+    add('sf_t2_2last_' + p, 2, 'SECOND_TO_LAST_LETTER', '···' + p + '_', [p], 4, 99, 0, 0, 'all');
+  });
+  ['A','E','O'].forEach(function(p) {
+    add('sf_t2_mid_' + p, 2, 'MIDDLE_LETTER', '··' + p + '··', [p], 5, 99, 0, 0, 'all');
+  });
+  ['E','A','S','O','T','L'].forEach(function(p) {
+    add('sf_t2_two_' + p, 2, 'REPEATED_SPECIFIC_LETTER', '2+ ' + p, [p], 4, 99, 0, 2, 'all');
+  });
+  add('sf_t3_uniq6', 3, 'UNIQUE_LETTERS', 'UNIK 6+', [], 6, 99, 0, 0, 'all');
+  add('sf_t3_uniq7', 3, 'UNIQUE_LETTERS', 'UNIK 7+', [], 7, 99, 0, 0, 'all');
+  add('sf_t3_rep3', 3, 'REPEATED_LETTER_MIN', '3× SAMA', [], 5, 99, 0, 3, 'all');
+  add('sf_t3_mid_R', 3, 'MIDDLE_LETTER', '··R··', ['R'], 5, 99, 0, 0, 'all');
+
+  // ── 8. LETTER_COMBO & ORDER (22) ──
+  [['R','T'],['S','N'],['D','N'],['G','R'],['H','T']].forEach(function(pr) {
+    add('sf_t1_both_' + pr[0] + pr[1], 1, 'CONTAINS_BOTH', pr[0] + ' + ' + pr[1], pr, 3, 99, 0, 0, 'all');
+  });
+  [['C','L'],['P','R'],['F','R'],['W','R'],['B','L']].forEach(function(pr) {
+    add('sf_t2_both_' + pr[0] + pr[1], 2, 'CONTAINS_BOTH', pr[0] + ' + ' + pr[1], pr, 3, 99, 0, 0, 'all');
+  });
+  [['S','T','R'],['C','A','R'],['P','L','E'],['M','A','N']].forEach(function(ar) {
+    add('sf_t2_all_' + ar.join(''), 2, 'CONTAINS_ALL_THREE', ar.join(' + '), ar, 3, 99, 0, 0, 'all');
+  });
+  [['A','E'],['C','T'],['S','P']].forEach(function(pr) {
+    add('sf_t2_bef_' + pr[0] + pr[1], 2, 'LETTER_BEFORE_LETTER', pr[0] + ' → ' + pr[1], pr, 4, 99, 0, 0, 'all');
+  });
+  add('sf_t3_both_MN', 3, 'CONTAINS_BOTH', 'M + N', ['M','N'], 3, 99, 0, 0, 'all');
+  add('sf_t3_both_BR', 3, 'CONTAINS_BOTH', 'B + R', ['B','R'], 3, 99, 0, 0, 'all');
+  add('sf_t3_all_BER', 3, 'CONTAINS_ALL_THREE', 'B + E + R', ['B','E','R'], 3, 99, 0, 0, 'all');
+  add('sf_t3_all_GRN', 3, 'CONTAINS_ALL_THREE', 'G + R + N', ['G','R','N'], 3, 99, 0, 0, 'all');
+  add('sf_t3_bef_BR', 3, 'LETTER_BEFORE_LETTER', 'B → R', ['B','R'], 5, 99, 0, 0, 'all');
+
+  // ── 9. RARE_LETTERS (15) ──
+  add('sf_t1_any_BP', 1, 'CONTAINS_ANY', 'B / P', ['B','P'], 3, 99, 0, 0, 'all');
+  add('sf_t1_any_FG', 1, 'CONTAINS_ANY', 'F / G', ['F','G'], 3, 99, 0, 0, 'all');
+  add('sf_t1_c_W5', 1, 'CONTAINS_MIN_LENGTH', 'W · 5+', ['W'], 5, 99, 0, 0, 'all');
+  add('sf_t1_c_Y5', 1, 'CONTAINS_MIN_LENGTH', 'Y · 5+', ['Y'], 5, 99, 0, 0, 'all');
+  add('sf_t2_any_VW', 2, 'CONTAINS_ANY', 'V / W', ['V','W'], 3, 99, 0, 0, 'all');
+  add('sf_t2_any_JK', 2, 'CONTAINS_ANY', 'J / K', ['J','K'], 3, 99, 0, 0, 'all');
+  add('sf_t2_c_K5', 2, 'CONTAINS_MIN_LENGTH', 'K · 5+', ['K'], 5, 99, 0, 0, 'all');
+  add('sf_t2_c_V5', 2, 'CONTAINS_MIN_LENGTH', 'V · 5+', ['V'], 5, 99, 0, 0, 'all');
+  add('sf_t2_any_XYZ', 2, 'CONTAINS_ANY', 'X / Y / Z', ['X','Y','Z'], 3, 99, 0, 0, 'all');
+  add('sf_t2_any_KVX', 2, 'CONTAINS_ANY', 'K / V / X', ['K','V','X'], 3, 99, 0, 0, 'all');
+  add('sf_t3_any_XZ', 3, 'CONTAINS_ANY', 'X / Z', ['X','Z'], 3, 99, 0, 0, 'all');
+  add('sf_t3_any_JQ', 3, 'CONTAINS_ANY', 'J / Q', ['J','Q'], 3, 99, 0, 0, 'all');
+  add('sf_t3_any_JQZ', 3, 'CONTAINS_ANY', 'J / Q / Z', ['J','Q','Z'], 3, 99, 0, 0, 'all');
+  add('sf_t3_c_Z4', 3, 'CONTAINS_MIN_LENGTH', 'Z · 4+', ['Z'], 4, 99, 0, 0, 'all');
+  add('sf_t3_c_X4', 3, 'CONTAINS_MIN_LENGTH', 'X · 4+', ['X'], 4, 99, 0, 0, 'all');
+
+  // ── 10. SPECIAL TWISTS (11) ──
+  add('sf_t2_abcpair', 2, 'ALPHABETICAL_PAIR', 'A→B', [], 4, 99, 0, 0, 'all');
+  add('sf_t2_scr10', 2, 'SCRABBLE_SCORE_MIN', '10+ PTS', [], 3, 99, 0, 10, 'all');
+  add('sf_t3_dbl', 3, 'DOUBLE_LETTERS', 'AA / EE', [], 3, 99, 0, 0, 'all');
+  add('sf_t3_same4', 3, 'SAME_START_END', 'A···A', [], 4, 99, 0, 0, 'all');
+  add('sf_t3_pal6', 3, 'PALINDROME_OR_MIN_LENGTH', 'PALINDROM', [], 3, 99, 0, 6, 'all');
+  add('sf_t3_2dbl', 3, 'TWO_DOUBLE_LETTERS', 'AA + BB', [], 6, 99, 0, 0, 'all');
+  add('sf_t3_am', 3, 'FIRST_HALF_ALPHABET', 'A–M', [], 4, 99, 0, 0, 'all');
+  add('sf_t3_nz', 3, 'SECOND_HALF_ALPHABET', 'N–Z', [], 4, 99, 0, 0, 'all');
+  add('sf_t3_qwerty', 3, 'TOP_KEYBOARD_ROW', 'QWERTYUIOP', [], 4, 99, 0, 0, 'all');
+  add('sf_t3_scr14', 3, 'SCRABBLE_SCORE_MIN', '14+ PTS', [], 3, 99, 0, 14, 'all');
+  add('sf_t3_same5', 3, 'SAME_START_END', 'A····A', [], 5, 99, 0, 0, 'all');
+
+  // ── 11. COMPOUND 2-IN-1 (25) ──
+  add('sf_t1_4_2v', 1, 'EXACT_LENGTH_VOWELS', '4H · 2V', [], 3, 99, 4, 2, 'all');
+  ['S','C','B','P'].forEach(function(p) {
+    add('sf_t2_5sw_' + p, 2, 'EXACT_LENGTH_STARTS', '5H · ' + p, [p], 3, 99, 5, 0, 'all');
+  });
+  ['E','Y'].forEach(function(p) {
+    add('sf_t2_5ew_' + p, 2, 'EXACT_LENGTH_ENDS', '5H · ' + p, [p], 3, 99, 5, 0, 'all');
+  });
+  add('sf_t2_5_2v', 2, 'EXACT_LENGTH_VOWELS', '5H · 2V', [], 3, 99, 5, 2, 'all');
+  add('sf_t2_6_2v', 2, 'EXACT_LENGTH_VOWELS', '6H · 2V', [], 3, 99, 6, 2, 'all');
+  add('sf_t2_5_dbl', 2, 'EXACT_LENGTH_DOUBLE', '5H · AA', [], 3, 99, 5, 0, 'all');
+  add('sf_t2_5_noE', 2, 'EXACT_LENGTH_NO_LETTER', '5H · NO E', ['E'], 3, 99, 5, 0, 'all');
+  add('sf_t2_5_noA', 2, 'EXACT_LENGTH_NO_LETTER', '5H · NO A', ['A'], 3, 99, 5, 0, 'all');
+  add('sf_t2_5_cR', 2, 'EXACT_LENGTH_CONTAINS', '5H · R', ['R'], 3, 99, 5, 0, 'all');
+  add('sf_t2_swS_noE', 2, 'STARTS_WITH_NO_LETTER', 'S · NO E', ['S','E'], 5, 99, 0, 0, 'all');
+  add('sf_t2_cR_3v', 2, 'CONTAINS_WITH_VOWELS', 'R · 3+V', ['R'], 3, 99, 0, 3, 'all');
+  add('sf_t3_5_3v', 3, 'EXACT_LENGTH_MIN_VOWELS', '5H · 3+V', [], 3, 99, 5, 3, 'all');
+  add('sf_t3_6_3v', 3, 'EXACT_LENGTH_VOWELS', '6H · 3V', [], 3, 99, 6, 3, 'all');
+  add('sf_t3_7_3v', 3, 'EXACT_LENGTH_VOWELS', '7H · 3V', [], 3, 99, 7, 3, 'all');
+  add('sf_t3_6sw_T', 3, 'EXACT_LENGTH_STARTS', '6H · T', ['T'], 3, 99, 6, 0, 'all');
+  add('sf_t3_6sw_M', 3, 'EXACT_LENGTH_STARTS', '6H · M', ['M'], 3, 99, 6, 0, 'all');
+  add('sf_t3_6ew_R', 3, 'EXACT_LENGTH_ENDS', '6H · R', ['R'], 3, 99, 6, 0, 'all');
+  add('sf_t3_6_dbl', 3, 'EXACT_LENGTH_DOUBLE', '6H · AA', [], 3, 99, 6, 0, 'all');
+  add('sf_t3_6_noE', 3, 'EXACT_LENGTH_NO_LETTER', '6H · NO E', ['E'], 3, 99, 6, 0, 'all');
+  add('sf_t3_swC_noE', 3, 'STARTS_WITH_NO_LETTER', 'C · NO E', ['C','E'], 5, 99, 0, 0, 'all');
+  add('sf_t3_cS_3v', 3, 'CONTAINS_WITH_VOWELS', 'S · 3+V', ['S'], 3, 99, 0, 3, 'all');
+
+  // Curated Indonesian Suffix Pack (Abundant Tier 2 -> Rare 25+ word Sudden Death Tier 3)
+  add('sf_id_suf_SI', 2, 'ENDS_WITH', '···SI', ['SI'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_ANG', 2, 'ENDS_WITH', '···ANG', ['ANG'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_ASI', 2, 'ENDS_WITH', '···ASI', ['ASI'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_IK', 2, 'ENDS_WITH', '···IK', ['IK'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_AK', 2, 'ENDS_WITH', '···AK', ['AK'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_AT', 2, 'ENDS_WITH', '···AT', ['AT'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_AH', 2, 'ENDS_WITH', '···AH', ['AH'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_IA', 2, 'ENDS_WITH', '···IA', ['IA'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_IN', 3, 'ENDS_WITH', '···IN', ['IN'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_NGAN', 3, 'ENDS_WITH', '···NGAN', ['NGAN'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_IT', 3, 'ENDS_WITH', '···IT', ['IT'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_UNG', 3, 'ENDS_WITH', '···UNG', ['UNG'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_AI', 3, 'ENDS_WITH', '···AI', ['AI'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_UK', 3, 'ENDS_WITH', '···UK', ['UK'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_UT', 3, 'ENDS_WITH', '···UT', ['UT'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_UR', 3, 'ENDS_WITH', '···UR', ['UR'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_ONG', 3, 'ENDS_WITH', '···ONG', ['ONG'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_UM', 3, 'ENDS_WITH', '···UM', ['UM'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_TIK', 3, 'ENDS_WITH', '···TIK', ['TIK'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_ISME', 3, 'ENDS_WITH', '···ISME', ['ISME'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_SIS', 3, 'ENDS_WITH', '···SIS', ['SIS'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_ENG', 3, 'ENDS_WITH', '···ENG', ['ENG'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_SASI', 3, 'ENDS_WITH', '···SASI', ['SASI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_ITAS', 3, 'ENDS_WITH', '···ITAS', ['ITAS'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_ISASI', 3, 'ENDS_WITH', '···ISASI', ['ISASI'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_IF', 3, 'ENDS_WITH', '···IF', ['IF'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_UH', 3, 'ENDS_WITH', '···UH', ['UH'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_FOBIA', 3, 'ENDS_WITH', '···FOBIA', ['FOBIA'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_TIS', 3, 'ENDS_WITH', '···TIS', ['TIS'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_MAN', 3, 'ENDS_WITH', '···MAN', ['MAN'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_LOGI', 3, 'ENDS_WITH', '···LOGI', ['LOGI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_TOR', 3, 'ENDS_WITH', '···TOR', ['TOR'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_TIF', 3, 'ENDS_WITH', '···TIF', ['TIF'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_IH', 3, 'ENDS_WITH', '···IH', ['IH'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_OSIS', 3, 'ENDS_WITH', '···OSIS', ['OSIS'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_NIK', 3, 'ENDS_WITH', '···NIK', ['NIK'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_NAL', 3, 'ENDS_WITH', '···NAL', ['NAL'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_METER', 3, 'ENDS_WITH', '···METER', ['METER'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_ATIF', 3, 'ENDS_WITH', '···ATIF', ['ATIF'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_WAN', 3, 'ENDS_WITH', '···WAN', ['WAN'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_GRAFI', 3, 'ENDS_WITH', '···GRAFI', ['GRAFI'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_KAH', 3, 'ENDS_WITH', '···KAH', ['KAH'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_GEN', 3, 'ENDS_WITH', '···GEN', ['GEN'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_TIKA', 3, 'ENDS_WITH', '···TIKA', ['TIKA'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_TOMI', 3, 'ENDS_WITH', '···TOMI', ['TOMI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_LOG', 3, 'ENDS_WITH', '···LOG', ['LOG'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_GRAF', 3, 'ENDS_WITH', '···GRAF', ['GRAF'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_OID', 3, 'ENDS_WITH', '···OID', ['OID'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_GRAM', 3, 'ENDS_WITH', '···GRAM', ['GRAM'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_FILIA', 3, 'ENDS_WITH', '···FILIA', ['FILIA'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_ISTIK', 3, 'ENDS_WITH', '···ISTIK', ['ISTIK'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_RIUM', 3, 'ENDS_WITH', '···RIUM', ['RIUM'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_EKSI', 3, 'ENDS_WITH', '···EKSI', ['EKSI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_IONAL', 3, 'ENDS_WITH', '···IONAL', ['IONAL'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_NYA', 3, 'ENDS_WITH', '···NYA', ['NYA'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_METRI', 3, 'ENDS_WITH', '···METRI', ['METRI'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_NESIS', 3, 'ENDS_WITH', '···NESIS', ['NESIS'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_SIF', 3, 'ENDS_WITH', '···SIF', ['SIF'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_LOGIS', 3, 'ENDS_WITH', '···LOGIS', ['LOGIS'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_PATI', 3, 'ENDS_WITH', '···PATI', ['PATI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_SIDA', 3, 'ENDS_WITH', '···SIDA', ['SIDA'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_LISIS', 3, 'ENDS_WITH', '···LISIS', ['LISIS'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_MATIK', 3, 'ENDS_WITH', '···MATIK', ['MATIK'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_VITAS', 3, 'ENDS_WITH', '···VITAS', ['VITAS'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_ISTIS', 3, 'ENDS_WITH', '···ISTIS', ['ISTIS'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_SKOP', 3, 'ENDS_WITH', '···SKOP', ['SKOP'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_NIUM', 3, 'ENDS_WITH', '···NIUM', ['NIUM'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_DIUM', 3, 'ENDS_WITH', '···DIUM', ['DIUM'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_YAT', 3, 'ENDS_WITH', '···YAT', ['YAT'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_PUN', 3, 'ENDS_WITH', '···PUN', ['PUN'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_GAMI', 3, 'ENDS_WITH', '···GAMI', ['GAMI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_MANIA', 3, 'ENDS_WITH', '···MANIA', ['MANIA'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_SFER', 3, 'ENDS_WITH', '···SFER', ['SFER'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_FON', 3, 'ENDS_WITH', '···FON', ['FON'], 4, 99, 0, 0, 'id');
+  add('sf_id_suf_WATI', 3, 'ENDS_WITH', '···WATI', ['WATI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_NOMI', 3, 'ENDS_WITH', '···NOMI', ['NOMI'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_DAYA', 3, 'ENDS_WITH', '···DAYA', ['DAYA'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_SIUM', 3, 'ENDS_WITH', '···SIUM', ['SIUM'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_KRASI', 3, 'ENDS_WITH', '···KRASI', ['KRASI'], 6, 99, 0, 0, 'id');
+  add('sf_id_suf_KALA', 3, 'ENDS_WITH', '···KALA', ['KALA'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_HARA', 3, 'ENDS_WITH', '···HARA', ['HARA'], 5, 99, 0, 0, 'id');
+  add('sf_id_suf_SARI', 3, 'ENDS_WITH', '···SARI', ['SARI'], 5, 99, 0, 0, 'id');
+
+  // Curated Indonesian Affix Pack (Native/Nusantara/Serapan Prefixes + Confixes >= 25 KBBI words)
+  add('sf_id_pre_ME', 1, 'STARTS_WITH', 'ME···', ['ME'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PE', 1, 'STARTS_WITH', 'PE···', ['PE'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_KE', 2, 'STARTS_WITH', 'KE···', ['KE'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_TE', 2, 'STARTS_WITH', 'TE···', ['TE'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_MENG', 2, 'STARTS_WITH', 'MENG···', ['MENG'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MEM', 2, 'STARTS_WITH', 'MEM···', ['MEM'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_KO', 2, 'STARTS_WITH', 'KO···', ['KO'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PENG', 2, 'STARTS_WITH', 'PENG···', ['PENG'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_MENY', 3, 'STARTS_WITH', 'MENY···', ['MENY'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_PEM', 3, 'STARTS_WITH', 'PEM···', ['PEM'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_DI', 3, 'STARTS_WITH', 'DI···', ['DI'], 4, 99, 0, 0, 'id');
+  add('sf_id_pre_PENY', 3, 'STARTS_WITH', 'PENY···', ['PENY'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_PRA', 3, 'STARTS_WITH', 'PRA···', ['PRA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PASCA', 3, 'STARTS_WITH', 'PASCA···', ['PASCA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_SWA', 3, 'STARTS_WITH', 'SWA···', ['SWA'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_ADI', 3, 'STARTS_WITH', 'ADI···', ['ADI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_MAHA', 3, 'STARTS_WITH', 'MAHA···', ['MAHA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_TUNA', 3, 'STARTS_WITH', 'TUNA···', ['TUNA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_ANTAR', 3, 'STARTS_WITH', 'ANTAR···', ['ANTAR'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_NIR', 3, 'STARTS_WITH', 'NIR···', ['NIR'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_DWI', 3, 'STARTS_WITH', 'DWI···', ['DWI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_TRI', 3, 'STARTS_WITH', 'TRI···', ['TRI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PANCA', 3, 'STARTS_WITH', 'PANCA···', ['PANCA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_TATA', 3, 'STARTS_WITH', 'TATA···', ['TATA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_BINA', 3, 'STARTS_WITH', 'BINA···', ['BINA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_ANTI', 3, 'STARTS_WITH', 'ANTI···', ['ANTI'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_PRO', 3, 'STARTS_WITH', 'PRO···', ['PRO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_NON', 3, 'STARTS_WITH', 'NON···', ['NON'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_BIO', 3, 'STARTS_WITH', 'BIO···', ['BIO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PARA', 3, 'STARTS_WITH', 'PARA···', ['PARA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_POLI', 3, 'STARTS_WITH', 'POLI···', ['POLI'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_DIS', 3, 'STARTS_WITH', 'DIS···', ['DIS'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_HIPER', 3, 'STARTS_WITH', 'HIPER···', ['HIPER'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_MIKRO', 3, 'STARTS_WITH', 'MIKRO···', ['MIKRO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_MULTI', 3, 'STARTS_WITH', 'MULTI···', ['MULTI'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_SUB', 3, 'STARTS_WITH', 'SUB···', ['SUB'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PRE', 3, 'STARTS_WITH', 'PRE···', ['PRE'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_INTER', 3, 'STARTS_WITH', 'INTER···', ['INTER'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_HIDRO', 3, 'STARTS_WITH', 'HIDRO···', ['HIDRO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_MONO', 3, 'STARTS_WITH', 'MONO···', ['MONO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_ISO', 3, 'STARTS_WITH', 'ISO···', ['ISO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_HIPO', 3, 'STARTS_WITH', 'HIPO···', ['HIPO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_AUTO', 3, 'STARTS_WITH', 'AUTO···', ['AUTO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_META', 3, 'STARTS_WITH', 'META···', ['META'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_TRANS', 3, 'STARTS_WITH', 'TRANS···', ['TRANS'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_GEO', 3, 'STARTS_WITH', 'GEO···', ['GEO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_FOTO', 3, 'STARTS_WITH', 'FOTO···', ['FOTO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_TELE', 3, 'STARTS_WITH', 'TELE···', ['TELE'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_ELEKTRO', 3, 'STARTS_WITH', 'ELEKTRO···', ['ELEKTRO'], 9, 99, 0, 0, 'id');
+  add('sf_id_pre_EKO', 3, 'STARTS_WITH', 'EKO···', ['EKO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_NEURO', 3, 'STARTS_WITH', 'NEURO···', ['NEURO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_MAKRO', 3, 'STARTS_WITH', 'MAKRO···', ['MAKRO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_NEO', 3, 'STARTS_WITH', 'NEO···', ['NEO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_PSIKO', 3, 'STARTS_WITH', 'PSIKO···', ['PSIKO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_MEGA', 3, 'STARTS_WITH', 'MEGA···', ['MEGA'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_HOMO', 3, 'STARTS_WITH', 'HOMO···', ['HOMO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_SUPER', 3, 'STARTS_WITH', 'SUPER···', ['SUPER'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_AERO', 3, 'STARTS_WITH', 'AERO···', ['AERO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_SEMI', 3, 'STARTS_WITH', 'SEMI···', ['SEMI'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_RADIO', 3, 'STARTS_WITH', 'RADIO···', ['RADIO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_INTRA', 3, 'STARTS_WITH', 'INTRA···', ['INTRA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_OTO', 3, 'STARTS_WITH', 'OTO···', ['OTO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_UNI', 3, 'STARTS_WITH', 'UNI···', ['UNI'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_TERMO', 3, 'STARTS_WITH', 'TERMO···', ['TERMO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_EKSTRA', 3, 'STARTS_WITH', 'EKSTRA···', ['EKSTRA'], 8, 99, 0, 0, 'id');
+  add('sf_id_pre_ZOO', 3, 'STARTS_WITH', 'ZOO···', ['ZOO'], 5, 99, 0, 0, 'id');
+  add('sf_id_pre_AGRO', 3, 'STARTS_WITH', 'AGRO···', ['AGRO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_KONTRA', 3, 'STARTS_WITH', 'KONTRA···', ['KONTRA'], 8, 99, 0, 0, 'id');
+  add('sf_id_pre_ULTRA', 3, 'STARTS_WITH', 'ULTRA···', ['ULTRA'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_AMFI', 3, 'STARTS_WITH', 'AMFI···', ['AMFI'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_PROTO', 3, 'STARTS_WITH', 'PROTO···', ['PROTO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_KRIPTO', 3, 'STARTS_WITH', 'KRIPTO···', ['KRIPTO'], 8, 99, 0, 0, 'id');
+  add('sf_id_pre_ASTRO', 3, 'STARTS_WITH', 'ASTRO···', ['ASTRO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_MILI', 3, 'STARTS_WITH', 'MILI···', ['MILI'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_SOSIO', 3, 'STARTS_WITH', 'SOSIO···', ['SOSIO'], 7, 99, 0, 0, 'id');
+  add('sf_id_pre_KARDIO', 3, 'STARTS_WITH', 'KARDIO···', ['KARDIO'], 8, 99, 0, 0, 'id');
+  add('sf_id_pre_NANO', 3, 'STARTS_WITH', 'NANO···', ['NANO'], 6, 99, 0, 0, 'id');
+  add('sf_id_pre_DERMA', 3, 'STARTS_WITH', 'DERMA···', ['DERMA'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_PE_AN', 2, 'STARTS_AND_ENDS', 'PE···AN', ['PE', 'AN'], 6, 99, 0, 0, 'id');
+  add('sf_id_cnf_ME_KAN', 2, 'STARTS_AND_ENDS', 'ME···KAN', ['ME', 'KAN'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_KE_AN', 2, 'STARTS_AND_ENDS', 'KE···AN', ['KE', 'AN'], 6, 99, 0, 0, 'id');
+  add('sf_id_cnf_MEN_KAN', 2, 'STARTS_AND_ENDS', 'MEN···KAN', ['MEN', 'KAN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_ME_I', 2, 'STARTS_AND_ENDS', 'ME···I', ['ME', 'I'], 5, 99, 0, 0, 'id');
+  add('sf_id_cnf_PEN_AN', 2, 'STARTS_AND_ENDS', 'PEN···AN', ['PEN', 'AN'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_MEN_I', 3, 'STARTS_AND_ENDS', 'MEN···I', ['MEN', 'I'], 6, 99, 0, 0, 'id');
+  add('sf_id_cnf_MENG_KAN', 3, 'STARTS_AND_ENDS', 'MENG···KAN', ['MENG', 'KAN'], 9, 99, 0, 0, 'id');
+  add('sf_id_cnf_PER_AN', 3, 'STARTS_AND_ENDS', 'PER···AN', ['PER', 'AN'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_PENG_AN', 3, 'STARTS_AND_ENDS', 'PENG···AN', ['PENG', 'AN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_MEM_KAN', 3, 'STARTS_AND_ENDS', 'MEM···KAN', ['MEM', 'KAN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_BER_AN', 3, 'STARTS_AND_ENDS', 'BER···AN', ['BER', 'AN'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_PEM_AN', 3, 'STARTS_AND_ENDS', 'PEM···AN', ['PEM', 'AN'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_MENG_I', 3, 'STARTS_AND_ENDS', 'MENG···I', ['MENG', 'I'], 7, 99, 0, 0, 'id');
+  add('sf_id_cnf_TER_I', 3, 'STARTS_AND_ENDS', 'TER···I', ['TER', 'I'], 6, 99, 0, 0, 'id');
+  add('sf_id_cnf_MENY_KAN', 3, 'STARTS_AND_ENDS', 'MENY···KAN', ['MENY', 'KAN'], 9, 99, 0, 0, 'id');
+  add('sf_id_cnf_MEM_I', 3, 'STARTS_AND_ENDS', 'MEM···I', ['MEM', 'I'], 6, 99, 0, 0, 'id');
+  add('sf_id_cnf_SE_AN', 3, 'STARTS_AND_ENDS', 'SE···AN', ['SE', 'AN'], 6, 99, 0, 0, 'id');
+  add('sf_id_cnf_PENY_AN', 3, 'STARTS_AND_ENDS', 'PENY···AN', ['PENY', 'AN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_MEMPER_KAN', 3, 'STARTS_AND_ENDS', 'MEMPER···KAN', ['MEMPER', 'KAN'], 11, 99, 0, 0, 'id');
+  add('sf_id_cnf_TER_KAN', 3, 'STARTS_AND_ENDS', 'TER···KAN', ['TER', 'KAN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_BER_KAN', 3, 'STARTS_AND_ENDS', 'BER···KAN', ['BER', 'KAN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_DI_I', 3, 'STARTS_AND_ENDS', 'DI···I', ['DI', 'I'], 5, 99, 0, 0, 'id');
+  add('sf_id_cnf_PER_KAN', 3, 'STARTS_AND_ENDS', 'PER···KAN', ['PER', 'KAN'], 8, 99, 0, 0, 'id');
+  add('sf_id_cnf_SE_NYA', 3, 'STARTS_AND_ENDS', 'SE···NYA', ['SE', 'NYA'], 7, 99, 0, 0, 'id');
+
+  // Curated Indonesian INFIKS Pack (Strictly inside word, not at start/end)
+  add('sf_id_inf_ER', 2, 'INFIX', '-ER-', ['ER'], 4, 99, 0, 0, 'id');
+  add('sf_id_inf_EM', 2, 'INFIX', '-EM-', ['EM'], 4, 99, 0, 0, 'id');
+  add('sf_id_inf_IN', 2, 'INFIX', '-IN-', ['IN'], 4, 99, 0, 0, 'id');
+  add('sf_id_inf_EL', 2, 'INFIX', '-EL-', ['EL'], 4, 99, 0, 0, 'id');
+  add('sf_id_inf_AH', 2, 'INFIX', '-AH-', ['AH'], 4, 99, 0, 0, 'id');
+  add('sf_id_inf_ENG', 2, 'INFIX', '-ENG-', ['ENG'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_ANG', 2, 'INFIX', '-ANG-', ['ANG'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NGA', 2, 'INFIX', '-NGA-', ['NGA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NGK', 2, 'INFIX', '-NGK-', ['NGK'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_ERA', 2, 'INFIX', '-ERA-', ['ERA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_ELA', 2, 'INFIX', '-ELA-', ['ELA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NTA', 3, 'INFIX', '-NTA-', ['NTA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_MBA', 3, 'INFIX', '-MBA-', ['MBA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_UNG', 3, 'INFIX', '-UNG-', ['UNG'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NDA', 3, 'INFIX', '-NDA-', ['NDA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_MPA', 3, 'INFIX', '-MPA-', ['MPA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NYA', 3, 'INFIX', '-NYA-', ['NYA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_TRA', 3, 'INFIX', '-TRA-', ['TRA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_GRA', 3, 'INFIX', '-GRA-', ['GRA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_STR', 3, 'INFIX', '-STR-', ['STR'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NTR', 3, 'INFIX', '-NTR-', ['NTR'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_KRO', 3, 'INFIX', '-KRO-', ['KRO'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NCI', 3, 'INFIX', '-NCI-', ['NCI'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_NDR', 3, 'INFIX', '-NDR-', ['NDR'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_MPL', 3, 'INFIX', '-MPL-', ['MPL'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_KTR', 3, 'INFIX', '-KTR-', ['KTR'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_SYA', 3, 'INFIX', '-SYA-', ['SYA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_SKR', 3, 'INFIX', '-SKR-', ['SKR'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_KHA', 3, 'INFIX', '-KHA-', ['KHA'], 5, 99, 0, 0, 'id');
+  add('sf_id_inf_SPR', 3, 'INFIX', '-SPR-', ['SPR'], 5, 99, 0, 0, 'id');
+
+  return list;
+}
+
+var WC_SF_CATALOG = wcBuildShortFuseCatalog();
+
+function wcEvalSfRule(w, d) {
+  if (!w || w.length < 3) return false;
+  if (d.exactL && w.length !== d.exactL) return false;
+  if (w.length < d.minL || w.length > d.maxL) return false;
+  var p = d.params;
+  var c = d.cnt;
+  switch (d.type) {
+    case 'CONTAINS':
+    case 'CONTAINS_MIN_LENGTH':
+    case 'EXACT_LENGTH_CONTAINS': return w.indexOf(p[0]) !== -1;
+    case 'CONTAINS_ANY': return p.some(function(x) { return w.indexOf(x) !== -1; });
+    case 'CONTAINS_BOTH': return w.indexOf(p[0]) !== -1 && w.indexOf(p[1]) !== -1;
+    case 'CONTAINS_ALL_THREE': return p.every(function(x) { return w.indexOf(x) !== -1; });
+    case 'STARTS_WITH':
+    case 'MIN_LENGTH_STARTS':
+    case 'EXACT_LENGTH_STARTS': return w.indexOf(p[0]) === 0;
+    case 'ENDS_WITH':
+    case 'ENDS_WITH_MIN_LENGTH':
+    case 'EXACT_LENGTH_ENDS': return w.slice(-p[0].length) === p[0];
+    case 'STARTS_AND_ENDS': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1];
+    case 'INFIX': return w.length >= (p[0].length + 2) && w.slice(1, -1).indexOf(p[0]) !== -1;
+    case 'EXACT_LENGTH':
+    case 'MAX_LENGTH':
+    case 'MIN_LENGTH':
+    case 'LENGTH_RANGE': return true;
+    case 'EVEN_LENGTH': return (w.length % 2) === 0;
+    case 'ODD_LENGTH': return (w.length % 2) === 1;
+    case 'NO_LETTER':
+    case 'MIN_LENGTH_NO_LETTER':
+    case 'EXACT_LENGTH_NO_LETTER': return w.indexOf(p[0]) === -1;
+    case 'NO_TWO_LETTERS':
+    case 'NO_THREE_LETTERS': return p.every(function(x) { return w.indexOf(x) === -1; });
+    case 'STARTS_VOWEL': return wcIsVowelChar(w[0]);
+    case 'ENDS_VOWEL': return wcIsVowelChar(w[w.length - 1]);
+    case 'CONSECUTIVE_VOWELS': return /[AEIOU]{2}/.test(w);
+    case 'MIN_VOWELS':
+    case 'EXACT_LENGTH_MIN_VOWELS': return (w.match(/[AEIOU]/g) || []).length >= c;
+    case 'EXACT_VOWELS':
+    case 'EXACT_LENGTH_VOWELS': return (w.match(/[AEIOU]/g) || []).length === c;
+    case 'DISTINCT_VOWELS': return new Set(w.match(/[AEIOU]/g) || []).size >= c;
+    case 'STARTS_AND_ENDS_VOWEL': return wcIsVowelChar(w[0]) && wcIsVowelChar(w[w.length - 1]);
+    case 'DOUBLE_VOWEL': return /([AEIOU])\1/.test(w);
+    case 'EQUAL_VOWELS_CONSONANTS': {
+      var vc = (w.match(/[AEIOU]/g) || []).length;
+      return vc === (w.length - vc);
+    }
+    case 'NO_CONSECUTIVE_VOWELS': return !/[AEIOU]{2}/.test(w);
+    case 'SINGLE_VOWEL_TYPE': return new Set(w.match(/[AEIOU]/g) || []).size === 1;
+    case 'MORE_VOWELS_THAN_CONSONANTS': {
+      var vc2 = (w.match(/[AEIOU]/g) || []).length;
+      return vc2 > (w.length - vc2);
+    }
+    case 'STARTS_TWO_CONSONANTS': return !wcIsVowelChar(w[0]) && !wcIsVowelChar(w[1]);
+    case 'STARTS_AND_ENDS_CONSONANT': return !wcIsVowelChar(w[0]) && !wcIsVowelChar(w[w.length - 1]);
+    case 'EXACT_CONSONANTS': return (w.match(/[^AEIOU]/g) || []).length === c;
+    case 'ENDS_TWO_CONSONANTS': return !wcIsVowelChar(w[w.length - 1]) && !wcIsVowelChar(w[w.length - 2]);
+    case 'MIN_CONSONANTS': return (w.match(/[^AEIOU]/g) || []).length >= c;
+    case 'NO_CONSECUTIVE_CONSONANTS': return !/[^AEIOU]{2}/.test(w);
+    case 'DOUBLE_CONSONANT': return /([^AEIOU])\1/.test(w);
+    case 'CONSONANT_CLUSTER': return /[^AEIOU]{3}/.test(w);
+    case 'ALTERNATING_VC': {
+      for (var i = 1; i < w.length; i++) {
+        if (wcIsVowelChar(w[i]) === wcIsVowelChar(w[i - 1])) return false;
+      }
+      return true;
+    }
+    case 'SECOND_LETTER': return w[1] === p[0];
+    case 'THIRD_LETTER': return w[2] === p[0];
+    case 'SECOND_TO_LAST_LETTER': return w[w.length - 2] === p[0];
+    case 'MIDDLE_LETTER': return (w.length % 2 === 1) && w[Math.floor(w.length / 2)] === p[0];
+    case 'REPEATED_LETTER_MIN': {
+      var counts = {};
+      for (var ri = 0; ri < w.length; ri++) {
+        var ch = w[ri];
+        counts[ch] = (counts[ch] || 0) + 1;
+        if (counts[ch] >= c) return true;
+      }
+      return false;
+    }
+    case 'UNIQUE_LETTERS': return new Set(w.split('')).size === w.length;
+    case 'REPEATED_SPECIFIC_LETTER': return (w.split(p[0]).length - 1) >= c;
+    case 'LETTER_BEFORE_LETTER': {
+      var idxA = w.indexOf(p[0]);
+      var idxB = w.lastIndexOf(p[1]);
+      return idxA !== -1 && idxB !== -1 && idxA < idxB;
+    }
+    case 'ALPHABETICAL_PAIR': {
+      for (var ai = 1; ai < w.length; ai++) {
+        if (w.charCodeAt(ai) === w.charCodeAt(ai - 1) + 1) return true;
+      }
+      return false;
+    }
+    case 'SCRABBLE_SCORE_MIN': {
+      var sc = 0;
+      for (var si = 0; si < w.length; si++) sc += (WC_SCRABBLE_PTS[w[si]] || 0);
+      return sc >= c;
+    }
+    case 'DOUBLE_LETTERS':
+    case 'EXACT_LENGTH_DOUBLE': return /(.)\1/.test(w);
+    case 'SAME_START_END': return w[0] === w[w.length - 1];
+    case 'PALINDROME_OR_MIN_LENGTH': return w.length >= c || w === w.split('').reverse().join('');
+    case 'TWO_DOUBLE_LETTERS': return (w.match(/(.)\1/g) || []).length >= 2;
+    case 'FIRST_HALF_ALPHABET': return /^[A-M]+$/.test(w);
+    case 'SECOND_HALF_ALPHABET': return /^[N-Z]+$/.test(w);
+    case 'TOP_KEYBOARD_ROW': return /^[QWERTYUIOP]+$/.test(w);
+    case 'STARTS_WITH_NO_LETTER': return w[0] === p[0] && w.indexOf(p[1]) === -1;
+    case 'CONTAINS_WITH_VOWELS': return w.indexOf(p[0]) !== -1 && (w.match(/[AEIOU]/g) || []).length >= c;
+    default: return false;
+  }
+}
+
+function wcFormatSfRule(d, tierLabel, isEn) {
+  var p = d.params;
+  var title = '';
+  var sub = '';
+  var tok = d.token || '';
+  if (isEn) {
+    tok = tok.replace('GENAP', 'EVEN').replace('GANJIL', 'ODD').replace('VOKAL', 'VOWELS')
+      .replace('V BEDA', 'DIFF V').replace('JENIS V', 'V TYPE').replace('K-V-K-V', 'C-V-C-V')
+      .replace('SAMA', 'SAME').replace('UNIK', 'UNIQUE').replace('PALINDROM', 'PALINDROME')
+      .replace(/(\d+)H/g, '$1L').replace(/(\d+)\+? K/g, '$1C');
+  }
+
+  switch (d.type) {
+    case 'CONTAINS':
+      title = isEn ? ('CONTAINS "' + p[0] + '"') : ('MENGANDUNG "' + p[0] + '"');
+      sub = isEn ? ('Any valid word containing ' + p[0]) : ('Kata kamus yang memuat "' + p[0] + '" di mana saja');
+      break;
+    case 'CONTAINS_MIN_LENGTH':
+      title = isEn ? ('CONTAINS "' + p[0] + '" (' + d.minL + '+)') : ('ADA "' + p[0] + '" (' + d.minL + '+ HURUF)');
+      sub = isEn ? (d.minL + '+ letters containing ' + p[0]) : ('Min. ' + d.minL + ' huruf dan wajib ada huruf ' + p[0]);
+      break;
+    case 'CONTAINS_ANY':
+      title = isEn ? ('CONTAINS ' + p.join(' OR ')) : ('ADA ' + p.join(' ATAU '));
+      sub = isEn ? ('Must include at least one: ' + p.join(' / ')) : ('Wajib memuat salah satu: ' + p.join(' / '));
+      break;
+    case 'CONTAINS_BOTH':
+      title = isEn ? ('CONTAINS "' + p[0] + '" & "' + p[1] + '"') : ('ADA "' + p[0] + '" & "' + p[1] + '"');
+      sub = isEn ? ('Must include both ' + p[0] + ' and ' + p[1]) : ('Wajib memuat huruf ' + p[0] + ' dan ' + p[1] + ' sekaligus');
+      break;
+    case 'CONTAINS_ALL_THREE':
+      title = isEn ? ('CONTAINS ' + p.join(', ')) : ('ADA ' + p.join(', '));
+      sub = isEn ? ('Must include all three: ' + p.join(', ')) : ('Wajib memuat ketiga huruf: ' + p.join(', '));
+      break;
+    case 'STARTS_WITH':
+      title = isEn ? ('STARTS WITH "' + p[0] + '"') : ('AWALAN "' + p[0] + '"');
+      sub = isEn ? ('Word must begin with ' + p[0]) : ('Kata valid yang diawali "' + p[0] + '"');
+      break;
+    case 'ENDS_WITH':
+      title = isEn ? ('ENDS WITH "' + p[0] + '"') : ('AKHIRAN "' + p[0] + '"');
+      sub = isEn ? ('Word must end in ' + p[0]) : ('Kata valid yang diakhiri "' + p[0] + '"');
+      break;
+    case 'ENDS_WITH_MIN_LENGTH':
+      title = isEn ? ('ENDS "' + p[0] + '" (' + d.minL + '+)') : ('AKHIRAN "' + p[0] + '" (' + d.minL + '+)');
+      sub = isEn ? ('Minimum ' + d.minL + ' letters ending in ' + p[0]) : ('Min. ' + d.minL + ' huruf dan berakhiran "' + p[0] + '"');
+      break;
+    case 'STARTS_AND_ENDS':
+      title = isEn ? ('STARTS "' + p[0] + '" · ENDS "' + p[1] + '"') : ('AWAL "' + p[0] + '" · AKHIR "' + p[1] + '"');
+      sub = isEn ? (d.minL + '+ letters starting ' + p[0] + ' & ending ' + p[1]) : ('Min. ' + d.minL + ' huruf, awalan ' + p[0] + ' & akhiran ' + p[1]);
+      break;
+    case 'INFIX':
+      title = isEn ? ('INFIX "-' + p[0] + '-"') : ('INFIKS "-' + p[0] + '-"');
+      sub = isEn ? ('Contains "' + p[0] + '" inside word (not start/end)') : ('Memuat "' + p[0] + '" di tengah kata (bukan awal/akhir)');
+      break;
+    case 'EXACT_LENGTH':
+      title = isEn ? (d.exactL + ' LETTERS EXACTLY') : ('TEPAT ' + d.exactL + ' HURUF');
+      sub = isEn ? ('Must be exactly ' + d.exactL + ' letters') : ('Panjang kata harus pas ' + d.exactL + ' huruf');
+      break;
+    case 'MAX_LENGTH':
+      title = isEn ? ('MAX ' + d.maxL + ' LETTERS') : ('MAKSIMAL ' + d.maxL + ' HURUF');
+      sub = isEn ? ('Short word: 3–' + d.maxL + ' letters only') : ('Kata singkat: 3 sampai ' + d.maxL + ' huruf saja');
+      break;
+    case 'MIN_LENGTH':
+      title = isEn ? (d.minL + '+ LETTERS LONG') : ('MINIMAL ' + d.minL + ' HURUF');
+      sub = isEn ? ('At least ' + d.minL + ' letters long') : ('Panjang kata minimal ' + d.minL + ' huruf');
+      break;
+    case 'LENGTH_RANGE':
+      title = isEn ? (d.minL + ' OR ' + d.maxL + ' LETTERS') : (d.minL + ' ATAU ' + d.maxL + ' HURUF');
+      sub = isEn ? ('Must be ' + d.minL + '–' + d.maxL + ' letters long') : ('Panjang kata hanya ' + d.minL + ' atau ' + d.maxL + ' huruf');
+      break;
+    case 'EVEN_LENGTH':
+      title = isEn ? 'EVEN LETTER COUNT' : 'JUMLAH HURUF GENAP';
+      sub = isEn ? '4, 6, 8, or 10+ letters long' : 'Panjang kata 4, 6, 8, atau 10+ huruf';
+      break;
+    case 'ODD_LENGTH':
+      title = isEn ? 'ODD LETTER COUNT' : 'JUMLAH HURUF GANJIL';
+      sub = isEn ? '5, 7, 9, or 11+ letters long' : 'Panjang kata 5, 7, 9, atau 11+ huruf';
+      break;
+    case 'MIN_LENGTH_STARTS':
+      title = isEn ? (d.minL + '+ · STARTS "' + p[0] + '"') : (d.minL + '+ HURUF · AWAL "' + p[0] + '"');
+      sub = isEn ? ('At least ' + d.minL + ' letters starting with ' + p[0]) : ('Min. ' + d.minL + ' huruf yang diawali "' + p[0] + '"');
+      break;
+    case 'NO_LETTER':
+      title = isEn ? ('NO LETTER "' + p[0] + '"') : ('TANPA HURUF "' + p[0] + '"');
+      sub = isEn ? (d.minL + '+ letters with zero ' + p[0]) : ('Min. ' + d.minL + ' huruf tanpa satu pun huruf ' + p[0]);
+      break;
+    case 'MIN_LENGTH_NO_LETTER':
+      title = isEn ? (d.minL + '+ · NO "' + p[0] + '"') : (d.minL + '+ HURUF · TANPA "' + p[0] + '"');
+      sub = isEn ? ('Long word (' + d.minL + '+) without ' + p[0]) : ('Kata panjang min. ' + d.minL + ' huruf tanpa huruf ' + p[0]);
+      break;
+    case 'NO_TWO_LETTERS':
+    case 'NO_THREE_LETTERS':
+      title = isEn ? ('NO ' + p.join(' / ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(' / ') + ' (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters avoiding ' + p.join(', ')) : ('Min. ' + d.minL + ' huruf tanpa huruf ' + p.join(', '));
+      break;
+    case 'STARTS_VOWEL':
+      title = isEn ? 'STARTS WITH VOWEL' : 'AWALAN HURUF VOKAL';
+      sub = isEn ? '4+ letters starting with A/E/I/O/U' : 'Min. 4 huruf diawali A / I / U / E / O';
+      break;
+    case 'ENDS_VOWEL':
+      title = isEn ? 'ENDS WITH VOWEL' : 'AKHIRAN HURUF VOKAL';
+      sub = isEn ? '4+ letters ending with A/E/I/O/U' : 'Min. 4 huruf diakhiri A / I / U / E / O';
+      break;
+    case 'CONSECUTIVE_VOWELS':
+      title = isEn ? '2 VOWELS TOGETHER' : '2 VOKAL BERDAMPINGAN';
+      sub = isEn ? 'Two vowels side by side (e.g. RAIN)' : 'Ada 2 huruf vokal bersebelahan (cth: BUAH, LAUT)';
+      break;
+    case 'MIN_VOWELS':
+      title = isEn ? (d.cnt + '+ VOWELS') : ('MINIMAL ' + d.cnt + ' VOKAL');
+      sub = isEn ? ('At least ' + d.cnt + ' vowels (A/E/I/O/U)') : ('Wajib punya minimal ' + d.cnt + ' huruf vokal');
+      break;
+    case 'EXACT_VOWELS':
+      title = isEn ? ('EXACTLY ' + d.cnt + ' VOWEL' + (d.cnt > 1 ? 'S' : '')) : ('TEPAT ' + d.cnt + ' VOKAL (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters with exactly ' + d.cnt + ' vowel(s)') : ('Min. ' + d.minL + ' huruf dengan tepat ' + d.cnt + ' huruf vokal');
+      break;
+    case 'DISTINCT_VOWELS':
+      title = isEn ? (d.cnt + ' DIFFERENT VOWELS') : (d.cnt + ' VOKAL BERBEDA');
+      sub = isEn ? ('Use at least ' + d.cnt + ' unique vowels') : ('Min. ' + d.minL + ' huruf dengan ' + d.cnt + ' jenis vokal berbeda');
+      break;
+    case 'STARTS_AND_ENDS_VOWEL':
+      title = isEn ? 'STARTS & ENDS VOWEL' : 'AWAL & AKHIR VOKAL';
+      sub = isEn ? '4+ letters starting & ending in vowel' : 'Min. 4 huruf, awalan & akhiran vokal';
+      break;
+    case 'DOUBLE_VOWEL':
+      title = isEn ? 'DOUBLE VOWEL' : 'VOKAL KEMBAR BERURUTAN';
+      sub = isEn ? 'Two identical vowels together (EE/OO)' : '2 vokal sama berdampingan (cth: MAAF, SAAT)';
+      break;
+    case 'EQUAL_VOWELS_CONSONANTS':
+      title = isEn ? 'VOWELS = CONSONANTS' : 'VOKAL = KONSONAN';
+      sub = isEn ? '4+ letters with equal vowels & consonants' : 'Jumlah vokal sama persis dengan konsonan (cth: BOLA)';
+      break;
+    case 'NO_CONSECUTIVE_VOWELS':
+      title = isEn ? 'NO VOWELS TOUCHING (6+)' : 'VOKAL TIDAK BERDEMPET (6+)';
+      sub = isEn ? '6+ letters with no adjacent vowels' : 'Min. 6 huruf tanpa 2 vokal bersebelahan';
+      break;
+    case 'SINGLE_VOWEL_TYPE':
+      title = isEn ? 'ONLY 1 VOWEL TYPE (5+)' : 'HANYA 1 JENIS VOKAL (5+)';
+      sub = isEn ? '5+ letters using 1 vowel kind (e.g. BANANA)' : 'Min. 5 huruf cuma pakai 1 jenis vokal (cth: MAKAN)';
+      break;
+    case 'MORE_VOWELS_THAN_CONSONANTS':
+      title = isEn ? 'MORE VOWELS THAN CONS.' : 'VOKAL > KONSONAN';
+      sub = isEn ? '4+ letters with more vowels than consonants' : 'Jumlah vokal lebih banyak dari konsonan (cth: AUDIO)';
+      break;
+    case 'STARTS_TWO_CONSONANTS':
+      title = isEn ? 'STARTS 2 CONSONANTS' : 'AWAL 2 KONSONAN';
+      sub = isEn ? 'First two letters must be consonants' : '2 huruf pertama wajib konsonan (cth: SKALA, TRUK)';
+      break;
+    case 'STARTS_AND_ENDS_CONSONANT':
+      title = isEn ? 'STARTS & ENDS CONSONANT' : 'AWAL & AKHIR KONSONAN';
+      sub = isEn ? '5+ letters starting & ending consonant' : 'Min. 5 huruf, awalan & akhiran konsonan';
+      break;
+    case 'EXACT_CONSONANTS':
+      title = isEn ? ('EXACTLY ' + d.cnt + ' CONSONANTS') : ('TEPAT ' + d.cnt + ' KONSONAN');
+      sub = isEn ? (d.minL + '+ letters with ' + d.cnt + ' consonants') : ('Min. ' + d.minL + ' huruf dengan tepat ' + d.cnt + ' konsonan');
+      break;
+    case 'ENDS_TWO_CONSONANTS':
+      title = isEn ? 'ENDS 2 CONSONANTS' : 'AKHIR 2 KONSONAN';
+      sub = isEn ? 'Last two letters must be consonants' : '2 huruf terakhir wajib konsonan (cth: BINTANG)';
+      break;
+    case 'MIN_CONSONANTS':
+      title = isEn ? (d.cnt + '+ CONSONANTS') : ('MINIMAL ' + d.cnt + ' KONSONAN');
+      sub = isEn ? ('Must contain at least ' + d.cnt + ' consonants') : ('Wajib memuat minimal ' + d.cnt + ' huruf konsonan');
+      break;
+    case 'NO_CONSECUTIVE_CONSONANTS':
+      title = isEn ? 'NO CONSONANTS TOUCHING' : 'KONSONAN TIDAK BERDEMPET';
+      sub = isEn ? '5+ letters without adjacent consonants' : 'Min. 5 huruf tanpa 2 konsonan bersebelahan';
+      break;
+    case 'DOUBLE_CONSONANT':
+      title = isEn ? 'DOUBLE CONSONANT' : 'KONSONAN KEMBAR BERURUTAN';
+      sub = isEn ? 'Two identical consonants together (TT/LL)' : '2 konsonan sama berdampingan (cth: ALLAH, MASSA)';
+      break;
+    case 'CONSONANT_CLUSTER':
+      title = isEn ? '3 CONSONANTS IN A ROW' : '3 KONSONAN BERURUTAN';
+      sub = isEn ? 'Three consecutive consonants anywhere' : 'Ada 3 huruf konsonan berderet (cth: STRUKTUR)';
+      break;
+    case 'ALTERNATING_VC':
+      title = isEn ? 'ALTERNATING V/C (5+)' : 'SELANG-SELING VOKAL-KONSONAN';
+      sub = isEn ? '5+ letters switching C-V-C-V (e.g. TIGER)' : 'Min. 5 huruf pola K-V-K-V (cth: MAKAN, TIDUR)';
+      break;
+    case 'SECOND_LETTER':
+      title = isEn ? ('2ND LETTER IS "' + p[0] + '"') : ('HURUF KE-2 "' + p[0] + '"');
+      sub = isEn ? ('4+ letters with ' + p[0] + ' as 2nd letter') : ('Min. 4 huruf dengan huruf kedua adalah ' + p[0]);
+      break;
+    case 'THIRD_LETTER':
+      title = isEn ? ('3RD LETTER IS "' + p[0] + '"') : ('HURUF KE-3 "' + p[0] + '"');
+      sub = isEn ? ('4+ letters with ' + p[0] + ' as 3rd letter') : ('Min. 4 huruf dengan huruf ketiga adalah ' + p[0]);
+      break;
+    case 'SECOND_TO_LAST_LETTER':
+      title = isEn ? ('2ND-TO-LAST IS "' + p[0] + '"') : ('HURUF KE-2 DARI AKHIR "' + p[0] + '"');
+      sub = isEn ? ('Letter right before the end is ' + p[0]) : ('Min. 4 huruf, tepat sebelum huruf terakhir adalah ' + p[0]);
+      break;
+    case 'MIDDLE_LETTER':
+      title = isEn ? ('MIDDLE LETTER IS "' + p[0] + '"') : ('HURUF TENGAH "' + p[0] + '"');
+      sub = isEn ? ('Odd word (5+) with ' + p[0] + ' dead center') : ('Kata ganjil (5+) dengan huruf tengah persis ' + p[0]);
+      break;
+    case 'REPEATED_LETTER_MIN':
+      title = isEn ? ('LETTER USED ' + d.cnt + '+ TIMES') : ('1 HURUF DIPAKAI ' + d.cnt + '×+');
+      sub = isEn ? ('Same letter appears ' + d.cnt + '+ times') : ('Ada satu huruf yang muncul ' + d.cnt + ' kali atau lebih');
+      break;
+    case 'UNIQUE_LETTERS':
+      title = isEn ? ('ALL UNIQUE (' + d.minL + '+)') : ('SEMUA HURUF UNIK (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters with zero duplicates') : ('Min. ' + d.minL + ' huruf tanpa ada huruf berulang');
+      break;
+    case 'REPEATED_SPECIFIC_LETTER':
+      title = isEn ? ('AT LEAST ' + d.cnt + ' "' + p[0] + '"s') : ('MINIMAL ' + d.cnt + ' HURUF "' + p[0] + '"');
+      sub = isEn ? ('Letter ' + p[0] + ' appears ' + d.cnt + '+ times') : ('Huruf ' + p[0] + ' muncul ' + d.cnt + ' kali atau lebih');
+      break;
+    case 'LETTER_BEFORE_LETTER':
+      title = isEn ? ('"' + p[0] + '" BEFORE "' + p[1] + '"') : ('"' + p[0] + '" SEBELUM "' + p[1] + '"');
+      sub = isEn ? (d.minL + '+ letters with ' + p[0] + ' earlier than ' + p[1]) : ('Min. ' + d.minL + ' huruf, ' + p[0] + ' muncul sebelum ' + p[1]);
+      break;
+    case 'ALPHABETICAL_PAIR':
+      title = isEn ? 'ABC NEIGHBOR PAIR' : 'PASANGAN ABJAD BERURUTAN';
+      sub = isEn ? '2 adjacent alphabet letters (ST, DE, HI, NO)' : '2 huruf urut abjad berdampingan (AB, DE, HI, NO, ST)';
+      break;
+    case 'SCRABBLE_SCORE_MIN':
+      title = isEn ? (d.cnt + '+ SCRABBLE POINTS') : ('SKOR SCRABBLE ' + d.cnt + '+');
+      sub = isEn ? ('High-value word scoring ' + d.cnt + '+ pts') : ('Kata bernilai tinggi (minimal ' + d.cnt + ' poin huruf)');
+      break;
+    case 'DOUBLE_LETTERS':
+      title = isEn ? 'DOUBLE LETTERS' : 'HURUF KEMBAR BERURUTAN';
+      sub = isEn ? 'Two identical letters side by side' : '2 huruf sama berdampingan (cth: MAAF, SAAT)';
+      break;
+    case 'SAME_START_END':
+      title = isEn ? ('SAME START & END (' + d.minL + '+)') : ('AWAL & AKHIR SAMA (' + d.minL + '+)');
+      sub = isEn ? (d.minL + '+ letters starting & ending same letter') : ('Min. ' + d.minL + ' huruf, huruf awal & akhir sama (cth: MALAM)');
+      break;
+    case 'PALINDROME_OR_MIN_LENGTH':
+      title = isEn ? ('PALINDROME OR ' + d.cnt + '+') : ('PALINDROM ATAU ' + d.cnt + '+ HURUF');
+      sub = isEn ? ('Reads same backwards, or ' + d.cnt + '+ letters') : ('Sama dibaca terbalik (KATAK) atau minimal ' + d.cnt + ' huruf');
+      break;
+    case 'TWO_DOUBLE_LETTERS':
+      title = isEn ? 'TWO DOUBLE LETTERS' : '2 PASANG HURUF KEMBAR';
+      sub = isEn ? 'Two double-letter pairs (e.g. COFFEE)' : 'Punya 2 pasang huruf kembar berdampingan';
+      break;
+    case 'FIRST_HALF_ALPHABET':
+      title = isEn ? 'ONLY LETTERS A–M (4+)' : 'HANYA HURUF A–M (4+)';
+      sub = isEn ? '4+ letters using only A through M' : 'Min. 4 huruf, hanya boleh pakai huruf A sampai M';
+      break;
+    case 'SECOND_HALF_ALPHABET':
+      title = isEn ? 'ONLY LETTERS N–Z (4+)' : 'HANYA HURUF N–Z (4+)';
+      sub = isEn ? '4+ letters using only N through Z' : 'Min. 4 huruf, hanya boleh pakai huruf N sampai Z';
+      break;
+    case 'TOP_KEYBOARD_ROW':
+      title = isEn ? 'TOP KEYBOARD ROW ONLY' : 'BARIS ATAS KEYBOARD SAJA';
+      sub = isEn ? '4+ letters from Q W E R T Y U I O P only' : 'Min. 4 huruf khusus dari Q W E R T Y U I O P';
+      break;
+    case 'EXACT_LENGTH_VOWELS':
+      title = isEn ? (d.exactL + ' LETTERS · ' + d.cnt + ' VOWELS') : (d.exactL + ' HURUF · ' + d.cnt + ' VOKAL');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters & ' + d.cnt + ' vowels') : ('Pas ' + d.exactL + ' huruf dengan tepat ' + d.cnt + ' huruf vokal');
+      break;
+    case 'EXACT_LENGTH_MIN_VOWELS':
+      title = isEn ? (d.exactL + ' LETTERS · ' + d.cnt + '+ VOWELS') : (d.exactL + ' HURUF · ' + d.cnt + '+ VOKAL');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters & ' + d.cnt + '+ vowels') : ('Pas ' + d.exactL + ' huruf dengan minimal ' + d.cnt + ' vokal');
+      break;
+    case 'EXACT_LENGTH_STARTS':
+      title = isEn ? (d.exactL + ' LETTERS · STARTS "' + p[0] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters starting with ' + p[0]) : ('Pas ' + d.exactL + ' huruf yang diawali "' + p[0] + '"');
+      break;
+    case 'EXACT_LENGTH_ENDS':
+      title = isEn ? (d.exactL + ' LETTERS · ENDS "' + p[0] + '"') : (d.exactL + ' HURUF · AKHIR "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters ending with ' + p[0]) : ('Pas ' + d.exactL + ' huruf yang diakhiri "' + p[0] + '"');
+      break;
+    case 'EXACT_LENGTH_DOUBLE':
+      title = isEn ? (d.exactL + ' LETTERS · DOUBLE') : (d.exactL + ' HURUF · HURUF KEMBAR');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters with double letter') : ('Pas ' + d.exactL + ' huruf dengan 2 huruf sama berurutan');
+      break;
+    case 'EXACT_LENGTH_NO_LETTER':
+      title = isEn ? (d.exactL + ' LETTERS · NO "' + p[0] + '"') : (d.exactL + ' HURUF · TANPA "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters without ' + p[0]) : ('Pas ' + d.exactL + ' huruf tanpa satu pun huruf ' + p[0]);
+      break;
+    case 'EXACT_LENGTH_CONTAINS':
+      title = isEn ? (d.exactL + ' LETTERS · HAS "' + p[0] + '"') : (d.exactL + ' HURUF · ADA "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters containing ' + p[0]) : ('Pas ' + d.exactL + ' huruf dan memuat huruf ' + p[0]);
+      break;
+    case 'STARTS_WITH_NO_LETTER':
+      title = isEn ? ('STARTS "' + p[0] + '" · NO "' + p[1] + '"') : ('AWAL "' + p[0] + '" · TANPA "' + p[1] + '"');
+      sub = isEn ? (d.minL + '+ letters starting ' + p[0] + ' & zero ' + p[1]) : ('Min. ' + d.minL + ' huruf, awalan ' + p[0] + ' tanpa huruf ' + p[1]);
+      break;
+    case 'CONTAINS_WITH_VOWELS':
+      title = isEn ? ('HAS "' + p[0] + '" · ' + d.cnt + '+ VOWELS') : ('ADA "' + p[0] + '" · ' + d.cnt + '+ VOKAL');
+      sub = isEn ? ('Must contain ' + p[0] + ' & at least ' + d.cnt + ' vowels') : ('Wajib memuat ' + p[0] + ' dan minimal ' + d.cnt + ' vokal');
+      break;
+    default:
+      title = 'KATA VALID';
+      sub = 'Ketik kata kamus valid';
+  }
+
+  return {
+    id: d.id,
+    tier: tierLabel,
+    title: title,
+    sub: sub,
+    token: tok,
+    ruleType: d.type,
+    ruleGroup: wcGetRuleGroup(d.type),
+    check: function(w) { return wcEvalSfRule(w, d); }
+  };
+}
+
+function wcGetRuleGroup(t) {
+  var u = String(t || '').toUpperCase();
+  if (!u) return 'general';
+  if (u === 'STARTS_WITH' || u === 'STARTS_WITH_ANY' || u === 'STARTS_VOWEL' || u === 'STARTS_WITH_NO_LETTER') return 'starts';
+  if (u === 'ENDS_WITH' || u === 'ENDS_WITH_ANY' || u === 'ENDS_CONSONANT') return 'ends';
+  if (u === 'INFIX') return 'infix';
+  if (u === 'CONTAINS' || u === 'CONTAINS_LETTER' || u === 'CONTAINS_SUBSTRING' || u === 'CONTAINS_BOTH' || u === 'CONTAINS_MULTIPLE' || u === 'CONTAINS_ALL_THREE' || u === 'CONTAINS_WITH_VOWELS') return 'contains';
+  if (u === 'LENGTH' || u === 'LENGTH_RANGE' || u === 'LENGTH_MAX' || u === 'LENGTH_MIN' || u === 'LENGTH_EITHER' || u === 'MIN_LENGTH' || u === 'MAX_LENGTH' || u === 'EXACT_LENGTH') return 'length';
+  if (u.indexOf('EXACT_LENGTH_') === 0) return 'combo';
+  if (u.indexOf('VOWEL') !== -1) return 'vowels';
+  if (u.indexOf('CONSONANT') !== -1) return 'consonants';
+  if (u.indexOf('NO_') === 0 || u.indexOf('NOT_CONTAINS') === 0) return 'forbidden';
+  if (u === 'SECOND_LETTER' || u === 'THIRD_LETTER' || u === 'SECOND_TO_LAST_LETTER' || u === 'MIDDLE_LETTER' || u === 'LETTER_BEFORE_LETTER') return 'position';
+  if (u === 'DOUBLE_LETTER' || u === 'DOUBLE_LETTERS' || u === 'TWO_DOUBLE_LETTERS' || u === 'MULTIPLE_LETTER' || u === 'REPEATED_LETTER_MIN' || u === 'REPEATED_SPECIFIC_LETTER' || u === 'UNIQUE_LETTERS' || u === 'NO_REPEAT_LETTER') return 'repeat';
+  return 'pattern';
+}
+
+function wcFormatWordGridRule(clue, tierLabel, isEn) {
+  var id = 'wg_' + clue.type + '_' + (Array.isArray(clue.val) ? clue.val.join('') : (Array.isArray(clue.vals) ? clue.vals.join('_') : (clue.min !== undefined ? (clue.min + '_' + clue.max) : String(clue.val))));
+  var title = '';
+  var sub = '';
+  var tok = '';
+
+  switch (clue.type) {
+    case 'length':
+      title = isEn ? ('EXACTLY ' + clue.val + ' LETTERS') : ('TEPAT ' + clue.val + ' HURUF');
+      sub = isEn ? ('Valid word with exactly ' + clue.val + ' letters') : ('Ketik kata kamus dengan panjang pas ' + clue.val + ' huruf');
+      tok = clue.val + (isEn ? 'L' : 'H');
+      break;
+    case 'length_range':
+      title = isEn ? (clue.min + '–' + clue.max + ' LETTERS') : ('PANJANG ' + clue.min + '–' + clue.max + ' HURUF');
+      sub = isEn ? ('Valid word between ' + clue.min + ' and ' + clue.max + ' letters') : ('Ketik kata valid antara ' + clue.min + ' sampai ' + clue.max + ' huruf');
+      tok = clue.min + '–' + clue.max;
+      break;
+    case 'length_max':
+      title = isEn ? ('MAX ' + clue.val + ' LETTERS') : ('MAKSIMAL ' + clue.val + ' HURUF');
+      sub = isEn ? ('Valid word up to ' + clue.val + ' letters (min 3)') : ('Kata valid maksimal ' + clue.val + ' huruf (minimal 3 huruf)');
+      tok = '≤ ' + clue.val;
+      break;
+    case 'length_min':
+      title = isEn ? ('MIN ' + clue.val + ' LETTERS') : ('MINIMAL ' + clue.val + ' HURUF');
+      sub = isEn ? ('Valid word with at least ' + clue.val + ' letters') : ('Kata valid minimal ' + clue.val + ' huruf atau lebih');
+      tok = clue.val + '+';
+      break;
+    case 'length_either':
+      title = isEn ? (clue.vals.join(' OR ') + ' LETTERS') : (clue.vals.join(' ATAU ') + ' HURUF');
+      sub = isEn ? ('Word length must be ' + clue.vals.join(' or ') + ' letters') : ('Panjang kata harus ' + clue.vals.join(' atau ') + ' huruf');
+      tok = clue.vals.join('/');
+      break;
+    case 'contains':
+      title = isEn ? ('CONTAINS "' + clue.val + '"') : ('MENGANDUNG "' + clue.val + '"');
+      sub = isEn ? ('Valid word containing "' + clue.val + '"') : ('Kata kamus yang memuat "' + clue.val + '" di dalamnya');
+      tok = String(clue.val);
+      break;
+    case 'contains_multiple':
+      title = isEn ? ('CONTAINS ' + clue.val.join(' & ')) : ('ADA HURUF ' + clue.val.join(' & '));
+      sub = isEn ? ('Must include all letters: ' + clue.val.join(', ')) : ('Wajib memuat semua huruf: ' + clue.val.join(', '));
+      tok = clue.val.join(' + ');
+      break;
+    case 'not_contains':
+      title = isEn ? ('NO LETTER "' + clue.val + '"') : ('TANPA HURUF "' + clue.val + '"');
+      sub = isEn ? ('Valid word without any "' + clue.val + '"') : ('Kata valid tanpa satu pun huruf ' + clue.val);
+      tok = 'NO ' + clue.val;
+      break;
+    case 'not_contains_multiple':
+      title = isEn ? ('NO ' + clue.val.join(', ')) : ('TANPA ' + clue.val.join(', '));
+      sub = isEn ? ('Forbidden letters: ' + clue.val.join(', ')) : ('Hindari seluruh huruf: ' + clue.val.join(', '));
+      tok = 'NO ' + clue.val.join('/');
+      break;
+    case 'starts_with':
+      title = isEn ? ('STARTS WITH "' + clue.val + '"') : ('AWALAN "' + clue.val + '"');
+      sub = isEn ? ('Valid word starting with "' + clue.val + '"') : ('Kata kamus yang diawali "' + clue.val + '"');
+      tok = clue.val + '···';
+      break;
+    case 'ends_with':
+      title = isEn ? ('ENDS WITH "' + clue.val + '"') : ('AKHIRAN "' + clue.val + '"');
+      sub = isEn ? ('Valid word ending with "' + clue.val + '"') : ('Kata kamus yang diakhiri "' + clue.val + '"');
+      tok = '···' + clue.val;
+      break;
+    case 'starts_vowel':
+      title = isEn ? 'STARTS WITH VOWEL' : 'AWALAN HURUF VOKAL';
+      sub = isEn ? 'Must start with A / E / I / O / U' : 'Huruf pertama wajib A / I / U / E / O';
+      tok = 'AEIOU···';
+      break;
+    case 'ends_consonant':
+      title = isEn ? 'ENDS WITH CONSONANT' : 'AKHIRAN KONSONAN';
+      sub = isEn ? 'Must end with a consonant letter' : 'Huruf terakhir bukan A / I / U / E / O';
+      tok = '···K';
+      break;
+    case 'min_vowels':
+      title = isEn ? ('MIN ' + clue.val + ' VOWELS') : ('MINIMAL ' + clue.val + ' VOKAL');
+      sub = isEn ? ('Contains at least ' + clue.val + ' vowels (A/E/I/O/U)') : ('Memuat minimal ' + clue.val + ' huruf vokal (A/I/U/E/O)');
+      tok = clue.val + '+ V';
+      break;
+    case 'double_letter':
+      title = isEn ? 'DOUBLE LETTER' : 'HURUF KEMBAR BERURUTAN';
+      sub = isEn ? '2 identical adjacent letters (e.g. BOOK, TREE)' : '2 huruf sama berdampingan (cth: MAAF, SAAT)';
+      tok = 'AA / EE';
+      break;
+    case 'multiple_letter':
+      title = isEn ? ('2+ LETTER "' + clue.val + '"') : ('MIN. 2 HURUF "' + clue.val + '"');
+      sub = isEn ? ('Letter "' + clue.val + '" appears at least twice') : ('Huruf "' + clue.val + '" muncul minimal 2 kali');
+      tok = '2+ ' + clue.val;
+      break;
+    case 'no_repeat_letter':
+      title = isEn ? 'NO REPEAT LETTERS' : 'TANPA HURUF BERULANG';
+      sub = isEn ? 'Every letter in the word must be unique' : 'Semua huruf dalam kata harus berbeda (Isogram)';
+      tok = 'UNIK';
+      break;
+    default:
+      title = 'KATA KAMUS VALID';
+      sub = 'Ketik kata valid minimal 4 huruf';
+      tok = 'VALID';
+  }
+
+  return {
+    id: id,
+    tier: tierLabel,
+    title: title,
+    sub: sub,
+    token: tok,
+    ruleType: clue.type,
+    ruleGroup: wcGetRuleGroup(clue.type),
+    wgClue: clue,
+    check: function(w) {
+      if (!w || w.length < 3) return false;
+      if (typeof checkWgClue === 'function') return checkWgClue(w, clue);
+      return true;
+    }
+  };
+}
+
+// Empirically calibrated Indonesian 3-Tier map verified against 113,813-word KBBI dictionary
+// Ensures strict difficulty escalation: Tier 1 (Mudah, >=8k words) -> Tier 2 (Sedang, ~1.8k-8.7k median) -> Tier 3 (Sulit, 127-1k median, zero English leftovers)
+var WC_ID_CALIBRATED_TIER = {"wg_ends_with_R":2,"sf_t1_e2v":2,"wg_ends_with_T":2,"wg_contains_D":1,"sf_t1_2nd_I":2,"wg_contains_Y":2,"wg_ends_with_G":2,"sf_t1_sw_A":2,"wg_contains_SA":2,"sf_t1_m2v":1,"sf_t1_c_AR":1,"sf_t1_ex3":2,"wg_contains_S":1,"sf_t1_any_BP":1,"wg_contains_N":1,"wg_ends_with_A":1,"sf_t1_sw_L":2,"sf_t1_max5":1,"wg_contains_O":1,"wg_length_min_4":1,"sf_t1_sw_T":2,"sf_t1_sw_W":3,"wg_contains_E":1,"sf_t1_both_GR":2,"wg_starts_with_V":3,"wg_starts_with_J":2,"wg_ends_with_L":2,"sf_t1_even":1,"sf_t1_c_EN":1,"wg_length_6":1,"wg_ends_consonant_true":1,"sf_id_ew_AN":1,"sf_t1_c_AL":1,"wg_contains_I":1,"wg_contains_U":1,"sf_t1_any_FG":1,"wg_contains_T":1,"wg_contains_G":1,"sf_t1_sv":1,"wg_contains_AK":1,"wg_contains_RA":1,"sf_t1_both_SN":2,"wg_ends_with_K":1,"sf_t1_sw_M":1,"wg_contains_A":1,"wg_starts_with_K":1,"sf_t1_2nd_O":2,"sf_t1_r45":1,"sf_t1_c_W5":2,"wg_ends_with_S":2,"sf_t1_4_2v":3,"wg_length_max_6":1,"wg_starts_with_I":2,"wg_starts_with_U":3,"wg_starts_with_O":3,"wg_contains_F":2,"sf_t1_both_DN":2,"sf_t1_ex4":2,"wg_starts_with_N":2,"sf_t1_c_AT":1,"sf_t1_vv":1,"wg_contains_K":1,"wg_contains_multiple_AE":2,"wg_contains_OB":3,"wg_contains_R":1,"wg_contains_TA":1,"wg_ends_with_N":1,"wg_contains_L":1,"sf_t1_ew_AL":2,"sf_t1_sw_S":1,"wg_contains_P":1,"sf_t1_min6":1,"sf_t1_c_ON":2,"sf_t1_ex5":1,"wg_length_max_7":1,"sf_t1_r56":1,"wg_contains_multiple_AI":2,"wg_contains_M":1,"sf_t1_sw_P":1,"sf_t1_sw_G":2,"wg_starts_with_Z":3,"sf_t1_sw_H":2,"sf_t1_odd":1,"sf_t1_2nd_A":2,"sf_t1_c_AN":1,"sf_t1_sw_C":2,"wg_ends_with_P":2,"sf_t1_sw_D":2,"wg_contains_KA":1,"wg_ends_with_H":2,"sf_t1_c_IN":1,"sf_t1_c_OR":2,"wg_ends_with_D":3,"sf_t1_ev":1,"sf_t1_max4":1,"sf_t1_both_RT":2,"wg_ends_with_I":1,"sf_t1_e3c":2,"sf_t1_s2c":2,"sf_t1_sw_R":2,"sf_t1_c_Y5":2,"wg_contains_IM":2,"sf_t1_sec":1,"sf_t1_both_HT":2,"sf_t1_rep2":1,"sf_t1_sw_F":3,"wg_starts_with_E":2,"sf_t1_min5":1,"wg_length_7":1,"sf_t1_2nd_E":2,"sf_t1_sw_B":1,"wg_contains_multiple_FE":2,"sf_t2_two_A":2,"wg_ends_with_NG":2,"sf_t2_two_T":2,"sf_t2_6sw_C":3,"sf_t2_all_MAN":2,"wg_contains_AM":2,"wg_contains_multiple_EG":2,"wg_contains_AP":2,"sf_t2_novv":2,"wg_contains_UM":2,"sf_t2_6sw_M":2,"wg_multiple_letter_E":2,"wg_multiple_letter_C":3,"sf_t2_6sw_S":2,"sf_t2_no_T":1,"wg_contains_IG":3,"sf_t2_c_K5":2,"wg_length_11":2,"sf_t2_uniq5":2,"sf_t2_2last_E":2,"wg_starts_with_WA":3,"sf_t2_dv":3,"wg_ends_with_US":3,"wg_contains_NYA":3,"sf_id_sw_BER":2,"sf_t2_5_noA":3,"sf_t2_se_SE":3,"wg_contains_multiple_BI":2,"wg_starts_with_CA":3,"wg_contains_multiple_MN":2,"wg_not_contains_U":1,"wg_contains_multiple_OU":2,"sf_t2_c_V5":2,"wg_starts_with_UN":3,"wg_contains_BER":2,"wg_contains_IL":2,"wg_contains_multiple_EU":2,"sf_t2_m4c":1,"sf_id_c_NY":2,"sf_t2_both_FR":2,"wg_starts_with_GL":3,"wg_starts_with_FO":3,"sf_t2_m5c":1,"wg_ends_with_ON":3,"wg_no_repeat_letter_true":2,"wg_not_contains_multiple_AN":2,"sf_t2_c_NG":1,"wg_length_8":1,"wg_contains_AD":2,"wg_contains_multiple_HS":2,"wg_contains_EP":2,"sf_id_sw_PEN":2,"sf_t2_5_2v":2,"wg_contains_multiple_TS":2,"wg_multiple_letter_R":2,"wg_contains_multiple_WA":2,"sf_t2_all_CAR":3,"wg_starts_with_BA":2,"wg_contains_OL":2,"sf_t2_any_KVX":1,"wg_multiple_letter_S":2,"sf_t2_two_O":2,"sf_t2_ew_EN":3,"sf_t2_sw_PR":3,"wg_length_range_5_7":1,"sf_t2_2nd_R":2,"sf_t2_both_PR":2,"sf_id_sw_TER":2,"sf_t2_m3v":1,"sf_id_c_KH":3,"sf_t2_ew_OR":3,"wg_contains_multiple_MO":2,"sf_t2_two_E":2,"sf_t2_5_noE":2,"sf_t2_6sw_P":2,"wg_contains_multiple_OD":2,"sf_t2_d3v":2,"sf_t2_mid_E":3,"sf_t2_sw_TR":3,"wg_multiple_letter_L":2,"wg_multiple_letter_M":2,"wg_length_9":1,"wg_contains_RI":2,"sf_t2_two_S":2,"sf_t2_no_N":1,"wg_contains_UR":2,"wg_contains_multiple_EL":2,"wg_contains_OS":2,"sf_t2_all_STR":3,"wg_contains_multiple_KT":2,"wg_contains_multiple_UY":2,"wg_contains_ID":2,"sf_t2_all_PLE":3,"wg_starts_with_DO":3,"wg_ends_with_AR":2,"wg_contains_UP":3,"sf_t2_nocc":1,"wg_contains_TER":2,"wg_contains_multiple_CK":2,"sf_t2_3rd_R":2,"sf_t2_ex4c":2,"wg_contains_ANG":2,"sf_t2_5_dbl":3,"wg_contains_IS":2,"wg_contains_SM":3,"wg_multiple_letter_N":2,"sf_t2_no_I":1,"wg_not_contains_multiple_AE":2,"sf_t2_3rd_A":2,"wg_not_contains_multiple_EI":2,"wg_starts_with_HE":3,"wg_not_contains_multiple_AP":2,"sf_t2_sw_RE":3,"wg_ends_with_OS":3,"wg_contains_multiple_AO":2,"wg_contains_EL":2,"sf_t2_5sw_C":3,"wg_contains_multiple_HY":3,"wg_contains_OT":2,"sf_t2_both_BL":2,"sf_id_sw_MEN":2,"sf_t2_no_IO":2,"wg_contains_OM":2,"sf_t2_2last_R":2,"sf_id_sw_PER":3,"sf_t2_5sw_S":3,"wg_contains_BO":2,"sf_t2_2nd_L":2,"sf_t2_5ew_E":3,"sf_t2_cR_3v":2,"sf_t2_any_XYZ":2,"wg_starts_with_MO":3,"sf_t2_2nd_U":2,"wg_contains_multiple_NP":2,"sf_t2_both_WR":3,"wg_contains_multiple_UG":2,"wg_multiple_letter_T":2,"wg_contains_AB":2,"wg_contains_SU":2,"wg_contains_multiple_EI":2,"sf_t2_any_VW":2,"sf_t2_se_BR":3,"sf_t2_bef_CT":3,"sf_t2_no_R":1,"wg_starts_with_BO":3,"wg_multiple_letter_I":2,"wg_not_contains_multiple_AS":2,"wg_ends_with_M":2,"wg_not_contains_multiple_AU":2,"wg_ends_with_IS":2,"sf_t2_6_2v":3,"sf_t2_mid_A":3,"wg_contains_multiple_GE":2,"wg_contains_multiple_SZ":3,"wg_ends_with_AS":2,"sf_t2_swS_noE":3,"wg_contains_multiple_PO":2,"sf_t2_no_A":1,"wg_contains_ET":2,"sf_t2_bef_AE":2,"wg_length_range_4_6":1,"sf_t2_3rd_N":2,"wg_starts_with_MI":3,"sf_t2_no_E":1,"wg_starts_with_IN":3,"sf_t2_sw_BR":3,"wg_contains_PL":3,"sf_t2_r67":1,"wg_starts_with_SE":2,"sf_t2_c_SP":3,"wg_starts_with_DE":3,"sf_t2_2nd_H":3,"wg_starts_with_SA":3,"wg_length_10":1,"wg_contains_multiple_PH":2,"sf_t2_no_O":1,"sf_t2_se_AE":3,"wg_contains_multiple_DT":2,"wg_starts_with_PA":2,"sf_t2_abcpair":2,"wg_contains_BL":3,"sf_t2_5sw_P":3,"wg_contains_multiple_LI":2,"sf_t2_e3v":2,"sf_t2_ew_LE":3,"wg_contains_B":1,"sf_t2_bef_SP":2,"wg_starts_with_CO":3,"sf_id_c_SY":3,"wg_starts_with_BE":2,"sf_t2_sev":2,"sf_t2_c_GR":3,"wg_starts_with_MA":2,"sf_t2_min7":1,"wg_contains_US":2,"wg_ends_with_ID":3,"wg_contains_UL":2,"sf_t2_5_cR":3,"sf_t2_c_PR":2,"sf_t2_mid_O":3,"wg_contains_multiple_HR":2,"sf_t2_5sw_B":3,"wg_contains_multiple_AU":2,"wg_contains_multiple_OR":2,"sf_t2_c_TR":2,"wg_contains_UT":2,"sf_t2_eqvc":2,"wg_contains_EM":2,"sf_t2_e1v":3,"wg_starts_with_RA":3,"wg_contains_multiple_OP":2,"wg_contains_multiple_BP":2,"sf_t2_e2c":2,"sf_t2_se_TR":3,"wg_contains_LI":2,"sf_t2_both_CL":3,"wg_contains_OG":2,"wg_contains_multiple_LR":2,"sf_t2_any_JK":1,"wg_multiple_letter_A":2,"sf_t2_c_ND":2,"wg_contains_multiple_FL":2,"sf_t2_two_L":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_ST":2,"sf_t2_c_BR":3,"wg_contains_multiple_LT":2,"wg_contains_AS":1,"wg_contains_EG":3,"sf_t2_no_S":1,"wg_contains_multiple_KN":2,"wg_multiple_letter_O":2,"wg_contains_multiple_KC":2,"sf_t2_sw_SP":3,"wg_contains_PER":2,"wg_contains_UN":2,"wg_contains_KAN":2,"wg_starts_with_Y":3,"wg_not_contains_multiple_ERT":2,"wg_starts_with_SY":3,"wg_not_contains_multiple_ATSN":2,"sf_t3_rep3":1,"sf_t3_min8":1,"wg_contains_ALA":2,"wg_contains_V":2,"sf_t3_1vt":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AMD":2,"sf_t3_5_3v":3,"wg_not_contains_multiple_ANSR":2,"sf_t3_mid_R":3,"sf_t3_m4v":1,"wg_not_contains_multiple_MERG":2,"sf_t3_no_EA":2,"wg_not_contains_multiple_IRU":2,"sf_t3_6_dbl":3,"wg_not_contains_multiple_RNT":2,"sf_t3_no_EAI":2,"sf_t3_c_Z4":3,"sf_t3_dbl":2,"wg_contains_ERA":2,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_EAC":2,"wg_not_contains_multiple_AST":2,"sf_t3_7no_A":2,"sf_t3_r78":1,"wg_multiple_letter_U":2,"sf_t3_both_MN":2,"wg_contains_multiple_NG":2,"sf_t3_any_JQZ":2,"wg_not_contains_multiple_ENA":2,"sf_t3_d4v":2,"sf_t3_bef_BR":2,"sf_t3_no_AO":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_USDLCM":2,"sf_t3_7_3v":2,"wg_length_14":3,"wg_not_contains_multiple_EIN":2,"sf_t3_min9":1,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_EGI":2,"sf_t3_all_BER":2,"wg_length_range_7_9":1,"sf_t3_same5":2,"sf_id_c_MAN":3,"wg_not_contains_multiple_AND":2,"sf_t3_both_BR":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_RAN":2,"sf_t3_e1v5":3,"sf_t3_ccc":2,"sf_t3_6sw_T":3,"wg_contains_BEL":3,"sf_t3_no_RT":2,"wg_contains_J":2,"wg_not_contains_multiple_ACR":2,"sf_t3_swC_noE":3,"sf_t3_ex5c":2,"sf_t3_7no_S":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_EOS":2,"sf_t3_am":3,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_P":1,"wg_length_15":3,"sf_t3_7sw_R":3,"wg_not_contains_M":1,"wg_not_contains_multiple_ELN":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AEP":2,"sf_t3_se_MN":2,"wg_not_contains_multiple_SDRT":2,"sf_t3_altvc":2,"wg_not_contains_multiple_AEI":2,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_INT":2,"wg_length_12":2,"wg_not_contains_multiple_EMN":2,"sf_t3_dc":2,"wg_not_contains_multiple_ADS":2,"wg_length_13":2,"sf_t3_min10":1,"sf_t3_no_ES":2,"wg_not_contains_multiple_UOA":2,"sf_t3_vgtc":2,"wg_contains_PAN":3,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_SAOD":2,"sf_t3_qwerty":3,"wg_contains_C":2,"wg_not_contains_multiple_DEN":2,"wg_not_contains_L":1,"wg_not_contains_multiple_ETR":2,"wg_contains_Z":3,"sf_t3_6sw_M":3,"sf_t3_any_JQ":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_EIS":2,"sf_id_ew_KAN":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_EMO":2,"sf_t3_uniq6":2,"wg_not_contains_multiple_TMRE":2,"wg_contains_W":2,"sf_t3_6_noE":2,"wg_contains_EKS":3,"wg_not_contains_multiple_AIL":2,"sf_t3_c_STR":3,"wg_not_contains_multiple_EOT":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_GOA":2,"sf_t3_6_3v":3,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_EIT":2,"sf_t3_uniq7":2,"wg_not_contains_K":1,"wg_contains_PRO":3,"wg_not_contains_multiple_APS":2,"sf_t3_cS_3v":2,"sf_t3_7no_E":2,"sf_t3_all_GRN":3,"wg_not_contains_multiple_AMO":2,"sf_t3_6ew_R":3,"sf_t3_m6c":1,"wg_not_contains_multiple_NBS":2,"sf_t3_se_PT":3,"sf_t3_e4v":2,"sf_t3_any_XZ":3,"wg_ends_with_F":3,"wg_not_contains_multiple_AGR":2,"sf_t3_nz":3,"sf_t3_same4":2,"sf_id_ew_LAH":3,"sf_id_c_UNG":2,"sf_id_suf_SI":2,"sf_id_suf_ANG":2,"sf_id_suf_ASI":2,"sf_id_suf_IK":2,"sf_id_suf_AK":2,"sf_id_suf_AT":2,"sf_id_suf_AH":2,"sf_id_suf_IA":2,"sf_id_suf_IN":3,"sf_id_suf_NGAN":3,"sf_id_suf_IT":3,"sf_id_suf_UNG":3,"sf_id_suf_AI":3,"sf_id_suf_UK":3,"sf_id_suf_UT":3,"sf_id_suf_UR":3,"sf_id_suf_ONG":3,"sf_id_suf_UM":3,"sf_id_suf_TIK":3,"sf_id_suf_ISME":3,"sf_id_suf_SIS":3,"sf_id_suf_ENG":3,"sf_id_suf_SASI":3,"sf_id_suf_ITAS":3,"sf_id_suf_ISASI":3,"sf_id_suf_IF":3,"sf_id_suf_UH":3,"sf_id_suf_FOBIA":3,"sf_id_suf_TIS":3,"sf_id_suf_MAN":3,"sf_id_suf_LOGI":3,"sf_id_suf_TOR":3,"sf_id_suf_TIF":3,"sf_id_suf_IH":3,"sf_id_suf_OSIS":3,"sf_id_suf_NIK":3,"sf_id_suf_NAL":3,"sf_id_suf_METER":3,"sf_id_suf_ATIF":3,"sf_id_suf_WAN":3,"sf_id_suf_GRAFI":3,"sf_id_suf_KAH":3,"sf_id_suf_GEN":3,"sf_id_suf_TIKA":3,"sf_id_suf_TOMI":3,"sf_id_suf_LOG":3,"sf_id_suf_GRAF":3,"sf_id_suf_OID":3,"sf_id_suf_GRAM":3,"sf_id_suf_FILIA":3,"sf_id_suf_ISTIK":3,"sf_id_suf_RIUM":3,"sf_id_suf_EKSI":3,"sf_id_suf_IONAL":3,"sf_id_suf_NYA":3,"sf_id_suf_METRI":3,"sf_id_suf_NESIS":3,"sf_id_suf_SIF":3,"sf_id_suf_LOGIS":3,"sf_id_suf_PATI":3,"sf_id_suf_SIDA":3,"sf_id_suf_LISIS":3,"sf_id_suf_MATIK":3,"sf_id_suf_VITAS":3,"sf_id_suf_ISTIS":3,"sf_id_suf_SKOP":3,"sf_id_suf_NIUM":3,"sf_id_suf_DIUM":3,"sf_id_suf_YAT":3,"sf_id_suf_PUN":3,"sf_id_suf_GAMI":3,"sf_id_suf_MANIA":3,"sf_id_suf_SFER":3,"sf_id_suf_FON":3,"sf_id_suf_WATI":3,"sf_id_suf_NOMI":3,"sf_id_suf_DAYA":3,"sf_id_suf_SIUM":3,"sf_id_suf_KRASI":3,"sf_id_suf_KALA":3,"sf_id_suf_HARA":3,"sf_id_suf_SARI":3,"sf_id_pre_ME":1,"sf_id_pre_PE":1,"sf_id_pre_KE":2,"sf_id_pre_TE":2,"sf_id_pre_MENG":2,"sf_id_pre_MEM":2,"sf_id_pre_KO":2,"sf_id_pre_PENG":2,"sf_id_pre_MENY":3,"sf_id_pre_PEM":3,"sf_id_pre_DI":3,"sf_id_pre_PENY":3,"sf_id_pre_PRA":3,"sf_id_pre_PASCA":3,"sf_id_pre_SWA":3,"sf_id_pre_ADI":3,"sf_id_pre_MAHA":3,"sf_id_pre_TUNA":3,"sf_id_pre_ANTAR":3,"sf_id_pre_NIR":3,"sf_id_pre_DWI":3,"sf_id_pre_TRI":3,"sf_id_pre_PANCA":3,"sf_id_pre_TATA":3,"sf_id_pre_BINA":3,"sf_id_pre_ANTI":3,"sf_id_pre_PRO":3,"sf_id_pre_NON":3,"sf_id_pre_BIO":3,"sf_id_pre_PARA":3,"sf_id_pre_POLI":3,"sf_id_pre_DIS":3,"sf_id_pre_HIPER":3,"sf_id_pre_MIKRO":3,"sf_id_pre_MULTI":3,"sf_id_pre_SUB":3,"sf_id_pre_PRE":3,"sf_id_pre_INTER":3,"sf_id_pre_HIDRO":3,"sf_id_pre_MONO":3,"sf_id_pre_ISO":3,"sf_id_pre_HIPO":3,"sf_id_pre_AUTO":3,"sf_id_pre_META":3,"sf_id_pre_TRANS":3,"sf_id_pre_GEO":3,"sf_id_pre_FOTO":3,"sf_id_pre_TELE":3,"sf_id_pre_ELEKTRO":3,"sf_id_pre_EKO":3,"sf_id_pre_NEURO":3,"sf_id_pre_MAKRO":3,"sf_id_pre_NEO":3,"sf_id_pre_PSIKO":3,"sf_id_pre_MEGA":3,"sf_id_pre_HOMO":3,"sf_id_pre_SUPER":3,"sf_id_pre_AERO":3,"sf_id_pre_SEMI":3,"sf_id_pre_RADIO":3,"sf_id_pre_INTRA":3,"sf_id_pre_OTO":3,"sf_id_pre_UNI":3,"sf_id_pre_TERMO":3,"sf_id_pre_EKSTRA":3,"sf_id_pre_ZOO":3,"sf_id_pre_AGRO":3,"sf_id_pre_KONTRA":3,"sf_id_pre_ULTRA":3,"sf_id_pre_AMFI":3,"sf_id_pre_PROTO":3,"sf_id_pre_KRIPTO":3,"sf_id_pre_ASTRO":3,"sf_id_pre_MILI":3,"sf_id_pre_SOSIO":3,"sf_id_pre_KARDIO":3,"sf_id_pre_NANO":3,"sf_id_pre_DERMA":3,"sf_id_cnf_PE_AN":2,"sf_id_cnf_ME_KAN":2,"sf_id_cnf_KE_AN":2,"sf_id_cnf_MEN_KAN":2,"sf_id_cnf_ME_I":2,"sf_id_cnf_PEN_AN":2,"sf_id_cnf_MEN_I":3,"sf_id_cnf_MENG_KAN":3,"sf_id_cnf_PER_AN":3,"sf_id_cnf_PENG_AN":3,"sf_id_cnf_MEM_KAN":3,"sf_id_cnf_BER_AN":3,"sf_id_cnf_PEM_AN":3,"sf_id_cnf_MENG_I":3,"sf_id_cnf_TER_I":3,"sf_id_cnf_MENY_KAN":3,"sf_id_cnf_MEM_I":3,"sf_id_cnf_SE_AN":3,"sf_id_cnf_PENY_AN":3,"sf_id_cnf_MEMPER_KAN":3,"sf_id_cnf_TER_KAN":3,"sf_id_cnf_BER_KAN":3,"sf_id_cnf_DI_I":3,"sf_id_cnf_PER_KAN":3,"sf_id_cnf_SE_NYA":3,"sf_id_inf_ER":2,"sf_id_inf_EM":2,"sf_id_inf_IN":2,"sf_id_inf_EL":2,"sf_id_inf_AH":2,"sf_id_inf_ENG":2,"sf_id_inf_ANG":2,"sf_id_inf_NGA":2,"sf_id_inf_NGK":2,"sf_id_inf_ERA":2,"sf_id_inf_ELA":2,"sf_id_inf_NTA":3,"sf_id_inf_MBA":3,"sf_id_inf_UNG":3,"sf_id_inf_NDA":3,"sf_id_inf_MPA":3,"sf_id_inf_NYA":3,"sf_id_inf_TRA":3,"sf_id_inf_GRA":3,"sf_id_inf_STR":3,"sf_id_inf_NTR":3,"sf_id_inf_KRO":3,"sf_id_inf_NCI":3,"sf_id_inf_NDR":3,"sf_id_inf_MPL":3,"sf_id_inf_KTR":3,"sf_id_inf_SYA":3,"sf_id_inf_SKR":3,"sf_id_inf_KHA":3,"sf_id_inf_SPR":3};
+
+function wcBuildRuleCandidates(roundNum) {
+  var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
+  // Short Fuse 3-Tier pacing: Wave 1-2 = Tier 1 (Mudah), Wave 3-4 = Tier 2 (Sedang), Wave 5+ = Tier 3 (Sulit)
+  var tierIdx = roundNum <= 2 ? 1 : (roundNum <= 4 ? 2 : 3);
+  var tierLabel = tierIdx === 1
+    ? (isEn ? ('ROUND ' + roundNum + ' · EASY') : ('RONDE ' + roundNum + ' · MUDAH'))
+    : (tierIdx === 2
+      ? (isEn ? ('ROUND ' + roundNum + ' · MEDIUM') : ('RONDE ' + roundNum + ' · SEDANG'))
+      : (isEn ? ('ROUND ' + roundNum + ' · HARD') : ('RONDE ' + roundNum + ' · SULIT')));
+
+  var merged = [];
+  var seenTitles = new Set();
+
+  if (isEn) {
+    // English mode: keep original 3-Tier Short Fuse + Word Grid EN merge
+    for (var si = 0; si < WC_SF_CATALOG.length; si++) {
+      var sfDef = WC_SF_CATALOG[si];
+      if (sfDef.tier !== tierIdx) continue;
+      if (sfDef.langF === 'id') continue;
+      var formattedSf = wcFormatSfRule(sfDef, tierLabel, true);
+      var normKey = formattedSf.title.toUpperCase();
+      if (!seenTitles.has(normKey)) {
+        seenTitles.add(normKey);
+        merged.push(formattedSf);
+      }
+    }
+    var rawWgEn = [];
+    if (tierIdx === 1 && typeof WG_CLUE_EASY_EN !== 'undefined') rawWgEn = WG_CLUE_EASY_EN;
+    else if (tierIdx === 2 && typeof WG_CLUE_MEDIUM_EN !== 'undefined') rawWgEn = WG_CLUE_MEDIUM_EN;
+    else if (tierIdx === 3 && typeof WG_CLUE_HARD_EN !== 'undefined') rawWgEn = WG_CLUE_HARD_EN;
+    for (var wi = 0; wi < rawWgEn.length; wi++) {
+      var formattedWgEn = wcFormatWordGridRule(rawWgEn[wi], tierLabel, true);
+      var wgKeyEn = formattedWgEn.title.toUpperCase();
+      if (!seenTitles.has(wgKeyEn)) {
+        seenTitles.add(wgKeyEn);
+        merged.push(formattedWgEn);
+      }
+    }
+  } else {
+    // Indonesian mode: strictly follow empirically calibrated KBBI 3-Tier map (zero English-only rules, zero cross-tier duplicates)
+    for (var si2 = 0; si2 < WC_SF_CATALOG.length; si2++) {
+      var sfDefId = WC_SF_CATALOG[si2];
+      if (sfDefId.langF === 'en') continue;
+      if (WC_ID_CALIBRATED_TIER[sfDefId.id] !== tierIdx) continue;
+      var formattedSfId = wcFormatSfRule(sfDefId, tierLabel, false);
+      var normKeyId = formattedSfId.title.toUpperCase();
+      if (!seenTitles.has(normKeyId)) {
+        seenTitles.add(normKeyId);
+        merged.push(formattedSfId);
+      }
+    }
+    var allWgId = []
+      .concat(typeof WG_CLUE_EASY !== 'undefined' ? WG_CLUE_EASY : [])
+      .concat(typeof WG_CLUE_MEDIUM !== 'undefined' ? WG_CLUE_MEDIUM : [])
+      .concat(typeof WG_CLUE_HARD !== 'undefined' ? WG_CLUE_HARD : []);
+    for (var wi2 = 0; wi2 < allWgId.length; wi2++) {
+      var formattedWgId = wcFormatWordGridRule(allWgId[wi2], tierLabel, false);
+      if (WC_ID_CALIBRATED_TIER[formattedWgId.id] !== tierIdx) continue;
+      var wgKeyId = formattedWgId.title.toUpperCase();
+      if (!seenTitles.has(wgKeyId)) {
+        seenTitles.add(wgKeyId);
+        merged.push(formattedWgId);
+      }
+    }
+  }
+
+  // Fisher-Yates shuffle so every round & roulette spin gets rich fresh variety
+  for (var i = merged.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = merged[i]; merged[i] = merged[j]; merged[j] = tmp;
+  }
+  return merged;
+}
+
+function wcPickRuleForRound(roundNum) {
+  var candidates = wcBuildRuleCandidates(roundNum);
+  var dictReady = (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 50);
+
+  function commitRule(chosen) {
+    wcUsedRuleIds.add(chosen.id);
+    wcLastRuleId = chosen.id || '';
+    wcLastRuleType = chosen.ruleType || '';
+    wcLastRuleGroup = chosen.ruleGroup || '';
+    wcSaveUsedRules();
+    return chosen;
+  }
+
+  function findUnused(strictGroup) {
+    for (var i = 0; i < candidates.length; i++) {
+      var r = candidates[i];
+      if (wcUsedRuleIds.has(r.id)) continue;
+      if (strictGroup) {
+        if (wcLastRuleGroup && r.ruleGroup === wcLastRuleGroup) continue;
+        if (wcLastRuleType && r.ruleType === wcLastRuleType) continue;
+      }
+      if (!dictReady || wcCountMatchingUnusedWords(r.check, 30) >= 25) {
+        return r;
+      }
+    }
+    return null;
+  }
+
+  // Pass 1 & 2: Pick an unused rule from this tier's live session deck
+  var picked = findUnused(true) || findUnused(false);
+  if (picked) return commitRule(picked);
+
+  // Deck Exhausted for THIS tier only: recycle ONLY this tier's IDs while preserving other tiers' no-repeat progress
+  for (var ci = 0; ci < candidates.length; ci++) {
+    wcUsedRuleIds.delete(candidates[ci].id);
+  }
+  if (wcLastRuleId) wcUsedRuleIds.add(wcLastRuleId); // Avoid immediate back-to-back repeat across deck wrap
+
+  picked = findUnused(true) || findUnused(false);
+  if (picked) {
+    if (wcLastRuleId && wcLastRuleId !== picked.id) wcUsedRuleIds.delete(wcLastRuleId);
+    return commitRule(picked);
+  }
+
+  // Emergency fallback if dictionary is tiny/empty
+  for (var j = 0; j < candidates.length; j++) {
+    var r2 = candidates[j];
+    if (r2.id === wcLastRuleId && candidates.length > 1) continue;
+    if (!dictReady || wcCountMatchingUnusedWords(r2.check, 15) >= 10) {
+      return commitRule(r2);
+    }
+  }
+  return commitRule(candidates[0]);
+}
+
+function wcGetAvatarRadius(count) {
+  if (count <= 4) return 27;
+  if (count <= 8) return 23;
+  if (count <= 14) return 19.5;
+  if (count <= 22) return 16.5;
+  return 14.5;
+}
+
+function wcSpawnPlayerObj(userId, name, avatarUrl, isBot) {
+  var r = wcGetAvatarRadius(wcPlayers.length + 1);
+  var idx = wcPlayers.length;
+  var angle = idx * 2.39996 + (Math.random() * 0.4);
+  var dist = Math.min(WC_ARENA_R - r - 14, 24 + Math.sqrt((idx + 0.6) / Math.max(6, wcPlayers.length + 4)) * (WC_ARENA_R - r - 30));
+  var color = wcPickColorForId(userId);
+  var avObj = wcGetAvatarObj(userId, name, avatarUrl, color);
+  var wAng = Math.random() * Math.PI * 2;
+  var spd = 0.34 + Math.random() * 0.32;
+
+  return {
+    id: String(userId),
+    name: String(name || userId || 'Pemain').slice(0, 14),
+    avatarUrl: avatarUrl || '',
+    color: color,
+    av: avObj,
+    x: WC_CX + Math.cos(angle) * dist,
+    y: WC_CY + Math.sin(angle) * dist,
+    vx: Math.cos(wAng) * spd,
+    vy: Math.sin(wAng) * spd,
+    wanderAngle: wAng,
+    wanderTurn: (Math.random() - 0.5) * 0.024,
+    cruiseSpeed: spd,
+    r: r,
+    safe: false,
+    word: '',
+    alive: true,
+    shattered: false,
+    popScale: 1.25,
+    dupShakeTime: 0,
+    safeFlashTime: 0,
+    knockbackBoostTime: 0,
+    isBot: !!isBot
+  };
+}
+
+function wcRescaleAliveRadii() {
+  var alive = wcPlayers.filter(function(p) { return p.alive; });
+  var targetR = wcGetAvatarRadius(alive.length);
+  for (var i = 0; i < alive.length; i++) {
+    alive[i].r = targetR;
+  }
+}
+
+function renderWordClashHof(highlightId) {
+  var list = document.getElementById('wcHofList');
+  if (!list) return;
+  if (!wcHofWins || wcHofWins.length === 0) {
+    list.innerHTML = '<span class="wc-hof-empty">Menunggu juara pertama...</span>';
+    return;
+  }
+  var sorted = wcHofWins.slice().sort(function(a, b) { return b.wins - a.wins; }).slice(0, 3);
+  list.innerHTML = sorted.map(function(entry, idx) {
+    var rank = idx + 1;
+    var popCls = (highlightId && String(entry.id) === String(highlightId)) ? ' hof-pop' : '';
+    var avSrc = (entry.avatarUrl && /^https?:\/\//i.test(entry.avatarUrl))
+      ? entry.avatarUrl
+      : wcMakeFallbackAvatarDataUri(entry.name, entry.color || '#b45309');
+    var safeName = wcEscapeHtml(entry.name);
+    return '<div class="wc-hof-item rank-' + rank + popCls + '" title="' + safeName + ' • ' + entry.wins + ' Win">'
+      + '<div class="wc-hof-av-wrap">'
+      + '<img class="wc-hof-av" src="' + avSrc + '" onerror="this.src=\'' + wcMakeFallbackAvatarDataUri(entry.name, entry.color || '#b45309') + '\'" />'
+      + '<span class="wc-hof-rank-dot">' + rank + '</span>'
+      + '</div>'
+      + '<div class="wc-hof-meta">'
+      + '<span class="wc-hof-name">' + safeName + '</span>'
+      + '<span class="wc-hof-wins"><i class="fa-solid fa-trophy" style="font-size:8px;"></i> ' + entry.wins + '</span>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function wcRecordHofWin(champ) {
+  var existing = wcHofWins.find(function(h) { return String(h.id) === String(champ.id); });
+  if (existing) {
+    existing.wins += 1;
+    existing.name = champ.name;
+    if (champ.avatarUrl) existing.avatarUrl = champ.avatarUrl;
+  } else {
+    wcHofWins.push({
+      id: String(champ.id),
+      name: champ.name,
+      wins: 1,
+      color: champ.color,
+      avatarUrl: champ.avatarUrl || ''
+    });
+  }
+  wcSaveHof();
+  renderWordClashHof(champ.id);
+  return existing ? existing.wins : 1;
+}
+
+function renderWordClashKoMarquee() {
+  var badge = document.getElementById('wcKoMarqueeBadge');
+  var vp = document.getElementById('wcKoMarqueeViewport');
+  if (!badge || !vp) return;
+  badge.innerHTML = '<i class="fa-solid fa-skull"></i> KO ' + wcKnockedOut.length;
+  if (wcKnockedOut.length === 0) {
+    vp.innerHTML = '<span class="wc-ko-marquee-empty">Belum ada pemain gugur • Bertahan di arena!</span>';
+    return;
+  }
+  var itemsHtml = wcKnockedOut.map(function(k) {
+    var avSrc = (k.avatarUrl && /^https?:\/\//i.test(k.avatarUrl))
+      ? k.avatarUrl
+      : wcMakeFallbackAvatarDataUri(k.name, k.color || '#64748b');
+    return '<span class="wc-ko-marquee-item">'
+      + '<img src="' + avSrc + '" onerror="this.src=\'' + wcMakeFallbackAvatarDataUri(k.name, k.color || '#64748b') + '\'" />'
+      + '<span class="wc-ko-strike">' + wcEscapeHtml(k.name) + '</span>'
+      + '<span class="wc-ko-rtag">R' + k.round + '</span>'
+      + '</span>';
+  }).join('<span class="wc-ko-sep">•</span>');
+
+  var unit = itemsHtml + '<span class="wc-ko-sep">•</span>';
+  var repeatUnit = wcKnockedOut.length < 4 ? (unit + unit) : unit;
+  var dur = Math.max(12, Math.min(36, wcKnockedOut.length * 2.5));
+  vp.innerHTML = '<div class="wc-ko-marquee-track" style="animation-duration:' + dur + 's;">' + repeatUnit + repeatUnit + '</div>';
+}
+
+function wcSetRuleCardState(state) {
+  var card = document.getElementById('wcRuleCard');
+  if (!card) return;
+  card.classList.remove('wc-state-lobby', 'wc-state-rolling', 'wc-state-active', 'wc-state-lag', 'wc-state-clash', 'wc-lock-flash');
+  if (state === 'lobby') card.classList.add('wc-state-lobby');
+  else if (state === 'rolling') card.classList.add('wc-state-rolling');
+  else if (state === 'active') card.classList.add('wc-state-active');
+  else if (state === 'lag') card.classList.add('wc-state-lag');
+  else if (state === 'clash') card.classList.add('wc-state-clash');
+}
+
+function wcUpdateHud() {
+  var alive = wcPlayers.filter(function(p) { return p.alive; });
+  var safeCnt = alive.filter(function(p) { return p.safe; }).length;
+  var dangerCnt = alive.length - safeCnt;
+  var safeEl = document.getElementById('wcSafeCountPill');
+  var dangerEl = document.getElementById('wcDangerCountPill');
+  var langEl = document.getElementById('wcLangPill');
+  var hintEl = document.getElementById('wcLobbyHint');
+  var hintTxt = document.getElementById('wcLobbyHintText');
+  var priLabel = document.getElementById('wcQuickPrimaryLabel');
+
+  if (safeEl) {
+    safeEl.innerHTML = (wcPhase === 'lobby' || wcPhase === 'rolling')
+      ? ('<i class="fa-solid fa-users"></i> ' + alive.length + '/' + wcSettings.maxPlayers + ' Siap')
+      : ('<i class="fa-solid fa-check"></i> ' + safeCnt + ' Aman');
+  }
+  if (dangerEl) {
+    if (wcPaused) {
+      dangerEl.innerHTML = '<i class="fa-solid fa-pause"></i> DIJEDA';
+    } else if (wcPhase === 'lobby') {
+      dangerEl.innerHTML = wcSettings.joinMode === 'auto'
+        ? '<i class="fa-solid fa-clock"></i> AUTO'
+        : '<i class="fa-solid fa-hand"></i> MANUAL';
+    } else if (wcPhase === 'rolling') {
+      dangerEl.innerHTML = wcRouletteLockedBeat
+        ? '<i class="fa-solid fa-lock"></i> SIAP!'
+        : '<i class="fa-solid fa-shuffle"></i> ACAK RULE';
+    } else if (wcPhase === 'lag_grace') {
+      dangerEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> LAG · ' + dangerCnt + ' Bahaya';
+    } else if (wcPhase === 'clash') {
+      dangerEl.innerHTML = '<i class="fa-solid fa-burst"></i> ' + dangerCnt + ' Target';
+    } else if (wcPhase === 'ko_overlay') {
+      dangerEl.innerHTML = '<i class="fa-solid fa-skull"></i> MEMORIAL';
+    } else {
+      dangerEl.innerHTML = '<i class="fa-solid fa-skull"></i> ' + dangerCnt + ' Bahaya';
+    }
+  }
+  if (langEl) {
+    var l = (typeof lastLang !== 'undefined' && lastLang) ? lastLang : 'id';
+    var lTxt = l === 'en' ? 'EN' : ((l === 'mixed' || l === 'mix') ? 'MIX' : 'ID');
+    langEl.innerHTML = '<i class="fa-solid fa-globe"></i> ' + lTxt;
+  }
+  if (hintEl && hintTxt) {
+    if (wcPhase === 'rolling') {
+      hintEl.style.display = 'block';
+      hintTxt.innerHTML = wcRouletteLockedBeat
+        ? ('<i class="fa-solid fa-lock"></i> Aturan Ronde ' + wcRouletteRoundNum + ' terkunci — bersiap mengetik!')
+        : ('<i class="fa-solid fa-shuffle"></i> Sedang memilih aturan acak untuk Ronde ' + wcRouletteRoundNum + '...');
+    } else if (wcPhase === 'lag_grace') {
+      hintEl.style.display = 'block';
+      hintTxt.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Jeda lag live (+3s) — jawaban telat masih diterima!';
+    } else {
+      hintEl.style.display = 'none';
+    }
+  }
+  var priIcon = document.getElementById('wcQuickPrimaryIcon');
+  if (priLabel) {
+    if (wcPhase === 'lobby') {
+      priLabel.textContent = 'Mulai Match';
+      if (priIcon) priIcon.className = 'fa-solid fa-play';
+    } else if (wcPhase === 'rolling') {
+      priLabel.textContent = 'Kunci Rule';
+      if (priIcon) priIcon.className = 'fa-solid fa-lock';
+    } else if (wcPhase === 'lag_grace') {
+      priLabel.textContent = 'Lewati Lag';
+      if (priIcon) priIcon.className = 'fa-solid fa-forward-step';
+    } else if (wcPhase === 'clash') {
+      priLabel.textContent = 'Lewati Battle';
+      if (priIcon) priIcon.className = 'fa-solid fa-forward-step';
+    } else if (wcPhase === 'ko_overlay') {
+      priLabel.textContent = 'Lanjut';
+      if (priIcon) priIcon.className = 'fa-solid fa-forward-step';
+    } else if (wcPhase === 'champion') {
+      priLabel.textContent = 'Lobby Baru';
+      if (priIcon) priIcon.className = 'fa-solid fa-door-open';
+    } else {
+      priLabel.textContent = 'Picu Battle';
+      if (priIcon) priIcon.className = 'fa-solid fa-burst';
+    }
+  }
+  syncWordClashHostDockUI();
+}
+
+function wcSpawnBurst(x, y, color, count, speed) {
+  var spBase = speed || 4.0;
+  var actualCount = document.body.classList.contains('low-power-mode') ? Math.ceil(count * 0.5) : count;
+  for (var i = 0; i < actualCount; i++) {
+    var ang = Math.random() * Math.PI * 2;
+    var sp = 1.2 + Math.random() * spBase;
+    wcParticles.push({
+      x: x, y: y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp,
+      size: 2.5 + Math.random() * 4.2,
+      color: (i % 3 === 0) ? '#fde047' : color,
+      alpha: 1,
+      rot: Math.random() * Math.PI,
+      vrot: (Math.random() - 0.5) * 0.24
+    });
+  }
+}
+
+function wcSpawnFloatingPill(player, word, rejectReason) {
+  var box = document.getElementById('wcArenaBox');
+  if (!box || !player) return;
+  // Cap simultaneous floating pills under chat flood so DOM stays crisp
+  var existing = box.querySelectorAll('.wc-answer-float');
+  if (existing.length >= 6) existing[0].remove();
+
+  var reason = (rejectReason === true) ? 'dup' : (rejectReason || '');
+  var isReject = !!reason;
+  var el = document.createElement('div');
+  el.className = isReject ? 'wc-answer-float is-dup' : 'wc-answer-float';
+  var rect = box.getBoundingClientRect();
+  var scaleX = (rect.width || WC_CANVAS_W) / WC_CANVAS_W;
+  var scaleY = (rect.height || WC_CANVAS_H) / WC_CANVAS_H;
+  var px = Math.max(88, Math.min((rect.width || WC_CANVAS_W) - 88, player.x * scaleX));
+  var py = Math.max(44, Math.min((rect.height || WC_CANVAS_H) - 44, (player.y - player.r - 10) * scaleY));
+  el.style.left = px + 'px';
+  el.style.top = py + 'px';
+
+  if (isReject) {
+    var badgeBg = (reason === 'rule') ? '#ea580c' : '#fe2c55';
+    var badgeIcon = (reason === 'rule') ? 'fa-xmark' : (reason === 'dict' ? 'fa-exclamation' : 'fa-ban');
+    var shortTag = (reason === 'rule') ? 'SALAH RULE!' : (reason === 'dict' ? 'INVALID!' : 'DUPLIKAT!');
+    el.innerHTML = '<span style="width:20px;height:20px;border-radius:50%;background:' + badgeBg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;"><i class="fa-solid ' + badgeIcon + '"></i></span>'
+      + '<div class="wc-answer-text">'
+      + '<span class="wc-answer-user">' + wcEscapeHtml(player.name) + '</span>'
+      + '<span class="wc-answer-word">"' + wcEscapeHtml(word) + '" ' + shortTag + '</span>'
+      + '</div>';
+  } else {
+    var avSrc = player.av ? player.av.src : wcMakeFallbackAvatarDataUri(player.name, player.color);
+    el.innerHTML = '<img class="wc-answer-av" src="' + avSrc + '" />'
+      + '<div class="wc-answer-text">'
+      + '<span class="wc-answer-user">' + wcEscapeHtml(player.name) + '</span>'
+      + '<span class="wc-answer-word">' + wcEscapeHtml(word) + '</span>'
+      + '</div>';
+  }
+  box.appendChild(el);
+  setTimeout(function() { if (el.parentNode) el.remove(); }, isReject ? 1320 : 1680);
+}
+
+function wcMarkPlayerSafe(player, word) {
+  if (!player || !player.alive || player.safe || (wcPhase !== 'playing' && wcPhase !== 'lag_grace')) return;
+  player.safe = true;
+  player.word = word;
+  player.popScale = 1.42;
+  player.safeFlashTime = 0.65;
+  var ang = player.wanderAngle || (Math.random() * Math.PI * 2);
+  player.vx += Math.cos(ang) * 1.1;
+  player.vy += Math.sin(ang) * 1.1;
+  wcUsedWords.add(word);
+
+  if (!wcTimerStarted) wcTimerStarted = true;
+
+  // Crisp dual shockwave rings (emerald + gold) radiating from answering player
+  wcShockwaves.push({ x: player.x, y: player.y, r: player.r * 0.85, maxR: Math.max(88, player.r * 4.4), alpha: 0.92, color: '#22c55e' });
+  wcShockwaves.push({ x: player.x, y: player.y, r: player.r * 0.55, maxR: Math.max(66, player.r * 3.1), alpha: 0.8, color: '#fde047' });
+
+  // Radial knockback impulse: smoothly push surrounding avatars outward!
+  var pushRadius = Math.max(108, player.r * 5.2);
+  for (var ki = 0; ki < wcPlayers.length; ki++) {
+    var other = wcPlayers[ki];
+    if (!other || !other.alive || other === player) continue;
+    var kdx = other.x - player.x;
+    var kdy = other.y - player.y;
+    var kdist = Math.hypot(kdx, kdy);
+    if (kdist < pushRadius) {
+      var safeDist = kdist > 0.1 ? kdist : 0.1;
+      var knx = kdist > 0.1 ? (kdx / safeDist) : Math.cos(ki * 1.7);
+      var kny = kdist > 0.1 ? (kdy / safeDist) : Math.sin(ki * 1.7);
+      var falloff = 1 - (kdist / pushRadius);
+      var impulse = 1.45 + falloff * 4.2;
+      other.vx += knx * impulse;
+      other.vy += kny * impulse;
+      other.wanderAngle = Math.atan2(other.vy, other.vx);
+      other.knockbackBoostTime = Math.max(other.knockbackBoostTime || 0, 0.48);
+      other.popScale = Math.max(other.popScale || 1, 1.12);
+      if (falloff > 0.35) {
+        wcSpawnBurst((player.x + other.x) * 0.5, (player.y + other.y) * 0.5, '#fde047', 4, 2.4);
+      }
+    }
+  }
+
+  wcSpawnBurst(player.x, player.y, '#22c55e', 14, 3.8);
+  wcSpawnFloatingPill(player, word, false);
+
+  var nowMs = Date.now();
+  if (nowMs - wcLastSafeSoundTs > 140) {
+    wcLastSafeSoundTs = nowMs;
+    if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
+      window.sounds.playGreenChime();
+    } else if (window.sounds && typeof window.sounds.playFlip === 'function') {
+      window.sounds.playFlip(0);
+    }
+  }
+
+  wcUpdateHud();
+
+  // Short Fuse All-Safe Fast-Forward: clip fuse to 0.5s (skips lag_grace) when every alive player is safe
+  var alive = wcPlayers.filter(function(p) { return p.alive; });
+  var stillDanger = alive.some(function(p) { return !p.safe; });
+  if (!stillDanger && alive.length >= 2 && (wcRoundNumber > 1 || wcSettings.joinMode === 'lobby')) {
+    if (wcPhase === 'playing' && wcTimeLeft > 0.5) {
+      wcTimeLeft = 0.5;
+    } else if (wcPhase === 'lag_grace') {
+      wcLagStartTs = Math.min(wcLagStartTs, performance.now() - Math.max(0, wcLagDurationMs - 260));
+    }
+  }
+}
+
+function wcTriggerInvalidReject(player, word, reason) {
+  if (!player) return;
+  var r = reason || 'rule';
+  var nowMs = Date.now();
+  var cdMs = (r === 'dup') ? 260 : 850;
+  if (player.lastRejectTs && (nowMs - player.lastRejectTs) < cdMs) return;
+  player.lastRejectTs = nowMs;
+  player.lastRejectReason = r;
+  player.dupShakeTime = 0.44;
+  wcSpawnFloatingPill(player, word, r);
+  if (nowMs - wcLastInvalidSoundTs > 220) {
+    wcLastInvalidSoundTs = nowMs;
+    if (window.sounds && typeof window.sounds.playInvalid === 'function') {
+      window.sounds.playInvalid();
+    }
+  }
+}
+
+function wcTriggerDuplicateReject(player, word) {
+  wcTriggerInvalidReject(player, word, 'dup');
+}
+
+function wcLockAndStartRound(roundNum, chosenRule) {
+  wcClearTimers();
+  wcClearBotTimers();
+  wcRoundNumber = roundNum;
+  if (wcSettings.uniqueScope === 'round') {
+    wcUsedWords.clear();
+  }
+  wcCurrentRule = chosenRule || wcPickRuleForRound(roundNum);
+  wcRoulettePendingRule = null;
+
+  var dur = Math.max(10, wcSettings.baseDuration - (roundNum - 1) * wcSettings.timeStep);
+  wcMaxTime = dur;
+  wcTimeLeft = dur;
+  wcLastTickSec = -1;
+  wcPhase = 'playing';
+  wcTimerStarted = (wcPlayers.filter(function(p) { return p.alive; }).length > 0);
+
+  wcRescaleAliveRadii();
+  for (var i = 0; i < wcPlayers.length; i++) {
+    if (!wcPlayers[i].alive) continue;
+    wcPlayers[i].safe = false;
+    wcPlayers[i].word = '';
+    wcPlayers[i].popScale = 1;
+    wcPlayers[i].dupShakeTime = 0;
+    wcPlayers[i].safeFlashTime = 0;
+  }
+
+  wcSetRuleCardState('active');
+  var cardEl = document.getElementById('wcRuleCard');
+  if (cardEl) {
+    void cardEl.offsetWidth;
+    cardEl.classList.add('wc-lock-flash');
+  }
+
+  var tierEl = document.getElementById('wcTierTag');
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  var titleEl = document.getElementById('wcRuleTitle');
+  var subEl = document.getElementById('wcRuleSub');
+  var koOv = document.getElementById('wcKoOverlay');
+  var timerEl = document.getElementById('wcTimerNum');
+  var fuseEl = document.getElementById('wcFuseFill');
+  var arenaBox = document.getElementById('wcArenaBox');
+  var rollFill = document.getElementById('wcRollProgressFill');
+
+  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-bolt"></i> ' + wcEscapeHtml(wcCurrentRule.tier);
+  if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? 'BEBAS TEBAK · UNIK 1 MATCH' : 'BEBAS TEBAK · KATA UNIK';
+  if (titleEl) {
+    titleEl.classList.remove('wc-roll-tick');
+    titleEl.innerHTML = wcFormatRuleTitleHtml(wcCurrentRule.title);
+  }
+  if (subEl) subEl.textContent = wcCurrentRule.sub;
+  if (koOv) koOv.classList.remove('show');
+  if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag', 'is-battle');
+  if (rollFill) rollFill.style.width = '0%';
+  if (timerEl) {
+    timerEl.classList.remove('danger', 'lag');
+    timerEl.innerHTML = '<i class="fa-solid fa-stopwatch"></i> ' + wcTimeLeft.toFixed(1) + 's';
+  }
+  if (fuseEl) {
+    fuseEl.classList.remove('danger', 'lag');
+    fuseEl.style.width = '100%';
+  }
+
+  if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
+    window.sounds.playGreenChime();
+  }
+
+  wcUpdateHud();
+  if (wcBotDemoActive) {
+    wcScheduleBotRoundActions();
+  }
+}
+
+function wcSetupRound(roundNum) {
+  wcClearTimers();
+  wcClearBotTimers();
+  wcRoundNumber = roundNum;
+  wcRouletteRoundNum = roundNum;
+  if (wcSettings.uniqueScope === 'round') {
+    wcUsedWords.clear();
+  }
+
+  var finalRule = wcPickRuleForRound(roundNum);
+  wcRoulettePendingRule = finalRule;
+  wcCurrentRule = null;
+  wcPhase = 'rolling';
+  wcRouletteLockedBeat = false;
+  wcRouletteStartTs = performance.now();
+  // Exact Short Fuse WAVE_INTRO durations: 2.5s on Round 1 (hn=2.5), 6.0s on Round 2+ (gn=6.0)
+  wcRouletteDurationMs = (roundNum === 1) ? 2500 : 6000;
+
+  // Reset alive player states visually for upcoming round
+  wcRescaleAliveRadii();
+  for (var i = 0; i < wcPlayers.length; i++) {
+    if (!wcPlayers[i].alive) continue;
+    wcPlayers[i].safe = false;
+    wcPlayers[i].word = '';
+    wcPlayers[i].popScale = 1;
+    wcPlayers[i].dupShakeTime = 0;
+    wcPlayers[i].safeFlashTime = 0;
+  }
+
+  // Build rich cycling showcase pool from the active 3-tier Word Grid pool
+  var displayPool = wcBuildRuleCandidates(roundNum).slice(0, 18);
+  var koOv = document.getElementById('wcKoOverlay');
+  var arenaBox = document.getElementById('wcArenaBox');
+  var tierEl = document.getElementById('wcTierTag');
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  var titleEl = document.getElementById('wcRuleTitle');
+  var subEl = document.getElementById('wcRuleSub');
+  var timerEl = document.getElementById('wcTimerNum');
+  var fuseEl = document.getElementById('wcFuseFill');
+  var rollFill = document.getElementById('wcRollProgressFill');
+
+  wcSetRuleCardState('rolling');
+  if (koOv) koOv.classList.remove('show');
+  if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag', 'is-battle');
+  var initSecTxt = (wcRouletteDurationMs / 1000).toFixed(1) + 's';
+  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MEMILIH ATURAN RONDE ' + roundNum;
+  if (scopeEl) scopeEl.textContent = 'ACAK ' + initSecTxt;
+  if (rollFill) rollFill.style.width = '0%';
+  if (timerEl) {
+    timerEl.classList.remove('danger', 'lag');
+    timerEl.innerHTML = '<i class="fa-solid fa-shuffle"></i> ' + initSecTxt;
+  }
+  if (fuseEl) {
+    fuseEl.classList.remove('danger', 'lag');
+    fuseEl.style.width = '100%';
+  }
+
+  wcUpdateHud();
+
+  // Exact Short Fuse WAVE_INTRO rhythm: 17 ticks x 105ms (~1.785s) spin, then lock rule for remaining read window (~0.7s R1 / ~4.2s R2+)
+  var spinTicks = 0;
+  var spinIdx = 0;
+  function stepRoulette() {
+    if (wcPhase !== 'rolling' || currentGameMode !== 'wordclash' || wcPaused) return;
+    var elapsed = performance.now() - wcRouletteStartTs;
+    var remain = wcRouletteDurationMs - elapsed;
+    if (remain <= 0) {
+      wcLockAndStartRound(roundNum, finalRule);
+      return;
+    }
+
+    spinTicks++;
+    if (spinTicks >= 17 || remain <= 220) {
+      wcRouletteLockedBeat = true;
+      if (finalRule) {
+        if (titleEl) {
+          titleEl.innerHTML = wcFormatRuleTitleHtml(finalRule.title);
+          titleEl.classList.remove('wc-roll-tick');
+          void titleEl.offsetWidth;
+          titleEl.classList.add('wc-roll-tick');
+        }
+        if (subEl) subEl.textContent = finalRule.sub;
+      }
+      if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-lock"></i> RONDE ' + roundNum + ' TERKUNCI · SIAP!';
+      if (scopeEl) scopeEl.textContent = 'MULAI ' + Math.max(0.1, remain / 1000).toFixed(1) + 's';
+      var cardLck = document.getElementById('wcRuleCard');
+      if (cardLck) {
+        cardLck.classList.remove('wc-lock-flash');
+        void cardLck.offsetWidth;
+        cardLck.classList.add('wc-lock-flash');
+      }
+      if (window.sounds && typeof window.sounds.playFlip === 'function') {
+        window.sounds.playFlip(0);
+      }
+      wcUpdateHud();
+      wcRouletteStepTimer = setTimeout(function() {
+        if (wcPhase === 'rolling' && currentGameMode === 'wordclash') {
+          wcLockAndStartRound(roundNum, finalRule);
+        }
+      }, Math.max(80, remain));
+      return;
+    }
+
+    var shown = displayPool[spinIdx % displayPool.length];
+    if (shown && finalRule && shown.id === finalRule.id && displayPool.length > 1) {
+      spinIdx++;
+      shown = displayPool[spinIdx % displayPool.length];
+    }
+    spinIdx++;
+
+    if (shown && titleEl && subEl) {
+      titleEl.innerHTML = wcFormatRuleTitleHtml(shown.title);
+      subEl.textContent = shown.sub;
+      titleEl.classList.remove('wc-roll-tick');
+      void titleEl.offsetWidth;
+      titleEl.classList.add('wc-roll-tick');
+    }
+
+    if (window.sounds && typeof window.sounds.playKey === 'function') {
+      window.sounds.playKey();
+    }
+
+    wcRouletteStepTimer = setTimeout(stepRoulette, 105);
+  }
+  wcRouletteResumeFn = stepRoulette;
+  stepRoulette();
+}
+
+function wcMaybeStartAutoLobbyCountdown() {
+  // Auto-Join Lobby countdown now starts immediately on Lobby entry without any minimum player gate
+}
+
+function wcStartLobbyPhase() {
+  wcClearTimers();
+  wcClearBotTimers();
+  wcPhase = 'lobby';
+  wcRoundNumber = 1;
+  wcTimerStarted = false;
+  wcTimeLeft = wcSettings.baseDuration;
+  wcMaxTime = wcSettings.baseDuration;
+
+  var lobbySec = Math.max(5, parseInt(wcSettings.lobbyDuration, 10) || 15);
+  wcLobbyDurationMs = lobbySec * 1000;
+  wcLobbyStartTs = (wcSettings.joinMode === 'auto' && !wcBotDemoActive) ? performance.now() : 0;
+  wcLobbyAutoSec = (wcSettings.joinMode === 'auto' && !wcBotDemoActive) ? lobbySec : 0;
+
+  wcSetRuleCardState('lobby');
+  var tierEl = document.getElementById('wcTierTag');
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  var titleEl = document.getElementById('wcRuleTitle');
+  var subEl = document.getElementById('wcRuleSub');
+  var koOv = document.getElementById('wcKoOverlay');
+  var timerEl = document.getElementById('wcTimerNum');
+  var fuseEl = document.getElementById('wcFuseFill');
+  var arenaBox = document.getElementById('wcArenaBox');
+  var rollFill = document.getElementById('wcRollProgressFill');
+
+  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-door-open"></i> LOBBY TERBUKA';
+  if (scopeEl) {
+    scopeEl.textContent = (wcSettings.joinMode === 'auto')
+      ? ('MULAI ' + lobbySec + 's')
+      : ('MAKS ' + wcSettings.maxPlayers + ' PEMAIN');
+  }
+  if (titleEl) titleEl.innerHTML = wcFormatRuleTitleHtml('KETIK "JOIN" ATAU KATA BEBAS');
+  if (subEl) {
+    subEl.textContent = wcSettings.joinMode === 'lobby'
+      ? 'Tunggu host menekan Mulai Match'
+      : ('Match mulai otomatis dalam ' + lobbySec + ' detik');
+  }
+  if (koOv) koOv.classList.remove('show');
+  if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag', 'is-battle');
+  if (rollFill) rollFill.style.width = '0%';
+  if (timerEl) {
+    timerEl.classList.remove('danger', 'lag');
+    timerEl.innerHTML = (wcSettings.joinMode === 'auto')
+      ? ('<i class="fa-solid fa-hourglass-half"></i> ' + lobbySec.toFixed(1) + 's')
+      : '<i class="fa-solid fa-hourglass-start"></i> SIAP';
+  }
+  if (fuseEl) {
+    fuseEl.classList.remove('danger', 'lag');
+    fuseEl.style.width = '100%';
+  }
+
+  wcUpdateHud();
+}
+
+function wcShatterPlayer(loser) {
+  if (!loser || !loser.alive) return;
+  loser.shattered = true;
+  loser.alive = false;
+  if (!wcKnockedOut.some(function(k) { return k.id === loser.id; })) {
+    wcKnockedOut.push({
+      id: loser.id,
+      name: loser.name,
+      color: loser.color,
+      avatarUrl: loser.avatarUrl,
+      round: wcRoundNumber
+    });
+    renderWordClashKoMarquee();
+  }
+  wcSpawnBurst(loser.x, loser.y, '#fe2c55', 18, 6.2);
+  wcSpawnBurst(loser.x, loser.y, loser.color, 12, 4.8);
+  wcShockwaves.push({ x: loser.x, y: loser.y, r: loser.r * 0.6, maxR: loser.r * 3.2, alpha: 0.92, color: '#fe2c55' });
+
+  if (window.sounds && typeof window.sounds.playDelete === 'function') {
+    window.sounds.playDelete();
+  }
+  var cont = document.getElementById('wordclashContainer');
+  if (cont && !document.body.classList.contains('low-power-mode')) {
+    cont.classList.remove('wc-shake');
+    void cont.offsetWidth;
+    cont.classList.add('wc-shake');
+  }
+  wcUpdateHud();
+}
+
+function wcStartLagGracePhase() {
+  if (wcPhase !== 'playing') return;
+  wcClearBotTimers();
+
+  var alive = wcPlayers.filter(function(p) { return p.alive; });
+  var allSafe = alive.length > 0 && alive.every(function(p) { return p.safe; });
+  if (alive.length === 0 || allSafe) {
+    wcStartBattlePhase();
+    return;
+  }
+
+  wcPhase = 'lag_grace';
+  wcLagStartTs = performance.now();
+  wcLagDurationMs = 3000;
+  wcLagLastTickSec = -1;
+
+  wcSetRuleCardState('lag');
+  var cardEl = document.getElementById('wcRuleCard');
+  if (cardEl) {
+    void cardEl.offsetWidth;
+    cardEl.classList.add('wc-lock-flash');
+  }
+  var arenaBox = document.getElementById('wcArenaBox');
+  if (arenaBox) {
+    arenaBox.classList.remove('is-warning', 'is-battle');
+    arenaBox.classList.add('is-lag');
+  }
+
+  var tierEl = document.getElementById('wcTierTag');
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  var subEl = document.getElementById('wcRuleSub');
+  var timerEl = document.getElementById('wcTimerNum');
+  var fuseEl = document.getElementById('wcFuseFill');
+
+  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> WAKTU HABIS · JEDA LAG LIVE';
+  if (scopeEl) scopeEl.textContent = 'LAG +3.0s';
+  if (subEl) subEl.textContent = 'Jawaban telat dari chat live masih diterima (+3 detik)!';
+  if (timerEl) {
+    timerEl.classList.remove('danger');
+    timerEl.classList.add('lag');
+    timerEl.innerHTML = '<i class="fa-solid fa-hourglass-end"></i> +3.0s';
+  }
+  if (fuseEl) {
+    fuseEl.classList.remove('danger');
+    fuseEl.classList.add('lag');
+    fuseEl.style.width = '100%';
+  }
+
+  if (window.sounds && typeof window.sounds.playFlip === 'function') {
+    window.sounds.playFlip(0);
+  }
+  wcUpdateHud();
+}
+
+function wcFinishBattlePhase() {
+  if (wcPhase !== 'clash') return;
+  var arenaBox = document.getElementById('wcArenaBox');
+  if (arenaBox) arenaBox.classList.remove('is-battle', 'is-warning', 'is-lag');
+
+  // Ensure every failed player is shattered before leaving Clash phase
+  for (var i = 0; i < wcPlayers.length; i++) {
+    if (wcPlayers[i].alive && !wcPlayers[i].safe) {
+      wcShatterPlayer(wcPlayers[i]);
+    }
+  }
+
+  var remaining = wcPlayers.filter(function(p) { return p.alive; });
+  // Short Fuse Flow: ALWAYS show 3s Memorial (ko_overlay) first when KOs occurred — even before crowning Champion!
+  if (wcClashLosersSnapshot && wcClashLosersSnapshot.length > 0) {
+    var pendingChamp = (remaining.length === 1) ? remaining[0] : null;
+    wcShowKoOverlay(wcClashLosersSnapshot, remaining.length, false, false, pendingChamp);
+  } else if (remaining.length === 1) {
+    wcShowChampionOverlay(remaining[0]);
+  } else if (remaining.length === 0) {
+    resetWordClashArena();
+  } else {
+    wcShowKoOverlay([], remaining.length, false, false, null);
+  }
+}
+
+function wcStartBattlePhase() {
+  if (wcPhase !== 'playing' && wcPhase !== 'lag_grace') return;
+  wcClearBotTimers();
+
+  var arenaBox = document.getElementById('wcArenaBox');
+  if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag');
+
+  var alive = wcPlayers.filter(function(p) { return p.alive; });
+  var safeOnes = alive.filter(function(p) { return p.safe; });
+  var losers = alive.filter(function(p) { return !p.safe; });
+
+  if (alive.length === 0) {
+    wcSetupRound(1);
+    return;
+  }
+
+  if (safeOnes.length === 0) {
+    wcShowKoOverlay([], alive.length, true, false);
+    return;
+  }
+
+  if (losers.length === 0) {
+    wcShowKoOverlay([], alive.length, false, false);
+    return;
+  }
+
+  // Enter Dedicated 3-Second CLASH / BATTLE Session
+  wcPhase = 'clash';
+  wcClashStartTs = performance.now();
+  wcClashDurationMs = 3000;
+  wcClashLosersSnapshot = losers.slice();
+  wcClashLastSweepTs = 0;
+
+  // Give losers multi-hit durability early so avatars bounce & collide visibly across the 5s battle
+  for (var li = 0; li < losers.length; li++) {
+    var l = losers[li];
+    l.clashHitsLeft = 2;
+    l.clashHitCooldown = 0;
+    var randAng = Math.random() * Math.PI * 2;
+    l.vx = Math.cos(randAng) * 3.8;
+    l.vy = Math.sin(randAng) * 3.8;
+  }
+
+  // Safe hunters launch aggressively toward nearest failed players
+  for (var si = 0; si < safeOnes.length; si++) {
+    var s = safeOnes[si];
+    s.clashHitCooldown = 0;
+    var nearest = losers[0];
+    var bestD = Infinity;
+    for (var j = 0; j < losers.length; j++) {
+      var d = Math.hypot(losers[j].x - s.x, losers[j].y - s.y);
+      if (d < bestD) { bestD = d; nearest = losers[j]; }
+    }
+    if (nearest) {
+      var dx = nearest.x - s.x;
+      var dy = nearest.y - s.y;
+      var len = Math.max(1, Math.hypot(dx, dy));
+      s.vx = (dx / len) * 6.2;
+      s.vy = (dy / len) * 6.2;
+    }
+  }
+
+  // Switch Rule Card & Timer UI into Crimson Clash Battle Session
+  wcSetRuleCardState('clash');
+  var cardEl = document.getElementById('wcRuleCard');
+  if (cardEl) {
+    void cardEl.offsetWidth;
+    cardEl.classList.add('wc-lock-flash');
+  }
+  if (arenaBox) arenaBox.classList.add('is-battle');
+
+  var tierEl = document.getElementById('wcTierTag');
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  var titleEl = document.getElementById('wcRuleTitle');
+  var subEl = document.getElementById('wcRuleSub');
+  var timerEl = document.getElementById('wcTimerNum');
+  var fuseEl = document.getElementById('wcFuseFill');
+
+  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-burst"></i> SESI BATTLE · RONDE ' + wcRoundNumber;
+  if (scopeEl) scopeEl.textContent = 'CLASH 3.0s';
+  if (titleEl) titleEl.textContent = 'WAKTU HABIS! CLASH ARENA!';
+  if (subEl) subEl.textContent = safeOnes.length + ' Pemain Aman memburu ' + losers.length + ' pemain gagal!';
+  if (timerEl) {
+    timerEl.classList.remove('lag');
+    timerEl.classList.add('danger');
+    timerEl.innerHTML = '<i class="fa-solid fa-fire-flame-curved"></i> 3.0s';
+  }
+  if (fuseEl) {
+    fuseEl.classList.remove('lag');
+    fuseEl.classList.add('danger');
+    fuseEl.style.width = '100%';
+  }
+
+  if (window.sounds && typeof window.sounds.playFlip === 'function') {
+    window.sounds.playFlip(2);
+  }
+
+  wcUpdateHud();
+}
+
+function wcFormatMemorialFoot(secCeil) {
+  var s = Math.max(1, secCeil);
+  if (wcMemorialNextAction === 'champion') {
+    return '<i class="fa-solid fa-crown" style="color:#fbbf24;margin-right:4px;"></i> Menobatkan juara dalam <strong style="color:#fbbf24;">' + s + 'd</strong>...';
+  }
+  if (wcMemorialNextAction === 'reset') {
+    return '<i class="fa-solid fa-rotate" style="margin-right:4px;"></i> Membuka lobby baru dalam <strong>' + s + 'd</strong>...';
+  }
+  return '<i class="fa-solid fa-hourglass-half" style="margin-right:4px;"></i> Ronde ' + wcMemorialNextRound + ' dimulai dalam <strong>' + s + 'd</strong>...';
+}
+
+function wcAdvanceFromMemorial() {
+  if (wcPhase !== 'ko_overlay') return;
+  wcClearTimers();
+  var ov = document.getElementById('wcKoOverlay');
+  if (ov) ov.classList.remove('show');
+  var action = wcMemorialNextAction;
+  var champ = wcMemorialPendingChamp;
+  var nextRnd = wcMemorialNextRound;
+  wcMemorialPendingChamp = null;
+  wcMemorialNextAction = 'next_round';
+
+  if (action === 'champion' && champ) {
+    wcShowChampionOverlay(champ);
+  } else if (action === 'reset') {
+    resetWordClashArena();
+  } else {
+    wcSetupRound(nextRnd);
+  }
+}
+
+function wcShowKoOverlay(losers, remainCount, isRevival, isNeedMorePlayers, pendingChamp) {
+  wcClearTimers();
+  wcPhase = 'ko_overlay';
+  var koList = Array.isArray(losers) ? losers : [];
+  wcMemorialStartTs = performance.now();
+  wcMemorialPendingChamp = pendingChamp || null;
+  wcMemorialNextRound = isNeedMorePlayers ? 1 : (wcRoundNumber + 1);
+  wcMemorialNextAction = pendingChamp
+    ? 'champion'
+    : ((remainCount === 0 && !isNeedMorePlayers && !isRevival) ? 'reset' : 'next_round');
+  wcMemorialDurationMs = koList.length > 0 ? 3000 : (isRevival ? 2400 : 1800);
+
+  if (isRevival) {
+    wcShockwaves.push({ x: WC_CX, y: WC_CY, r: 26, maxR: WC_ARENA_R, alpha: 0.9, color: '#fbbf24' });
+  }
+
+  var ov = document.getElementById('wcKoOverlay');
+  if (ov) {
+    var initSec = Math.ceil(wcMemorialDurationMs / 1000);
+    if (isNeedMorePlayers) {
+      ov.innerHTML = '<div class="wc-ko-title win"><i class="fa-solid fa-users"></i> BUTUH LAWAN!</div>'
+        + '<div class="wc-ko-sub">Minimal 2 pemain di arena untuk duel survival</div>'
+        + '<div class="wc-ko-foot" id="wcMemorialFoot">' + wcFormatMemorialFoot(initSec) + '</div>';
+    } else if (isRevival) {
+      ov.innerHTML = '<div class="wc-ko-title win"><i class="fa-solid fa-rotate"></i> SEMUA GAGAL · REVIVAL!</div>'
+        + '<div class="wc-ko-sub">Tidak ada yang gugur — semua pemain dapat nyawa ulang!</div>'
+        + '<div class="wc-ko-foot" id="wcMemorialFoot">' + wcFormatMemorialFoot(initSec) + '</div>';
+    } else if (koList.length === 0) {
+      ov.innerHTML = '<div class="wc-ko-title win"><i class="fa-solid fa-shield-halved"></i> SEMUA SELAMAT!</div>'
+        + '<div class="wc-ko-sub">' + remainCount + ' pemain lolos — sumbu makin pendek!</div>'
+        + '<div class="wc-ko-foot" id="wcMemorialFoot">' + wcFormatMemorialFoot(initSec) + '</div>';
+    } else {
+      var cnt = koList.length;
+      var colsCls = cnt === 1 ? 'cols-1'
+        : (cnt <= 4 ? 'cols-2'
+          : (cnt <= 9 ? 'cols-3'
+            : (cnt <= 16 ? 'cols-4' : 'cols-compact')));
+      var itemsHtml = '';
+      if (cnt <= 16) {
+        itemsHtml = koList.map(function(l) {
+          var avSrc = l.av ? l.av.src : wcMakeFallbackAvatarDataUri(l.name, l.color);
+          return '<div class="wc-ko-card">'
+            + '<div class="wc-ko-card-av-wrap">'
+            + '<img src="' + avSrc + '" />'
+            + '<span class="wc-ko-card-skull"><i class="fa-solid fa-skull"></i></span>'
+            + '</div>'
+            + '<span class="wc-ko-card-name">' + wcEscapeHtml(l.name) + '</span>'
+            + '</div>';
+        }).join('');
+      } else {
+        itemsHtml = koList.slice(0, 18).map(function(l) {
+          var avSrc = l.av ? l.av.src : wcMakeFallbackAvatarDataUri(l.name, l.color);
+          return '<span class="wc-ko-chip">'
+            + '<img src="' + avSrc + '" />'
+            + '<span>' + wcEscapeHtml(l.name) + '</span>'
+            + '<i class="fa-solid fa-xmark" style="color:#fe2c55;"></i>'
+            + '</span>';
+        }).join('');
+        if (cnt > 18) {
+          itemsHtml += '<span class="wc-ko-chip">+' + (cnt - 18) + ' lainnya</span>';
+        }
+      }
+      ov.innerHTML = '<div class="wc-ko-title"><i class="fa-solid fa-skull"></i> IN MEMORIAM · R' + wcRoundNumber + '</div>'
+        + '<div class="wc-ko-sub"><strong style="color:#4ade80;">' + remainCount + ' Bertahan</strong> · <strong style="color:#fda4af;">' + cnt + ' Gugur</strong></div>'
+        + '<div class="wc-ko-grid ' + colsCls + '">' + itemsHtml + '</div>'
+        + '<div class="wc-ko-foot" id="wcMemorialFoot">' + wcFormatMemorialFoot(initSec) + '</div>';
+    }
+    ov.classList.add('show');
+  }
+
+  wcUpdateHud();
+  wcScheduleTimeout(function() {
+    wcAdvanceFromMemorial();
+  }, wcMemorialDurationMs);
+}
+
+function wcLaunchConfettiBurst() {
+  var cCanvas = document.getElementById('wcConfettiCanvas');
+  if (!cCanvas) return;
+  var cont = document.getElementById('wordclashContainer');
+  if (cont) {
+    var r = cont.getBoundingClientRect();
+    cCanvas.width = Math.max(320, Math.round(r.width || 380));
+    cCanvas.height = Math.max(460, Math.round(r.height || 560));
+  }
+  var cCtx = cCanvas.getContext('2d');
+  var cw = cCanvas.width;
+  var ch = cCanvas.height;
+  var colors = ['#facc15', '#fe2c55', '#22c55e', '#38bdf8', '#f59e0b', '#ffffff'];
+  var count = document.body.classList.contains('low-power-mode') ? 36 : 82;
+
+  wcConfettiPieces = [];
+  for (var i = 0; i < count; i++) {
+    var fromLeft = (i % 2 === 0);
+    wcConfettiPieces.push({
+      x: fromLeft ? 20 : cw - 20,
+      y: ch * 0.72,
+      vx: (fromLeft ? 1 : -1) * (2.5 + Math.random() * 6.5),
+      vy: -(7.5 + Math.random() * 8.5),
+      w: 6 + Math.random() * 6,
+      h: 4 + Math.random() * 4,
+      color: colors[i % colors.length],
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.22,
+      spin: Math.random() * Math.PI * 2,
+      vspin: 0.14 + Math.random() * 0.16,
+      life: 1
+    });
+  }
+
+  if (wcConfettiRafId) cancelAnimationFrame(wcConfettiRafId);
+  function tickConfetti() {
+    cCtx.clearRect(0, 0, cw, ch);
+    var anyAlive = false;
+    for (var i = 0; i < wcConfettiPieces.length; i++) {
+      var p = wcConfettiPieces[i];
+      if (p.y > ch + 20 || p.life <= 0.02) continue;
+      anyAlive = true;
+      p.vy += 0.24;
+      p.vx *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      p.spin += p.vspin;
+      if (p.y > ch * 0.85) p.life *= 0.94;
+
+      cCtx.save();
+      cCtx.globalAlpha = p.life;
+      cCtx.translate(p.x, p.y);
+      cCtx.rotate(p.rot);
+      cCtx.scale(1, Math.cos(p.spin));
+      cCtx.fillStyle = p.color;
+      cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cCtx.restore();
+    }
+    if (anyAlive && wcPhase === 'champion' && currentGameMode === 'wordclash') {
+      wcConfettiRafId = requestAnimationFrame(tickConfetti);
+    } else {
+      wcConfettiRafId = null;
+    }
+  }
+  wcConfettiRafId = requestAnimationFrame(tickConfetti);
+}
+
+function wcShowChampionOverlay(champ) {
+  wcClearTimers();
+  wcClearBotTimers();
+  wcPhase = 'champion';
+
+  var totalWins = wcRecordHofWin(champ);
+  var lastWord = champ.word || 'SURVIVOR';
+  var koOv = document.getElementById('wcKoOverlay');
+  if (koOv) koOv.classList.remove('show');
+
+  if (window.sounds && typeof window.sounds.playWin === 'function') {
+    window.sounds.playWin();
+  }
+
+  var ov = document.getElementById('wcChampOverlay');
+  var card = document.getElementById('wcChampCard');
+  var secLeft = 10;
+  var nextLabel = !wcBotDemoActive ? 'Masuk ke Lobby dalam' : 'Match baru dimulai dalam';
+
+  if (ov && card) {
+    var avSrc = (champ.avatarUrl && /^https?:\/\//i.test(champ.avatarUrl))
+      ? champ.avatarUrl
+      : wcMakeFallbackAvatarDataUri(champ.name, champ.color);
+
+    card.innerHTML = '<div class="wc-champ-eyebrow"><i class="fa-solid fa-crown"></i> LAST SURVIVOR</div>'
+      + '<div class="wc-champ-av-stage">'
+      + '<div class="wc-champ-rays"></div>'
+      + '<span class="wc-champ-ring-ripple"></span>'
+      + '<img class="wc-champ-av-img" src="' + avSrc + '" onerror="this.src=\'' + wcMakeFallbackAvatarDataUri(champ.name, champ.color) + '\'" />'
+      + '<i class="fa-solid fa-crown wc-champ-crown"></i>'
+      + '</div>'
+      + '<div class="wc-champ-name">' + wcEscapeHtml(champ.name) + '</div>'
+      + '<div class="wc-champ-win-pill"><i class="fa-solid fa-trophy"></i> ' + totalWins + ' Win</div>'
+      + '<div class="wc-champ-word-box">Kata penentu terakhir:<strong>' + wcEscapeHtml(lastWord) + '</strong></div>'
+      + '<div class="wc-champ-countdown" id="wcChampAutoCountdown"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;margin-right:4px;"></i>' + nextLabel + ' <strong style="color:#fbbf24;">' + secLeft + 'd</strong>...</div>';
+
+    ov.classList.add('show');
+    wcLaunchConfettiBurst();
+  }
+  wcUpdateHud();
+
+  wcNextMatchInterval = setInterval(function() {
+    if (wcPaused) return;
+    secLeft -= 1;
+    var cdEl = document.getElementById('wcChampAutoCountdown');
+    if (secLeft <= 0) {
+      clearInterval(wcNextMatchInterval);
+      wcNextMatchInterval = null;
+      if (wcPhase === 'champion' && currentGameMode === 'wordclash') {
+        resetWordClashArena();
+      }
+    } else if (cdEl) {
+      cdEl.innerHTML = '<i class="fa-solid fa-hourglass-half" style="color:#f59e0b;margin-right:4px;"></i>' + nextLabel + ' <strong style="color:#fbbf24;">' + secLeft + 'd</strong>...';
+    }
+  }, 1000);
+}
+
+// Incoming TikTok Chat Processor for Word Clash
+function processWordClashChat(rawComment, userData) {
+  if (currentGameMode !== 'wordclash') return;
+  if (!rawComment || !userData) return;
+  if (wcPhase !== 'lobby' && wcPhase !== 'rolling' && wcPhase !== 'playing' && wcPhase !== 'lag_grace') return;
+
+  var trimmed = String(rawComment).trim();
+  if (!trimmed) return;
+
+  var userId = String(userData.uniqueId || userData.userId || userData.nickname || 'viewer').toLowerCase();
+  var displayName = userData.nickname || userData.uniqueId || 'Penonton';
+  var avatarUrl = userData.profilePictureUrl || '';
+
+  // Lobby Phase (and R1 Rolling grace window): accept JOIN OR ANY free word/chat!
+  if (wcPhase === 'lobby' || (wcPhase === 'rolling' && wcRouletteRoundNum === 1)) {
+    if (wcPlayers.length >= wcSettings.maxPlayers) return;
+    if (wcPlayers.some(function(p) { return p.id === userId; })) return;
+    var newP = wcSpawnPlayerObj(userId, displayName, avatarUrl, false);
+    wcPlayers.push(newP);
+    wcRescaleAliveRadii();
+    wcSpawnBurst(newP.x, newP.y, '#38bdf8', 8, 2.8);
+    if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+    wcUpdateHud();
+    if (wcPhase === 'lobby') {
+      if (wcPlayers.length >= wcSettings.maxPlayers) {
+        wcSetupRound(1);
+      } else {
+        wcMaybeStartAutoLobbyCountdown();
+      }
+    }
+    return;
+  }
+
+  var tokens = trimmed.split(/\s+/);
+  // Only process concise 1-word replies during active answering phase
+  if (tokens.length > 2) return;
+  var cleanWord = tokens[0].toUpperCase().replace(/[^A-Z]/g, '');
+  if (!cleanWord) return;
+
+  // Playing Phase
+  if (!wcCurrentRule) return;
+  if (cleanWord.length < 3 || cleanWord.length > 35) return;
+
+  var player = wcPlayers.find(function(p) { return p.id === userId; });
+
+  // Auto-Join in Round 1 for viewers not yet in arena
+  if (!player) {
+    if (wcRoundNumber === 1 && wcSettings.joinMode === 'auto' && wcPlayers.length < wcSettings.maxPlayers) {
+      // Only auto-join if their word is at least a real dictionary word (or duplicate of a used word)
+      var isDupAuto = wcUsedWords.has(cleanWord);
+      if (!isDupAuto && (!wcCurrentRule.check(cleanWord) || !wcIsValidDictionaryWord(cleanWord))) {
+        return;
+      }
+      player = wcSpawnPlayerObj(userId, displayName, avatarUrl, false);
+      wcPlayers.push(player);
+      wcRescaleAliveRadii();
+      if (isDupAuto) {
+        wcTriggerDuplicateReject(player, cleanWord);
+        wcUpdateHud();
+        return;
+      }
+      wcMarkPlayerSafe(player, cleanWord);
+    }
+    return;
+  }
+
+  // Already knocked out or already safe this round
+  if (!player.alive || player.safe) return;
+
+  // Duplicate word check (DO NOT eliminate; reject with shake + red floating pill)
+  if (wcUsedWords.has(cleanWord)) {
+    wcTriggerDuplicateReject(player, cleanWord);
+    return;
+  }
+
+  // Dictionary + Rule check (show crisp short shake alert on single-word guesses; never eliminates player)
+  if (!wcIsValidDictionaryWord(cleanWord)) {
+    if (tokens.length === 1) wcTriggerInvalidReject(player, cleanWord, 'dict');
+    return;
+  }
+  if (!wcCurrentRule.check(cleanWord)) {
+    if (tokens.length === 1) wcTriggerInvalidReject(player, cleanWord, 'rule');
+    return;
+  }
+
+  wcMarkPlayerSafe(player, cleanWord);
+}
+
+// Smooth 2D Physics & Render Loop (Runs ONLY while in wordclash mode)
+function wcRenderLoop(now) {
+  if (currentGameMode !== 'wordclash') {
+    wcRafId = null;
+    return;
+  }
+  wcRafId = requestAnimationFrame(wcRenderLoop);
+
+  var dt = Math.min(0.05, Math.max(0.001, (now - wcLastFrameTs) / 1000));
+  wcLastFrameTs = now;
+
+  var canvas = document.getElementById('wcArenaCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var arenaBoxEl = document.getElementById('wcArenaBox');
+
+  // Update smooth Auto-Join Lobby countdown (no minimum player requirement)
+  if (!wcPaused && wcPhase === 'lobby' && wcSettings.joinMode === 'auto' && !wcBotDemoActive && wcLobbyStartTs > 0) {
+    var lElapsed = Math.max(0, now - wcLobbyStartTs);
+    var lRemainMs = Math.max(0, wcLobbyDurationMs - lElapsed);
+    var lRemainSec = lRemainMs / 1000;
+    var lPct = Math.max(0, (lRemainMs / Math.max(1, wcLobbyDurationMs)) * 100);
+    var lCeil = Math.ceil(lRemainSec);
+    wcLobbyAutoSec = lCeil;
+    var tElL = document.getElementById('wcTimerNum');
+    var fElL = document.getElementById('wcFuseFill');
+    var scopeElL = document.getElementById('wcRuleScopeTag');
+    if (tElL) {
+      tElL.classList.toggle('danger', lRemainSec <= 3.0);
+      tElL.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> ' + lRemainSec.toFixed(1) + 's';
+    }
+    if (fElL) {
+      fElL.classList.toggle('danger', lRemainSec <= 3.0);
+      fElL.style.width = lPct.toFixed(1) + '%';
+    }
+    if (scopeElL) scopeElL.textContent = 'MULAI ' + lCeil + 's';
+    if (lRemainMs <= 0) {
+      wcLobbyStartTs = 0;
+      wcSetupRound(1);
+    }
+  }
+
+  // Update smooth roulette progress bar during rolling phase
+  if (!wcPaused && wcPhase === 'rolling') {
+    var rElapsed = Math.max(0, now - wcRouletteStartTs);
+    var rPct = Math.min(100, (rElapsed / Math.max(1, wcRouletteDurationMs)) * 100);
+    var rRemain = Math.max(0, (wcRouletteDurationMs - rElapsed) / 1000);
+    var rollFillEl = document.getElementById('wcRollProgressFill');
+    var scopeElR = document.getElementById('wcRuleScopeTag');
+    var timerElR = document.getElementById('wcTimerNum');
+    if (rollFillEl) rollFillEl.style.width = rPct.toFixed(1) + '%';
+    if (scopeElR) scopeElR.textContent = wcRouletteLockedBeat ? ('MULAI ' + rRemain.toFixed(1) + 's') : ('ACAK ' + rRemain.toFixed(1) + 's');
+    if (timerElR) {
+      timerElR.innerHTML = wcRouletteLockedBeat
+        ? ('<i class="fa-solid fa-lock"></i> ' + rRemain.toFixed(1) + 's')
+        : ('<i class="fa-solid fa-shuffle"></i> ' + rRemain.toFixed(1) + 's');
+    }
+  }
+
+  // Update +3.0s Stream Lag Grace countdown (still accepting late TikTok chat answers!)
+  if (!wcPaused && wcPhase === 'lag_grace') {
+    var lagElapsed = Math.max(0, now - wcLagStartTs);
+    var lagRemainMs = Math.max(0, wcLagDurationMs - lagElapsed);
+    var lagRemainSec = lagRemainMs / 1000;
+    var lagPct = Math.max(0, (lagRemainMs / Math.max(1, wcLagDurationMs)) * 100);
+    var tElLag = document.getElementById('wcTimerNum');
+    var fElLag = document.getElementById('wcFuseFill');
+    var scopeElLag = document.getElementById('wcRuleScopeTag');
+    if (tElLag) {
+      tElLag.classList.remove('danger');
+      tElLag.classList.add('lag');
+      tElLag.innerHTML = '<i class="fa-solid fa-hourglass-end"></i> +' + lagRemainSec.toFixed(1) + 's';
+    }
+    if (fElLag) {
+      fElLag.classList.remove('danger');
+      fElLag.classList.add('lag');
+      fElLag.style.width = lagPct.toFixed(1) + '%';
+    }
+    if (scopeElLag) scopeElLag.textContent = 'LAG +' + lagRemainSec.toFixed(1) + 's';
+    var lagCeil = Math.ceil(lagRemainSec);
+    if (lagCeil >= 1 && lagCeil <= 3 && lagCeil !== wcLagLastTickSec) {
+      wcLagLastTickSec = lagCeil;
+      if (window.sounds && typeof window.sounds.playKey === 'function') {
+        window.sounds.playKey();
+      }
+    }
+    if (lagRemainMs <= 0) {
+      wcStartBattlePhase();
+    }
+  }
+
+  // Update live countdown inside 3-second Memorial overlay
+  if (!wcPaused && wcPhase === 'ko_overlay' && wcMemorialStartTs > 0) {
+    var memRemainMs = Math.max(0, wcMemorialDurationMs - (now - wcMemorialStartTs));
+    var memFoot = document.getElementById('wcMemorialFoot');
+    if (memFoot) {
+      memFoot.innerHTML = wcFormatMemorialFoot(Math.ceil(memRemainMs / 1000));
+    }
+  }
+
+  // Update dedicated 3-second Clash Battle countdown & guaranteed final-second sweeper
+  if (!wcPaused && wcPhase === 'clash') {
+    var cElapsed = Math.max(0, now - wcClashStartTs);
+    var cRemainMs = Math.max(0, wcClashDurationMs - cElapsed);
+    var cRemainSec = cRemainMs / 1000;
+    var cPct = Math.max(0, (cRemainMs / Math.max(1, wcClashDurationMs)) * 100);
+    var tElC = document.getElementById('wcTimerNum');
+    var fElC = document.getElementById('wcFuseFill');
+    var scopeElC = document.getElementById('wcRuleScopeTag');
+    if (tElC) {
+      tElC.classList.add('danger');
+      tElC.innerHTML = '<i class="fa-solid fa-fire-flame-curved"></i> ' + cRemainSec.toFixed(1) + 's';
+    }
+    if (fElC) {
+      fElC.classList.add('danger');
+      fElC.style.width = cPct.toFixed(1) + '%';
+    }
+    if (scopeElC) scopeElC.textContent = 'CLASH ' + cRemainSec.toFixed(1) + 's';
+
+    // Guaranteed staggered cleanup between 2.05s and 2.85s for any target that dodged hunters
+    if (cElapsed >= 2050) {
+      var remainingTargets = wcPlayers.filter(function(p) { return p.alive && !p.safe; });
+      if (remainingTargets.length > 0) {
+        var sweepInterval = Math.max(90, Math.floor(Math.max(100, (wcClashDurationMs - 180) - cElapsed) / remainingTargets.length));
+        if (now - wcClashLastSweepTs >= sweepInterval) {
+          wcClashLastSweepTs = now;
+          wcShatterPlayer(remainingTargets[0]);
+        }
+      }
+    }
+
+    if (cElapsed >= wcClashDurationMs) {
+      wcFinishBattlePhase();
+    }
+  }
+
+  // Update fuse countdown during playing phase (only ticks once players are active)
+  if (!wcPaused && wcPhase === 'playing' && wcTimerStarted) {
+    wcTimeLeft = Math.max(0, wcTimeLeft - dt);
+    var pct = Math.max(0, (wcTimeLeft / Math.max(1, wcMaxTime)) * 100);
+    var isDanger = (wcTimeLeft <= 5.0);
+    var tEl = document.getElementById('wcTimerNum');
+    var fEl = document.getElementById('wcFuseFill');
+    if (tEl) {
+      tEl.classList.toggle('danger', isDanger);
+      tEl.innerHTML = '<i class="fa-solid fa-stopwatch"></i> ' + wcTimeLeft.toFixed(1) + 's';
+    }
+    if (fEl) {
+      fEl.classList.toggle('danger', isDanger);
+      fEl.style.width = pct + '%';
+    }
+    if (arenaBoxEl) arenaBoxEl.classList.toggle('is-warning', isDanger);
+
+    // Subtle warning tick at 5, 4, 3, 2, 1 seconds
+    var ceilSec = Math.ceil(wcTimeLeft);
+    if (isDanger && ceilSec >= 1 && ceilSec <= 5 && ceilSec !== wcLastTickSec) {
+      wcLastTickSec = ceilSec;
+      if (window.sounds && typeof window.sounds.playKey === 'function') {
+        window.sounds.playKey();
+      }
+    }
+
+    if (wcTimeLeft <= 0) {
+      if (arenaBoxEl) arenaBoxEl.classList.remove('is-warning');
+      wcStartLagGracePhase();
+    }
+  } else if (arenaBoxEl && arenaBoxEl.classList.contains('is-warning')) {
+    arenaBoxEl.classList.remove('is-warning');
+  }
+
+  // Smooth organic wander + damped elastic collisions (ZERO jitter)
+  var alive = wcPlayers.filter(function(p) { return p.alive; });
+  for (var i = 0; i < alive.length; i++) {
+    var p = alive[i];
+    if (wcPaused) {
+      p.vx *= 0.86;
+      p.vy *= 0.86;
+    } else if (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'lobby' || wcPhase === 'rolling') {
+      p.wanderTurn += (Math.random() - 0.5) * 0.004;
+      p.wanderTurn = Math.max(-0.025, Math.min(0.025, p.wanderTurn));
+      p.wanderAngle += p.wanderTurn;
+
+      var targetVx = Math.cos(p.wanderAngle) * p.cruiseSpeed;
+      var targetVy = Math.sin(p.wanderAngle) * p.cruiseSpeed;
+      p.vx += (targetVx - p.vx) * 0.035;
+      p.vy += (targetVy - p.vy) * 0.035;
+
+      var dxC = WC_CX - p.x;
+      var dyC = WC_CY - p.y;
+      var distC = Math.hypot(dxC, dyC) || 1;
+      if (distC > WC_ARENA_R * 0.65) {
+        p.vx += (dxC / distC) * 0.015;
+        p.vy += (dyC / distC) * 0.015;
+      }
+
+      if (p.knockbackBoostTime > 0) {
+        p.knockbackBoostTime = Math.max(0, p.knockbackBoostTime - dt);
+        p.vx *= 0.925;
+        p.vy *= 0.925;
+        var kbSpd = Math.hypot(p.vx, p.vy);
+        if (kbSpd > 5.6) {
+          p.vx = (p.vx / kbSpd) * 5.6;
+          p.vy = (p.vy / kbSpd) * 5.6;
+        }
+      } else {
+        var curSpd = Math.hypot(p.vx, p.vy);
+        if (curSpd > 1.35) {
+          p.vx = (p.vx / curSpd) * 1.35;
+          p.vy = (p.vy / curSpd) * 1.35;
+        }
+      }
+    } else if (wcPhase === 'clash') {
+      if (p.clashHitCooldown > 0) p.clashHitCooldown = Math.max(0, p.clashHitCooldown - dt);
+      if (p.safe) {
+        // Safe hunter steers actively toward nearest remaining failed target
+        var targetL = null;
+        var bestLD = Infinity;
+        for (var ti = 0; ti < alive.length; ti++) {
+          if (alive[ti].safe) continue;
+          var td = Math.hypot(alive[ti].x - p.x, alive[ti].y - p.y);
+          if (td < bestLD) { bestLD = td; targetL = alive[ti]; }
+        }
+        if (targetL) {
+          var hdx = targetL.x - p.x;
+          var hdy = targetL.y - p.y;
+          var hlen = Math.max(1, Math.hypot(hdx, hdy));
+          p.vx += (hdx / hlen) * 0.48;
+          p.vy += (hdy / hlen) * 0.48;
+        } else {
+          // All targets shattered: energetic victory bounce around arena
+          p.vx += (Math.random() - 0.5) * 0.3;
+          p.vy += (Math.random() - 0.5) * 0.3;
+        }
+        var hSpd = Math.hypot(p.vx, p.vy);
+        if (hSpd > 6.6) {
+          p.vx = (p.vx / hSpd) * 6.6;
+          p.vy = (p.vy / hSpd) * 6.6;
+        } else if (hSpd < 2.8) {
+          p.vx *= 1.08;
+          p.vy *= 1.08;
+        }
+      } else {
+        // Failed player panics & tries to dodge nearest hunter while bouncing off arena walls
+        var nearH = null;
+        var bestHD = Infinity;
+        for (var hi = 0; hi < alive.length; hi++) {
+          if (!alive[hi].safe) continue;
+          var hd = Math.hypot(alive[hi].x - p.x, alive[hi].y - p.y);
+          if (hd < bestHD) { bestHD = hd; nearH = alive[hi]; }
+        }
+        if (nearH && bestHD < 130) {
+          var edx = p.x - nearH.x;
+          var edy = p.y - nearH.y;
+          var elen = Math.max(1, Math.hypot(edx, edy));
+          p.vx += (edx / elen) * 0.24 + (Math.random() - 0.5) * 0.25;
+          p.vy += (edy / elen) * 0.24 + (Math.random() - 0.5) * 0.25;
+        } else {
+          p.vx += (Math.random() - 0.5) * 0.35;
+          p.vy += (Math.random() - 0.5) * 0.35;
+        }
+        var lSpd = Math.hypot(p.vx, p.vy);
+        if (lSpd > 4.6) {
+          p.vx = (p.vx / lSpd) * 4.6;
+          p.vy = (p.vy / lSpd) * 4.6;
+        }
+      }
+    } else {
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+    }
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    // Soft circular wall reflection
+    var dFromC = Math.hypot(p.x - WC_CX, p.y - WC_CY);
+    var maxD = WC_ARENA_R - p.r - 6;
+    if (dFromC > maxD) {
+      var nxW = (p.x - WC_CX) / dFromC;
+      var nyW = (p.y - WC_CY) / dFromC;
+      p.x = WC_CX + nxW * maxD;
+      p.y = WC_CY + nyW * maxD;
+      var dotW = p.vx * nxW + p.vy * nyW;
+      if (dotW > 0) {
+        p.vx -= 1.65 * dotW * nxW;
+        p.vy -= 1.65 * dotW * nyW;
+        p.wanderAngle = Math.atan2(p.vy, p.vx);
+      }
+    }
+
+    p.popScale += (1 - p.popScale) * 0.14;
+    if (p.dupShakeTime > 0) p.dupShakeTime = Math.max(0, p.dupShakeTime - dt);
+    if (p.safeFlashTime > 0) p.safeFlashTime = Math.max(0, p.safeFlashTime - dt);
+  }
+
+  // Soft damped circle-circle collisions (bounce ONLY when approaching, vn < 0)
+  for (var aIdx = 0; aIdx < alive.length; aIdx++) {
+    for (var bIdx = aIdx + 1; bIdx < alive.length; bIdx++) {
+      var a = alive[aIdx];
+      var b = alive[bIdx];
+      var dx = b.x - a.x;
+      var dy = b.y - a.y;
+      var dist = Math.hypot(dx, dy) || 0.1;
+      var minDist = a.r + b.r + 7;
+      if (dist < minDist) {
+        var nx = dx / dist;
+        var ny = dy / dist;
+        var overlap = (minDist - dist) * 0.24;
+        a.x -= nx * overlap;
+        a.y -= ny * overlap;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+
+        var rvx = b.vx - a.vx;
+        var rvy = b.vy - a.vy;
+        var vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          var restitution = (wcPhase === 'clash') ? 0.96 : 0.45;
+          var jImp = -(1 + restitution) * vn * 0.5;
+          a.vx -= jImp * nx;
+          a.vy -= jImp * ny;
+          b.vx += jImp * nx;
+          b.vy += jImp * ny;
+          if (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'lobby' || wcPhase === 'rolling') {
+            a.wanderAngle = Math.atan2(a.vy, a.vx);
+            b.wanderAngle = Math.atan2(b.vy, b.vx);
+          } else if (wcPhase === 'clash' && a.alive && b.alive) {
+            var midX = (a.x + b.x) * 0.5;
+            var midY = (a.y + b.y) * 0.5;
+            if (a.safe !== b.safe) {
+              var hunter = a.safe ? a : b;
+              var victim = a.safe ? b : a;
+              var cNowElapsed = now - wcClashStartTs;
+              if (cNowElapsed >= 220 && (!victim.clashHitCooldown || victim.clashHitCooldown <= 0)) {
+                victim.clashHitsLeft = (typeof victim.clashHitsLeft === 'number' ? victim.clashHitsLeft : 1) - 1;
+                victim.clashHitCooldown = 0.22;
+                hunter.popScale = 1.24;
+                if (victim.clashHitsLeft <= 0 || cNowElapsed >= 1350) {
+                  wcShatterPlayer(victim);
+                } else {
+                  victim.dupShakeTime = 0.26;
+                  wcSpawnBurst(midX, midY, '#ffffff', 7, 4.4);
+                  wcShockwaves.push({ x: midX, y: midY, r: 5, maxR: 28, alpha: 0.75, color: '#fde047' });
+                  if (now - wcClashLastBumpSoundTs > 95) {
+                    wcClashLastBumpSoundTs = now;
+                    if (window.sounds && typeof window.sounds.playFlip === 'function') {
+                      window.sounds.playFlip(1);
+                    }
+                  }
+                }
+              }
+            } else {
+              // Same-team bump spark during chaotic clash
+              if (Math.abs(vn) > 2.2) {
+                wcSpawnBurst(midX, midY, '#fde047', 4, 2.8);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Render Canvas
+  ctx.clearRect(0, 0, WC_CANVAS_W, WC_CANVAS_H);
+
+  var isLightTheme = document.body.classList.contains('theme-sepia');
+  var isWarnRing = (wcPhase === 'playing' && wcTimerStarted && wcTimeLeft <= 5.0);
+  var isLagRing = (wcPhase === 'lag_grace');
+  var warnPulse = (isWarnRing || isLagRing) ? (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.014))) : 0;
+
+  ctx.save();
+  ctx.strokeStyle = isLagRing
+    ? ('rgba(249, 115, 22, ' + warnPulse.toFixed(2) + ')')
+    : (isWarnRing
+      ? ('rgba(254, 44, 85, ' + warnPulse.toFixed(2) + ')')
+      : (isLightTheme ? 'rgba(28,20,13,0.22)' : 'rgba(255,255,255,0.1)'));
+  ctx.lineWidth = (isWarnRing || isLagRing) ? 3 : 2;
+  ctx.beginPath();
+  ctx.arc(WC_CX, WC_CY, WC_ARENA_R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = isLightTheme ? 'rgba(28,20,13,0.12)' : 'rgba(255,255,255,0.045)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(WC_CX, WC_CY, WC_ARENA_R * 0.62, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Center watermark if arena is empty
+  if (alive.length === 0) {
+    ctx.fillStyle = isLightTheme ? 'rgba(28,20,13,0.35)' : 'rgba(255,255,255,0.22)';
+    ctx.font = '900 13px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ARENA SIAP', WC_CX, WC_CY - 8);
+    ctx.font = '700 10.5px Outfit, sans-serif';
+    ctx.fillText('Menunggu pemain dari chat TikTok...', WC_CX, WC_CY + 10);
+  }
+  ctx.restore();
+
+  // Shockwaves
+  for (var si = wcShockwaves.length - 1; si >= 0; si--) {
+    var sw = wcShockwaves[si];
+    ctx.save();
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = sw.alpha;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    sw.r += 3.6;
+    sw.alpha *= 0.88;
+    if (sw.r >= sw.maxR || sw.alpha < 0.04) wcShockwaves.splice(si, 1);
+  }
+
+  // Draw Alive Players (unsafe rendered first, safe rendered on top so safe shields stand out cleanly)
+  var isActiveRound = (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'clash');
+  var isLowPower = document.body.classList.contains('low-power-mode');
+  var isUrgentWindow = (wcPhase === 'lag_grace' || wcPhase === 'clash' || (wcPhase === 'playing' && wcTimerStarted && wcTimeLeft <= 5.0));
+  var isPanicWindow = (!wcPaused && (wcPhase === 'lag_grace' || (wcPhase === 'playing' && wcTimerStarted && wcTimeLeft <= 3.0)));
+  var pulseFast = 0.5 + 0.5 * Math.sin(now * 0.014);
+  var pulseSlow = 0.5 + 0.5 * Math.sin(now * 0.005);
+
+  var renderList = alive.length > 1
+    ? alive.slice().sort(function(a, b) { return (a.safe === b.safe) ? 0 : (a.safe ? 1 : -1); })
+    : alive;
+
+  for (var pi = 0; pi < renderList.length; pi++) {
+    var pl = renderList[pi];
+    var rad = pl.r * pl.popScale;
+    var isSafeState = isActiveRound && pl.safe;
+    var isDangerState = isActiveRound && !pl.safe;
+    var shakeOffX = pl.dupShakeTime > 0 ? Math.sin(pl.dupShakeTime * 58) * 5.5 : 0;
+    var panicX = (isDangerState && isPanicWindow && !isLowPower) ? Math.sin(now * 0.048 + pi * 2.1) * 1.15 : 0;
+    var panicY = (isDangerState && isPanicWindow && !isLowPower) ? Math.cos(now * 0.043 + pi * 1.7) * 0.95 : 0;
+    var drawX = pl.x + shakeOffX + panicX;
+    var drawY = pl.y + panicY;
+
+    ctx.save();
+
+    // 1. Subtle natural contact drop shadow (no blurry neon aura)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(drawX, drawY + 2.2, rad + (isSafeState ? 1.5 : 0.5), 0, Math.PI * 2);
+    ctx.fillStyle = isLightTheme ? 'rgba(28, 20, 13, 0.24)' : 'rgba(0, 0, 0, 0.42)';
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Outer Animated Status Polish Ring (behind/around avatar rim)
+    if (isSafeState) {
+      // Crisp emerald outer shield ring + slow orbiting gold-white shield arcs
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad + 3.4, 0, Math.PI * 2);
+      ctx.strokeStyle = wcPhase === 'clash' ? 'rgba(250, 204, 21, 0.52)' : 'rgba(34, 197, 94, 0.42)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      if (!isLowPower) {
+        var orbitAng = (now * 0.0022) + (pi * 0.9);
+        ctx.strokeStyle = wcPhase === 'clash' ? '#fde047' : '#86efac';
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, rad + 3.6, orbitAng, orbitAng + 0.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, rad + 3.6, orbitAng + Math.PI, orbitAng + Math.PI + 0.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (isDangerState) {
+      // Unmistakable dashed target danger ring (contrasts clearly against solid green safe shield)
+      ctx.save();
+      var dashColor = (wcPhase === 'lag_grace') ? '#f97316' : '#fe2c55';
+      var dashAlpha = isUrgentWindow ? (0.55 + 0.45 * pulseFast) : (0.45 + 0.3 * pulseSlow);
+      ctx.strokeStyle = dashColor;
+      ctx.globalAlpha = dashAlpha;
+      ctx.lineWidth = isUrgentWindow ? 2.2 : 1.7;
+      if (typeof ctx.setLineDash === 'function') {
+        ctx.setLineDash([4.5, 4]);
+        if (!isLowPower) ctx.lineDashOffset = -(now * 0.018);
+      }
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad + 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // 3. Clipped Avatar Portrait + State Tint / Fresh-Answer Gloss Sheen
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(drawX, drawY, rad, 0, Math.PI * 2);
+    ctx.clip();
+    try {
+      if (pl.av && pl.av.img && pl.av.img.complete && pl.av.img.naturalWidth > 0) {
+        ctx.drawImage(pl.av.img, drawX - rad, drawY - rad, rad * 2, rad * 2);
+      } else {
+        ctx.fillStyle = pl.color;
+        ctx.fill();
+      }
+    } catch (e) {
+      ctx.fillStyle = pl.color;
+      ctx.fill();
+    }
+
+    // Subtle dimming tint on UNSAFE avatars so SAFE avatars pop brighter immediately
+    if (isDangerState) {
+      ctx.fillStyle = isUrgentWindow ? 'rgba(42, 6, 16, 0.34)' : 'rgba(18, 6, 12, 0.22)';
+      ctx.fillRect(drawX - rad, drawY - rad, rad * 2, rad * 2);
+    }
+
+    // Duplicate rejection quick crimson flash inside circle
+    if (pl.dupShakeTime > 0) {
+      ctx.fillStyle = 'rgba(254, 44, 85, ' + Math.min(0.42, pl.dupShakeTime * 0.9).toFixed(2) + ')';
+      ctx.fillRect(drawX - rad, drawY - rad, rad * 2, rad * 2);
+    }
+
+    // Fresh-answer diagonal sheen sweep when player just became SAFE
+    if (pl.safeFlashTime > 0) {
+      var tFlash = 1 - (pl.safeFlashTime / 0.65);
+      var sweepX = drawX - rad * 1.8 + tFlash * (rad * 3.6);
+      ctx.save();
+      ctx.translate(sweepX, drawY);
+      ctx.rotate(0.45);
+      ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.62 * (pl.safeFlashTime / 0.65)).toFixed(2) + ')';
+      ctx.fillRect(-rad * 0.34, -rad * 1.5, rad * 0.68, rad * 3.0);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 4. Crisp Main Status Outline (Double-trimmed for Safe, Solid High-Contrast for Danger/Neutral)
+    if (pl.dupShakeTime > 0) {
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad, 0, Math.PI * 2);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    } else if (isSafeState) {
+      // Crisp inner white rim + thick emerald/gold outer border
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, Math.max(2, rad - 1.1), 0, Math.PI * 2);
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad + 0.9, 0, Math.PI * 2);
+      ctx.lineWidth = 3.4;
+      ctx.strokeStyle = wcPhase === 'clash' ? '#f59e0b' : '#22c55e';
+      ctx.stroke();
+    } else if (isDangerState) {
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad, 0, Math.PI * 2);
+      ctx.lineWidth = isUrgentWindow ? 3.0 : 2.5;
+      ctx.strokeStyle = (wcPhase === 'lag_grace') ? '#f97316' : '#fe2c55';
+      ctx.stroke();
+    } else {
+      // Neutral Lobby (sky blue) or Rolling (amber gold)
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad, 0, Math.PI * 2);
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = (wcPhase === 'lobby') ? '#38bdf8' : '#f59e0b';
+      ctx.stroke();
+    }
+
+    // 5. Corner Status Badge (Green Checkmark for SAFE | Urgent "!" for UNSAFE in final 5s/lag/clash)
+    var bx = drawX + rad * 0.72;
+    var by = drawY - rad * 0.72;
+    if (isSafeState) {
+      ctx.beginPath();
+      ctx.arc(bx, by, 7.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#16a34a';
+      ctx.fill();
+      ctx.lineWidth = 1.7;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx - 2.9, by + 0.2);
+      ctx.lineTo(bx - 0.6, by + 2.5);
+      ctx.lineTo(bx + 3.3, by - 2.3);
+      ctx.stroke();
+    } else if (isDangerState && isUrgentWindow) {
+      var warnBadgeR = 6.2 + pulseFast * 0.8;
+      ctx.beginPath();
+      ctx.arc(bx, by, warnBadgeR, 0, Math.PI * 2);
+      ctx.fillStyle = (wcPhase === 'lag_grace') ? '#ea580c' : '#e11d48';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 9px Outfit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', bx, by + 0.5);
+    }
+
+    // 6. High-Contrast Name Pill (Green solid for SAFE | Dark-crimson bordered for UNSAFE | Neutral for Lobby/Rolling)
+    ctx.font = '800 9px Outfit, sans-serif';
+    var tw = ctx.measureText(pl.name).width;
+    var px = drawX - tw / 2 - 4.5;
+    var py = drawY + rad + 3;
+    var pw = tw + 9;
+    var ph = 13;
+
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(px, py, pw, ph, 5);
+    } else {
+      ctx.rect(px, py, pw, ph);
+    }
+    if (pl.dupShakeTime > 0) {
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.96)';
+      ctx.fill();
+    } else if (isSafeState) {
+      ctx.fillStyle = '#15803d';
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#86efac';
+      ctx.stroke();
+    } else if (isDangerState) {
+      ctx.fillStyle = 'rgba(20, 14, 22, 0.92)';
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = (wcPhase === 'lag_grace') ? '#f97316' : '#fe2c55';
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(15, 20, 30, 0.88)';
+      ctx.fill();
+    }
+
+    ctx.fillStyle = isDangerState ? '#ffe4e6' : '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pl.name, drawX, py + 6.7);
+    ctx.restore();
+  }
+
+  // Particles
+  for (var pti = wcParticles.length - 1; pti >= 0; pti--) {
+    var pt = wcParticles[pti];
+    ctx.save();
+    ctx.globalAlpha = pt.alpha;
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(pt.rot);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size);
+    ctx.restore();
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vx *= 0.94;
+    pt.vy *= 0.94;
+    pt.rot += pt.vrot;
+    pt.alpha *= 0.93;
+    if (pt.alpha < 0.04) wcParticles.splice(pti, 1);
+  }
+}
+
+// Bot Demo Simulation (lets Host test/demo Word Clash live or offline anytime)
+function wcScheduleBotRoundActions() {
+  wcClearBotTimers();
+  if (!wcBotDemoActive || wcPhase !== 'playing' || !wcCurrentRule) return;
+
+  var unsafeBots = wcPlayers.filter(function(p) { return p.alive && !p.safe && p.isBot; });
+  if (unsafeBots.length === 0) return;
+
+  // Leave ~35-45% unsafe so battles are exciting & reach a LAST SURVIVOR
+  var safeTarget = unsafeBots.length <= 2
+    ? 1
+    : Math.max(1, Math.floor(unsafeBots.length * (0.55 + Math.random() * 0.12)));
+
+  var shuffled = unsafeBots.slice().sort(function() { return Math.random() - 0.5; });
+  var winners = shuffled.slice(0, safeTarget);
+  var losers = shuffled.slice(safeTarget);
+  var sampleWords = wcFindSampleWordsForRule(wcCurrentRule.check, winners.length + 5);
+
+  winners.forEach(function(bot, idx) {
+    var delay = 1100 + idx * 780 + Math.floor(Math.random() * 600);
+    var tId = setTimeout(function() {
+      if (!wcBotDemoActive || wcPaused || wcPhase !== 'playing' || !bot.alive || bot.safe) return;
+      var w = sampleWords[idx] || ('SURVIVE' + (idx + 1));
+      if (!wcUsedWords.has(w)) {
+        wcMarkPlayerSafe(bot, w);
+      }
+    }, delay);
+    wcBotTimers.push(tId);
+  });
+
+  // Schedule 1 realistic duplicate-word rejection demo from an unsafe bot
+  if (losers.length > 0 && winners.length > 0) {
+    var dupBot = losers[0];
+    var dupTimer = setTimeout(function() {
+      if (!wcBotDemoActive || wcPhase !== 'playing' || !dupBot.alive || dupBot.safe) return;
+      var claimed = Array.from(wcUsedWords)[0];
+      if (claimed) wcTriggerDuplicateReject(dupBot, claimed);
+    }, 3400);
+    wcBotTimers.push(dupTimer);
+  }
+}
+
+function wcUpdateBotButtonsUI() {
+  var qBtn = document.getElementById('wcQuickBotBtn');
+  var qLbl = document.getElementById('wcQuickBotLabel');
+  var sBtn = document.getElementById('wcBotDemoSettingBtn');
+  if (qBtn) qBtn.classList.toggle('is-active', wcBotDemoActive);
+  if (qLbl) qLbl.textContent = wcBotDemoActive ? 'Bot: ON' : 'Bot Demo';
+  if (sBtn) {
+    sBtn.classList.toggle('is-active', wcBotDemoActive);
+    sBtn.innerHTML = wcBotDemoActive
+      ? '<i class="fa-solid fa-robot"></i> Stop Bot Demo'
+      : '<i class="fa-solid fa-robot"></i> Simulasi Bot';
+  }
+}
+
+function toggleWordClashBotDemo(e) {
+  if (e) e.stopPropagation();
+  wcBotDemoActive = !wcBotDemoActive;
+  wcUpdateBotButtonsUI();
+
+  if (wcBotDemoActive) {
+    // Spawn bots if fewer than 6 players are currently in the arena
+    var needed = Math.min(wcSettings.maxPlayers, 12);
+    for (var i = 0; i < WC_BOT_ROSTER.length && wcPlayers.length < needed; i++) {
+      var botId = 'bot_' + WC_BOT_ROSTER[i].toLowerCase();
+      if (!wcPlayers.some(function(p) { return p.id === botId; })) {
+        wcPlayers.push(wcSpawnPlayerObj(botId, WC_BOT_ROSTER[i], '', true));
+      }
+    }
+    wcRescaleAliveRadii();
+    if (wcPhase === 'lobby' || wcPhase === 'idle') {
+      wcSetupRound(1);
+    } else if (wcPhase === 'playing') {
+      wcTimerStarted = true;
+      wcUpdateHud();
+      wcScheduleBotRoundActions();
+    }
+    if (typeof showToast === 'function') showToast('Simulasi Bot Word Clash aktif!', 1800);
+  } else {
+    wcClearBotTimers();
+    if (typeof showToast === 'function') showToast('Simulasi Bot dimatikan', 1500);
+  }
+}
+
+function syncWordClashHostDockUI() {
+  var dock = document.getElementById('wcHostDock');
+  var toggleBtn = document.getElementById('wcHostDockToggle');
+  var statusPill = document.getElementById('wcHostDockStatus');
+  var pauseBtn = document.getElementById('wcQuickPauseBtn');
+  var pauseIcon = document.getElementById('wcQuickPauseIcon');
+  var pauseLbl = document.getElementById('wcQuickPauseLabel');
+
+  if (dock) dock.classList.toggle('is-collapsed', !!wcHostDockCollapsed);
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', wcHostDockCollapsed ? 'false' : 'true');
+  if (statusPill) statusPill.style.display = wcPaused ? 'inline-flex' : 'none';
+  if (pauseBtn) pauseBtn.classList.toggle('is-paused', !!wcPaused);
+  if (pauseIcon) pauseIcon.className = wcPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+  if (pauseLbl) pauseLbl.textContent = wcPaused ? 'Lanjut' : 'Jeda';
+}
+
+function setWordClashHostDockCollapsed(collapsed) {
+  wcHostDockCollapsed = !!collapsed;
+  try { localStorage.setItem('wordclash_host_dock_collapsed', wcHostDockCollapsed ? 'true' : 'false'); } catch (e) {}
+  syncWordClashHostDockUI();
+}
+
+function toggleWordClashHostDock(e) {
+  if (e) e.stopPropagation();
+  setWordClashHostDockCollapsed(!wcHostDockCollapsed);
+}
+
+function toggleWordClashPause(e) {
+  if (e) e.stopPropagation();
+  var now = performance.now();
+  if (!wcPaused) {
+    wcPaused = true;
+    wcPausedAtTs = now;
+    if (wcPhase === 'rolling' && wcRouletteStepTimer) {
+      clearTimeout(wcRouletteStepTimer);
+      wcRouletteStepTimer = null;
+    } else if (wcPhase === 'ko_overlay') {
+      wcClearTimers();
+    }
+    var scopeP = document.getElementById('wcRuleScopeTag');
+    if (scopeP) scopeP.textContent = 'DIJEDA · PAUSED';
+    wcUpdateHud();
+    if (typeof showToast === 'function') showToast('Word Clash dijeda', 1400);
+  } else {
+    var pauseDur = wcPausedAtTs > 0 ? Math.max(0, now - wcPausedAtTs) : 0;
+    wcPaused = false;
+    wcPausedAtTs = 0;
+    if (wcPhase === 'lobby' && wcLobbyStartTs > 0) {
+      wcLobbyStartTs += pauseDur;
+    } else if (wcPhase === 'rolling') {
+      wcRouletteStartTs += pauseDur;
+      var remRoll = Math.max(80, wcRouletteDurationMs - (now - wcRouletteStartTs));
+      if (wcRouletteLockedBeat) {
+        wcRouletteStepTimer = setTimeout(function() {
+          if (wcPhase === 'rolling' && currentGameMode === 'wordclash' && !wcPaused) {
+            wcLockAndStartRound(wcRouletteRoundNum, wcRoulettePendingRule);
+          }
+        }, remRoll);
+      } else if (typeof wcRouletteResumeFn === 'function') {
+        wcRouletteResumeFn();
+      }
+    } else if (wcPhase === 'playing') {
+      var scopeR = document.getElementById('wcRuleScopeTag');
+      if (scopeR) scopeR.textContent = wcSettings.uniqueScope === 'match' ? 'BEBAS TEBAK · UNIK 1 MATCH' : 'BEBAS TEBAK · KATA UNIK';
+      if (wcBotDemoActive) wcScheduleBotRoundActions();
+    } else if (wcPhase === 'lag_grace') {
+      wcLagStartTs += pauseDur;
+    } else if (wcPhase === 'clash') {
+      wcClashStartTs += pauseDur;
+    } else if (wcPhase === 'ko_overlay') {
+      wcMemorialStartTs += pauseDur;
+      var remMem = Math.max(80, wcMemorialDurationMs - (now - wcMemorialStartTs));
+      wcScheduleTimeout(function() {
+        wcAdvanceFromMemorial();
+      }, remMem);
+    }
+    wcUpdateHud();
+    if (typeof showToast === 'function') showToast('Word Clash dilanjutkan!', 1400);
+  }
+}
+
+function rerollWordClashRule(e) {
+  if (e) e.stopPropagation();
+  wcPaused = false;
+  wcPausedAtTs = 0;
+  if (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'rolling') {
+    wcSetupRound(wcRoundNumber);
+    if (typeof showToast === 'function') showToast('Mengacak ulang aturan Ronde ' + wcRoundNumber + '!', 1500);
+  } else if (wcPhase === 'lobby') {
+    wcSetupRound(1);
+  } else {
+    if (typeof showToast === 'function') showToast('Acak ulang tersedia saat Ronde Aktif', 1400);
+  }
+}
+
+function extendWordClashTime(sec, e) {
+  if (e) e.stopPropagation();
+  var addSec = Math.max(1, parseInt(sec, 10) || 10);
+  if (wcPhase === 'playing') {
+    wcTimeLeft += addSec;
+    wcMaxTime = Math.max(wcMaxTime, wcTimeLeft);
+    var tEl = document.getElementById('wcTimerNum');
+    if (tEl) {
+      tEl.classList.toggle('danger', wcTimeLeft <= 5.0);
+      tEl.innerHTML = '<i class="fa-solid fa-stopwatch"></i> ' + wcTimeLeft.toFixed(1) + 's';
+    }
+    if (window.sounds && typeof window.sounds.playGreenChime === 'function') window.sounds.playGreenChime();
+    if (typeof showToast === 'function') showToast('+' + addSec + ' detik ditambahkan!', 1400);
+  } else if (wcPhase === 'lobby' && wcSettings.joinMode === 'auto' && wcLobbyStartTs > 0) {
+    wcLobbyDurationMs += addSec * 1000;
+    if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+    if (typeof showToast === 'function') showToast('+' + addSec + ' detik waktu Lobby!', 1400);
+  } else if (wcPhase === 'lag_grace') {
+    wcLagDurationMs += addSec * 1000;
+    if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+    if (typeof showToast === 'function') showToast('+' + addSec + ' detik jeda lag!', 1400);
+  } else {
+    if (typeof showToast === 'function') showToast('Tambah waktu tersedia saat Lobby atau Ronde Aktif', 1400);
+  }
+}
+
+function triggerWordClashPrimaryAction(e) {
+  if (e) e.stopPropagation();
+  wcPaused = false;
+  wcPausedAtTs = 0;
+  if (wcPhase === 'lobby') {
+    wcSetupRound(1);
+  } else if (wcPhase === 'rolling') {
+    wcLockAndStartRound(wcRouletteRoundNum, wcRoulettePendingRule);
+  } else if (wcPhase === 'playing') {
+    wcTimerStarted = true;
+    wcTimeLeft = 0;
+    wcStartLagGracePhase();
+  } else if (wcPhase === 'lag_grace') {
+    wcStartBattlePhase();
+  } else if (wcPhase === 'clash') {
+    wcFinishBattlePhase();
+  } else if (wcPhase === 'ko_overlay') {
+    wcAdvanceFromMemorial();
+  } else if (wcPhase === 'champion') {
+    resetWordClashArena();
+  }
+}
+
+function resetWordClashArena(e) {
+  if (e) e.stopPropagation();
+  wcClearTimers();
+  wcClearBotTimers();
+  if (wcConfettiRafId) {
+    cancelAnimationFrame(wcConfettiRafId);
+    wcConfettiRafId = null;
+  }
+  var champOv = document.getElementById('wcChampOverlay');
+  if (champOv) champOv.classList.remove('show');
+  var koOv = document.getElementById('wcKoOverlay');
+  if (koOv) koOv.classList.remove('show');
+  var arenaBoxR = document.getElementById('wcArenaBox');
+  if (arenaBoxR) arenaBoxR.classList.remove('is-warning', 'is-lag', 'is-battle');
+
+  wcPlayers = [];
+  wcKnockedOut = [];
+  wcParticles = [];
+  wcShockwaves = [];
+  wcUsedWords.clear();
+  // Keep wcUsedRuleIds, wcLastRuleGroup & wcLastRuleType across matches so rules never repeat during a live session
+  wcPaused = false;
+  wcPausedAtTs = 0;
+  wcRouletteResumeFn = null;
+  wcMemorialPendingChamp = null;
+  wcMemorialNextAction = 'next_round';
+
+  if (wcBotDemoActive) {
+    var count = Math.min(wcSettings.maxPlayers, 12);
+    for (var i = 0; i < count && i < WC_BOT_ROSTER.length; i++) {
+      wcPlayers.push(wcSpawnPlayerObj('bot_' + WC_BOT_ROSTER[i].toLowerCase(), WC_BOT_ROSTER[i], '', true));
+    }
+  }
+
+  renderWordClashHof();
+  renderWordClashKoMarquee();
+
+  if (!wcBotDemoActive) {
+    wcStartLobbyPhase();
+  } else {
+    wcSetupRound(1);
+  }
+}
+
+function resetWordClashHof(e) {
+  if (e) e.stopPropagation();
+  wcHofWins = [];
+  wcSaveHof();
+  renderWordClashHof();
+  if (typeof showToast === 'function') showToast('Hall of Fame Word Clash direset!', 1800);
+}
+
+// Settings Setters & UI Sync
+function syncWordClashSettingsUI() {
+  var joinLbl = document.getElementById('wcJoinModeLabel');
+  if (joinLbl) joinLbl.textContent = wcSettings.joinMode === 'lobby' ? 'Lobby JOIN' : 'Auto-Join R1';
+  document.querySelectorAll('[data-wc-join]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-join') === wcSettings.joinMode);
+  });
+
+  var lobSec = Math.max(5, parseInt(wcSettings.lobbyDuration, 10) || 15);
+  wcSettings.lobbyDuration = lobSec;
+  var lobLbl = document.getElementById('wcLobbyTimeLabel');
+  if (lobLbl) lobLbl.textContent = lobSec + ' Detik';
+  document.querySelectorAll('[data-wc-lobby]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-lobby'), 10) === lobSec);
+  });
+
+  var timeLbl = document.getElementById('wcBaseTimeLabel');
+  if (timeLbl) timeLbl.textContent = wcSettings.baseDuration + ' Detik';
+  document.querySelectorAll('[data-wc-time]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-time'), 10) === wcSettings.baseDuration);
+  });
+
+  var stepLbl = document.getElementById('wcTimeStepLabel');
+  if (stepLbl) stepLbl.textContent = wcSettings.timeStep === 0 ? 'Tetap (0s)' : ('-' + wcSettings.timeStep + ' Detik');
+  document.querySelectorAll('[data-wc-step]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-step'), 10) === wcSettings.timeStep);
+  });
+
+  var maxLbl = document.getElementById('wcMaxPlayersLabel');
+  if (maxLbl) maxLbl.textContent = wcSettings.maxPlayers + ' Pemain';
+  document.querySelectorAll('[data-wc-max]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-max'), 10) === wcSettings.maxPlayers);
+  });
+
+  var uLbl = document.getElementById('wcUniqueScopeLabel');
+  if (uLbl) uLbl.textContent = wcSettings.uniqueScope === 'match' ? '1 Match Penuh' : 'Per Ronde';
+  document.querySelectorAll('[data-wc-unique]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-unique') === wcSettings.uniqueScope);
+  });
+
+  wcUpdateBotButtonsUI();
+  syncWordClashHostDockUI();
+}
+
+function setWordClashJoinMode(mode, e) {
+  if (e) e.stopPropagation();
+  wcSettings.joinMode = (mode === 'lobby') ? 'lobby' : 'auto';
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  resetWordClashArena();
+}
+
+function setWordClashLobbyDuration(sec, e) {
+  if (e) e.stopPropagation();
+  wcSettings.lobbyDuration = Math.max(5, Math.min(120, parseInt(sec, 10) || 15));
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcPhase === 'lobby' && wcSettings.joinMode === 'auto' && !wcBotDemoActive) {
+    wcLobbyDurationMs = wcSettings.lobbyDuration * 1000;
+    wcLobbyStartTs = performance.now();
+    var subEl = document.getElementById('wcRuleSub');
+    if (subEl) subEl.textContent = 'Match mulai otomatis dalam ' + wcSettings.lobbyDuration + ' detik';
+  }
+}
+
+function setWordClashBaseTime(sec, e) {
+  if (e) e.stopPropagation();
+  wcSettings.baseDuration = Math.max(10, Math.min(60, parseInt(sec, 10) || 25));
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcPhase === 'playing' && wcRoundNumber === 1) {
+    wcMaxTime = wcSettings.baseDuration;
+    wcTimeLeft = wcSettings.baseDuration;
+  }
+}
+
+function setWordClashTimeStep(sec, e) {
+  if (e) e.stopPropagation();
+  wcSettings.timeStep = Math.max(0, Math.min(10, parseInt(sec, 10) || 0));
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+}
+
+function setWordClashMaxPlayers(cnt, e) {
+  if (e) e.stopPropagation();
+  wcSettings.maxPlayers = Math.max(6, Math.min(50, parseInt(cnt, 10) || 30));
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  wcUpdateHud();
+}
+
+function setWordClashUniqueScope(scope, e) {
+  if (e) e.stopPropagation();
+  wcSettings.uniqueScope = (scope === 'match') ? 'match' : 'round';
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? 'BEBAS TEBAK · UNIK 1 MATCH' : 'BEBAS TEBAK · KATA UNIK';
+}
+
+function stopWordClashEngine() {
+  wcClearTimers();
+  wcClearBotTimers();
+  wcBotDemoActive = false;
+  wcUpdateBotButtonsUI();
+  if (wcRafId) {
+    cancelAnimationFrame(wcRafId);
+    wcRafId = null;
+  }
+  if (wcConfettiRafId) {
+    cancelAnimationFrame(wcConfettiRafId);
+    wcConfettiRafId = null;
+  }
+  wcPaused = false;
+  wcPausedAtTs = 0;
+  wcPhase = 'idle';
+}
+
+function initWordClashGame(forceReset) {
+  syncWordClashSettingsUI();
+  if (forceReset || wcPhase === 'idle') {
+    resetWordClashArena();
+  } else {
+    renderWordClashHof();
+    renderWordClashKoMarquee();
+    wcUpdateHud();
+  }
+  if (!wcRafId) {
+    wcLastFrameTs = performance.now();
+    wcRafId = requestAnimationFrame(wcRenderLoop);
+  }
+}
+
+// Expose Word Clash handlers globally
+window.initWordClashGame = initWordClashGame;
+window.stopWordClashEngine = stopWordClashEngine;
+window.processWordClashChat = processWordClashChat;
+window.triggerWordClashPrimaryAction = triggerWordClashPrimaryAction;
+window.toggleWordClashBotDemo = toggleWordClashBotDemo;
+window.resetWordClashArena = resetWordClashArena;
+window.resetWordClashHof = resetWordClashHof;
+window.setWordClashJoinMode = setWordClashJoinMode;
+window.setWordClashLobbyDuration = setWordClashLobbyDuration;
+window.setWordClashBaseTime = setWordClashBaseTime;
+window.setWordClashTimeStep = setWordClashTimeStep;
+window.setWordClashMaxPlayers = setWordClashMaxPlayers;
+window.setWordClashUniqueScope = setWordClashUniqueScope;
+window.syncWordClashSettingsUI = syncWordClashSettingsUI;
+window.wcStartLagGracePhase = wcStartLagGracePhase;
+window.wcAdvanceFromMemorial = wcAdvanceFromMemorial;
+window.toggleWordClashHostDock = toggleWordClashHostDock;
+window.setWordClashHostDockCollapsed = setWordClashHostDockCollapsed;
+window.toggleWordClashPause = toggleWordClashPause;
+window.rerollWordClashRule = rerollWordClashRule;
+window.extendWordClashTime = extendWordClashTime;
+
+
+// ============================================================================
+// COLLAPSIBLE SLIDE-DOWN HEADER CONTROLLER (OPSI 1 — FULL DROPDOWN HEADER)
+// ============================================================================
+
+var isHeaderCollapsed = false;
+var isHeaderDropdownOpen = false;
+try {
+  isHeaderCollapsed = localStorage.getItem('wordle_header_collapsed') === 'true';
+} catch (e) {}
+
+function applyHeaderCollapsedUI() {
+  if (typeof document === 'undefined' || !document.body) return;
+  document.body.classList.toggle('header-collapsed', isHeaderCollapsed);
+  document.body.classList.toggle('header-dropdown-open', isHeaderCollapsed && isHeaderDropdownOpen);
+
+  var btn = document.getElementById('headerCollapseBtn');
+  var icon = document.getElementById('headerCollapseIcon');
+  if (btn && icon) {
+    if (isHeaderCollapsed) {
+      icon.className = 'fa-solid fa-thumbtack';
+      btn.title = 'Tampilkan Header Permanen (Pin)';
+    } else {
+      icon.className = 'fa-solid fa-chevron-up';
+      btn.title = 'Sembunyikan Header (Mode Dropdown)';
+    }
+  }
+  var toggleEl = document.getElementById('headerCollapsedToggle');
+  if (toggleEl) toggleEl.checked = isHeaderCollapsed;
+}
+
+function setHeaderCollapsedMode(collapsed) {
+  isHeaderCollapsed = !!collapsed;
+  isHeaderDropdownOpen = false;
+  try {
+    localStorage.setItem('wordle_header_collapsed', isHeaderCollapsed ? 'true' : 'false');
+  } catch (e) {}
+  var settingsDd = document.getElementById('settingsDropdown');
+  if (settingsDd && isHeaderCollapsed) settingsDd.classList.remove('open');
+  applyHeaderCollapsedUI();
+}
+
+function toggleHeaderCollapsedMode(e) {
+  if (e) e.stopPropagation();
+  setHeaderCollapsedMode(!isHeaderCollapsed);
+}
+
+function toggleHeaderDropdown(e) {
+  if (e) e.stopPropagation();
+  if (!isHeaderCollapsed) return;
+  isHeaderDropdownOpen = !isHeaderDropdownOpen;
+  if (!isHeaderDropdownOpen) {
+    var settingsDd = document.getElementById('settingsDropdown');
+    if (settingsDd) settingsDd.classList.remove('open');
+  }
+  applyHeaderCollapsedUI();
+}
+
+function closeHeaderDropdownIfCollapsed() {
+  if (isHeaderCollapsed && isHeaderDropdownOpen) {
+    isHeaderDropdownOpen = false;
+    applyHeaderCollapsedUI();
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', function(ev) {
+    if (!isHeaderCollapsed || !isHeaderDropdownOpen) return;
+    var headerEl = document.querySelector('#gameContainer header');
+    if (headerEl && headerEl.contains(ev.target)) return;
+    isHeaderDropdownOpen = false;
+    applyHeaderCollapsedUI();
+  });
+
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape' && isHeaderCollapsed && isHeaderDropdownOpen) {
+      var settingsDd = document.getElementById('settingsDropdown');
+      if (settingsDd) settingsDd.classList.remove('open');
+      isHeaderDropdownOpen = false;
+      applyHeaderCollapsedUI();
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyHeaderCollapsedUI);
+  } else {
+    applyHeaderCollapsedUI();
+  }
+}
+
+window.applyHeaderCollapsedUI = applyHeaderCollapsedUI;
+window.setHeaderCollapsedMode = setHeaderCollapsedMode;
+window.toggleHeaderCollapsedMode = toggleHeaderCollapsedMode;
+window.toggleHeaderDropdown = toggleHeaderDropdown;
+window.closeHeaderDropdownIfCollapsed = closeHeaderDropdownIfCollapsed;

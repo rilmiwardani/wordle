@@ -2390,7 +2390,7 @@ let ytPlayer = null;
 let musicQueue = [];
 let activeMusic = null;
 let isMusicPlaying = false;
-let musicSettings = { maxGlobal: 20, maxUser: 2, maxDuration: 6, cooldownSeconds: 60, bannedKeywords: [], volume: 50, requestsEnabled: true, followerOnly: false, playerStyle: 'vinyl', randomGenre: 'milenial', playlistVisibleRows: 4, playlistScale: 100, playlistAutoScroll: true, playlistAccent: 'red' };
+let musicSettings = { maxGlobal: 20, maxUser: 2, maxDuration: 6, cooldownSeconds: 60, bannedKeywords: [], volume: 50, requestsEnabled: true, followerOnly: false, playerStyle: 'vinyl', randomGenre: 'milenial', playlistVisibleRows: 4, playlistScale: 100, playlistAutoScroll: true, playlistAccent: 'red', overlayVisible: true };
 try {
   const saved = localStorage.getItem('music_settings');
   if (saved) {
@@ -2405,6 +2405,7 @@ try {
     if (musicSettings.playlistScale === undefined) musicSettings.playlistScale = 100;
     if (musicSettings.playlistAutoScroll === undefined) musicSettings.playlistAutoScroll = true;
     if (!musicSettings.playlistAccent) musicSettings.playlistAccent = 'red';
+    if (musicSettings.overlayVisible === undefined) musicSettings.overlayVisible = true;
   }
 } catch(e) {}
 let musicSongOffsets = {};
@@ -4025,6 +4026,35 @@ function updateMusicLyricsVisibility() {
     quickBtn.title = isLyrics ? 'Tutup Lirik Karaoke' : 'Mode Lirik Karaoke';
     if (isLyrics) quickBtn.classList.add('active');
     else quickBtn.classList.remove('active');
+  }
+}
+
+function applyMusicOverlayVisibility() {
+  const isVis = musicSettings.overlayVisible !== false;
+  const widget = document.getElementById('musicWidget');
+  if (widget) {
+    widget.classList.toggle('music-overlay-hidden', !isVis);
+  }
+  const mainT = document.getElementById('musicOverlayVisibleToggle');
+  if (mainT) mainT.checked = isVis;
+  const modalT = document.getElementById('modalMusicOverlayVisibleToggle');
+  if (modalT) modalT.checked = isVis;
+}
+
+window.toggleMusicOverlayVisible = function(visible) {
+  musicSettings.overlayVisible = !!visible;
+  try { localStorage.setItem('music_settings', JSON.stringify(musicSettings)); } catch(e) {}
+  applyMusicOverlayVisibility();
+  if (typeof showToast === 'function') {
+    showToast(musicSettings.overlayVisible ? 'Overlay Musik: Tampil' : 'Overlay Musik: Sembunyi (Audio Tetap Jalan)', 1600);
+  }
+};
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyMusicOverlayVisibility);
+  } else {
+    setTimeout(applyMusicOverlayVisibility, 0);
   }
 }
 
@@ -6189,6 +6219,9 @@ function loadWordLists(lang) {
 
       if (typeof initWordPyramidExtendableSets === 'function') {
         try { initWordPyramidExtendableSets(); } catch(e) { console.error('Error initializing Piramida Kata extendable sets:', e); }
+      }
+      if (typeof wcRefreshMiniW500ForLang === 'function') {
+        try { wcRefreshMiniW500ForLang(); } catch(e) {}
       }
       
       resolve();
@@ -12772,8 +12805,8 @@ function handleChatGuess(data, optionalUserData) {
   const isCurrentOver = (currentGameMode === 'antiwordle') ? antiwordleIsGameOver : ((currentGameMode === 'betweenle') ? betweenleIsGameOver : ((currentGameMode === 'cascadle') ? cascadleIsGameOver : ((currentGameMode === 'wanderwords') ? wanderWordsIsGameOver : ((currentGameMode === 'wordpyramid') ? wordPyramidIsGameOver : isGameOver))));
   if (isCurrentOver) return;
 
-  // Hapus semua karakter selain huruf A-Z untuk bypass filter TikTok
-  const msg = data.comment.toUpperCase().replace(/[^A-Z]/g, '');
+  // Buang @mention balasan di awal & hapus semua karakter selain huruf A-Z untuk bypass filter TikTok
+  const msg = String(data.comment || '').trim().replace(/^(?:@\S+\s+)+/, '').toUpperCase().replace(/[^A-Z]/g, '');
   
   let isAllowedLength = (msg.length === WORD_LENGTH);
   if (currentGameMode === 'wordladder') {
@@ -15325,6 +15358,7 @@ window.openMusicSettings = function(e) {
 
   const modalStyleSelect = document.getElementById('modalMusicPlayerStyleSelect');
   if (modalStyleSelect) modalStyleSelect.value = musicSettings.playerStyle || 'vinyl';
+  applyMusicOverlayVisibility();
 
   const ambianceToggle = document.getElementById('musicRadioAmbianceToggle');
   const ambianceSlider = document.getElementById('musicRadioAmbianceSlider');
@@ -15375,6 +15409,9 @@ window.saveMusicSettings = function() {
 
   const randomGenreSelect = document.getElementById('modalMusicRandomGenreSelect');
   if (randomGenreSelect) musicSettings.randomGenre = randomGenreSelect.value;
+  const modalOverlayT = document.getElementById('modalMusicOverlayVisibleToggle');
+  if (modalOverlayT) musicSettings.overlayVisible = !!modalOverlayT.checked;
+  applyMusicOverlayVisibility();
 
   const ambianceToggle = document.getElementById('musicRadioAmbianceToggle');
   const ambianceSlider = document.getElementById('musicRadioAmbianceSlider');
@@ -25882,7 +25919,11 @@ var wcSettings = {
   baseDuration: 25,      // 15..40s
   timeStep: 3,           // 0, 2, 3, 5s deducted per round
   maxPlayers: 30,        // 12, 20, 30, 40
-  uniqueScope: 'round'   // 'round' | 'match'
+  uniqueScope: 'round',  // 'round' | 'match'
+  lagGraceEnabled: true, // true: +3s stream lag tolerance | false: straight to Clash
+  streakStyle: 'evo',     // 'evo' | 'jelly' | 'octo' | 'wings' | 'off'
+  miniW500Layout: 'A',    // 'A' (Bawah 2-Kolom) | 'B' (Atas 3-Kolom) | 'C' (Bawah Papan Murni) | 'off'
+  miniW500RevealSec: 60   // 0 (Langsung), 30, 60, 90, 120 seconds before revealing shuffled clue colors
 };
 
 try {
@@ -28439,6 +28480,7 @@ function wcSpawnPlayerObj(userId, name, avatarUrl, isBot) {
     dupShakeTime: 0,
     safeFlashTime: 0,
     knockbackBoostTime: 0,
+    chatBubble: null,
     isBot: !!isBot
   };
 }
@@ -28539,25 +28581,25 @@ function wcRecordMatchWinStreak(champ) {
 function wcGetStreakPalette(streak) {
   if (streak >= 5) {
     return {
-      outer: '#06b6d4', inner: '#25f4ee', spark: '#fef9c3',
-      pillBg: '#0e7490', pillBorder: '#25f4ee', speed: 0.0145,
-      rayColor: 'rgba(37, 244, 238, 0.18)', ringColor: '#25f4ee', avBorder: '#25f4ee',
-      confetti: ['#25f4ee', '#fde047', '#38bdf8', '#ffffff']
+      outer: '#0d9488', inner: '#5eead4', spark: '#fef9c3',
+      pillBg: '#0f766e', pillBorder: '#5eead4', speed: 0.0145,
+      rayColor: 'rgba(45, 212, 191, 0.18)', ringColor: '#2dd4bf', avBorder: '#2dd4bf',
+      confetti: ['#2dd4bf', '#fde047', '#38bdf8', '#ffffff']
     };
   }
   if (streak >= 3) {
     return {
-      outer: '#ef4444', inner: '#fb923c', spark: '#fef08a',
-      pillBg: '#be123c', pillBorder: '#fde047', speed: 0.0115,
-      rayColor: 'rgba(254, 44, 85, 0.18)', ringColor: '#fe2c55', avBorder: '#fe2c55',
-      confetti: ['#fe2c55', '#f97316', '#fde047', '#ffffff']
+      outer: '#db2777', inner: '#f472b6', spark: '#fbcfe8',
+      pillBg: '#be185d', pillBorder: '#fbcfe8', speed: 0.0115,
+      rayColor: 'rgba(244, 114, 182, 0.18)', ringColor: '#f472b6', avBorder: '#f472b6',
+      confetti: ['#f472b6', '#fde047', '#38bdf8', '#ffffff']
     };
   }
   return {
-    outer: '#f97316', inner: '#facc15', spark: '#fde047',
-    pillBg: '#c2410c', pillBorder: '#fde047', speed: 0.0085,
-    rayColor: 'rgba(249, 115, 22, 0.18)', ringColor: '#f97316', avBorder: '#fb923c',
-    confetti: ['#f97316', '#facc15', '#fde047', '#ffffff']
+    outer: '#0284c7', inner: '#38bdf8', spark: '#bae6fd',
+    pillBg: '#0284c7', pillBorder: '#bae6fd', speed: 0.0085,
+    rayColor: 'rgba(56, 189, 248, 0.18)', ringColor: '#38bdf8', avBorder: '#38bdf8',
+    confetti: ['#38bdf8', '#fde047', '#fb7185', '#ffffff']
   };
 }
 
@@ -28642,86 +28684,422 @@ function wcEnsureCrownSprite() {
   return c;
 }
 
-// Zero-shadowBlur, zero-allocation procedural dancing flame halo (safe 60fps on mobile/OBS!)
-function wcDrawStreakFlameHalo(ctx, x, y, rad, streak, now, seed, isLowPower, isLightTheme, isOverlay) {
-  if (!streak || streak < 2) return;
-  var pal = wcGetStreakPalette(streak);
-  var count = isOverlay ? (isLowPower ? 8 : 14) : (isLowPower ? 6 : 10);
-  var t = now * pal.speed;
-  var step = (Math.PI * 2) / count;
-  var boost = streak >= 5 ? 1.24 : (streak >= 3 ? 1.12 : 1.0);
-  var scale = isOverlay ? 2.15 : 1.0;
-
-  // Outer flame tongues with upward draft bias
+// Helper: Tapered organic ribbon polygon (used by Jellyfish, Octopus & Crab costumes; zero blur!)
+function wcDrawTaperedRibbon(ctx, pts, wStart, wEnd, fillCol, outlineCol, outlineW, suctionCol) {
+  var n = pts.length;
+  if (n < 2) return;
+  var leftSide = [];
+  var rightSide = [];
+  for (var i = 0; i < n; i++) {
+    var t = i / (n - 1);
+    var halfW = (wStart * (1 - t) + wEnd * t) * 0.5;
+    var pPrev = pts[i > 0 ? i - 1 : 0];
+    var pNext = pts[i < n - 1 ? i + 1 : n - 1];
+    var dx = pNext.x - pPrev.x;
+    var dy = pNext.y - pPrev.y;
+    var len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len;
+    var ny = dx / len;
+    leftSide.push({ x: pts[i].x + nx * halfW, y: pts[i].y + ny * halfW });
+    rightSide.push({ x: pts[i].x - nx * halfW, y: pts[i].y - ny * halfW });
+  }
   ctx.beginPath();
-  for (var i = 0; i < count; i++) {
-    var baseAng = -Math.PI * 0.5 + i * step;
-    var upBias = 0.5 + 0.5 * (-Math.sin(baseAng));
-    var wave = Math.sin(t + seed * 1.9 + i * 2.15);
-    var tipReach = rad + (3.6 + upBias * 6.8 + wave * 2.3) * boost * scale;
-    var angL = baseAng - step * 0.48;
-    var angR = baseAng + step * 0.48;
-    var tipAng = baseAng + Math.sin(t * 0.8 + i * 1.7 + seed) * (isOverlay ? 0.11 : 0.14);
+  ctx.moveTo(leftSide[0].x, leftSide[0].y);
+  for (var li = 1; li < n; li++) ctx.lineTo(leftSide[li].x, leftSide[li].y);
+  var tip = pts[n - 1];
+  ctx.quadraticCurveTo(tip.x, tip.y, rightSide[n - 1].x, rightSide[n - 1].y);
+  for (var ri = n - 2; ri >= 0; ri--) ctx.lineTo(rightSide[ri].x, rightSide[ri].y);
+  ctx.closePath();
+  ctx.fillStyle = fillCol;
+  ctx.fill();
+  if (outlineCol && outlineW > 0) {
+    ctx.lineWidth = outlineW;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+  if (suctionCol && n >= 5) {
+    ctx.fillStyle = suctionCol;
+    for (var si = 2; si < n - 1; si += 2) {
+      var rDot = Math.max(1.0, (wStart * (1 - si / n)) * 0.24);
+      ctx.beginPath();
+      ctx.arc(rightSide[si].x * 0.75 + pts[si].x * 0.25, rightSide[si].y * 0.75 + pts[si].y * 0.25, rDot, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
 
-    var lx = x + Math.cos(angL) * (rad + 1.2);
-    var ly = y + Math.sin(angL) * (rad + 1.2);
-    var tx = x + Math.cos(tipAng) * tipReach;
-    var ty = y + Math.sin(tipAng) * tipReach - upBias * 2.4 * boost * scale;
-    var rx = x + Math.cos(angR) * (rad + 1.2);
-    var ry = y + Math.sin(angR) * (rad + 1.2);
-    if (i === 0) ctx.moveTo(lx, ly);
-    else ctx.lineTo(lx, ly);
-    ctx.quadraticCurveTo(tx, ty, rx, ry);
+function wcDrawStreakJellyfish(ctx, x, y, rad, streak, now, seed, isLowPower, hasCrown) {
+  var s = Math.min(1.85, rad / 26);
+  var t = now * 0.004 + seed;
+  var pal = streak >= 5
+    ? { top: 'rgba(13, 148, 136, 0.74)', mid: 'rgba(45, 212, 191, 0.44)', rim: '#5eead4', dark: '#0f5156', tent: '#2dd4bf', tentAlt: '#fde047', bub: '#fef9c3' }
+    : (streak >= 3
+      ? { top: 'rgba(219, 39, 119, 0.70)', mid: 'rgba(244, 114, 182, 0.40)', rim: '#fbcfe8', dark: '#831843', tent: '#f472b6', tentAlt: '#fbcfe8', bub: '#fff1f2' }
+      : { top: 'rgba(2, 132, 199, 0.70)', mid: 'rgba(56, 189, 248, 0.40)', rim: '#bae6fd', dark: '#0c4a6e', tent: '#38bdf8', tentAlt: '#bae6fd', bub: '#e0f2fe' });
+
+  ctx.save();
+  var tCount = isLowPower ? 4 : (streak >= 5 ? 6 : 5);
+  var segs = isLowPower ? 5 : 7;
+  for (var i = 0; i < tCount; i++) {
+    var frac = (i / (tCount - 1)) - 0.5;
+    var rootX = x + frac * rad * 1.48;
+    var rootY = y + rad * 0.48;
+    var len = rad * (1.0 + (1 - Math.abs(frac) * 1.3) * 0.32 + (streak >= 5 ? 0.14 : 0));
+    var pts = [];
+    for (var k = 0; k <= segs; k++) {
+      var u = k / segs;
+      var sway = Math.sin(t * 1.35 - u * 3.2 + i * 1.15) * (5.6 * s) * u;
+      pts.push({ x: rootX + sway + frac * 4 * s * u, y: rootY + len * u });
+    }
+    wcDrawTaperedRibbon(ctx, pts, 5.0 * s, 1.0 * s, (i % 2 === 1) ? pal.tentAlt : pal.tent, pal.dark, 1.05 * s, null);
+  }
+
+  var pulse = isLowPower ? 0 : Math.sin(t);
+  var domeRx = rad + (10.0 + pulse * 1.3) * s;
+  var domeRy = rad + (hasCrown ? 6.2 : 11.0 - pulse * 1.1) * s;
+  var domeY = y - (hasCrown ? 1.5 : 4.2) * s - pulse * 0.8 * s;
+  var skirtY = domeY + 6.2 * s;
+
+  ctx.beginPath();
+  ctx.ellipse(x, domeY, domeRx, domeRy, 0, Math.PI, Math.PI * 2, false);
+  ctx.lineTo(x + domeRx, skirtY);
+  var lobes = 5;
+  var stepW = (domeRx * 2) / lobes;
+  for (var l = lobes; l >= 1; l--) {
+    var xEnd = (x - domeRx) + (l - 1) * stepW;
+    var xMid = xEnd + stepW * 0.5;
+    var frillDip = (5.2 + (isLowPower ? 0 : Math.sin(t * 1.4 + l * 1.2) * 1.3)) * s;
+    ctx.quadraticCurveTo(xMid, skirtY + frillDip, xEnd, skirtY);
   }
   ctx.closePath();
-  ctx.fillStyle = pal.outer;
+
+  var grad = ctx.createLinearGradient(x, domeY - domeRy, x, skirtY + 6 * s);
+  grad.addColorStop(0, pal.top);
+  grad.addColorStop(0.65, pal.mid);
+  grad.addColorStop(1, 'rgba(255,255,255,0.14)');
+  ctx.fillStyle = grad;
   ctx.fill();
-  if (isLightTheme) {
-    ctx.strokeStyle = 'rgba(28, 20, 13, 0.36)';
-    ctx.lineWidth = isOverlay ? 1.2 : 0.95;
+  ctx.lineWidth = 1.85 * s;
+  ctx.strokeStyle = pal.rim;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.lineWidth = 1.15 * s;
+  var ribs = [-0.45, 0.45];
+  for (var rb = 0; rb < ribs.length; rb++) {
+    var rf = ribs[rb];
+    ctx.beginPath();
+    ctx.moveTo(x + domeRx * rf * 0.3, domeY - domeRy * 0.84);
+    ctx.quadraticCurveTo(x + domeRx * rf * 1.15, domeY - domeRy * 0.15, x + domeRx * rf * 0.92, skirtY - 1 * s);
     ctx.stroke();
   }
 
-  // Inner brighter core licks
   ctx.beginPath();
-  for (var j = 0; j < count; j++) {
-    var bAng = -Math.PI * 0.5 + (j + 0.35) * step;
-    var uBias = 0.5 + 0.5 * (-Math.sin(bAng));
-    var w2 = Math.cos(t * 1.25 + seed * 2.4 + j * 1.9);
-    var tReach = rad + (2.4 + uBias * 4.2 + w2 * 1.6) * boost * scale;
-    var aL = bAng - step * 0.36;
-    var aR = bAng + step * 0.36;
-    var xL = x + Math.cos(aL) * (rad + 0.5);
-    var yL = y + Math.sin(aL) * (rad + 0.5);
-    var xT = x + Math.cos(bAng) * tReach;
-    var yT = y + Math.sin(bAng) * tReach - uBias * 1.4 * boost * scale;
-    var xR = x + Math.cos(aR) * (rad + 0.5);
-    var yR = y + Math.sin(aR) * (rad + 0.5);
-    if (j === 0) ctx.moveTo(xL, yL);
-    else ctx.lineTo(xL, yL);
-    ctx.quadraticCurveTo(xT, yT, xR, yR);
-  }
-  ctx.closePath();
-  ctx.fillStyle = pal.inner;
+  ctx.ellipse(x - domeRx * 0.48, domeY - domeRy * 0.48, 5.5 * s, 2.4 * s, -0.55, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
   ctx.fill();
 
-  // Deterministic rising ember sparks (zero object allocations, off in low-power mode)
-  if (!isLowPower && (isOverlay || streak >= 3)) {
-    var emberN = isOverlay ? (streak >= 5 ? 7 : 5) : (streak >= 5 ? 4 : 3);
-    ctx.fillStyle = pal.spark;
-    for (var e = 0; e < emberN; e++) {
-      var cyc = ((now * (isOverlay ? 0.0012 : 0.0014) + seed * 0.37 + e * (1 / emberN)) % 1);
-      var ex = x + Math.sin(cyc * 6.2 + seed + e * 2.3) * (rad * (isOverlay ? 1.05 : 0.85));
-      var ey = y - rad * 0.45 - cyc * (rad * (isOverlay ? 1.35 : 1.05) + (isOverlay ? 18 : 7));
-      var er = (1 - cyc) * (isOverlay ? (streak >= 5 ? 3.2 : 2.6) : (streak >= 5 ? 2.3 : 1.8));
-      if (er > 0.45) {
-        ctx.globalAlpha = (1 - cyc) * 0.9;
+  if (!isLowPower) {
+    var bCount = streak >= 5 ? 4 : 3;
+    for (var b = 0; b < bCount; b++) {
+      var prog = (now * 0.0005 + b * (1 / bCount) + seed * 0.23) % 1;
+      var bSide = (b % 2 === 0 ? -1 : 1);
+      var bx = x + bSide * (domeRx + 3 * s) + Math.sin(prog * 7 + b) * 3.2 * s;
+      var by = y + rad * 0.5 - prog * (rad * 2.45);
+      var br = (2.7 - prog * 1.0) * s;
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.85;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      ctx.lineWidth = 1.1 * s;
+      ctx.strokeStyle = pal.bub;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function wcDrawStreakOctopus(ctx, x, y, rad, streak, now, seed, isLowPower, hasCrown) {
+  var s = Math.min(1.85, rad / 26);
+  var t = now * 0.0044 + seed;
+  var pal = streak >= 5
+    ? { main: '#0d9488', light: '#5eead4', dark: '#042f2e', suck: '#fef08a', cheek: '#fb7185' }
+    : (streak >= 3
+      ? { main: '#db2777', light: '#f9a8d4', dark: '#500724', suck: '#fde68a', cheek: '#fda4af' }
+      : { main: '#0284c7', light: '#7dd3fc', dark: '#082f49', suck: '#e0f2fe', cheek: '#f9a8d4' });
+
+  ctx.save();
+  var specs = [
+    { side: -1, yOff: -6, spreadY: -10, reach: 22, phase: 0.0 },
+    { side: -1, yOff: 3,  spreadY: 1,   reach: 25, phase: 1.1 },
+    { side: -1, yOff: 12, spreadY: 13,  reach: 20, phase: 2.2 },
+    { side: 1,  yOff: -6, spreadY: -10, reach: 22, phase: 0.5 },
+    { side: 1,  yOff: 3,  spreadY: 1,   reach: 25, phase: 1.6 },
+    { side: 1,  yOff: 12, spreadY: 13,  reach: 20, phase: 2.7 }
+  ];
+  var segs = isLowPower ? 5 : 7;
+  var reachBoost = streak >= 5 ? 1.1 : 1.0;
+  for (var si = 0; si < specs.length; si++) {
+    var sp = specs[si];
+    var rootX = x + sp.side * (rad - 3 * s);
+    var rootY = y + sp.yOff * s;
+    var reach = sp.reach * s * reachBoost;
+    var pts = [];
+    for (var k = 0; k <= segs; k++) {
+      var u = k / segs;
+      var wave = isLowPower ? 0 : Math.sin(t * 1.4 - u * 2.8 + sp.phase) * 4.2 * s * u;
+      var curlY = -Math.pow(u, 2.4) * 7.2 * s;
+      var curlX = -sp.side * Math.pow(Math.max(0, u - 0.65), 2) * 13 * s;
+      pts.push({
+        x: rootX + sp.side * reach * u + curlX,
+        y: rootY + sp.spreadY * s * u + wave + curlY
+      });
+    }
+    wcDrawTaperedRibbon(ctx, pts, 7.8 * s, 1.7 * s, pal.main, pal.dark, 1.45 * s, pal.suck);
+  }
+
+  var bob = isLowPower ? 0 : Math.sin(t * 1.2) * 1.4 * s;
+  var headX = hasCrown ? (x + rad * 0.74) : x;
+  var headY = hasCrown ? (y - rad * 0.72 + bob) : (y - rad - 8.2 * s + bob);
+  var hr = (hasCrown ? 10.0 : 11.8) * s;
+
+  var hGrad = ctx.createRadialGradient(headX - hr * 0.3, headY - hr * 0.35, hr * 0.1, headX, headY, hr * 1.2);
+  hGrad.addColorStop(0, pal.light);
+  hGrad.addColorStop(0.55, pal.main);
+  hGrad.addColorStop(1, pal.dark);
+
+  ctx.beginPath();
+  ctx.ellipse(headX, headY, hr * 1.15, hr * 0.94, hasCrown ? 0.28 : 0, 0, Math.PI * 2);
+  ctx.fillStyle = hGrad;
+  ctx.fill();
+  ctx.lineWidth = 1.55 * s;
+  ctx.strokeStyle = pal.dark;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(headX - hr * 0.38, headY - hr * 0.38, hr * 0.32, hr * 0.16, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.fill();
+
+  var blink = !isLowPower && (((now + seed * 900) % 3400) < 140);
+  var eyeY = headY + 1.2 * s;
+  var eyeSep = hr * 0.42;
+  var eyeSides = [-1, 1];
+  for (var ei = 0; ei < eyeSides.length; ei++) {
+    var es = eyeSides[ei];
+    var ex = headX + es * eyeSep;
+    ctx.beginPath();
+    ctx.ellipse(ex + es * 1.5 * s, eyeY + 3.1 * s, 2.2 * s, 1.25 * s, 0, 0, Math.PI * 2);
+    ctx.fillStyle = pal.cheek;
+    ctx.globalAlpha = 0.75;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    if (blink) {
+      ctx.beginPath();
+      ctx.arc(ex, eyeY + 0.5 * s, 2.1 * s, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.45 * s;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(ex, eyeY, 2.6 * s, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex - 0.75 * s, eyeY - 0.85 * s, 0.95 * s, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function wcDrawStreakWings(ctx, x, y, rad, streak, now, seed, isLowPower) {
+  var s = Math.min(1.85, rad / 26);
+  var speed = streak >= 5 ? 0.0095 : (streak >= 3 ? 0.0078 : 0.0062);
+  var rot = isLowPower ? 0 : Math.sin(now * speed + seed) * 0.27;
+  var sides = [-1, 1];
+
+  for (var si = 0; si < sides.length; si++) {
+    var side = sides[si];
+    ctx.save();
+    ctx.translate(x + side * (rad + 1.5 * s), y - 2 * s);
+    ctx.scale(side, 1);
+    ctx.rotate(rot - 0.12);
+
+    if (streak >= 5) {
+      var wGrad = ctx.createLinearGradient(0, -16 * s, 28 * s, 14 * s);
+      wGrad.addColorStop(0, '#fde047');
+      wGrad.addColorStop(0.55, '#f59e0b');
+      wGrad.addColorStop(1, '#b45309');
+      ctx.beginPath();
+      ctx.moveTo(0, -1 * s);
+      ctx.quadraticCurveTo(10 * s, -20 * s, 28 * s, -15 * s);
+      ctx.quadraticCurveTo(20 * s, -6 * s, 25 * s, 0);
+      ctx.quadraticCurveTo(17 * s, 2 * s, 20 * s, 11 * s);
+      ctx.quadraticCurveTo(10 * s, 7 * s, 0, 8 * s);
+      ctx.closePath();
+      ctx.fillStyle = wGrad;
+      ctx.fill();
+      ctx.lineWidth = 1.75 * s;
+      ctx.strokeStyle = '#451a03';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fef9c3';
+      ctx.lineWidth = 1.45 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(2 * s, 0); ctx.quadraticCurveTo(13 * s, -12 * s, 25 * s, -13 * s);
+      ctx.moveTo(3 * s, 2 * s); ctx.lineTo(21 * s, -1 * s);
+      ctx.moveTo(3 * s, 4 * s); ctx.lineTo(17 * s, 8 * s);
+      ctx.stroke();
+    } else if (streak >= 3) {
+      var uGrad = ctx.createRadialGradient(10 * s, -8 * s, 2 * s, 14 * s, -6 * s, 18 * s);
+      uGrad.addColorStop(0, '#e0f2fe');
+      uGrad.addColorStop(0.55, '#38bdf8');
+      uGrad.addColorStop(1, '#0369a1');
+      ctx.beginPath();
+      ctx.moveTo(0, 2 * s);
+      ctx.bezierCurveTo(14 * s, 1 * s, 19 * s, 12 * s, 11 * s, 15 * s);
+      ctx.bezierCurveTo(5 * s, 16 * s, 1 * s, 11 * s, 0, 6 * s);
+      ctx.closePath();
+      ctx.fillStyle = '#7dd3fc'; ctx.fill();
+      ctx.lineWidth = 1.55 * s; ctx.strokeStyle = '#0c4a6e'; ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, 1 * s);
+      ctx.bezierCurveTo(6 * s, -18 * s, 27 * s, -18 * s, 25 * s, -4 * s);
+      ctx.bezierCurveTo(24 * s, 4 * s, 10 * s, 6 * s, 0, 4 * s);
+      ctx.closePath();
+      ctx.fillStyle = uGrad; ctx.fill();
+      ctx.lineWidth = 1.65 * s; ctx.strokeStyle = '#0c4a6e'; ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(16.5 * s, -8 * s, 2.7 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(20.5 * s, -3 * s, 1.55 * s, 0, Math.PI * 2); ctx.fill();
+    } else {
+      var feathers = [
+        { y0: -2, cp1x: 13, cp1y: -17, tipX: 24, tipY: -10, cp2x: 17, cp2y: -1, fill: '#ffffff' },
+        { y0: 1,  cp1x: 12, cp1y: -5,  tipX: 21, tipY: 0,   cp2x: 14, cp2y: 5,  fill: '#e0f2fe' },
+        { y0: 4,  cp1x: 10, cp1y: 3,   tipX: 16, tipY: 8,   cp2x: 9,  cp2y: 10, fill: '#bae6fd' }
+      ];
+      for (var fi = feathers.length - 1; fi >= 0; fi--) {
+        var f = feathers[fi];
         ctx.beginPath();
-        ctx.arc(ex, ey, er, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(0, f.y0 * s);
+        ctx.quadraticCurveTo(f.cp1x * s, f.cp1y * s, f.tipX * s, f.tipY * s);
+        ctx.quadraticCurveTo(f.cp2x * s, f.cp2y * s, 0, (f.y0 + 5) * s);
+        ctx.closePath();
+        ctx.fillStyle = f.fill; ctx.fill();
+        ctx.lineWidth = 1.5 * s; ctx.strokeStyle = '#0369a1'; ctx.lineJoin = 'round'; ctx.stroke();
       }
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+}
+
+function wcDrawStreakCrab(ctx, x, y, rad, now, seed, isLowPower) {
+  var s = Math.min(1.85, rad / 26);
+  var t = now * 0.0055 + seed;
+  var snip = isLowPower ? 0.14 : (0.5 - 0.5 * Math.cos(t * 1.8)) * 0.36;
+  var sides = [-1, 1];
+
+  for (var si = 0; si < sides.length; si++) {
+    var side = sides[si];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(side, 1);
+
+    for (var l = 0; l < 3; l++) {
+      var ly = (4 + l * 6) * s;
+      var wig = isLowPower ? 0 : Math.sin(t * 1.6 + l * 1.4) * 2.1 * s;
+      wcDrawTaperedRibbon(ctx, [
+        { x: rad - 3 * s, y: ly },
+        { x: rad + 8 * s, y: ly + 1 * s + wig * 0.5 },
+        { x: rad + 12.5 * s, y: ly + 7 * s + wig }
+      ], 4.2 * s, 1.4 * s, '#fb7185', '#881337', 1.15 * s, null);
+    }
+
+    var eyeBaseX = (rad - 1 * s) * 0.68;
+    var eyeBaseY = -(rad - 1 * s) * 0.68;
+    var eyeTopX = eyeBaseX + 4.3 * s;
+    var eyeTopY = eyeBaseY - 7.2 * s + (isLowPower ? 0 : Math.sin(t) * 1.0 * s);
+    ctx.beginPath();
+    ctx.moveTo(eyeBaseX, eyeBaseY);
+    ctx.lineTo(eyeTopX, eyeTopY);
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 3.0 * s;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(eyeTopX, eyeTopY, 3.8 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.lineWidth = 1.35 * s; ctx.strokeStyle = '#881337'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(eyeTopX + 0.8 * s, eyeTopY - 0.3 * s, 1.8 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.beginPath(); ctx.arc(eyeTopX + 0.1 * s, eyeTopY - 1.0 * s, 0.72 * s, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+
+    wcDrawTaperedRibbon(ctx, [
+      { x: rad - 2 * s, y: -2 * s },
+      { x: rad + 8.5 * s, y: -4 * s },
+      { x: rad + 14.5 * s, y: -12 * s }
+    ], 5.2 * s, 4.0 * s, '#f43f5e', '#881337', 1.25 * s, null);
+
+    ctx.translate(rad + 15.5 * s, -13.5 * s);
+    ctx.rotate(-0.42);
+
+    ctx.save();
+    ctx.rotate(-snip);
+    var cGrad = ctx.createRadialGradient(-2 * s, -4 * s, 1 * s, 0, 0, 11 * s);
+    cGrad.addColorStop(0, '#fda4af');
+    cGrad.addColorStop(0.55, '#f43f5e');
+    cGrad.addColorStop(1, '#be123c');
+    ctx.beginPath();
+    ctx.moveTo(-2 * s, 0);
+    ctx.bezierCurveTo(-4 * s, -12 * s, 12 * s, -14 * s, 13 * s, -2 * s);
+    ctx.quadraticCurveTo(6 * s, -4 * s, 0, 0);
+    ctx.closePath();
+    ctx.fillStyle = cGrad; ctx.fill();
+    ctx.lineWidth = 1.45 * s; ctx.strokeStyle = '#881337'; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(3 * s, -6 * s, 3.0 * s, 1.3 * s, -0.3, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(snip);
+    ctx.beginPath();
+    ctx.moveTo(-1 * s, 0);
+    ctx.bezierCurveTo(-1 * s, 8 * s, 10 * s, 9 * s, 11 * s, 1 * s);
+    ctx.quadraticCurveTo(5 * s, 2 * s, -1 * s, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#fb7185'; ctx.fill();
+    ctx.lineWidth = 1.35 * s; ctx.strokeStyle = '#881337'; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+}
+
+// Selectable zero-shadowBlur cel-shaded streak costume dispatcher (evo | jelly | octo | wings | off)
+function wcDrawStreakFlameHalo(ctx, x, y, rad, streak, now, seed, isLowPower, isLightTheme, isOverlay, hasCrown) {
+  if (!streak || streak < 2) return;
+  var style = (wcSettings && wcSettings.streakStyle) ? wcSettings.streakStyle : 'evo';
+  if (style === 'off') return;
+  var crownActive = (typeof hasCrown === 'boolean') ? hasCrown : !!isOverlay;
+
+  if (style === 'jelly') {
+    wcDrawStreakJellyfish(ctx, x, y, rad, streak, now, seed, isLowPower, crownActive);
+  } else if (style === 'octo') {
+    wcDrawStreakOctopus(ctx, x, y, rad, streak, now, seed, isLowPower, crownActive);
+  } else if (style === 'wings') {
+    wcDrawStreakWings(ctx, x, y, rad, streak, now, seed, isLowPower);
+  } else {
+    // Default 'evo': 2x Chibi Crab -> 3-4x Crystal Jellyfish -> 5x+ Chibi Octopus
+    if (streak >= 5) wcDrawStreakOctopus(ctx, x, y, rad, streak, now, seed, isLowPower, crownActive);
+    else if (streak >= 3) wcDrawStreakJellyfish(ctx, x, y, rad, streak, now, seed, isLowPower, crownActive);
+    else wcDrawStreakCrab(ctx, x, y, rad, now, seed, isLowPower);
   }
 }
 
@@ -28913,46 +29291,41 @@ function wcSpawnBurst(x, y, color, count, speed) {
 }
 
 function wcSpawnFloatingPill(player, word, rejectReason) {
-  var box = document.getElementById('wcArenaBox');
-  if (!box || !player) return;
-  // Cap simultaneous floating pills under chat flood so DOM stays crisp
-  var existing = box.querySelectorAll('.wc-answer-float');
-  if (existing.length >= 6) existing[0].remove();
-
+  if (!player) return;
   var reason = (rejectReason === true) ? 'dup' : (rejectReason || '');
   var isReject = !!reason;
-  var el = document.createElement('div');
-  el.className = isReject ? 'wc-answer-float is-dup' : 'wc-answer-float';
-  var rect = box.getBoundingClientRect();
-  var boxW = rect.width || WC_CANVAS_W;
-  var boxH = rect.height || WC_CANVAS_H;
-  var uBoxScale = Math.min(boxW / WC_CANVAS_W, boxH / WC_CANVAS_H);
-  var boxOffX = (boxW - WC_CANVAS_W * uBoxScale) * 0.5;
-  var boxOffY = (boxH - WC_CANVAS_H * uBoxScale) * 0.5;
-  var px = Math.max(88, Math.min(boxW - 88, boxOffX + player.x * uBoxScale));
-  var py = Math.max(44, Math.min(boxH - 44, boxOffY + (player.y - player.r - 10) * uBoxScale));
-  el.style.left = px + 'px';
-  el.style.top = py + 'px';
+  var cleanWord = String(word || '').toUpperCase().trim();
+  if (cleanWord.length > 16) cleanWord = cleanWord.slice(0, 15) + '…';
 
-  if (isReject) {
-    var badgeBg = (reason === 'rule') ? '#ea580c' : '#fe2c55';
-    var badgeIcon = (reason === 'rule') ? 'fa-xmark' : (reason === 'dict' ? 'fa-exclamation' : 'fa-ban');
-    var shortTag = (reason === 'rule') ? 'SALAH RULE!' : (reason === 'dict' ? 'INVALID!' : 'DUPLIKAT!');
-    el.innerHTML = '<span style="width:20px;height:20px;border-radius:50%;background:' + badgeBg + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;"><i class="fa-solid ' + badgeIcon + '"></i></span>'
-      + '<div class="wc-answer-text">'
-      + '<span class="wc-answer-user">' + wcEscapeHtml(player.name) + '</span>'
-      + '<span class="wc-answer-word">"' + wcEscapeHtml(word) + '" ' + shortTag + '</span>'
-      + '</div>';
-  } else {
-    var avSrc = player.av ? player.av.src : wcMakeFallbackAvatarDataUri(player.name, player.color);
-    el.innerHTML = '<img class="wc-answer-av" src="' + avSrc + '" />'
-      + '<div class="wc-answer-text">'
-      + '<span class="wc-answer-user">' + wcEscapeHtml(player.name) + '</span>'
-      + '<span class="wc-answer-word">' + wcEscapeHtml(word) + '</span>'
-      + '</div>';
+  // Cap simultaneous active speech bubbles during heavy chat flood (expire oldest cleanly)
+  var activeBubbles = [];
+  for (var bi = 0; bi < wcPlayers.length; bi++) {
+    var bp = wcPlayers[bi];
+    if (bp && bp !== player && bp.alive && bp.chatBubble) {
+      activeBubbles.push(bp);
+    }
   }
-  box.appendChild(el);
-  setTimeout(function() { if (el.parentNode) el.remove(); }, isReject ? 1320 : 1680);
+  if (activeBubbles.length >= 6) {
+    activeBubbles.sort(function(a, b) { return (a.chatBubble.createdAt || 0) - (b.chatBubble.createdAt || 0); });
+    for (var ri = 0; ri <= activeBubbles.length - 6; ri++) {
+      activeBubbles[ri].chatBubble = null;
+    }
+  }
+
+  var shortTag = '';
+  if (isReject) {
+    shortTag = (reason === 'rule') ? 'SALAH RULE!' : (reason === 'dict' ? 'INVALID!' : 'DUPLIKAT!');
+  }
+
+  player.chatBubble = {
+    text: cleanWord,
+    subTag: shortTag,
+    isReject: isReject,
+    reason: reason,
+    age: 0,
+    ttl: isReject ? 1.45 : 2.15,
+    createdAt: (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
+  };
 }
 
 function wcMarkPlayerSafe(player, word) {
@@ -29071,6 +29444,7 @@ function wcLockAndStartRound(roundNum, chosenRule) {
     wcPlayers[i].popScale = 1;
     wcPlayers[i].dupShakeTime = 0;
     wcPlayers[i].safeFlashTime = 0;
+    wcPlayers[i].chatBubble = null;
   }
 
   wcSetRuleCardState('active');
@@ -29146,6 +29520,7 @@ function wcSetupRound(roundNum) {
     wcPlayers[i].popScale = 1;
     wcPlayers[i].dupShakeTime = 0;
     wcPlayers[i].safeFlashTime = 0;
+    wcPlayers[i].chatBubble = null;
   }
 
   // Build rich cycling showcase pool from the active 3-tier Word Grid pool
@@ -29309,6 +29684,7 @@ function wcShatterPlayer(loser) {
   if (!loser || !loser.alive) return;
   loser.shattered = true;
   loser.alive = false;
+  loser.chatBubble = null;
   if (!wcKnockedOut.some(function(k) { return k.id === loser.id; })) {
     wcKnockedOut.push({
       id: loser.id,
@@ -29341,7 +29717,7 @@ function wcStartLagGracePhase() {
 
   var alive = wcPlayers.filter(function(p) { return p.alive; });
   var allSafe = alive.length > 0 && alive.every(function(p) { return p.safe; });
-  if (alive.length === 0 || allSafe) {
+  if (alive.length === 0 || allSafe || wcSettings.lagGraceEnabled === false) {
     wcStartBattlePhase();
     return;
   }
@@ -29679,7 +30055,7 @@ function wcLaunchConfettiBurst(streakCount) {
     var hasFlame = wcChampStreakCount >= 2;
     if (hasFlame) {
       var isSepiaTheme = document.body.classList.contains('theme-sepia');
-      wcDrawStreakFlameHalo(cCtx, cssW * 0.5, wcChampAvCenterY, 52, wcChampStreakCount, ts, 1.5, isLowP, isSepiaTheme, true);
+      wcDrawStreakFlameHalo(cCtx, cssW * 0.5, wcChampAvCenterY, 52, wcChampStreakCount, ts, 1.5, isLowP, isSepiaTheme, true, true);
     }
 
     var anyAlive = false;
@@ -29808,10 +30184,463 @@ function wcShowChampionOverlay(champ) {
 }
 
 // Incoming TikTok Chat Processor for Word Clash
+// ============================================================================
+// WORD CLASH SIDE-GAME: MINI WORD 500 (3 ROWS · 1-MIN BLIND SHUFFLE -> COLOR REVEAL)
+// ============================================================================
+var wcMiniW500UsedByLang = { id: [], en: [] };
+try {
+  var _savedMiniUsed = localStorage.getItem('wordclash_mini_w500_used_v1');
+  if (_savedMiniUsed) {
+    var _parsedMiniUsed = JSON.parse(_savedMiniUsed);
+    if (_parsedMiniUsed && typeof _parsedMiniUsed === 'object') {
+      if (Array.isArray(_parsedMiniUsed.id)) wcMiniW500UsedByLang.id = _parsedMiniUsed.id;
+      if (Array.isArray(_parsedMiniUsed.en)) wcMiniW500UsedByLang.en = _parsedMiniUsed.en;
+    }
+  }
+} catch (e) {}
+
+var wcMiniW500 = {
+  lang: 'id',
+  secret: '',
+  clues: [],         // [{ word, items: [{ val, cls }, { val, cls }, { val, cls }] }]
+  blindRemainSec: 60,
+  justRevealed: false,
+  state: 'idle',     // 'idle' | 'wrong' | 'win'
+  lastWrongWord: '',
+  lastWrongTs: 0,
+  winInfo: null,     // { name, avatarUrl, color, word }
+  tickInterval: null,
+  stateTimer: null
+};
+
+function wcSaveMiniW500Used() {
+  try {
+    localStorage.setItem('wordclash_mini_w500_used_v1', JSON.stringify(wcMiniW500UsedByLang));
+  } catch (e) {}
+}
+
+function wcGetMiniW500LangKey() {
+  return (typeof lastLang !== 'undefined' && lastLang === 'en') ? 'en' : 'id';
+}
+
+function wcGetMiniW500Pool() {
+  var pool = [];
+  if (typeof allTargetWords !== 'undefined' && allTargetWords && Array.isArray(allTargetWords[5]) && allTargetWords[5].length >= 10) {
+    pool = allTargetWords[5];
+  } else if (typeof allValidWords !== 'undefined' && allValidWords && Array.isArray(allValidWords[5]) && allValidWords[5].length >= 10) {
+    pool = allValidWords[5];
+  } else if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 0) {
+    fullValidDictionary.forEach(function(w) { if (w && w.length === 5 && pool.length < 1500) pool.push(w); });
+  }
+  return pool;
+}
+
+function wcScoreMiniW500(guess, secret) {
+  var g = 0, y = 0;
+  var sArr = secret.split('');
+  var gArr = guess.split('');
+  for (var i = 0; i < 5; i++) {
+    if (gArr[i] === sArr[i]) { g++; sArr[i] = null; gArr[i] = null; }
+  }
+  for (var j = 0; j < 5; j++) {
+    if (!gArr[j]) continue;
+    var idx = sArr.indexOf(gArr[j]);
+    if (idx !== -1) { y++; sArr[idx] = null; }
+  }
+  return { g: g, y: y, r: 5 - g - y };
+}
+
+function wcPickMiniW500Clues(secret, pool) {
+  if (!pool || pool.length < 4) return [];
+  var bestTriple = null;
+  var bestScore = -1;
+  var n = pool.length;
+
+  for (var attempt = 0; attempt < 26; attempt++) {
+    var picked = [];
+    var guard = 0;
+    while (picked.length < 3 && guard < 60) {
+      guard++;
+      var cand = pool[Math.floor(Math.random() * n)];
+      if (!cand || cand.length !== 5 || cand === secret) continue;
+      if (picked.indexOf(cand) !== -1) continue;
+      picked.push(cand);
+    }
+    if (picked.length < 3) break;
+
+    var infoRows = 0;
+    var sumMatches = 0;
+    var greenHits = 0;
+    for (var pi = 0; pi < 3; pi++) {
+      var sc = wcScoreMiniW500(picked[pi], secret);
+      var m = sc.g + sc.y;
+      if (m >= 2) infoRows++;
+      sumMatches += m;
+      if (sc.g >= 1) greenHits++;
+    }
+    // Prefer informative triples (not all zeros, not trivial 4-green giveaways)
+    var quality = infoRows * 10 + Math.min(9, sumMatches) + (greenHits >= 1 && greenHits <= 2 ? 4 : 0);
+    if (quality > bestScore) {
+      bestScore = quality;
+      bestTriple = picked;
+      if (infoRows === 3 && sumMatches >= 6 && greenHits >= 1) break;
+    }
+  }
+  if (!bestTriple) return [];
+
+  // Pick ONE random column color order for the entire puzzle so every column keeps the same color across all 3 rows
+  var colOrder = ['g', 'y', 'r'];
+  for (var ci = colOrder.length - 1; ci > 0; ci--) {
+    var cj = Math.floor(Math.random() * (ci + 1));
+    var cTmp = colOrder[ci]; colOrder[ci] = colOrder[cj]; colOrder[cj] = cTmp;
+  }
+
+  return bestTriple.map(function(w) {
+    var sc = wcScoreMiniW500(w, secret);
+    var items = colOrder.map(function(cls) {
+      return { val: sc[cls], cls: cls };
+    });
+    return { word: w, items: items };
+  });
+}
+
+function wcStopMiniW500Timers() {
+  if (wcMiniW500.tickInterval) {
+    clearInterval(wcMiniW500.tickInterval);
+    wcMiniW500.tickInterval = null;
+  }
+  if (wcMiniW500.stateTimer) {
+    clearTimeout(wcMiniW500.stateTimer);
+    wcMiniW500.stateTimer = null;
+  }
+}
+
+function wcStartMiniW500Ticker() {
+  if (wcMiniW500.tickInterval) clearInterval(wcMiniW500.tickInterval);
+  wcMiniW500.tickInterval = setInterval(function() {
+    if (currentGameMode !== 'wordclash' || wcSettings.miniW500Layout === 'off') return;
+    if (!wcMiniW500.secret || wcMiniW500.state === 'win') return;
+    if (wcMiniW500.blindRemainSec > 0) {
+      wcMiniW500.blindRemainSec--;
+      if (wcMiniW500.blindRemainSec === 0) {
+        wcMiniW500.justRevealed = true;
+        wcRenderMiniW500Card();
+        if (window.sounds && typeof window.sounds.playFlip === 'function') {
+          window.sounds.playFlip(0);
+        }
+        setTimeout(function() { wcMiniW500.justRevealed = false; }, 450);
+      } else {
+        var tEl = document.getElementById('wcMiniW500TimerTxt');
+        if (tEl) tEl.textContent = wcFmtMiniW500Time(wcMiniW500.blindRemainSec);
+      }
+    }
+  }, 1000);
+}
+
+function wcFmtMiniW500Time(sec) {
+  var s = Math.max(0, sec | 0);
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return m + ':' + (r < 10 ? '0' + r : r);
+}
+
+function wcSyncMiniW500Placement() {
+  var card = document.getElementById('wcMiniW500Card');
+  var cont = document.getElementById('wordclashContainer');
+  if (!card || !cont) return;
+  var mode = wcSettings.miniW500Layout || 'A';
+  if (mode === 'off') {
+    card.style.display = 'none';
+    cont.classList.remove('has-mini-w500', 'has-mini-w500-c');
+    return;
+  }
+  cont.classList.add('has-mini-w500');
+  cont.classList.toggle('has-mini-w500-c', mode === 'C');
+  card.classList.toggle('is-layout-b', mode === 'B');
+
+  var fuseRow = document.getElementById('wcFuseRow');
+  var koBar = document.getElementById('wcKoMarqueeBar');
+  if (mode === 'B' && fuseRow && fuseRow.parentNode === cont) {
+    if (card.previousElementSibling !== fuseRow) {
+      cont.insertBefore(card, fuseRow.nextSibling);
+    }
+  } else if (koBar && koBar.parentNode === cont) {
+    if (card.previousElementSibling !== koBar) {
+      cont.insertBefore(card, koBar.nextSibling);
+    }
+  }
+  card.style.display = wcMiniW500.secret ? 'block' : 'none';
+}
+
+function wcInitMiniW500Puzzle(forceNew) {
+  var mode = wcSettings.miniW500Layout || 'A';
+  if (mode === 'off') {
+    wcStopMiniW500Timers();
+    wcSyncMiniW500Placement();
+    return;
+  }
+  var langKey = wcGetMiniW500LangKey();
+  if (!forceNew && wcMiniW500.secret && wcMiniW500.lang === langKey && wcMiniW500.clues.length === 3) {
+    wcSyncMiniW500Placement();
+    wcRenderMiniW500Card();
+    if (!wcMiniW500.tickInterval) wcStartMiniW500Ticker();
+    return;
+  }
+
+  var pool = wcGetMiniW500Pool();
+  if (!pool || pool.length < 4) {
+    wcSyncMiniW500Placement();
+    return;
+  }
+
+  var usedArr = wcMiniW500UsedByLang[langKey] || [];
+  var usedSet = new Set(usedArr);
+  var prevSecret = wcMiniW500.secret || '';
+  var available = pool.filter(function(w) { return w && w.length === 5 && !usedSet.has(w); });
+
+  // Auto-recycle ONLY when 100% of this language's target deck has been played
+  if (available.length === 0) {
+    wcMiniW500UsedByLang[langKey] = prevSecret ? [prevSecret] : [];
+    usedSet = new Set(wcMiniW500UsedByLang[langKey]);
+    available = pool.filter(function(w) { return w && w.length === 5 && !usedSet.has(w); });
+    if (available.length === 0) available = pool.slice();
+  }
+
+  var chosen = available[Math.floor(Math.random() * available.length)];
+  if (!wcMiniW500UsedByLang[langKey]) wcMiniW500UsedByLang[langKey] = [];
+  wcMiniW500UsedByLang[langKey].push(chosen);
+  wcSaveMiniW500Used();
+
+  if (wcMiniW500.stateTimer) {
+    clearTimeout(wcMiniW500.stateTimer);
+    wcMiniW500.stateTimer = null;
+  }
+
+  var revSec = (typeof wcSettings.miniW500RevealSec === 'number' && !isNaN(wcSettings.miniW500RevealSec))
+    ? Math.max(0, Math.min(600, Math.round(wcSettings.miniW500RevealSec)))
+    : 60;
+  wcMiniW500.lang = langKey;
+  wcMiniW500.secret = chosen;
+  wcMiniW500.clues = wcPickMiniW500Clues(chosen, pool);
+  wcMiniW500.blindRemainSec = revSec;
+  wcMiniW500.justRevealed = false;
+  wcMiniW500.state = 'idle';
+  wcMiniW500.lastWrongWord = '';
+  wcMiniW500.winInfo = null;
+
+  wcSyncMiniW500Placement();
+  wcRenderMiniW500Card();
+  wcStartMiniW500Ticker();
+}
+
+function wcRefreshMiniW500ForLang() {
+  var langKey = wcGetMiniW500LangKey();
+  if (wcSettings.miniW500Layout === 'off') {
+    wcSyncMiniW500Placement();
+    return;
+  }
+  if (!wcMiniW500.secret || wcMiniW500.lang !== langKey) {
+    wcInitMiniW500Puzzle(true);
+  }
+}
+
+function wcRenderMiniW500ScoreChips(row) {
+  var isBlind = wcMiniW500.blindRemainSec > 0;
+  var popCls = (!isBlind && wcMiniW500.justRevealed) ? ' reveal-pop' : '';
+  return row.items.map(function(it) {
+    if (isBlind) return '<span class="wc-m500-sc blind">' + it.val + '</span>';
+    return '<span class="wc-m500-sc ' + it.cls + popCls + '">' + it.val + '</span>';
+  }).join('');
+}
+
+function wcRenderMiniW500Card() {
+  var card = document.getElementById('wcMiniW500Card');
+  if (!card) return;
+  var mode = wcSettings.miniW500Layout || 'A';
+  if (mode === 'off' || !wcMiniW500.secret || wcMiniW500.clues.length < 3) {
+    card.style.display = 'none';
+    return;
+  }
+
+  card.style.display = 'block';
+  card.classList.remove('is-wrong', 'is-win');
+  if (wcMiniW500.state === 'wrong') {
+    void card.offsetWidth;
+    card.classList.add('is-wrong');
+  } else if (wcMiniW500.state === 'win') {
+    card.classList.add('is-win');
+  }
+
+  var isEn = wcMiniW500.lang === 'en';
+  var ctaTxt = isEn ? 'Guess in comments' : 'Jawab di komentar';
+  var lockBadge = wcMiniW500.blindRemainSec > 0
+    ? '<span class="wc-m500-lock-timer"><i class="fa-solid fa-lock"></i> <span id="wcMiniW500TimerTxt">' + wcFmtMiniW500Time(wcMiniW500.blindRemainSec) + '</span></span>'
+    : '';
+
+  if (wcMiniW500.state === 'win' && wcMiniW500.winInfo) {
+    var wi = wcMiniW500.winInfo;
+    var avSrc = (wi.avatarUrl && /^https?:\/\//i.test(wi.avatarUrl))
+      ? wi.avatarUrl
+      : wcMakeFallbackAvatarDataUri(wi.name, wi.color || '#0284c7');
+    var slimCls = mode === 'B' ? ' is-slim' : '';
+    var tiles = wi.word.split('').map(function(ch) {
+      return '<span class="wc-m500-win-t">' + wcEscapeHtml(ch) + '</span>';
+    }).join('');
+    card.innerHTML = '<div class="wc-m500-win' + slimCls + '">'
+      + '<img class="wc-m500-win-av" src="' + avSrc + '" />'
+      + '<div class="wc-m500-win-body">'
+      +   '<div class="wc-m500-win-name">@' + wcEscapeHtml(wi.name) + '</div>'
+      +   '<div class="wc-m500-win-tiles">' + tiles + '</div>'
+      + '</div>'
+      + '</div>';
+    return;
+  }
+
+  if (mode === 'B') {
+    var rightB = (wcMiniW500.state === 'wrong' && wcMiniW500.lastWrongWord)
+      ? '<span class="wc-m500-wrong-tag"><i class="fa-solid fa-xmark"></i> ' + wcEscapeHtml(wcMiniW500.lastWrongWord) + '</span>'
+      : (lockBadge || '<span class="wc-m500-cta">' + ctaTxt + '</span>');
+    card.innerHTML = '<div class="wc-m500-slim-top">'
+      + '<span class="wc-m500-brand-tag" style="font-size:9.5px;">WORD 500</span>'
+      + rightB
+      + '</div>'
+      + '<div class="wc-m500-hwrap">'
+      + wcMiniW500.clues.map(function(row) {
+          return '<div class="wc-m500-hcol">'
+            + '<div class="wc-m500-hword">' + wcEscapeHtml(row.word) + '</div>'
+            + '<div class="wc-m500-hscores">' + wcRenderMiniW500ScoreChips(row) + '</div>'
+            + '</div>';
+        }).join('')
+      + '</div>';
+    return;
+  }
+
+  var rowsHtml = '<div class="wc-m500-rows">' + wcMiniW500.clues.map(function(row) {
+    return '<div class="wc-m500-row">'
+      + '<div class="wc-m500-letters">' + row.word.split('').map(function(ch) {
+          return '<span class="wc-m500-tile">' + wcEscapeHtml(ch) + '</span>';
+        }).join('') + '</div>'
+      + '<div class="wc-m500-scores">' + wcRenderMiniW500ScoreChips(row) + '</div>'
+      + '</div>';
+  }).join('') + '</div>';
+
+  if (mode === 'C') {
+    var topRightC = (wcMiniW500.state === 'wrong' && wcMiniW500.lastWrongWord)
+      ? '<span class="wc-m500-wrong-tag"><i class="fa-solid fa-xmark"></i> ' + wcEscapeHtml(wcMiniW500.lastWrongWord) + '</span>'
+      : (lockBadge || '<span class="wc-m500-cta">' + ctaTxt + '</span>');
+    card.innerHTML = '<div class="wc-m500-pure">'
+      + '<div class="wc-m500-pure-top"><span class="wc-m500-brand-tag" style="font-size:9.5px;">WORD 500</span>' + topRightC + '</div>'
+      + rowsHtml
+      + '</div>';
+    return;
+  }
+
+  // Layout A: 2-Column Minimalist
+  var asideHtml = (wcMiniW500.state === 'wrong' && wcMiniW500.lastWrongWord)
+    ? '<div class="wc-m500-aside">'
+      + '<span class="wc-m500-brand-tag">WORD 500</span>'
+      + '<span class="wc-m500-wrong-tag"><i class="fa-solid fa-xmark"></i> ' + wcEscapeHtml(wcMiniW500.lastWrongWord) + '</span>'
+      + '</div>'
+    : '<div class="wc-m500-aside">'
+      + '<span class="wc-m500-brand-tag">WORD 500</span>'
+      + lockBadge
+      + '<span class="wc-m500-cta">' + ctaTxt + '</span>'
+      + '</div>';
+  card.innerHTML = '<div class="wc-m500-split">' + asideHtml + rowsHtml + '</div>';
+}
+
+function wcExtractMiniW500Word(trimmed) {
+  if (!trimmed) return '';
+  var tokens = trimmed.split(/\s+/);
+  var joined = trimmed.toUpperCase().replace(/[^A-Z]/g, '');
+  var cand = '';
+  if (tokens.length === 1) {
+    cand = joined;
+  } else if (tokens.length === 5 && tokens.every(function(tk) { return tk.replace(/[^a-zA-Z]/g, '').length === 1; })) {
+    cand = joined;
+  } else if (tokens.length >= 2 && tokens.length <= 3 && joined.length === 5 && (joined === wcMiniW500.secret || wcIsValidMiniW500Word(joined))) {
+    cand = joined;
+  } else {
+    return '';
+  }
+  if (cand.length !== 5) return '';
+  if (typeof isBadWordsFilterOn !== 'undefined' && isBadWordsFilterOn && typeof STOPWORDS !== 'undefined' && Array.isArray(STOPWORDS)) {
+    for (var bi = 0; bi < STOPWORDS.length; bi++) {
+      if (cand === STOPWORDS[bi]) return '';
+    }
+  }
+  return cand;
+}
+
+function wcIsValidMiniW500Word(word) {
+  if (!word || word.length !== 5) return false;
+  if (typeof allValidWordsSets !== 'undefined' && allValidWordsSets && allValidWordsSets[5] && allValidWordsSets[5].has(word)) return true;
+  if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.has(word)) return true;
+  return false;
+}
+
+function wcHandleMiniW500Win(word, userObj) {
+  if (wcMiniW500.state === 'win') return;
+  if (wcMiniW500.stateTimer) clearTimeout(wcMiniW500.stateTimer);
+  wcMiniW500.state = 'win';
+  wcMiniW500.winInfo = {
+    name: String(userObj.name || 'Penonton').slice(0, 18),
+    avatarUrl: userObj.avatarUrl || '',
+    color: wcPickColorForId(userObj.id || userObj.name || 'w500'),
+    word: word
+  };
+  wcRenderMiniW500Card();
+  if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
+    window.sounds.playGreenChime();
+  }
+  wcMiniW500.stateTimer = setTimeout(function() {
+    wcMiniW500.stateTimer = null;
+    wcInitMiniW500Puzzle(true);
+  }, 2600);
+}
+
+function wcHandleMiniW500Wrong(word) {
+  if (wcMiniW500.state === 'win') return;
+  var nowMs = Date.now();
+  if (nowMs - wcMiniW500.lastWrongTs < 650) return;
+  wcMiniW500.lastWrongTs = nowMs;
+  wcMiniW500.state = 'wrong';
+  wcMiniW500.lastWrongWord = word;
+  wcRenderMiniW500Card();
+  if (wcMiniW500.stateTimer) clearTimeout(wcMiniW500.stateTimer);
+  wcMiniW500.stateTimer = setTimeout(function() {
+    wcMiniW500.stateTimer = null;
+    if (wcMiniW500.state === 'wrong') {
+      wcMiniW500.state = 'idle';
+      wcMiniW500.lastWrongWord = '';
+      wcRenderMiniW500Card();
+    }
+  }, 900);
+}
+
+function wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, allowWrongShake) {
+  if (wcSettings.miniW500Layout === 'off') return false;
+  if (!wcMiniW500.secret || wcMiniW500.state === 'win') return false;
+  var cand = wcExtractMiniW500Word(trimmed);
+  if (!cand) return false;
+  if (cand === wcMiniW500.secret) {
+    wcHandleMiniW500Win(cand, { id: userId, name: displayName, avatarUrl: avatarUrl });
+    return true;
+  }
+  if (allowWrongShake && wcIsValidMiniW500Word(cand)) {
+    wcHandleMiniW500Wrong(cand);
+    return true;
+  }
+  return false;
+}
+
+function wcMiniW500NextPuzzle() {
+  wcInitMiniW500Puzzle(true);
+}
+
 function processWordClashChat(rawComment, userData) {
   if (currentGameMode !== 'wordclash') return;
   if (!rawComment || !userData) return;
-  if (wcPhase !== 'lobby' && wcPhase !== 'rolling' && wcPhase !== 'playing' && wcPhase !== 'lag_grace') return;
 
   // Strip leading @mention replies (e.g. "@host M.A.K.A.N" or "@host M A K A N")
   var trimmed = String(rawComment).trim().replace(/^(?:@\S+\s+)+/, '').trim();
@@ -29820,6 +30649,19 @@ function processWordClashChat(rawComment, userData) {
   var userId = String(userData.uniqueId || userData.userId || userData.nickname || 'viewer').toLowerCase();
   var displayName = userData.nickname || userData.uniqueId || 'Penonton';
   var avatarUrl = userData.profilePictureUrl || '';
+
+  // Non-playing phases (clash, ko_overlay, champion, R2+ rolling): comments can play Mini Word 500 directly!
+  if (wcPhase !== 'lobby' && wcPhase !== 'rolling' && wcPhase !== 'playing' && wcPhase !== 'lag_grace') {
+    wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
+    return;
+  }
+  if (wcPhase === 'rolling' && wcRouletteRoundNum > 1) {
+    wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
+    return;
+  }
+
+  // Exact Mini Word 500 win works for ANYONE in ANY phase (even Lobby / Playing!)
+  var miniExactWin = wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, false);
 
   // Lobby Phase (and R1 Rolling grace window): accept JOIN OR free text containing at least one 3+ letter word (anti 1-2 char / symbol spam)
   if (wcPhase === 'lobby' || (wcPhase === 'rolling' && wcRouletteRoundNum === 1)) {
@@ -29906,12 +30748,18 @@ function processWordClashChat(rawComment, userData) {
         return;
       }
       wcMarkPlayerSafe(player, cleanWord);
+      return;
     }
+    // Spectator / not auto-joined in R2+: allow 5-letter comments to play Mini Word 500 (red shake on wrong)
+    if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
     return;
   }
 
-  // Already knocked out or already safe this round
-  if (!player.alive || player.safe) return;
+  // Already knocked out or already safe this round -> let their 5-letter comment play Mini Word 500!
+  if (!player.alive || player.safe) {
+    if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
+    return;
+  }
 
   // Duplicate word check (DO NOT eliminate; reject with shake + red floating pill)
   if (wcUsedWords.has(cleanWord)) {
@@ -30225,6 +31073,10 @@ function wcRenderLoop(now) {
     p.popScale += (1 - p.popScale) * 0.14;
     if (p.dupShakeTime > 0) p.dupShakeTime = Math.max(0, p.dupShakeTime - dt);
     if (p.safeFlashTime > 0) p.safeFlashTime = Math.max(0, p.safeFlashTime - dt);
+    if (p.chatBubble) {
+      p.chatBubble.age += dt;
+      if (p.chatBubble.age >= p.chatBubble.ttl) p.chatBubble = null;
+    }
   }
 
   // Soft damped circle-circle collisions (bounce ONLY when approaching, vn < 0)
@@ -30413,7 +31265,7 @@ function wcRenderLoop(now) {
 
     // 1b. Match Win-Streak Flame Halo (behind avatar portrait, zero shadowBlur!)
     if (plStreak >= 2) {
-      wcDrawStreakFlameHalo(ctx, drawX, drawY, rad, plStreak, now, pi * 1.37 + 0.5, isLowPower, isLightTheme, false);
+      wcDrawStreakFlameHalo(ctx, drawX, drawY, rad, plStreak, now, pi * 1.37 + 0.5, isLowPower, isLightTheme, false, isKingPlayer);
     }
 
     // 2. Outer Animated Status Polish Ring (behind/around avatar rim)
@@ -30646,6 +31498,212 @@ function wcRenderLoop(now) {
     pt.alpha *= 0.93;
     if (pt.alpha < 0.04) wcParticles.splice(pti, 1);
   }
+
+  // Topmost Layer: Avatar-attached speech bubbles (follows moving avatar cleanly, sorted oldest -> newest)
+  var bubbleItems = [];
+  for (var bIdx = 0; bIdx < renderList.length; bIdx++) {
+    var bPl = renderList[bIdx];
+    if (!bPl || !bPl.alive || !bPl.chatBubble) continue;
+    var bShakeX = bPl.dupShakeTime > 0 ? Math.sin(bPl.dupShakeTime * 58) * 5.5 : 0;
+    var bRad = bPl.r * bPl.popScale;
+    var bIsKing = !!(topWinId && String(bPl.id || '') === topWinId);
+    bubbleItems.push({
+      pl: bPl,
+      x: bPl.x + bShakeX,
+      y: bPl.y,
+      rad: bRad,
+      isKing: bIsKing,
+      createdAt: bPl.chatBubble.createdAt || 0
+    });
+  }
+  if (bubbleItems.length > 1) {
+    bubbleItems.sort(function(a, b) { return a.createdAt - b.createdAt; });
+  }
+  for (var drawBi = 0; drawBi < bubbleItems.length; drawBi++) {
+    var biObj = bubbleItems[drawBi];
+    wcDrawPlayerSpeechBubble(ctx, biObj.pl, biObj.x, biObj.y, biObj.rad, biObj.isKing, isLightTheme);
+  }
+}
+
+function wcDrawPlayerSpeechBubble(ctx, pl, drawX, drawY, rad, isKingPlayer, isLightTheme) {
+  var b = pl.chatBubble;
+  if (!b) return;
+  var age = b.age || 0;
+  var ttl = b.ttl || 2.0;
+  if (age >= ttl) return;
+
+  // Pop-in spring (0..0.16s), steady hold, smooth fade-out (last 0.34s)
+  var alpha = 1;
+  var scale = 1;
+  var floatOffY = 0;
+  var popDur = 0.16;
+  var fadeDur = 0.34;
+  if (age < popDur) {
+    var u = age / popDur;
+    var c1 = 1.70158;
+    var c3 = c1 + 1;
+    var easeOutBack = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+    scale = 0.55 + 0.45 * easeOutBack;
+    alpha = Math.min(1, u * 1.8);
+    floatOffY = (1 - u) * 5;
+  } else if (age > ttl - fadeDur) {
+    var f = (age - (ttl - fadeDur)) / fadeDur;
+    alpha = Math.max(0, 1 - f * f);
+    scale = 1 - f * 0.08;
+    floatOffY = -f * 7;
+  }
+  if (alpha <= 0.02) return;
+
+  var isReject = !!b.isReject;
+  var isRuleErr = isReject && b.reason === 'rule';
+  var tailH = 5.5;
+  var tailHalfW = 4.8;
+  var rCorner = 9;
+  var bw, bh, textW, subW;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  if (isReject) {
+    ctx.font = '900 8px Outfit, sans-serif';
+    subW = ctx.measureText(b.subTag || 'INVALID!').width;
+    ctx.font = '900 10.5px Outfit, sans-serif';
+    var rejWord = b.text ? ('"' + b.text + '"') : '';
+    textW = rejWord ? ctx.measureText(rejWord).width : 0;
+    bw = Math.min(148, Math.max(60, Math.max(subW, textW) + 18));
+    bh = rejWord ? 29 : 19;
+  } else {
+    ctx.font = '900 11.5px Outfit, sans-serif';
+    textW = ctx.measureText(b.text || '').width;
+    bw = Math.min(152, Math.max(52, textW + 28));
+    bh = 22;
+  }
+
+  // Placement: above avatar (respecting crown hat height), auto-flip below if near top canvas edge
+  var crownExtra = isKingPlayer ? Math.round(rad * 0.62 + 6) : 0;
+  var anchorTopY = drawY - rad - 5 - crownExtra;
+  var placeBelow = (anchorTopY - tailH - bh < 8);
+  var by = placeBelow
+    ? (drawY + rad + 12 + tailH - floatOffY)
+    : (anchorTopY - tailH - bh + floatOffY);
+  var bx = Math.max(8, Math.min(WC_CANVAS_W - bw - 8, drawX - bw * 0.5));
+  var tailTipX = Math.max(bx + rCorner + tailHalfW + 1, Math.min(bx + bw - rCorner - tailHalfW - 1, drawX));
+  var pivotX = tailTipX;
+  var pivotY = placeBelow ? (by - tailH) : (by + bh + tailH);
+
+  ctx.translate(pivotX, pivotY);
+  ctx.scale(scale, scale);
+  ctx.translate(-pivotX, -pivotY);
+
+  // Palette: high-contrast sharp borders, zero blurry neon shadowBlur
+  var fillCol, strokeCol, mainTextCol, subTextCol, iconCol;
+  if (isReject) {
+    if (isLightTheme) {
+      fillCol = isRuleErr ? '#fff7ed' : '#fff1f2';
+      strokeCol = isRuleErr ? '#c2410c' : '#be123c';
+      subTextCol = isRuleErr ? '#c2410c' : '#be123c';
+      mainTextCol = '#1c140d';
+    } else {
+      fillCol = isRuleErr ? 'rgba(124, 45, 18, 0.96)' : 'rgba(116, 16, 44, 0.96)';
+      strokeCol = isRuleErr ? '#fb923c' : '#fe2c55';
+      subTextCol = isRuleErr ? '#fed7aa' : '#fecdd3';
+      mainTextCol = '#ffffff';
+    }
+  } else {
+    if (isLightTheme) {
+      fillCol = '#fffdf8';
+      strokeCol = '#15803d';
+      mainTextCol = '#14532d';
+      iconCol = '#16a34a';
+    } else {
+      fillCol = 'rgba(6, 78, 59, 0.96)';
+      strokeCol = '#4ade80';
+      mainTextCol = '#ffffff';
+      iconCol = '#4ade80';
+    }
+  }
+
+  function traceBubblePath(ox, oy) {
+    var x0 = bx + ox;
+    var y0 = by + oy;
+    var x1 = x0 + bw;
+    var y1 = y0 + bh;
+    var tx = tailTipX + ox;
+    ctx.beginPath();
+    ctx.moveTo(x0 + rCorner, y0);
+    if (placeBelow) {
+      ctx.lineTo(tx - tailHalfW, y0);
+      ctx.lineTo(tx, y0 - tailH);
+      ctx.lineTo(tx + tailHalfW, y0);
+    }
+    ctx.lineTo(x1 - rCorner, y0);
+    ctx.quadraticCurveTo(x1, y0, x1, y0 + rCorner);
+    ctx.lineTo(x1, y1 - rCorner);
+    ctx.quadraticCurveTo(x1, y1, x1 - rCorner, y1);
+    if (!placeBelow) {
+      ctx.lineTo(tx + tailHalfW, y1);
+      ctx.lineTo(tx, y1 + tailH);
+      ctx.lineTo(tx - tailHalfW, y1);
+    }
+    ctx.lineTo(x0 + rCorner, y1);
+    ctx.quadraticCurveTo(x0, y1, x0, y1 - rCorner);
+    ctx.lineTo(x0, y0 + rCorner);
+    ctx.quadraticCurveTo(x0, y0, x0 + rCorner, y0);
+    ctx.closePath();
+  }
+
+  // Subtle natural offset drop shadow (no shadowBlur!)
+  traceBubblePath(0, 2.2);
+  ctx.fillStyle = isLightTheme ? 'rgba(44, 33, 23, 0.22)' : 'rgba(0, 0, 0, 0.42)';
+  ctx.fill();
+
+  // Main bubble body + crisp border
+  traceBubblePath(0, 0);
+  ctx.fillStyle = fillCol;
+  ctx.fill();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = strokeCol;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Bubble text content
+  ctx.textBaseline = 'middle';
+  if (isReject) {
+    ctx.textAlign = 'center';
+    var rejWordTxt = b.text ? ('"' + b.text + '"') : '';
+    if (rejWordTxt) {
+      ctx.font = '900 7.8px Outfit, sans-serif';
+      ctx.fillStyle = subTextCol;
+      ctx.fillText(b.subTag || 'INVALID!', bx + bw * 0.5, by + 8.5, bw - 12);
+      ctx.font = '900 10.2px Outfit, sans-serif';
+      ctx.fillStyle = mainTextCol;
+      ctx.fillText(rejWordTxt, bx + bw * 0.5, by + 20, bw - 12);
+    } else {
+      ctx.font = '900 9.5px Outfit, sans-serif';
+      ctx.fillStyle = mainTextCol;
+      ctx.fillText(b.subTag || 'INVALID!', bx + bw * 0.5, by + bh * 0.52, bw - 12);
+    }
+  } else {
+    // Crisp vector green checkmark on left + ultra-bold answer word
+    var chkCx = bx + 11.5;
+    var chkCy = by + bh * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(chkCx - 3.6, chkCy + 0.2);
+    ctx.lineTo(chkCx - 1.0, chkCy + 2.8);
+    ctx.lineTo(chkCx + 3.8, chkCy - 2.6);
+    ctx.strokeStyle = iconCol;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.font = '900 11.5px Outfit, sans-serif';
+    ctx.fillStyle = mainTextCol;
+    ctx.textAlign = 'left';
+    ctx.fillText(b.text || '', bx + 19.5, by + bh * 0.53, bw - 26);
+  }
+
+  ctx.restore();
 }
 
 // Bot Demo Simulation (lets Host test/demo Word Clash live or offline anytime)
@@ -30971,6 +32029,43 @@ function syncWordClashSettingsUI() {
     btn.classList.toggle('active', btn.getAttribute('data-wc-unique') === wcSettings.uniqueScope);
   });
 
+  var lagOn = wcSettings.lagGraceEnabled !== false;
+  var lagLbl = document.getElementById('wcLagGraceLabel');
+  if (lagLbl) lagLbl.textContent = lagOn ? 'ON (+3 Detik)' : 'OFF (Langsung Clash)';
+  document.querySelectorAll('[data-wc-lag]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-lag') === (lagOn ? 'on' : 'off'));
+  });
+
+  var sStyle = wcSettings.streakStyle || 'evo';
+  var sNames = { evo: 'Evolusi Laut', jelly: 'Ubur-Ubur', octo: 'Gurita', wings: 'Sayap', off: 'Badge Saja' };
+  var sLbl = document.getElementById('wcStreakStyleLabel');
+  if (sLbl) sLbl.textContent = sNames[sStyle] || 'Evolusi Laut';
+  document.querySelectorAll('[data-wc-streak]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-streak') === sStyle);
+  });
+
+  var mLayout = wcSettings.miniW500Layout || 'A';
+  var mNames = { A: 'Opsi A · Bawah 2-Kolom', B: 'Opsi B · Atas 3-Kolom', C: 'Opsi C · Bawah Murni', off: 'OFF' };
+  var mLbl = document.getElementById('wcMiniW500Label');
+  if (mLbl) mLbl.textContent = mNames[mLayout] || 'Opsi A · Bawah 2-Kolom';
+  document.querySelectorAll('[data-wc-miniw500]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-miniw500') === mLayout);
+  });
+
+  var revSecVal = (typeof wcSettings.miniW500RevealSec === 'number' && !isNaN(wcSettings.miniW500RevealSec))
+    ? Math.max(0, Math.min(600, Math.round(wcSettings.miniW500RevealSec)))
+    : 60;
+  wcSettings.miniW500RevealSec = revSecVal;
+  var revLbl = document.getElementById('wcMiniW500RevealLabel');
+  if (revLbl) {
+    revLbl.textContent = revSecVal === 0
+      ? 'Langsung (0s)'
+      : (revSecVal === 60 ? '1 Menit (60s)' : (revSecVal === 90 ? '1,5 Menit (90s)' : (revSecVal === 120 ? '2 Menit (120s)' : (revSecVal + ' Detik'))));
+  }
+  document.querySelectorAll('[data-wc-miniw500-rev]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-miniw500-rev'), 10) === revSecVal);
+  });
+
   wcUpdateBotButtonsUI();
   syncWordClashHostDockUI();
   renderWordClashRuleCategoryPanel();
@@ -31157,9 +32252,76 @@ function setWordClashUniqueScope(scope, e) {
   if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? 'BEBAS TEBAK · UNIK 1 MATCH' : 'BEBAS TEBAK · KATA UNIK';
 }
 
+function setWordClashLagGrace(enabled, e) {
+  if (e) e.stopPropagation();
+  wcSettings.lagGraceEnabled = !!enabled;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (!wcSettings.lagGraceEnabled && wcPhase === 'lag_grace') {
+    wcStartBattlePhase();
+  }
+  if (typeof showToast === 'function') {
+    showToast(wcSettings.lagGraceEnabled ? 'Bonus Jeda Lag (+3s): ON' : 'Bonus Jeda Lag: OFF (Langsung Clash)', 1600);
+  }
+}
+
+function setWordClashStreakStyle(style, e) {
+  if (e) e.stopPropagation();
+  var valid = { evo: 'Evolusi Laut', jelly: 'Ubur-Ubur', octo: 'Gurita Chibi', wings: 'Sayap Berlapis', off: 'Badge Saja (OFF)' };
+  wcSettings.streakStyle = valid[style] ? style : 'evo';
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast('Visual Streak: ' + valid[wcSettings.streakStyle], 1600);
+  }
+}
+
+function setWordClashMiniW500Layout(mode, e) {
+  if (e) e.stopPropagation();
+  var valid = { A: 'Opsi A (Bawah 2-Kolom)', B: 'Opsi B (Atas 3-Kolom)', C: 'Opsi C (Bawah Murni)', off: 'OFF' };
+  wcSettings.miniW500Layout = valid[mode] ? mode : 'A';
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcSettings.miniW500Layout === 'off') {
+    wcStopMiniW500Timers();
+    wcSyncMiniW500Placement();
+  } else {
+    wcInitMiniW500Puzzle(false);
+  }
+  if (typeof showToast === 'function') {
+    showToast('Mini Word 500: ' + valid[wcSettings.miniW500Layout], 1600);
+  }
+}
+
+function setWordClashMiniW500RevealSec(sec, e) {
+  if (e) e.stopPropagation();
+  var parsed = parseInt(sec, 10);
+  var val = isNaN(parsed) ? 60 : Math.max(0, Math.min(600, parsed));
+  wcSettings.miniW500RevealSec = val;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcSettings.miniW500Layout !== 'off' && wcMiniW500.secret && wcMiniW500.state !== 'win') {
+    if (val === 0) {
+      var wasBlind = wcMiniW500.blindRemainSec > 0;
+      wcMiniW500.blindRemainSec = 0;
+      wcMiniW500.justRevealed = wasBlind;
+      wcRenderMiniW500Card();
+      if (wasBlind) setTimeout(function() { wcMiniW500.justRevealed = false; }, 450);
+    } else if (wcMiniW500.blindRemainSec > val || wcMiniW500.blindRemainSec === 0) {
+      wcMiniW500.blindRemainSec = val;
+      wcMiniW500.justRevealed = false;
+      wcRenderMiniW500Card();
+    }
+  }
+  if (typeof showToast === 'function') {
+    showToast('Reveal Warna Word 500: ' + (val === 0 ? 'Langsung' : (val + ' detik')), 1600);
+  }
+}
+
 function stopWordClashEngine() {
   wcClearTimers();
   wcClearBotTimers();
+  wcStopMiniW500Timers();
   wcBotDemoActive = false;
   wcUpdateBotButtonsUI();
   if (wcRafId) {
@@ -31177,6 +32339,7 @@ function stopWordClashEngine() {
 
 function initWordClashGame(forceReset) {
   syncWordClashSettingsUI();
+  wcInitMiniW500Puzzle(false);
   if (forceReset || wcPhase === 'idle') {
     resetWordClashArena();
   } else {
@@ -31204,6 +32367,12 @@ window.setWordClashBaseTime = setWordClashBaseTime;
 window.setWordClashTimeStep = setWordClashTimeStep;
 window.setWordClashMaxPlayers = setWordClashMaxPlayers;
 window.setWordClashUniqueScope = setWordClashUniqueScope;
+window.setWordClashLagGrace = setWordClashLagGrace;
+window.setWordClashStreakStyle = setWordClashStreakStyle;
+window.setWordClashMiniW500Layout = setWordClashMiniW500Layout;
+window.setWordClashMiniW500RevealSec = setWordClashMiniW500RevealSec;
+window.wcRefreshMiniW500ForLang = wcRefreshMiniW500ForLang;
+window.wcMiniW500NextPuzzle = wcMiniW500NextPuzzle;
 window.syncWordClashSettingsUI = syncWordClashSettingsUI;
 window.wcStartLagGracePhase = wcStartLagGracePhase;
 window.wcAdvanceFromMemorial = wcAdvanceFromMemorial;

@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=130">
+  <link rel="stylesheet" href="style.css?v=133">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -561,6 +561,23 @@
                     </div>
                   </div>
 
+                  <!-- Bonus Waktu Jeda Lag (+3s) -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Bonus Jeda Lag Live</span>
+                      <span id="wcLagGraceLabel" class="wc-set-val">ON (+3 Detik)</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill active" data-wc-lag="on" onclick="setWordClashLagGrace(true, event)">
+                        <i class="fa-solid fa-satellite-dish"></i> ON (+3s)
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-lag="off" onclick="setWordClashLagGrace(false, event)">
+                        <i class="fa-solid fa-forward-fast"></i> OFF (Langsung Clash)
+                      </button>
+                    </div>
+                    <div class="settings-subtext" style="margin-top: 4px;">ON: tambah +3 detik setelah waktu habis untuk toleransi delay chat live. OFF: langsung masuk sesi Clash begitu waktu habis.</div>
+                  </div>
+
                   <!-- Maksimal Pemain Arena -->
                   <div class="wc-set-block">
                     <div class="wc-set-row-head">
@@ -584,6 +601,66 @@
                     <div class="wc-set-pill-row">
                       <button type="button" class="wc-set-pill active" data-wc-unique="round" onclick="setWordClashUniqueScope('round', event)">Per Ronde</button>
                       <button type="button" class="wc-set-pill" data-wc-unique="match" onclick="setWordClashUniqueScope('match', event)">1 Match Penuh</button>
+                    </div>
+                  </div>
+
+                  <!-- Visual Kostum Win-Streak -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Visual Kostum Streak</span>
+                      <span id="wcStreakStyleLabel" class="wc-set-val">Evolusi Laut</span>
+                    </div>
+                    <div class="wc-set-pill-row" style="flex-wrap: wrap;">
+                      <button type="button" class="wc-set-pill active" data-wc-streak="evo" onclick="setWordClashStreakStyle('evo', event)">
+                        <i class="fa-solid fa-star"></i> Evolusi Laut
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-streak="jelly" onclick="setWordClashStreakStyle('jelly', event)">
+                        <i class="fa-solid fa-droplet"></i> Ubur-Ubur
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-streak="octo" onclick="setWordClashStreakStyle('octo', event)">
+                        <i class="fa-solid fa-face-grin-hearts"></i> Gurita
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-streak="wings" onclick="setWordClashStreakStyle('wings', event)">
+                        <i class="fa-solid fa-feather-pointed"></i> Sayap
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-streak="off" onclick="setWordClashStreakStyle('off', event)">
+                        <i class="fa-solid fa-ban"></i> Badge Saja
+                      </button>
+                    </div>
+                    <div class="settings-subtext" style="margin-top: 4px;">Evolusi Laut: 2× Kepiting → 3–4× Ubur-Ubur → 5×+ Gurita. Bisa diganti kapan saja di tengah sesi.</div>
+                  </div>
+
+                  <!-- Side-Game Mini Word 500 (Layout A / B / C / OFF) -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Mini Game Word 500</span>
+                      <span id="wcMiniW500Label" class="wc-set-val">Opsi A · Bawah 2-Kolom</span>
+                    </div>
+                    <div class="wc-set-pill-row" style="flex-wrap: wrap;">
+                      <button type="button" class="wc-set-pill active" data-wc-miniw500="A" onclick="setWordClashMiniW500Layout('A', event)">
+                        <i class="fa-solid fa-table-columns"></i> Opsi A
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-miniw500="B" onclick="setWordClashMiniW500Layout('B', event)">
+                        <i class="fa-solid fa-bars"></i> Opsi B
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-miniw500="C" onclick="setWordClashMiniW500Layout('C', event)">
+                        <i class="fa-solid fa-align-center"></i> Opsi C
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-miniw500="off" onclick="setWordClashMiniW500Layout('off', event)">
+                        <i class="fa-solid fa-ban"></i> OFF
+                      </button>
+                    </div>
+                    <div class="settings-subtext" style="margin-top: 4px;">A: 2-kolom bawah KO · B: strip 3-kolom atas arena · C: papan murni bawah KO.</div>
+                    <div class="wc-set-row-head" style="margin-top: 8px;">
+                      <span>Waktu Buka Warna Clue</span>
+                      <span id="wcMiniW500RevealLabel" class="wc-set-val">1 Menit (60s)</span>
+                    </div>
+                    <div class="wc-set-pill-row" style="flex-wrap: wrap;">
+                      <button type="button" class="wc-set-pill" data-wc-miniw500-rev="0" onclick="setWordClashMiniW500RevealSec(0, event)">Langsung</button>
+                      <button type="button" class="wc-set-pill" data-wc-miniw500-rev="30" onclick="setWordClashMiniW500RevealSec(30, event)">30s</button>
+                      <button type="button" class="wc-set-pill active" data-wc-miniw500-rev="60" onclick="setWordClashMiniW500RevealSec(60, event)">1m</button>
+                      <button type="button" class="wc-set-pill" data-wc-miniw500-rev="90" onclick="setWordClashMiniW500RevealSec(90, event)">1.5m</button>
+                      <button type="button" class="wc-set-pill" data-wc-miniw500-rev="120" onclick="setWordClashMiniW500RevealSec(120, event)">2m</button>
                     </div>
                   </div>
 
@@ -1625,6 +1702,14 @@
                       <option value="classic">Klasik Synth (Default)</option>
                     </select>
                   </div>
+
+                  <label class="settings-toggle-row" onclick="event.stopPropagation()" title="Matikan untuk menyembunyikan kotak overlay musik sementara audio tetap berputar">
+                    <span class="settings-toggle-label">Overlay Visual Musik <small style="display:block;font-size:10px;color:#94a3b8;font-weight:500;">OFF: kotak musik sembunyi, audio tetap jalan</small></span>
+                    <div class="toggle-switch">
+                      <input type="checkbox" id="musicOverlayVisibleToggle" checked onchange="toggleMusicOverlayVisible(this.checked)">
+                      <div class="toggle-track"></div>
+                    </div>
+                  </label>
 
                   <div class="settings-toggle-row settings-card-box" onclick="event.stopPropagation()"
                     style="margin: 4px 0; gap: 4px; padding: 8px 12px;">
@@ -3211,6 +3296,9 @@
           </div>
         </div>
 
+        <!-- Minimalist Side-Game: Mini Word 500 (Dynamically positioned for Layout A / B / C or OFF) -->
+        <div class="wc-m500-card" id="wcMiniW500Card" style="display: none;"></div>
+
         <!-- Collapsible Host Control Drawer (Stays above TikTok 15% Danger Zone; folds to slim pill) -->
         <div class="wc-host-dock" id="wcHostDock">
           <button type="button" class="wc-host-dock-toggle" id="wcHostDockToggle" onclick="toggleWordClashHostDock(event)" aria-expanded="true" title="Lipat / Buka Kontrol Host">
@@ -3613,6 +3701,14 @@
             <i class="fa-solid fa-shuffle"></i> Putar Lagu Acak Sekarang
           </button>
         </div>
+
+        <label class="settings-toggle-row" style="padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+          <span class="settings-toggle-label" style="font-size: 12px;"><i class="fa-solid fa-eye-slash" style="color: #38bdf8; margin-right: 6px;"></i> Tampilkan Overlay Visual Musik <small style="display:block;font-size:10px;color:#94a3b8;font-weight:500;">Jika OFF, hanya suaranya saja yang keluar</small></span>
+          <div class="toggle-switch">
+            <input type="checkbox" id="modalMusicOverlayVisibleToggle" checked onchange="toggleMusicOverlayVisible(this.checked)">
+            <div class="toggle-track"></div>
+          </div>
+        </label>
 
         <div>
           <label
@@ -4257,7 +4353,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=198"></script></script>
+  <script src="app.js?v=207"></script></script>
 </body>
 
 </html>

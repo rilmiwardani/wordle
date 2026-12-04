@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=133">
+  <link rel="stylesheet" href="style.css?v=136">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -517,6 +517,33 @@
                     <div class="settings-subtext" style="margin-top: 4px;">Auto-Join: Lobby langsung hitung mundur sesuai Durasi Lobby lalu mulai otomatis tanpa syarat minimal pemain. Lobby Manual: tunggu host tekan Mulai Match.</div>
                   </div>
 
+                  <!-- Kata Kunci Join Lobby -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Kata Kunci Join Lobby</span>
+                      <span id="wcJoinKeywordLabel" class="wc-set-val">JOIN</span>
+                    </div>
+                    <div class="wc-join-kw-row" onclick="event.stopPropagation()">
+                      <input type="text" id="wcJoinKeywordInput" class="wc-join-kw-input" value="JOIN" maxlength="40"
+                        placeholder="Contoh: JOIN atau JOIN, GAS"
+                        onclick="event.stopPropagation()"
+                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); setWordClashJoinKeyword(this.value, event); this.blur(); }"
+                        onchange="setWordClashJoinKeyword(this.value, event)">
+                      <button type="button" class="wc-set-pill active wc-join-kw-save"
+                        onclick="setWordClashJoinKeyword(document.getElementById('wcJoinKeywordInput').value, event)">
+                        <i class="fa-solid fa-check"></i> Simpan
+                      </button>
+                    </div>
+                    <div class="wc-set-pill-row" style="margin-top: 5px;">
+                      <button type="button" class="wc-set-pill active" data-wc-joinkw="JOIN" onclick="setWordClashJoinKeyword('JOIN', event)">JOIN</button>
+                      <button type="button" class="wc-set-pill" data-wc-joinkw="GAS" onclick="setWordClashJoinKeyword('GAS', event)">GAS</button>
+                      <button type="button" class="wc-set-pill" data-wc-joinkw="IKUT" onclick="setWordClashJoinKeyword('IKUT', event)">IKUT</button>
+                      <button type="button" class="wc-set-pill" data-wc-joinkw="MAIN" onclick="setWordClashJoinKeyword('MAIN', event)">MAIN</button>
+                      <button type="button" class="wc-set-pill" data-wc-joinkw="PLAY" onclick="setWordClashJoinKeyword('PLAY', event)">PLAY</button>
+                    </div>
+                    <div class="settings-subtext" style="margin-top: 4px;">Hanya penonton yang mengetik kata ini di chat yang masuk lobby (bisa lebih dari satu, pisahkan koma). Chat biasa tidak ikut masuk.</div>
+                  </div>
+
                   <!-- Durasi Lobby Auto -->
                   <div class="wc-set-block">
                     <div class="wc-set-row-head">
@@ -614,8 +641,14 @@
                       <button type="button" class="wc-set-pill active" data-wc-streak="evo" onclick="setWordClashStreakStyle('evo', event)">
                         <i class="fa-solid fa-star"></i> Evolusi Laut
                       </button>
+                      <button type="button" class="wc-set-pill" data-wc-streak="crab" onclick="setWordClashStreakStyle('crab', event)">
+                        <i class="fa-solid fa-shrimp"></i> Kepiting
+                      </button>
                       <button type="button" class="wc-set-pill" data-wc-streak="jelly" onclick="setWordClashStreakStyle('jelly', event)">
                         <i class="fa-solid fa-droplet"></i> Ubur-Ubur
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-streak="squid" onclick="setWordClashStreakStyle('squid', event)">
+                        <i class="fa-solid fa-water"></i> Cumi-Cumi
                       </button>
                       <button type="button" class="wc-set-pill" data-wc-streak="octo" onclick="setWordClashStreakStyle('octo', event)">
                         <i class="fa-solid fa-face-grin-hearts"></i> Gurita
@@ -627,7 +660,7 @@
                         <i class="fa-solid fa-ban"></i> Badge Saja
                       </button>
                     </div>
-                    <div class="settings-subtext" style="margin-top: 4px;">Evolusi Laut: 2× Kepiting → 3–4× Ubur-Ubur → 5×+ Gurita. Bisa diganti kapan saja di tengah sesi.</div>
+                    <div class="settings-subtext" style="margin-top: 4px;">Evolusi Laut: 2× Kepiting → 3× Ubur-Ubur → 4× Cumi-Cumi → 5×+ Gurita. Bisa diganti kapan saja di tengah sesi.</div>
                   </div>
 
                   <!-- Side-Game Mini Word 500 (Layout A / B / C / OFF) -->
@@ -3251,9 +3284,9 @@
         <div class="wc-rule-card wc-state-lobby" id="wcRuleCard">
           <div class="wc-rule-meta">
             <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
-            <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK JOIN / KATA BEBAS</span>
+            <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
           </div>
-          <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" ATAU KATA BEBAS</div>
+          <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" UNTUK IKUT</div>
           <div class="wc-rule-sub" id="wcRuleSub">Match mulai otomatis setelah waktu lobby selesai</div>
           <div class="wc-roll-progress" id="wcRollProgress">
             <div class="wc-roll-progress-fill" id="wcRollProgressFill"></div>
@@ -3325,6 +3358,15 @@
               </button>
               <button type="button" class="wc-qbtn" id="wcQuickResetBtn" onclick="resetWordClashArena(event)" title="Reset arena kembali ke Lobby">
                 <i class="fa-solid fa-rotate-right"></i> <span>Reset</span>
+              </button>
+              <button type="button" class="wc-qbtn wc-qbtn-m500" id="wcQuickW500ColorsBtn" onclick="wcMiniW500RevealColorsNow(event)" title="Langsung buka warna clue Mini Word 500">
+                <i class="fa-solid fa-eye"></i> <span>Buka Warna</span>
+              </button>
+              <button type="button" class="wc-qbtn wc-qbtn-m500 is-w500-reveal" id="wcQuickW500RevealBtn" onclick="wcMiniW500RevealAnswer(event)" title="Buka jawaban Mini Word 500 beserta warna huruf lalu ganti soal">
+                <i class="fa-solid fa-lightbulb"></i> <span>Reveal W500</span>
+              </button>
+              <button type="button" class="wc-qbtn wc-qbtn-m500" id="wcQuickW500NextBtn" onclick="wcMiniW500NextPuzzle(event)" title="Lewati soal Mini Word 500 dan ganti soal baru">
+                <i class="fa-solid fa-forward"></i> <span>Ganti W500</span>
               </button>
             </div>
           </div>
@@ -4353,7 +4395,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=207"></script></script>
+  <script src="app.js?v=212"></script></script>
 </body>
 
 </html>

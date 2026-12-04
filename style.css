@@ -18660,6 +18660,8 @@ body.obs-compact-mode .wc-host-dock {
 .wc-qbtn.is-pause.is-paused { background: #d97706; border-color: #fde047; color: #ffffff; }
 .wc-qbtn.is-bot { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
 .wc-qbtn.is-bot.is-active { background: #16a34a; border-color: #4ade80; color: #ffffff; }
+.wc-qbtn.is-w500-reveal { background: rgba(245, 158, 11, 0.2); border-color: rgba(251, 191, 36, 0.52); color: #fde68a; }
+.wc-qbtn:disabled { opacity: 0.42; cursor: not-allowed; transform: none !important; }
 
 /* Festive LAST SURVIVOR Overlay with Confetti Canvas */
 .wc-champ-overlay {
@@ -19020,6 +19022,7 @@ body.theme-sepia .wc-qbtn.is-primary { background: #be123c; border-color: #9f123
 body.theme-sepia .wc-qbtn.is-pause.is-paused { background: #b45309; border-color: #78350f; color: #ffffff; }
 body.theme-sepia .wc-qbtn.is-bot { background: #c2872b; border-color: #8f5c11; color: #ffffff; }
 body.theme-sepia .wc-qbtn.is-bot.is-active { background: #16a34a; border-color: #15803d; color: #ffffff; }
+body.theme-sepia .wc-qbtn.is-w500-reveal { background: #fef3c7; border-color: #b45309; color: #92400e; }
 body.theme-sepia .wc-champ-overlay {
   background: linear-gradient(160deg, rgba(143, 126, 106, 0.97), rgba(120, 104, 86, 0.98));
 }
@@ -19370,6 +19373,30 @@ body.theme-sepia .wc-m500-card.is-wrong {
   background: #ffe4e6 !important;
   border-color: #be123c !important;
 }
+.wc-m500-card.is-dup {
+  border-color: #f59e0b !important;
+  background: rgba(62, 40, 10, 0.92) !important;
+}
+body.theme-sepia .wc-m500-card.is-dup {
+  background: #fef3c7 !important;
+  border-color: #b45309 !important;
+}
+.wc-m500-card.is-win-reveal {
+  border-color: #22c55e !important;
+  background: linear-gradient(135deg, rgba(16, 68, 40, 0.96), rgba(11, 24, 20, 0.96)) !important;
+}
+body.theme-sepia .wc-m500-card.is-win-reveal {
+  background: #dcfce7 !important;
+  border-color: #15803d !important;
+}
+.wc-m500-card.is-host-reveal {
+  border-color: #f59e0b !important;
+  background: linear-gradient(135deg, rgba(66, 44, 12, 0.95), rgba(18, 22, 30, 0.96)) !important;
+}
+body.theme-sepia .wc-m500-card.is-host-reveal {
+  background: #fef3c7 !important;
+  border-color: #b45309 !important;
+}
 
 .wc-m500-card.is-win {
   border-color: #22c55e !important;
@@ -19420,6 +19447,28 @@ body.theme-sepia .wc-m500-tile {
   background: #fffdf8;
   border-color: rgba(66, 52, 40, 0.3);
   color: #1c140d;
+}
+.wc-m500-tile.correct {
+  background: var(--correct, #16a34a) !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+.wc-m500-tile.present {
+  background: var(--present, #c6aa24) !important;
+  border-color: #eab308 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+.wc-m500-tile.absent {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: rgba(203, 213, 225, 0.48) !important;
+}
+body.theme-sepia .wc-m500-tile.absent {
+  background: rgba(66, 52, 40, 0.16) !important;
+  border-color: rgba(66, 52, 40, 0.24) !important;
+  color: rgba(66, 52, 40, 0.48) !important;
 }
 
 .wc-m500-scores {
@@ -19489,7 +19538,8 @@ body.theme-sepia .wc-m500-lock-timer {
   align-items: flex-start;
   justify-content: center;
   text-align: left;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
 .wc-m500-brand-tag {
   font-size: 10.5px;
@@ -19520,6 +19570,63 @@ body.theme-sepia .wc-m500-cta { color: #5c4938; }
   gap: 4px;
 }
 body.theme-sepia .wc-m500-wrong-tag { color: #be123c; }
+
+.wc-m500-guesser {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.theme-sepia .wc-m500-guesser { color: #423428; }
+
+.wc-m500-dup-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: #fcd34d;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+body.theme-sepia .wc-m500-dup-tag { color: #92400e; }
+
+.wc-m500-ok-tag {
+  font-size: 11px;
+  font-weight: 900;
+  color: #4ade80;
+  letter-spacing: 0.6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+body.theme-sepia .wc-m500-ok-tag { color: #15803d; }
+
+.wc-m500-sub-note {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #86efac;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+body.theme-sepia .wc-m500-sub-note { color: #166534; }
+.wc-m500-sub-note.is-host { color: #fcd34d; }
+body.theme-sepia .wc-m500-sub-note.is-host { color: #92400e; }
+.wc-m500-host-ans {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fde68a;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+body.theme-sepia .wc-m500-host-ans { color: #78350f; }
 
 /* Layout B: Ultra-Slim 3-Column Strip Above Arena */
 .wc-m500-slim-top {
@@ -19555,8 +19662,26 @@ body.theme-sepia .wc-m500-hcol {
   color: #f8fafc;
   margin-bottom: 3px;
   padding-left: 1.7px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
 }
 body.theme-sepia .wc-m500-hword { color: #1c140d; }
+.wc-m500-hch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 17px;
+  border-radius: 3.5px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.wc-m500-hch.correct { background: var(--correct, #16a34a); color: #ffffff; }
+.wc-m500-hch.present { background: var(--present, #c6aa24); color: #ffffff; }
+.wc-m500-hch.absent { background: rgba(15, 23, 42, 0.5); color: rgba(203, 213, 225, 0.45); }
+body.theme-sepia .wc-m500-hch.absent { background: rgba(66, 52, 40, 0.15); color: rgba(66, 52, 40, 0.45); }
 .wc-m500-hscores {
   display: flex;
   justify-content: center;
@@ -19662,6 +19787,44 @@ body.theme-sepia .wc-m500-win-name { color: #14532d; }
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Word Clash Configurable Lobby Join Keyword Input */
+.wc-join-kw-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.wc-join-kw-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 15, 24, 0.65);
+  color: #f8fafc;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  outline: none;
+}
+.wc-join-kw-input:focus {
+  border-color: #25f4ee;
+}
+.wc-join-kw-save {
+  flex-shrink: 0;
+  padding: 6px 10px !important;
+}
+body.theme-sepia .wc-join-kw-input {
+  background: #fffdf8;
+  border-color: rgba(66, 52, 40, 0.34);
+  color: #1c140d;
+}
+body.theme-sepia .wc-join-kw-input:focus {
+  border-color: #92400e;
 }
 
 /* Audio-safe off-screen hide for #musicWidget (keeps YouTube iframe audio active!) */

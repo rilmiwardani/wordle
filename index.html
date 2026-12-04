@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=136">
+  <link rel="stylesheet" href="style.css?v=137">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -3282,12 +3282,18 @@
 
         <!-- Escalating Rule Card (Distinct visual colors: Lobby / Rolling 5s / Active Rule) -->
         <div class="wc-rule-card wc-state-lobby" id="wcRuleCard">
-          <div class="wc-rule-meta">
-            <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
-            <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
+          <div class="wc-rule-len-block" id="wcRuleLenBlock" style="display: none;">
+            <div class="wc-rule-len-num" id="wcRuleLenNum">5+</div>
+            <div class="wc-rule-len-lbl" id="wcRuleLenLbl">MIN HURUF</div>
           </div>
-          <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" UNTUK IKUT</div>
-          <div class="wc-rule-sub" id="wcRuleSub">Match mulai otomatis setelah waktu lobby selesai</div>
+          <div class="wc-rule-body">
+            <div class="wc-rule-meta">
+              <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
+              <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
+            </div>
+            <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" UNTUK IKUT</div>
+            <div class="wc-rule-sub" id="wcRuleSub">Match mulai otomatis setelah waktu lobby selesai</div>
+          </div>
           <div class="wc-roll-progress" id="wcRollProgress">
             <div class="wc-roll-progress-fill" id="wcRollProgressFill"></div>
           </div>
@@ -4395,7 +4401,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=212"></script></script>
+  <script src="app.js?v=216"></script></script>
 </body>
 
 </html>

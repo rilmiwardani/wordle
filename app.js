@@ -29522,17 +29522,22 @@ function wcApplyRuleLenDisplay(rule) {
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
   var spec = wcGetRuleLengthSpec(rule, isEn);
   var deduped = wcDedupeRuleTextForLenBadge(rule, spec);
-  if (card) card.classList.add('has-len-badge');
-  if (blk && spec) {
-    blk.style.display = '';
-    blk.classList.remove('is-exact', 'is-min', 'is-range', 'is-parity', 'is-free');
-    blk.classList.add('is-' + spec.kind);
+  var showBlk = !!(spec && !spec.isPureLength);
+  if (card) card.classList.toggle('has-len-badge', showBlk);
+  if (blk) {
+    if (showBlk) {
+      blk.style.display = '';
+      blk.classList.remove('is-exact', 'is-min', 'is-range', 'is-parity', 'is-free');
+      blk.classList.add('is-' + spec.kind);
+    } else {
+      blk.style.display = 'none';
+    }
   }
-  if (numEl && spec) {
+  if (showBlk && numEl) {
     numEl.textContent = spec.num;
     numEl.classList.toggle('is-compact', spec.num.length >= 3);
   }
-  if (lblEl && spec) lblEl.textContent = spec.lbl;
+  if (showBlk && lblEl) lblEl.textContent = spec.lbl;
   if (titleEl) titleEl.innerHTML = wcFormatRuleTitleHtml(deduped.title);
   if (subEl) {
     if (rule.subHtml) subEl.innerHTML = rule.subHtml;

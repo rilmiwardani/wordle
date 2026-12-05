@@ -6131,6 +6131,8 @@ function playNextMusic() {
 let wordsLoaded = false;
 let loadedDictLang = '';
 let wordListLoadSeq = 0;
+let wordListInFlightLang = '';
+let wordListInFlightPromise = null;
 let allTargetWords = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 let allValidWords = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 let allValidWordsSets = { 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set(), 7: new Set(), 8: new Set() };
@@ -6192,7 +6194,7 @@ function updateDictStatusUI(modeOverride, pendingLang) {
 function reloadActiveDictionary(e) {
   if (e) e.stopPropagation();
   const target = normalizeDictLang((typeof lastLang !== 'undefined' && lastLang) ? lastLang : (localStorage.getItem('wordle_lang') || 'id'));
-  loadWordLists(target).then(() => {
+  loadWordLists(target, true).then(() => {
     const count = (typeof fullValidDictionary !== 'undefined' && fullValidDictionary) ? fullValidDictionary.size : 0;
     if (typeof showToast === 'function') {
       if (count > 50) {
@@ -6213,13 +6215,22 @@ function syncValidWordsSet() {
   VALID_WORDS_SET = new Set(VALID_WORDS || []);
 }
 
-function loadWordLists(lang) {
+function loadWordLists(lang, forceReload) {
   const normLang = normalizeDictLang(lang);
+  if (!forceReload) {
+    if (wordsLoaded && loadedDictLang === normLang && fullValidDictionary && fullValidDictionary.size > 50) {
+      updateDictStatusUI();
+      return Promise.resolve();
+    }
+    if (wordListInFlightPromise && wordListInFlightLang === normLang) {
+      return wordListInFlightPromise;
+    }
+  }
   const mySeq = ++wordListLoadSeq;
   const fetchSafeText = (url) => fetch(url).then(r => (r && r.ok ? r.text() : "")).catch(() => "");
   updateDictStatusUI('loading', normLang);
 
-  return new Promise((resolve, reject) => {
+  const loadPromise = new Promise((resolve, reject) => {
     let fetches = [];
     const isMixed = (normLang === 'mixed');
     if (isMixed) {
@@ -6311,15 +6322,26 @@ function loadWordLists(lang) {
       if (typeof wcRefreshMiniW500ForLang === 'function') {
         try { wcRefreshMiniW500ForLang(); } catch(e) {}
       }
+      if (mySeq === wordListLoadSeq) {
+        wordListInFlightLang = '';
+        wordListInFlightPromise = null;
+      }
       updateDictStatusUI();
       
       resolve();
     }).catch(err => {
+      if (mySeq === wordListLoadSeq) {
+        wordListInFlightLang = '';
+        wordListInFlightPromise = null;
+      }
       console.error("Failed to load wordlists:", err);
       updateDictStatusUI();
       reject(err);
     });
   });
+  wordListInFlightLang = normLang;
+  wordListInFlightPromise = loadPromise;
+  return loadPromise;
 }
 
 function shuffleArray(array) {
@@ -26417,13 +26439,19 @@ function wcCountMatchingUnusedWords(checkFn, maxScan) {
 function wcFindSampleWordsForRule(checkFn, limitCount) {
   var out = [];
   var maxWant = limitCount || 18;
+  var poolCap = Math.max(maxWant * 5, 96);
   if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 0) {
     var allArr = [];
-    fullValidDictionary.forEach(function(w) {
+    var iter = fullValidDictionary.values();
+    var step = iter.next();
+    while (!step.done) {
+      var w = step.value;
       if (w && w.length >= 4 && w.length <= 9 && !wcUsedWords.has(w) && checkFn(w)) {
         allArr.push(w);
+        if (allArr.length >= poolCap) break;
       }
-    });
+      step = iter.next();
+    }
     for (var i = allArr.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = allArr[i]; allArr[i] = allArr[j]; allArr[j] = tmp;

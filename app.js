@@ -6129,6 +6129,8 @@ function playNextMusic() {
 
 // Fetch words on load
 let wordsLoaded = false;
+let loadedDictLang = '';
+let wordListLoadSeq = 0;
 let allTargetWords = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 let allValidWords = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 let allValidWordsSets = { 3: new Set(), 4: new Set(), 5: new Set(), 6: new Set(), 7: new Set(), 8: new Set() };
@@ -6136,86 +6138,107 @@ let allAvailableWords = { 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 let fullValidDictionary = new Set();
 let VALID_WORDS_SET = new Set();
 
+function normalizeDictLang(lang) {
+  const v = String(lang || 'id').trim().toLowerCase();
+  if (v === 'en' || v === 'english') return 'en';
+  if (v === 'mixed' || v === 'mix') return 'mixed';
+  return 'id';
+}
+
 function syncValidWordsSet() {
   VALID_WORDS_SET = new Set(VALID_WORDS || []);
 }
 
 function loadWordLists(lang) {
+  const normLang = normalizeDictLang(lang);
+  const mySeq = ++wordListLoadSeq;
+  const fetchSafeText = (url) => fetch(url).then(r => (r && r.ok ? r.text() : "")).catch(() => "");
+
   return new Promise((resolve, reject) => {
     let fetches = [];
-    const isMixed = (lang === 'mixed' || lang === 'mix');
+    const isMixed = (normLang === 'mixed');
     if (isMixed) {
       fetches = [
-        Promise.all([fetch(`wordlist/target_words_3.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/target_words_id_3.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/valid_words_3.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/valid_words_id_3.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/target_words_4.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/target_words_id_4.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/valid_words_4.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/valid_words_id_4.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/target_words.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/target_words_id.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/valid_words.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/valid_words_id.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/target_words_6.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/target_words_id_6.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/valid_words_6.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/valid_words_id_6.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/target_words_7.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/target_words_id_7.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/valid_words_7.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/valid_words_id_7.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/target_words_8.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/target_words_id_8.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]),
-        Promise.all([fetch(`wordlist/valid_words_8.txt`).then(r => r.text()).catch(()=>""), fetch(`wordlist/valid_words_id_8.txt`).then(r => r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1])
+        Promise.all([fetchSafeText('wordlist/target_words_3.txt'), fetchSafeText('wordlist/target_words_id_3.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/valid_words_3.txt'), fetchSafeText('wordlist/valid_words_id_3.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/target_words_4.txt'), fetchSafeText('wordlist/target_words_id_4.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/valid_words_4.txt'), fetchSafeText('wordlist/valid_words_id_4.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/target_words.txt'), fetchSafeText('wordlist/target_words_id.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/valid_words.txt'), fetchSafeText('wordlist/valid_words_id.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/target_words_6.txt'), fetchSafeText('wordlist/target_words_id_6.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/valid_words_6.txt'), fetchSafeText('wordlist/valid_words_id_6.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/target_words_7.txt'), fetchSafeText('wordlist/target_words_id_7.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/valid_words_7.txt'), fetchSafeText('wordlist/valid_words_id_7.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/target_words_8.txt'), fetchSafeText('wordlist/target_words_id_8.txt')]).then(r => r[0] + '\n' + r[1]),
+        Promise.all([fetchSafeText('wordlist/valid_words_8.txt'), fetchSafeText('wordlist/valid_words_id_8.txt')]).then(r => r[0] + '\n' + r[1])
       ];
     } else {
-      let suffix = lang === 'en' ? '' : '_id';
+      const suffix = normLang === 'en' ? '' : '_id';
       fetches = [
-        fetch(`wordlist/target_words${suffix}_3.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/valid_words${suffix}_3.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/target_words${suffix}_4.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/valid_words${suffix}_4.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/target_words${suffix}.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/valid_words${suffix}.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/target_words${suffix}_6.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/valid_words${suffix}_6.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/target_words${suffix}_7.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/valid_words${suffix}_7.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/target_words${suffix}_8.txt`).then(r => r.text()).catch(() => ""),
-        fetch(`wordlist/valid_words${suffix}_8.txt`).then(r => r.text()).catch(() => "")
+        fetchSafeText(`wordlist/target_words${suffix}_3.txt`),
+        fetchSafeText(`wordlist/valid_words${suffix}_3.txt`),
+        fetchSafeText(`wordlist/target_words${suffix}_4.txt`),
+        fetchSafeText(`wordlist/valid_words${suffix}_4.txt`),
+        fetchSafeText(`wordlist/target_words${suffix}.txt`),
+        fetchSafeText(`wordlist/valid_words${suffix}.txt`),
+        fetchSafeText(`wordlist/target_words${suffix}_6.txt`),
+        fetchSafeText(`wordlist/valid_words${suffix}_6.txt`),
+        fetchSafeText(`wordlist/target_words${suffix}_7.txt`),
+        fetchSafeText(`wordlist/valid_words${suffix}_7.txt`),
+        fetchSafeText(`wordlist/target_words${suffix}_8.txt`),
+        fetchSafeText(`wordlist/valid_words${suffix}_8.txt`)
       ];
     }
     
-    // FETCH FULL DICTIONARY FOR UNLIMITED LENGTH IN WORD GRID & SAMBUNG KATA
+    // FETCH FULL DICTIONARY FOR UNLIMITED LENGTH IN WORD GRID, SAMBUNG KATA & WORD CLASH
     if (isMixed) {
-      fetches.push(Promise.all([fetch('wordlist/dictionary.txt').then(r=>r.text()).catch(()=>""), fetch('wordlist/kamus.txt').then(r=>r.text()).catch(()=>"")]).then(r => r[0] + '\n' + r[1]));
-    } else if (lang === 'id') {
-      fetches.push(fetch('wordlist/kamus.txt').then(r=>r.text()).catch(()=>""));
+      fetches.push(Promise.all([fetchSafeText('wordlist/dictionary.txt'), fetchSafeText('wordlist/kamus.txt')]).then(r => r[0] + '\n' + r[1]));
+    } else if (normLang === 'en') {
+      fetches.push(fetchSafeText('wordlist/dictionary.txt'));
     } else {
-      fetches.push(fetch('wordlist/dictionary.txt').then(r=>r.text()).catch(()=>""));
+      fetches.push(fetchSafeText('wordlist/kamus.txt'));
     }
 
     Promise.all(fetches).then((results) => {
+      // Discard out-of-order stale responses so slower EN dictionary (3.8MB) can NEVER overwrite newer ID dictionary (1.1MB)
+      if (mySeq !== wordListLoadSeq) {
+        console.log(`[Dict] Skipped stale loadWordLists("${normLang}") #${mySeq} (latest #${wordListLoadSeq})`);
+        resolve();
+        return;
+      }
+
       const lengths = [3, 4, 5, 6, 7, 8];
       lengths.forEach((len, idx) => {
         const tStr = typeof results[idx * 2] === 'string' ? results[idx * 2] : "";
         const vStr = typeof results[idx * 2 + 1] === 'string' ? results[idx * 2 + 1] : "";
-        allTargetWords[len] = tStr.split('\n').map(w => w.trim().toUpperCase()).filter(w => w.length === len);
-        const validList = vStr.split('\n').map(w => w.trim().toUpperCase()).filter(w => w.length === len);
+        allTargetWords[len] = tStr.split('\n').map(w => w.trim().toUpperCase()).filter(w => w.length === len && /^[A-Z]+$/.test(w));
+        const validList = vStr.split('\n').map(w => w.trim().toUpperCase()).filter(w => w.length === len && /^[A-Z]+$/.test(w));
         allValidWords[len] = [...new Set([...validList, ...allTargetWords[len]])];
         allValidWordsSets[len] = new Set(allValidWords[len]);
         allAvailableWords[len] = [...allTargetWords[len]];
         shuffleArray(allAvailableWords[len]);
       });
 
-      wordsLoaded = true;
-      betweenleSortedDicts = {};
-      syncValidWordsSet();
-      console.log(`Loaded target words - Length 3: ${allTargetWords[3].length}, 4: ${allTargetWords[4].length}, 5: ${allTargetWords[5].length}, 6: ${allTargetWords[6].length}, 7: ${allTargetWords[7].length}, 8: ${allTargetWords[8].length}`);
-      
       const fullDictText = results[results.length - 1] || "";
       fullValidDictionary.clear();
       fullDictText.split('\n').forEach(w => {
-         const word = w.trim().replace(/"/g, '').toUpperCase();
-         if (word.length >= 2) fullValidDictionary.add(word);
+        const word = w.trim().replace(/"/g, '').toUpperCase();
+        if (word.length >= 2 && word.length <= 35 && /^[A-Z]+$/.test(word)) {
+          fullValidDictionary.add(word);
+        }
       });
       lengths.forEach(len => {
         if (allValidWordsSets[len]) {
           allValidWordsSets[len].forEach(w => fullValidDictionary.add(w));
         }
       });
-      console.log(`Loaded FULL dictionary: ${fullValidDictionary.size} words`);
+
+      loadedDictLang = fullValidDictionary.size > 50 ? normLang : '';
+      wordsLoaded = fullValidDictionary.size > 50;
+      betweenleSortedDicts = {};
+      syncValidWordsSet();
+      console.log(`Loaded target words (${normLang}) - Length 3: ${allTargetWords[3].length}, 4: ${allTargetWords[4].length}, 5: ${allTargetWords[5].length}, 6: ${allTargetWords[6].length}, 7: ${allTargetWords[7].length}, 8: ${allTargetWords[8].length}`);
+      console.log(`Loaded FULL dictionary (${normLang}): ${fullValidDictionary.size} words`);
 
       if (typeof initWordPyramidExtendableSets === 'function') {
         try { initWordPyramidExtendableSets(); } catch(e) { console.error('Error initializing Piramida Kata extendable sets:', e); }
@@ -33099,6 +33122,12 @@ function stopWordClashEngine() {
 }
 
 function initWordClashGame(forceReset) {
+  var targetDictLang = (typeof normalizeDictLang === 'function')
+    ? normalizeDictLang((typeof lastLang !== 'undefined' && lastLang) ? lastLang : (localStorage.getItem('wordle_lang') || 'id'))
+    : 'id';
+  if ((!wordsLoaded || loadedDictLang !== targetDictLang || !fullValidDictionary || fullValidDictionary.size < 100) && typeof loadWordLists === 'function') {
+    loadWordLists(targetDictLang).catch(function(e) { console.error('[WordClash] Dictionary reload failed:', e); });
+  }
   syncWordClashSettingsUI();
   wcInitMiniW500Puzzle(false);
   if (forceReset || wcPhase === 'idle') {

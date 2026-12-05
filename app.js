@@ -6145,6 +6145,70 @@ function normalizeDictLang(lang) {
   return 'id';
 }
 
+function formatDictLangTag(lang) {
+  const n = normalizeDictLang(lang);
+  return n === 'en' ? 'EN' : (n === 'mixed' ? 'MIX' : 'ID');
+}
+
+function updateDictStatusUI(modeOverride, pendingLang) {
+  if (typeof document === 'undefined') return;
+  const row = document.getElementById('dictStatusRow');
+  const txt = document.getElementById('dictStatusText');
+  const icon = document.getElementById('dictReloadIcon');
+  const btn = document.getElementById('dictReloadBtn');
+  if (!row || !txt) return;
+
+  row.classList.remove('is-ok', 'is-loading', 'is-error');
+  if (icon) icon.classList.remove('fa-spin');
+  if (btn) btn.disabled = false;
+
+  const expectedLang = normalizeDictLang(pendingLang || (typeof lastLang !== 'undefined' && lastLang ? lastLang : 'id'));
+  if (modeOverride === 'loading') {
+    row.classList.add('is-loading');
+    txt.textContent = 'Memuat kamus ' + formatDictLangTag(expectedLang) + '...';
+    if (icon) icon.classList.add('fa-spin');
+    if (btn) btn.disabled = true;
+    return;
+  }
+
+  const count = (typeof fullValidDictionary !== 'undefined' && fullValidDictionary) ? fullValidDictionary.size : 0;
+  const formattedCount = count.toLocaleString('id-ID');
+  if (!wordsLoaded || count <= 50 || !loadedDictLang) {
+    row.classList.add('is-error');
+    txt.textContent = 'Kamus belum siap (' + formattedCount + ' kata)';
+    return;
+  }
+
+  if (loadedDictLang !== expectedLang) {
+    row.classList.add('is-error');
+    txt.textContent = 'Tidak sinkron (' + formatDictLangTag(expectedLang) + ' ≠ ' + formatDictLangTag(loadedDictLang) + ')';
+    return;
+  }
+
+  row.classList.add('is-ok');
+  txt.textContent = 'Kamus ' + formatDictLangTag(loadedDictLang) + ' · ' + formattedCount + ' kata';
+}
+
+function reloadActiveDictionary(e) {
+  if (e) e.stopPropagation();
+  const target = normalizeDictLang((typeof lastLang !== 'undefined' && lastLang) ? lastLang : (localStorage.getItem('wordle_lang') || 'id'));
+  loadWordLists(target).then(() => {
+    const count = (typeof fullValidDictionary !== 'undefined' && fullValidDictionary) ? fullValidDictionary.size : 0;
+    if (typeof showToast === 'function') {
+      if (count > 50) {
+        showToast('Kamus ' + formatDictLangTag(target) + ' dimuat ulang (' + count.toLocaleString('id-ID') + ' kata)', 2000);
+      } else {
+        showToast('Gagal memuat kamus ' + formatDictLangTag(target) + '!', 2200);
+      }
+    }
+  }).catch(() => {
+    updateDictStatusUI();
+  });
+}
+
+window.updateDictStatusUI = updateDictStatusUI;
+window.reloadActiveDictionary = reloadActiveDictionary;
+
 function syncValidWordsSet() {
   VALID_WORDS_SET = new Set(VALID_WORDS || []);
 }
@@ -6153,6 +6217,7 @@ function loadWordLists(lang) {
   const normLang = normalizeDictLang(lang);
   const mySeq = ++wordListLoadSeq;
   const fetchSafeText = (url) => fetch(url).then(r => (r && r.ok ? r.text() : "")).catch(() => "");
+  updateDictStatusUI('loading', normLang);
 
   return new Promise((resolve, reject) => {
     let fetches = [];
@@ -6246,10 +6311,12 @@ function loadWordLists(lang) {
       if (typeof wcRefreshMiniW500ForLang === 'function') {
         try { wcRefreshMiniW500ForLang(); } catch(e) {}
       }
+      updateDictStatusUI();
       
       resolve();
     }).catch(err => {
       console.error("Failed to load wordlists:", err);
+      updateDictStatusUI();
       reject(err);
     });
   });
@@ -10187,6 +10254,7 @@ function changeLang(lang, e) {
 }
 
 function updateLangBadgeUI(lang) {
+  if (typeof updateDictStatusUI === 'function') updateDictStatusUI();
   const badge = document.getElementById('currentLangBadge');
   if (!badge) return;
   const target = lang || lastLang || localStorage.getItem('wordle_lang') || 'id';

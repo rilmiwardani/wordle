@@ -20478,3 +20478,105 @@ body.theme-sepia .wc-rule-card.wc-state-rolling .wc-rule-hl {
   color: #1c0e02;
   background: rgba(255, 251, 235, 0.65);
 }
+
+/* Dictionary Validation Status Row inside Settings Dropdown (Dark & Sepia) */
+.dict-status-row {
+  margin-top: 6px;
+  padding: 5px 7px 5px 9px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Outfit', sans-serif;
+}
+.dict-status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dict-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #f59e0b;
+}
+.dict-status-row.is-ok .dict-status-dot {
+  background: #16a34a;
+}
+.dict-status-row.is-loading .dict-status-dot {
+  background: #f59e0b;
+}
+.dict-status-row.is-error .dict-status-dot {
+  background: #fe2c55;
+}
+.dict-status-text {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dict-status-row.is-ok .dict-status-text {
+  color: #86efac;
+}
+.dict-status-row.is-loading .dict-status-text {
+  color: #fde68a;
+}
+.dict-status-row.is-error .dict-status-text {
+  color: #fda4af;
+}
+.dict-reload-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.dict-reload-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+.dict-reload-btn:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+body.theme-sepia .dict-status-row {
+  background: rgba(66, 52, 40, 0.08);
+  border-color: rgba(66, 52, 40, 0.22);
+}
+body.theme-sepia .dict-status-text {
+  color: #423428;
+}
+body.theme-sepia .dict-status-row.is-ok .dict-status-text {
+  color: #166534;
+}
+body.theme-sepia .dict-status-row.is-loading .dict-status-text {
+  color: #92400e;
+}
+body.theme-sepia .dict-status-row.is-error .dict-status-text {
+  color: #be123c;
+}
+body.theme-sepia .dict-reload-btn {
+  background: rgba(255, 253, 248, 0.72);
+  border-color: rgba(66, 52, 40, 0.28);
+  color: #2c2117;
+}
+body.theme-sepia .dict-reload-btn:hover:not(:disabled) {
+  background: #fffdf8;
+  border-color: rgba(66, 52, 40, 0.48);
+}

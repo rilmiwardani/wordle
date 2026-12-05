@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=140">
+  <link rel="stylesheet" href="style.css?v=141">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -1097,6 +1097,16 @@
                       style="flex:1; justify-content:center; font-size: 11px;">🇬🇧 EN</button>
                     <button class="lang-option" data-lang="mixed" onclick="changeLang('mixed', event)"
                       style="flex:1; justify-content:center; font-size: 11px;">🌐 Mix</button>
+                  </div>
+                  <!-- Dictionary validation status row -->
+                  <div class="dict-status-row is-loading" id="dictStatusRow" onclick="event.stopPropagation()">
+                    <span class="dict-status-left">
+                      <span class="dict-status-dot" id="dictStatusDot"></span>
+                      <span class="dict-status-text" id="dictStatusText">Memuat kamus...</span>
+                    </span>
+                    <button type="button" class="dict-reload-btn" id="dictReloadBtn" onclick="reloadActiveDictionary(event)" title="Muat ulang kamus validasi">
+                      <i class="fa-solid fa-rotate-right" id="dictReloadIcon"></i>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -4402,7 +4412,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=220"></script></script>
+  <script src="app.js?v=221"></script></script>
 </body>
 
 </html>

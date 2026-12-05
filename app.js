@@ -30596,6 +30596,32 @@ try {
   }
 } catch (e) {}
 
+var wcMiniW500Hof = [];
+try {
+  var _savedMiniHof = localStorage.getItem('wordclash_mini_w500_hof_v1');
+  if (_savedMiniHof) {
+    var _parsedMiniHof = JSON.parse(_savedMiniHof);
+    if (Array.isArray(_parsedMiniHof)) {
+      wcMiniW500Hof = _parsedMiniHof.filter(function(x) {
+        return x && typeof x === 'object' && x.id && ((x.points > 0) || (x.wins > 0));
+      }).map(function(x) {
+        var pts = (typeof x.points === 'number' && !isNaN(x.points) && x.points > 0)
+          ? Math.round(x.points)
+          : Math.round((x.wins || 1) * 5);
+        return {
+          id: String(x.id),
+          name: String(x.name || 'Penonton').slice(0, 18),
+          avatarUrl: x.avatarUrl || '',
+          color: x.color || '#b45309',
+          wins: (x.wins > 0) ? x.wins : 1,
+          points: pts,
+          updatedAt: x.updatedAt || 0
+        };
+      });
+    }
+  }
+} catch (e) {}
+
 var wcMiniW500 = {
   lang: 'id',
   secret: '',
@@ -30610,7 +30636,8 @@ var wcMiniW500 = {
   lastDupWord: '',
   lastDupUser: '',
   lastDupTs: 0,
-  winInfo: null,     // { name, avatarUrl, color, word }
+  winInfo: null,     // { id, name, avatarUrl, color, word, wins, isTop }
+  topPopTs: 0,
   tickInterval: null,
   stateTimer: null
 };
@@ -30619,6 +30646,104 @@ function wcSaveMiniW500Used() {
   try {
     localStorage.setItem('wordclash_mini_w500_used_v1', JSON.stringify(wcMiniW500UsedByLang));
   } catch (e) {}
+}
+
+function wcSaveMiniW500Hof() {
+  try {
+    localStorage.setItem('wordclash_mini_w500_hof_v1', JSON.stringify(wcMiniW500Hof.slice(0, 50)));
+  } catch (e) {}
+}
+
+function wcSortMiniW500Hof() {
+  wcMiniW500Hof.sort(function(a, b) {
+    var bp = (typeof b.points === 'number') ? b.points : ((b.wins || 0) * 5);
+    var ap = (typeof a.points === 'number') ? a.points : ((a.wins || 0) * 5);
+    if (bp !== ap) return bp - ap;
+    return (a.updatedAt || 0) - (b.updatedAt || 0);
+  });
+}
+
+function wcGetMiniW500TopPlayer() {
+  if (!wcMiniW500Hof.length) return null;
+  wcSortMiniW500Hof();
+  return wcMiniW500Hof[0] || null;
+}
+
+function wcRecordMiniW500Win(userObj, ptsEarned) {
+  var delta = (typeof ptsEarned === 'number' && ptsEarned > 0) ? Math.round(ptsEarned) : 5;
+  var uid = String((userObj && (userObj.id || userObj.name)) || 'viewer').toLowerCase();
+  var uname = String((userObj && userObj.name) || 'Penonton').slice(0, 18);
+  var uav = (userObj && userObj.avatarUrl && /^https?:\/\//i.test(userObj.avatarUrl)) ? userObj.avatarUrl : '';
+  var ucol = wcPickColorForId(uid);
+  var nowTs = Date.now();
+  var existing = wcMiniW500Hof.find(function(h) { return String(h.id) === uid; });
+  if (existing) {
+    existing.wins = (existing.wins || 0) + 1;
+    existing.points = ((typeof existing.points === 'number') ? existing.points : ((existing.wins - 1) * 5)) + delta;
+    existing.name = uname;
+    if (uav) existing.avatarUrl = uav;
+    existing.updatedAt = nowTs;
+  } else {
+    existing = {
+      id: uid,
+      name: uname,
+      avatarUrl: uav,
+      color: ucol,
+      wins: 1,
+      points: delta,
+      updatedAt: nowTs
+    };
+    wcMiniW500Hof.push(existing);
+  }
+  wcSortMiniW500Hof();
+  wcSaveMiniW500Hof();
+  var isTop = !!(wcMiniW500Hof[0] && String(wcMiniW500Hof[0].id) === uid);
+  if (isTop) wcMiniW500.topPopTs = nowTs;
+  return { entry: existing, isTop: isTop, ptsEarned: delta };
+}
+
+function wcRenderMiniW500TopBadge(isEn) {
+  var top = wcGetMiniW500TopPlayer();
+  if (!top) {
+    var emptyName = isEn ? 'Be #1!' : 'Jadilah #1!';
+    return '<div class="wc-m500-top-card is-empty">'
+      + '<div class="wc-m500-top-av-wrap"><span class="wc-m500-top-av-empty"><i class="fa-solid fa-crown"></i></span></div>'
+      + '<div class="wc-m500-top-info">'
+      +   '<span class="wc-m500-top-lbl">TOP PLAYER</span>'
+      +   '<span class="wc-m500-top-name">' + emptyName + '</span>'
+      + '</div>'
+      + '</div>';
+  }
+  var fallbackUri = wcMakeFallbackAvatarDataUri(top.name, top.color || '#b45309');
+  var avSrc = (top.avatarUrl && /^https?:\/\//i.test(top.avatarUrl)) ? top.avatarUrl : fallbackUri;
+  var popCls = (wcMiniW500.topPopTs && (Date.now() - wcMiniW500.topPopTs) < 2600) ? ' is-pop' : '';
+  var topPts = (typeof top.points === 'number') ? top.points : ((top.wins || 0) * 5);
+  return '<div class="wc-m500-top-card' + popCls + '">'
+    + '<div class="wc-m500-top-av-wrap">'
+    +   '<i class="fa-solid fa-crown wc-m500-top-crown"></i>'
+    +   '<img class="wc-m500-top-av" src="' + avSrc + '" onerror="this.src=\'' + fallbackUri + '\'" />'
+    + '</div>'
+    + '<div class="wc-m500-top-info">'
+    +   '<span class="wc-m500-top-lbl">TOP PLAYER</span>'
+    +   '<span class="wc-m500-top-name">@' + wcEscapeHtml(top.name) + '</span>'
+    + '</div>'
+    + '<span class="wc-m500-top-score">' + topPts + ' pt</span>'
+    + '</div>';
+}
+
+function wcRenderMiniW500TopMiniPill() {
+  var top = wcGetMiniW500TopPlayer();
+  if (!top) return '';
+  var fallbackUri = wcMakeFallbackAvatarDataUri(top.name, top.color || '#b45309');
+  var avSrc = (top.avatarUrl && /^https?:\/\//i.test(top.avatarUrl)) ? top.avatarUrl : fallbackUri;
+  var popCls = (wcMiniW500.topPopTs && (Date.now() - wcMiniW500.topPopTs) < 2600) ? ' is-pop' : '';
+  var topPts = (typeof top.points === 'number') ? top.points : ((top.wins || 0) * 5);
+  return '<span class="wc-m500-top-mini' + popCls + '" title="Top Player">'
+    + '<img src="' + avSrc + '" onerror="this.src=\'' + fallbackUri + '\'" />'
+    + '<i class="fa-solid fa-crown"></i>'
+    + '<span class="wc-m500-top-mini-name">@' + wcEscapeHtml(top.name) + '</span>'
+    + '<span class="wc-m500-top-mini-pts">' + topPts + ' pt</span>'
+    + '</span>';
 }
 
 function wcGetMiniW500LangKey() {
@@ -30916,22 +31041,27 @@ function wcRenderMiniW500Card() {
   var isHostReveal = wcMiniW500.state === 'host_reveal';
   var showWordleLetters = isWinReveal || isHostReveal;
   var lockBadge = (wcMiniW500.blindRemainSec > 0 && !showWordleLetters)
-    ? '<span class="wc-m500-lock-timer"><i class="fa-solid fa-lock"></i> <span id="wcMiniW500TimerTxt">' + wcFmtMiniW500Time(wcMiniW500.blindRemainSec) + '</span></span>'
-    : '';
+    ? '<span class="wc-m500-lock-timer"><i class="fa-solid fa-lock"></i> <span id="wcMiniW500TimerTxt">' + wcFmtMiniW500Time(wcMiniW500.blindRemainSec) + '</span><span class="wc-m500-lock-pts">+10</span></span>'
+    : (!showWordleLetters ? '<span class="wc-m500-pts-pill">+5</span>' : '');
 
   if (wcMiniW500.state === 'win' && wcMiniW500.winInfo) {
     var wi = wcMiniW500.winInfo;
+    var fallbackWinAv = wcMakeFallbackAvatarDataUri(wi.name, wi.color || '#0284c7');
     var avSrc = (wi.avatarUrl && /^https?:\/\//i.test(wi.avatarUrl))
       ? wi.avatarUrl
-      : wcMakeFallbackAvatarDataUri(wi.name, wi.color || '#0284c7');
+      : fallbackWinAv;
     var slimCls = mode === 'B' ? ' is-slim' : '';
     var tiles = wi.word.split('').map(function(ch) {
       return '<span class="wc-m500-win-t">' + wcEscapeHtml(ch) + '</span>';
     }).join('');
+    var deltaPts = (typeof wi.ptsEarned === 'number' && wi.ptsEarned > 0) ? wi.ptsEarned : 5;
+    var totalPts = (typeof wi.points === 'number' && wi.points > 0) ? wi.points : deltaPts;
+    var winDeltaHtml = '<span class="wc-m500-win-delta' + (wi.wasBlind ? ' is-blind' : '') + '">+' + deltaPts + '</span>';
+    var winCntHtml = '<span class="wc-m500-win-cnt">' + (wi.isTop ? '<i class="fa-solid fa-crown"></i> ' : '') + totalPts + ' pt</span>';
     card.innerHTML = '<div class="wc-m500-win' + slimCls + '">'
-      + '<img class="wc-m500-win-av" src="' + avSrc + '" />'
+      + '<img class="wc-m500-win-av" src="' + avSrc + '" onerror="this.src=\'' + fallbackWinAv + '\'" />'
       + '<div class="wc-m500-win-body">'
-      +   '<div class="wc-m500-win-name">@' + wcEscapeHtml(wi.name) + '</div>'
+      +   '<div class="wc-m500-win-head"><div class="wc-m500-win-name">@' + wcEscapeHtml(wi.name) + '</div>' + winDeltaHtml + winCntHtml + '</div>'
       +   '<div class="wc-m500-win-tiles">' + tiles + '</div>'
       + '</div>'
       + '</div>';
@@ -30940,7 +31070,9 @@ function wcRenderMiniW500Card() {
   }
 
   // Shared top-right status badge for Layout B & C
-  var topRight = lockBadge || '<span class="wc-m500-cta">' + ctaTxt + '</span>';
+  var topRight = (wcMiniW500.blindRemainSec > 0 && !showWordleLetters)
+    ? lockBadge
+    : (lockBadge + ' <span class="wc-m500-cta">' + ctaTxt + '</span>');
   if (isWinReveal) {
     topRight = '<span class="wc-m500-ok-tag"><i class="fa-solid fa-trophy"></i> ' + wcEscapeHtml(wcMiniW500.winInfo.word) + ' · @' + wcEscapeHtml(wcMiniW500.winInfo.name) + '</span>';
   } else if (isHostReveal) {
@@ -30952,9 +31084,10 @@ function wcRenderMiniW500Card() {
     topRight = '<span class="wc-m500-dup-tag"><i class="fa-solid fa-rotate-left"></i> ' + wcEscapeHtml(wcMiniW500.lastDupWord) + ' · ' + dupLongTxt + '</span>';
   }
 
+  var topMiniPill = wcRenderMiniW500TopMiniPill();
   if (mode === 'B') {
     card.innerHTML = '<div class="wc-m500-slim-top">'
-      + '<span class="wc-m500-brand-tag" style="font-size:9.5px;">WORD 500</span>'
+      + '<span class="wc-m500-brand-row" style="width:auto;"><span class="wc-m500-brand-tag" style="font-size:9.5px;">WORD 500</span>' + topMiniPill + '</span>'
       + topRight
       + '</div>'
       + '<div class="wc-m500-hwrap">'
@@ -30988,36 +31121,36 @@ function wcRenderMiniW500Card() {
 
   if (mode === 'C') {
     card.innerHTML = '<div class="wc-m500-pure">'
-      + '<div class="wc-m500-pure-top"><span class="wc-m500-brand-tag" style="font-size:9.5px;">WORD 500</span>' + topRight + '</div>'
+      + '<div class="wc-m500-pure-top"><span class="wc-m500-brand-row" style="width:auto;"><span class="wc-m500-brand-tag" style="font-size:9.5px;">WORD 500</span>' + topMiniPill + '</span>' + topRight + '</div>'
       + rowsHtml
       + '</div>';
     wcSyncMiniW500HostControls();
     return;
   }
 
-  // Layout A: 2-Column Minimalist (Instructions Left, Letter Board Right)
-  var asideInner = '';
+  // Layout A: 2-Column Minimalist (Brand + Top Player + Status Left, Letter Board Right, +0px height)
+  var topBadgeHtml = wcRenderMiniW500TopBadge(isEn);
+  var brandRowHtml = '';
+  var statusLineHtml = '';
   if (isWinReveal) {
-    asideInner = '<span class="wc-m500-sub-note"><i class="fa-solid fa-check"></i> ' + revealNoteTxt + '</span>'
-      + '<span class="wc-m500-guesser">@' + wcEscapeHtml(wcMiniW500.winInfo.name) + '</span>'
-      + '<span class="wc-m500-ok-tag"><i class="fa-solid fa-trophy"></i> ' + wcEscapeHtml(wcMiniW500.winInfo.word) + '</span>';
+    var revPts = (wcMiniW500.winInfo && wcMiniW500.winInfo.ptsEarned) ? wcMiniW500.winInfo.ptsEarned : 5;
+    var revBlindCls = (wcMiniW500.winInfo && wcMiniW500.winInfo.wasBlind) ? ' is-blind' : '';
+    brandRowHtml = '<div class="wc-m500-brand-row"><span class="wc-m500-sub-note"><i class="fa-solid fa-check"></i> ' + revealNoteTxt + '</span><span class="wc-m500-earned-tag' + revBlindCls + '">+' + revPts + '</span></div>';
+    statusLineHtml = '<span class="wc-m500-ok-tag"><i class="fa-solid fa-trophy"></i> ' + wcEscapeHtml(wcMiniW500.winInfo.word) + ' · @' + wcEscapeHtml(wcMiniW500.winInfo.name) + '</span>';
   } else if (isHostReveal) {
-    asideInner = '<span class="wc-m500-sub-note is-host"><i class="fa-solid fa-lightbulb"></i> ' + (isEn ? 'Answer' : 'Jawaban') + '</span>'
-      + '<span class="wc-m500-host-ans">' + wcEscapeHtml(wcMiniW500.secret) + '</span>'
-      + '<span class="wc-m500-cta">' + (isEn ? 'Next word...' : 'Soal baru...') + '</span>';
+    brandRowHtml = '<div class="wc-m500-brand-row"><span class="wc-m500-sub-note is-host"><i class="fa-solid fa-lightbulb"></i> ' + (isEn ? 'Answer' : 'Jawaban') + '</span></div>';
+    statusLineHtml = '<span class="wc-m500-host-ans">' + wcEscapeHtml(wcMiniW500.secret) + '</span>';
   } else if (wcMiniW500.state === 'wrong' && wcMiniW500.lastWrongWord) {
-    asideInner = '<span class="wc-m500-brand-tag">WORD 500</span>'
-      + (wcMiniW500.lastWrongUser ? '<span class="wc-m500-guesser">@' + wcEscapeHtml(wcMiniW500.lastWrongUser) + '</span>' : '')
-      + '<span class="wc-m500-wrong-tag"><i class="fa-solid fa-xmark"></i> ' + wcEscapeHtml(wcMiniW500.lastWrongWord) + '</span>';
+    brandRowHtml = '<div class="wc-m500-brand-row"><span class="wc-m500-brand-tag">WORD 500</span>' + lockBadge + '</div>';
+    statusLineHtml = '<span class="wc-m500-wrong-tag"><i class="fa-solid fa-xmark"></i> ' + wcEscapeHtml(wcMiniW500.lastWrongWord) + (wcMiniW500.lastWrongUser ? ' · @' + wcEscapeHtml(wcMiniW500.lastWrongUser) : '') + '</span>';
   } else if (wcMiniW500.state === 'dup' && wcMiniW500.lastDupWord) {
-    asideInner = '<span class="wc-m500-brand-tag">WORD 500</span>'
-      + (wcMiniW500.lastDupUser ? '<span class="wc-m500-guesser">@' + wcEscapeHtml(wcMiniW500.lastDupUser) + '</span>' : '')
-      + '<span class="wc-m500-dup-tag"><i class="fa-solid fa-rotate-left"></i> ' + wcEscapeHtml(wcMiniW500.lastDupWord) + ' · ' + dupShortTxt + '</span>';
+    brandRowHtml = '<div class="wc-m500-brand-row"><span class="wc-m500-brand-tag">WORD 500</span>' + lockBadge + '</div>';
+    statusLineHtml = '<span class="wc-m500-dup-tag"><i class="fa-solid fa-rotate-left"></i> ' + wcEscapeHtml(wcMiniW500.lastDupWord) + ' · ' + dupShortTxt + (wcMiniW500.lastDupUser ? ' · @' + wcEscapeHtml(wcMiniW500.lastDupUser) : '') + '</span>';
   } else {
-    asideInner = '<span class="wc-m500-brand-tag">WORD 500</span>'
-      + lockBadge
-      + '<span class="wc-m500-cta">' + ctaTxt + '</span>';
+    brandRowHtml = '<div class="wc-m500-brand-row"><span class="wc-m500-brand-tag">WORD 500</span>' + lockBadge + '</div>';
+    statusLineHtml = '<span class="wc-m500-cta">' + ctaTxt + '</span>';
   }
+  var asideInner = brandRowHtml + topBadgeHtml + statusLineHtml;
   card.innerHTML = '<div class="wc-m500-split"><div class="wc-m500-aside">' + asideInner + '</div>' + rowsHtml + '</div>';
   wcSyncMiniW500HostControls();
 }
@@ -31055,14 +31188,23 @@ function wcIsValidMiniW500Word(word) {
 function wcHandleMiniW500Win(word, userObj) {
   if (wcMiniW500.state === 'win' || wcMiniW500.state === 'win_reveal' || wcMiniW500.state === 'host_reveal') return;
   if (wcMiniW500.stateTimer) clearTimeout(wcMiniW500.stateTimer);
+  var wasBlind = wcMiniW500.blindRemainSec > 0;
+  var ptsEarned = wasBlind ? 10 : 5;
   wcMiniW500.blindRemainSec = 0;
   wcMiniW500.justRevealed = false;
+  var winRec = wcRecordMiniW500Win(userObj, ptsEarned);
   wcMiniW500.state = 'win_reveal';
   wcMiniW500.winInfo = {
-    name: String((userObj && userObj.name) || 'Penonton').slice(0, 18),
-    avatarUrl: (userObj && userObj.avatarUrl) || '',
-    color: wcPickColorForId((userObj && (userObj.id || userObj.name)) || 'w500'),
-    word: word
+    id: winRec.entry.id,
+    name: winRec.entry.name,
+    avatarUrl: winRec.entry.avatarUrl || '',
+    color: winRec.entry.color || wcPickColorForId((userObj && (userObj.id || userObj.name)) || 'w500'),
+    word: word,
+    wins: winRec.entry.wins,
+    points: winRec.entry.points,
+    ptsEarned: ptsEarned,
+    wasBlind: wasBlind,
+    isTop: winRec.isTop
   };
   wcRenderMiniW500Card();
   if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
@@ -32549,14 +32691,26 @@ function resetWordClashArena(e) {
   }
 }
 
+function resetWordClashMiniW500Hof(e) {
+  if (e) e.stopPropagation();
+  wcMiniW500Hof = [];
+  wcMiniW500.topPopTs = 0;
+  wcSaveMiniW500Hof();
+  wcRenderMiniW500Card();
+}
+
 function resetWordClashHof(e) {
   if (e) e.stopPropagation();
   wcHofWins = [];
   wcWinStreak = { id: '', name: '', count: 0 };
+  wcMiniW500Hof = [];
+  wcMiniW500.topPopTs = 0;
   wcSaveHof();
   wcSaveWinStreak();
+  wcSaveMiniW500Hof();
   renderWordClashHof();
-  if (typeof showToast === 'function') showToast('Hall of Fame Word Clash direset!', 1800);
+  wcRenderMiniW500Card();
+  if (typeof showToast === 'function') showToast('Hall of Fame Word Clash & Top Player W500 direset!', 1800);
 }
 
 // Settings Setters & UI Sync
@@ -32968,6 +33122,7 @@ window.triggerWordClashPrimaryAction = triggerWordClashPrimaryAction;
 window.toggleWordClashBotDemo = toggleWordClashBotDemo;
 window.resetWordClashArena = resetWordClashArena;
 window.resetWordClashHof = resetWordClashHof;
+window.resetWordClashMiniW500Hof = resetWordClashMiniW500Hof;
 window.setWordClashJoinMode = setWordClashJoinMode;
 window.setWordClashJoinKeyword = setWordClashJoinKeyword;
 window.setWordClashLobbyDuration = setWordClashLobbyDuration;

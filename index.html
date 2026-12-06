@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=141">
+  <link rel="stylesheet" href="style.css?v=147">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -588,6 +588,21 @@
                     </div>
                   </div>
 
+                  <!-- Batas Waktu Minimum Ronde -->
+                  <div class="wc-set-block">
+                    <div class="wc-set-row-head">
+                      <span>Batas Waktu Minimum</span>
+                      <span id="wcMinTimeLabel" class="wc-set-val">10 Detik</span>
+                    </div>
+                    <div class="wc-set-pill-row">
+                      <button type="button" class="wc-set-pill" data-wc-mintime="5" onclick="setWordClashMinTime(5, event)">5s</button>
+                      <button type="button" class="wc-set-pill" data-wc-mintime="8" onclick="setWordClashMinTime(8, event)">8s</button>
+                      <button type="button" class="wc-set-pill active" data-wc-mintime="10" onclick="setWordClashMinTime(10, event)">10s</button>
+                      <button type="button" class="wc-set-pill" data-wc-mintime="12" onclick="setWordClashMinTime(12, event)">12s</button>
+                      <button type="button" class="wc-set-pill" data-wc-mintime="15" onclick="setWordClashMinTime(15, event)">15s</button>
+                    </div>
+                  </div>
+
                   <!-- Bonus Waktu Jeda Lag (+3s) -->
                   <div class="wc-set-block">
                     <div class="wc-set-row-head">
@@ -663,10 +678,10 @@
                     <div class="settings-subtext" style="margin-top: 4px;">Evolusi Laut: 2× Kepiting → 3× Ubur-Ubur → 4× Cumi-Cumi → 5×+ Gurita. Bisa diganti kapan saja di tengah sesi.</div>
                   </div>
 
-                  <!-- Side-Game Mini Word 500 (Layout A / B / C / OFF) -->
+                  <!-- Side-Game Mini (Word 500 / Susun Kata / Lengkapi Kata / Acak) -->
                   <div class="wc-set-block">
                     <div class="wc-set-row-head">
-                      <span>Mini Game Word 500</span>
+                      <span>Mini Side-Game</span>
                       <span id="wcMiniW500Label" class="wc-set-val">Opsi A · Bawah 2-Kolom</span>
                     </div>
                     <div class="wc-set-pill-row" style="flex-wrap: wrap;">
@@ -685,7 +700,28 @@
                     </div>
                     <div class="settings-subtext" style="margin-top: 4px;">A: 2-kolom bawah KO · B: strip 3-kolom atas arena · C: papan murni bawah KO.</div>
                     <div class="wc-set-row-head" style="margin-top: 8px;">
-                      <span>Waktu Buka Warna Clue</span>
+                      <span>Mode Mini Game</span>
+                      <span id="wcMiniSideModeLabel" class="wc-set-val">Word 500</span>
+                    </div>
+                    <div class="wc-set-pill-row" style="flex-wrap: wrap;">
+                      <button type="button" class="wc-set-pill active" data-wc-sidemode="w500" onclick="setWordClashMiniSideGameMode('w500', event)">
+                        <i class="fa-solid fa-table-cells"></i> Word 500
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-sidemode="anagram" onclick="setWordClashMiniSideGameMode('anagram', event)">
+                        <i class="fa-solid fa-shuffle"></i> Susun Kata
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-sidemode="blank" onclick="setWordClashMiniSideGameMode('blank', event)">
+                        <i class="fa-solid fa-spell-check"></i> Lengkapi Kata
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-sidemode="wordle" onclick="setWordClashMiniSideGameMode('wordle', event)">
+                        <i class="fa-solid fa-grip-lines"></i> Wordle
+                      </button>
+                      <button type="button" class="wc-set-pill" data-wc-sidemode="mix" onclick="setWordClashMiniSideGameMode('mix', event)">
+                        <i class="fa-solid fa-dice"></i> Acak
+                      </button>
+                    </div>
+                    <div class="wc-set-row-head" style="margin-top: 8px;">
+                      <span>Waktu Buka Hint / Warna</span>
                       <span id="wcMiniW500RevealLabel" class="wc-set-val">1 Menit (60s)</span>
                     </div>
                     <div class="wc-set-pill-row" style="flex-wrap: wrap;">
@@ -3292,17 +3328,19 @@
 
         <!-- Escalating Rule Card (Distinct visual colors: Lobby / Rolling 5s / Active Rule) -->
         <div class="wc-rule-card wc-state-lobby" id="wcRuleCard">
-          <div class="wc-rule-len-block" id="wcRuleLenBlock" style="display: none;">
-            <div class="wc-rule-len-num" id="wcRuleLenNum">5+</div>
-            <div class="wc-rule-len-lbl" id="wcRuleLenLbl">MIN HURUF</div>
+          <div class="wc-rule-meta">
+            <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
+            <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
           </div>
-          <div class="wc-rule-body">
-            <div class="wc-rule-meta">
-              <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
-              <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
+          <div class="wc-rule-main">
+            <div class="wc-rule-body">
+              <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" UNTUK IKUT</div>
+              <div class="wc-rule-sub" id="wcRuleSub">Match mulai otomatis setelah waktu lobby selesai</div>
             </div>
-            <div class="wc-rule-title" id="wcRuleTitle">KETIK "JOIN" UNTUK IKUT</div>
-            <div class="wc-rule-sub" id="wcRuleSub">Match mulai otomatis setelah waktu lobby selesai</div>
+            <div class="wc-rule-len-block" id="wcRuleLenBlock" style="display: none;">
+              <div class="wc-rule-len-num" id="wcRuleLenNum">5+</div>
+              <div class="wc-rule-len-lbl" id="wcRuleLenLbl">MIN HURUF</div>
+            </div>
           </div>
           <div class="wc-roll-progress" id="wcRollProgress">
             <div class="wc-roll-progress-fill" id="wcRollProgressFill"></div>
@@ -4412,7 +4450,7 @@
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=222"></script></script>
+  <script src="app.js?v=244"></script>
 </body>
 
 </html>

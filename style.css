@@ -17887,22 +17887,32 @@ body.mode-wordclash #headerTitle {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
   text-align: center;
 }
+.wc-rule-main {
+  display: block;
+}
 .wc-rule-card.has-len-badge {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: stretch;
-  text-align: left;
   padding: 8px 11px;
+  text-align: left;
+}
+.wc-rule-card.has-len-badge .wc-rule-meta {
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+body.theme-sepia .wc-rule-card.has-len-badge .wc-rule-meta {
+  border-bottom-color: rgba(66, 52, 40, 0.16);
+}
+.wc-rule-card.has-len-badge .wc-rule-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px;
+  column-gap: 10px;
+  align-items: center;
 }
 .wc-rule-card.has-len-badge .wc-rule-body {
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-}
-.wc-rule-card.has-len-badge .wc-rule-meta {
-  margin-bottom: 2px;
 }
 .wc-rule-card.has-len-badge .wc-rule-title {
   font-size: 16px;
@@ -17911,15 +17921,13 @@ body.mode-wordclash #headerTitle {
 .wc-rule-card.has-len-badge .wc-rule-sub {
   text-align: left;
 }
-.wc-rule-card.has-len-badge .wc-roll-progress {
-  grid-column: 1 / -1;
-}
 .wc-rule-len-block {
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   padding: 4px 3px;
   border: 1.5px solid rgba(148, 163, 184, 0.35);
   background: rgba(148, 163, 184, 0.14);
@@ -19546,20 +19554,20 @@ body.theme-sepia .wc-m500-card {
 
 .wc-m500-card.is-wrong {
   border-color: #fe2c55 !important;
-  background: rgba(74, 14, 28, 0.95) !important;
+  box-shadow: inset 0 0 0 1px rgba(254, 44, 85, 0.55), 0 6px 16px rgba(0, 0, 0, 0.32);
   animation: wcM500Shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 body.theme-sepia .wc-m500-card.is-wrong {
-  background: #ffe4e6 !important;
   border-color: #be123c !important;
+  box-shadow: inset 0 0 0 1px rgba(190, 18, 60, 0.45), 0 4px 12px rgba(66, 52, 40, 0.14);
 }
 .wc-m500-card.is-dup {
   border-color: #f59e0b !important;
-  background: rgba(62, 40, 10, 0.92) !important;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.5), 0 6px 16px rgba(0, 0, 0, 0.32);
 }
 body.theme-sepia .wc-m500-card.is-dup {
-  background: #fef3c7 !important;
   border-color: #b45309 !important;
+  box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.4), 0 4px 12px rgba(66, 52, 40, 0.14);
 }
 .wc-m500-card.is-win-reveal {
   border-color: #22c55e !important;
@@ -19662,6 +19670,7 @@ body.theme-sepia .wc-m500-tile.absent {
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19673,11 +19682,13 @@ body.theme-sepia .wc-m500-tile.absent {
   background: rgba(148, 163, 184, 0.22);
   border: 1px dashed rgba(203, 213, 225, 0.48);
   color: #e2e8f0;
+  text-shadow: none;
 }
 body.theme-sepia .wc-m500-sc.blind {
   background: rgba(66, 52, 40, 0.14);
   border: 1px dashed rgba(66, 52, 40, 0.48);
   color: #2c2117;
+  text-shadow: none;
 }
 .wc-m500-sc.reveal-pop {
   animation: wcM500RevealPop 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
@@ -20008,6 +20019,289 @@ body.theme-sepia .wc-m500-wrong-tag { color: #be123c; }
   white-space: nowrap;
 }
 body.theme-sepia .wc-m500-guesser { color: #423428; }
+
+.wc-m500-tried-strip {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+body.theme-sepia .wc-m500-tried-strip {
+  border-top-color: rgba(66, 52, 40, 0.18);
+}
+.wc-m500-tried-lbl {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+body.theme-sepia .wc-m500-tried-lbl { color: #6b5845; }
+.wc-m500-tried-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.wc-m500-tried-chip {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+body.theme-sepia .wc-m500-tried-chip {
+  background: rgba(66, 52, 40, 0.09);
+  border-color: rgba(66, 52, 40, 0.26);
+  color: #2c2117;
+}
+.wc-m500-tried-more {
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #ffd54f;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+body.theme-sepia .wc-m500-tried-more {
+  background: rgba(180, 83, 9, 0.14);
+  border-color: rgba(180, 83, 9, 0.38);
+  color: #92400e;
+}
+
+/* Mini Side-Games: Susun Kata (Anagram) & Kata Bolong (Fill Word) */
+.wc-sg-board {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 0;
+}
+.wc-sg-board.is-slim {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 1px;
+}
+.wc-sg-sub {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+body.theme-sepia .wc-sg-sub { color: #6b5845; }
+.wc-sg-tiles {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.wc-sg-tile {
+  width: 23px;
+  height: 25px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+body.theme-sepia .wc-sg-tile {
+  background: #fffdf8;
+  border-color: rgba(66, 52, 40, 0.32);
+  color: #1c140d;
+  text-shadow: none;
+}
+.wc-sg-tile.sm {
+  width: 20px;
+  height: 22px;
+  font-size: 11px;
+}
+.wc-sg-tile.correct {
+  background: var(--correct, #16a34a) !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35) !important;
+}
+.wc-sg-tile.blank {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.32);
+  text-shadow: none;
+}
+body.theme-sepia .wc-sg-tile.blank {
+  background: rgba(66, 52, 40, 0.06);
+  border: 1px dashed rgba(66, 52, 40, 0.36);
+  color: rgba(66, 52, 40, 0.42);
+}
+.wc-sg-tile.reveal-pop {
+  animation: wcM500RevealPop 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+/* Mini Side-Game: Mini Wordle 1-Row Live + Hangman Green Progress (6-8 letters) */
+.wc-mw-board {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5px;
+  padding: 1px 0;
+}
+.wc-mw-board.is-slim {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 10px;
+}
+.wc-mw-meta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+body.theme-sepia .wc-mw-meta { color: #6b5845; }
+.wc-mw-user {
+  color: #e2e8f0;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.theme-sepia .wc-mw-user { color: #2c2117; }
+
+.wc-mw-prog {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  justify-content: center;
+  padding: 0 0 2px;
+}
+.wc-mw-prog-t {
+  width: 23px;
+  height: 19px;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 2.5px solid rgba(255, 255, 255, 0.28);
+  color: transparent;
+  padding-bottom: 2px;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+.wc-mw-prog-t.len7 { width: 21px; font-size: 12px; }
+.wc-mw-prog-t.len8 { width: 19px; font-size: 11px; }
+body.theme-sepia .wc-mw-prog-t {
+  border-bottom-color: rgba(66, 52, 40, 0.34);
+}
+.wc-mw-prog-t.locked {
+  border-bottom-color: #22c55e;
+  color: #4ade80;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+body.theme-sepia .wc-mw-prog-t.locked {
+  border-bottom-color: #15803d;
+  color: #15803d;
+  text-shadow: none;
+}
+.wc-mw-prog-t.reveal-pop {
+  animation: wcM500RevealPop 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.wc-mw-row {
+  display: flex;
+  gap: 2.5px;
+  justify-content: center;
+}
+.wc-mw-tile {
+  width: 23px;
+  height: 24px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+.wc-mw-tile.len7 { width: 21px; height: 23px; font-size: 11.5px; }
+.wc-mw-tile.len8 { width: 19px; height: 21px; font-size: 10.5px; }
+.wc-mw-tile.correct {
+  background: var(--correct, #16a34a) !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+.wc-mw-tile.present {
+  background: var(--present, #c6aa24) !important;
+  border-color: #eab308 !important;
+  color: #ffffff !important;
+}
+.wc-mw-tile.absent {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: rgba(226, 232, 240, 0.72) !important;
+  text-shadow: none !important;
+}
+body.theme-sepia .wc-mw-tile.absent {
+  background: rgba(66, 52, 40, 0.22) !important;
+  border-color: rgba(66, 52, 40, 0.32) !important;
+  color: rgba(44, 33, 23, 0.68) !important;
+}
+.wc-mw-tile.empty {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.3);
+  text-shadow: none;
+}
+body.theme-sepia .wc-mw-tile.empty {
+  background: rgba(66, 52, 40, 0.06);
+  border: 1px dashed rgba(66, 52, 40, 0.36);
+  color: rgba(66, 52, 40, 0.4);
+}
+.wc-mw-tile.reveal-pop {
+  animation: wcM500RevealPop 0.32s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
 
 .wc-m500-dup-tag {
   font-size: 9.5px;

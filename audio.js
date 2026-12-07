@@ -1033,6 +1033,216 @@ class SoundEngine {
             });
         } catch(e) {}
     }
+
+    // === WORD CLASH DEDICATED SFX PACK ===
+
+    // Tick roulette halus (seperti roda putar mekanis saat mengacak rule)
+    playWordClashRouletteTick(step = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const freq = 480 + ((step % 6) * 42);
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.032);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.04);
+        } catch(e) {}
+    }
+
+    // Bunyi kunci rule ronde baru (2 nada tajam G5 -> C6)
+    playWordClashRuleLock() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const notes = [783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                const t = now + idx * 0.065;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(idx === 0 ? 0.12 : 0.16, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.2);
+            });
+        } catch(e) {}
+    }
+
+    // Tick countdown naik pitch (5..1 makin tegang; isLag = nada hangat berbeda untuk jeda lag live)
+    playWordClashTick(secLeft = 3, isLag = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const s = Math.max(1, Math.min(5, Math.round(secLeft)));
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            if (isLag) {
+                osc.type = 'sine';
+                const f = 520 + (3 - Math.min(3, s)) * 65;
+                osc.frequency.setValueAtTime(f, now);
+                osc.frequency.exponentialRampToValueAtTime(f * 1.15, now + 0.055);
+                gain.gain.setValueAtTime(0.10, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            } else {
+                const pitches = { 5: 620, 4: 700, 3: 785, 2: 880, 1: 1046.5 };
+                const f = pitches[s] || 785;
+                osc.type = s <= 2 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(f, now);
+                osc.frequency.exponentialRampToValueAtTime(f * 0.86, now + 0.06);
+                gain.gain.setValueAtTime(s === 1 ? 0.17 : 0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+            }
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+        } catch(e) {}
+    }
+
+    // Chime pemain aman dengan sedikit kenaikan pitch saat beruntun
+    playWordClashSafe(comboCount = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const step = Math.max(0, Math.min(8, (comboCount | 0) - 1));
+            const base = 659.25 * Math.pow(1.035, step); // E5 naik halus
+            const notes = [base, base * 1.25];
+            notes.forEach((freq, idx) => {
+                const t = now + idx * 0.045;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(idx === 0 ? 0.11 : 0.14, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.18);
+            });
+        } catch(e) {}
+    }
+
+    // Intro fase CLASH! (whoosh naik + sub-bass impact + sting tajam)
+    playWordClashBattleStart() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            // 1. Sub thump
+            const sub = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(160, now);
+            sub.frequency.exponentialRampToValueAtTime(52, now + 0.22);
+            subGain.gain.setValueAtTime(0.22, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            sub.connect(subGain);
+            subGain.connect(this.ctx.destination);
+            sub.start(now);
+            sub.stop(now + 0.25);
+
+            // 2. Whoosh rush
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.18);
+            const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+                ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.07));
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buf;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(420, now);
+            bp.frequency.exponentialRampToValueAtTime(1850, now + 0.16);
+            bp.Q.value = 1.8;
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.14, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            noise.connect(bp);
+            bp.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            noise.start(now);
+
+            // 3. Crisp battle sting (D5 + A5)
+            [587.33, 880.0].forEach((freq) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + 0.03);
+                g.gain.setValueAtTime(0.11, now + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(now + 0.03);
+                osc.stop(now + 0.28);
+            });
+        } catch(e) {}
+    }
+
+    // Impact KO / avatar pecah dengan throttle 90ms agar KO massal tidak clip/bising
+    playWordClashKo() {
+        if (!this.enabled) return;
+        const ts = Date.now();
+        if (this._lastWcKoTs && (ts - this._lastWcKoTs) < 90) return;
+        this._lastWcKoTs = ts;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            // 1. Tight bass pop
+            const bass = this.ctx.createOscillator();
+            const bGain = this.ctx.createGain();
+            bass.type = 'sine';
+            bass.frequency.setValueAtTime(145, now);
+            bass.frequency.exponentialRampToValueAtTime(44, now + 0.13);
+            bGain.gain.setValueAtTime(0.20, now);
+            bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            bass.connect(bGain);
+            bGain.connect(this.ctx.destination);
+            bass.start(now);
+            bass.stop(now + 0.15);
+
+            // 2. Crisp shatter snap
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.09);
+            const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+                ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.025));
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buf;
+            const hp = this.ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(1350, now);
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.13, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            noise.connect(hp);
+            hp.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            noise.start(now);
+        } catch(e) {}
+    }
 }
 
 window.sounds = new SoundEngine();

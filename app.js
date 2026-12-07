@@ -26053,7 +26053,11 @@ try {
 } catch (e) {}
 
 function wcParseJoinKeywords(raw) {
-  var parts = String(raw == null ? '' : raw).split(/[,\/|;]+/);
+  var rawStr = String(raw == null ? '' : raw).trim();
+  if (rawStr === '*' || rawStr.toUpperCase() === 'BEBAS' || rawStr.toUpperCase() === 'ANY') {
+    return ['*'];
+  }
+  var parts = rawStr.split(/[,\/|;]+/);
   var out = [];
   var seen = {};
   for (var i = 0; i < parts.length; i++) {
@@ -26071,17 +26075,43 @@ function wcGetJoinKeywords() {
   return wcParseJoinKeywords(wcSettings.joinKeyword);
 }
 
+function wcIsFreeJoinMode() {
+  return wcGetJoinKeywords()[0] === '*';
+}
+
 function wcFormatJoinKeywordsPlain() {
+  if (wcIsFreeJoinMode()) return '2 kata bebas';
   return wcGetJoinKeywords().join(' / ');
 }
 
 function wcFormatJoinKeywordsTitle() {
+  if (wcIsFreeJoinMode()) return '2 KATA BEBAS';
   return wcGetJoinKeywords().map(function(k) { return '"' + k + '"'; }).join(' / ');
 }
 
 function wcMatchesJoinKeyword(trimmed) {
   if (!trimmed) return false;
   var kws = wcGetJoinKeywords();
+  if (kws[0] === '*') {
+    var tks = String(trimmed).trim().split(/\s+/);
+    if (tks.length !== 2) return false;
+    var w1 = tks[0].toUpperCase().replace(/[^A-Z]/g, '');
+    var w2 = tks[1].toUpperCase().replace(/[^A-Z]/g, '');
+    if (w1.length < 2 || w1.length > 24 || w2.length < 2 || w2.length > 24) return false;
+    if (typeof isBadWordsFilterOn !== 'undefined' && isBadWordsFilterOn && typeof STOPWORDS !== 'undefined' && Array.isArray(STOPWORDS)) {
+      for (var bi = 0; bi < STOPWORDS.length; bi++) {
+        if (w1 === STOPWORDS[bi] || w2 === STOPWORDS[bi]) return false;
+      }
+    }
+    // Avoid catching spaced-out Mini Side-Game answers (e.g. "SE PATU" for 6-letter Wordle)
+    var joinedPair = w1 + w2;
+    if (typeof wcMiniW500 !== 'undefined' && wcMiniW500 && wcMiniW500.secret && joinedPair.length === wcMiniW500.secret.length) {
+      if (joinedPair === wcMiniW500.secret || (typeof wcIsValidMiniW500Word === 'function' && wcIsValidMiniW500Word(joinedPair))) {
+        return false;
+      }
+    }
+    return true;
+  }
   var whole = String(trimmed).toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (whole && kws.indexOf(whole) !== -1) return true;
   var tokens = String(trimmed).trim().split(/\s+/);
@@ -26269,6 +26299,18 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 var WC_CX = 180;
 var WC_CY = 188;
 var WC_ARENA_R = 148;
+var WC_LOBBY_MOTES = [
+  { a: 0.00, rf: 0.30, sp:  0.00018, sz: 1.5, ph: 0.0 },
+  { a: 0.63, rf: 0.43, sp: -0.00024, sz: 2.1, ph: 1.3 },
+  { a: 1.26, rf: 0.56, sp:  0.00028, sz: 2.5, ph: 2.6 },
+  { a: 1.88, rf: 0.69, sp: -0.00018, sz: 1.5, ph: 3.9 },
+  { a: 2.51, rf: 0.80, sp:  0.00024, sz: 2.1, ph: 5.2 },
+  { a: 3.14, rf: 0.32, sp: -0.00028, sz: 2.5, ph: 6.5 },
+  { a: 3.77, rf: 0.45, sp:  0.00018, sz: 1.5, ph: 7.8 },
+  { a: 4.40, rf: 0.58, sp: -0.00024, sz: 2.1, ph: 9.1 },
+  { a: 5.03, rf: 0.71, sp:  0.00028, sz: 2.5, ph: 10.4 },
+  { a: 5.65, rf: 0.82, sp: -0.00018, sz: 1.5, ph: 11.7 }
+];
 
 function wcSaveSettings() {
   try { localStorage.setItem('wordclash_settings_v1', JSON.stringify(wcSettings)); } catch (e) {}
@@ -30403,7 +30445,13 @@ function wcMarkPlayerSafe(player, word) {
   var nowMs = Date.now();
   if (nowMs - wcLastSafeSoundTs > 140) {
     wcLastSafeSoundTs = nowMs;
-    if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
+    var safeCntSfx = 0;
+    for (var sfxI = 0; sfxI < wcPlayers.length; sfxI++) {
+      if (wcPlayers[sfxI].alive && wcPlayers[sfxI].safe) safeCntSfx++;
+    }
+    if (window.sounds && typeof window.sounds.playWordClashSafe === 'function') {
+      window.sounds.playWordClashSafe(safeCntSfx);
+    } else if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
       window.sounds.playGreenChime();
     } else if (window.sounds && typeof window.sounds.playFlip === 'function') {
       window.sounds.playFlip(0);
@@ -30629,7 +30677,9 @@ function wcSetupRound(roundNum) {
         void cardLck.offsetWidth;
         cardLck.classList.add('wc-lock-flash');
       }
-      if (window.sounds && typeof window.sounds.playFlip === 'function') {
+      if (window.sounds && typeof window.sounds.playWordClashRuleLock === 'function') {
+        window.sounds.playWordClashRuleLock();
+      } else if (window.sounds && typeof window.sounds.playFlip === 'function') {
         window.sounds.playFlip(0);
       }
       wcUpdateHud();
@@ -30656,7 +30706,9 @@ function wcSetupRound(roundNum) {
       titleEl.classList.add('wc-roll-tick');
     }
 
-    if (window.sounds && typeof window.sounds.playKey === 'function') {
+    if (window.sounds && typeof window.sounds.playWordClashRouletteTick === 'function') {
+      window.sounds.playWordClashRouletteTick(spinIdx);
+    } else if (window.sounds && typeof window.sounds.playKey === 'function') {
       window.sounds.playKey();
     }
 
@@ -30744,7 +30796,9 @@ function wcShatterPlayer(loser) {
   wcSpawnBurst(loser.x, loser.y, loser.color, 12, 4.8);
   wcShockwaves.push({ x: loser.x, y: loser.y, r: loser.r * 0.6, maxR: loser.r * 3.2, alpha: 0.92, color: '#fe2c55' });
 
-  if (window.sounds && typeof window.sounds.playDelete === 'function') {
+  if (window.sounds && typeof window.sounds.playWordClashKo === 'function') {
+    window.sounds.playWordClashKo();
+  } else if (window.sounds && typeof window.sounds.playDelete === 'function') {
     window.sounds.playDelete();
   }
   var cont = document.getElementById('wordclashContainer');
@@ -30932,7 +30986,9 @@ function wcStartBattlePhase() {
     fuseEl.style.width = '100%';
   }
 
-  if (window.sounds && typeof window.sounds.playFlip === 'function') {
+  if (window.sounds && typeof window.sounds.playWordClashBattleStart === 'function') {
+    window.sounds.playWordClashBattleStart();
+  } else if (window.sounds && typeof window.sounds.playFlip === 'function') {
     window.sounds.playFlip(2);
   }
 
@@ -32274,7 +32330,9 @@ function wcHandleMiniW500Win(word, userObj) {
     isTop: winRec.isTop
   };
   wcRenderMiniW500Card();
-  if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
+  if (window.sounds && typeof window.sounds.playRowSolved === 'function') {
+    window.sounds.playRowSolved();
+  } else if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
     window.sounds.playGreenChime();
   }
   // Stage 1 (1.8s): Instant Wordle letter colors + true clue colors on board -> Stage 2 (2.2s): Winner banner
@@ -32536,8 +32594,14 @@ function processWordClashChat(rawComment, userData) {
       if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
       return;
     }
-    if (wcPlayers.length >= wcSettings.maxPlayers) return;
-    if (wcPlayers.some(function(p) { return p.id === userId; })) return;
+    if (wcPlayers.some(function(p) { return p.id === userId; })) {
+      if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
+      return;
+    }
+    if (wcPlayers.length >= wcSettings.maxPlayers) {
+      if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
+      return;
+    }
     var newP = wcSpawnPlayerObj(userId, displayName, avatarUrl, false);
     wcPlayers.push(newP);
     wcRescaleAliveRadii();
@@ -32730,7 +32794,9 @@ function wcRenderLoop(now) {
     var lagCeil = Math.ceil(lagRemainSec);
     if (lagCeil >= 1 && lagCeil <= 3 && lagCeil !== wcLagLastTickSec) {
       wcLagLastTickSec = lagCeil;
-      if (window.sounds && typeof window.sounds.playKey === 'function') {
+      if (window.sounds && typeof window.sounds.playWordClashTick === 'function') {
+        window.sounds.playWordClashTick(lagCeil, true);
+      } else if (window.sounds && typeof window.sounds.playKey === 'function') {
         window.sounds.playKey();
       }
     }
@@ -32801,7 +32867,9 @@ function wcRenderLoop(now) {
     var ceilSec = Math.ceil(wcTimeLeft);
     if (isDanger && ceilSec >= 1 && ceilSec <= 5 && ceilSec !== wcLastTickSec) {
       wcLastTickSec = ceilSec;
-      if (window.sounds && typeof window.sounds.playKey === 'function') {
+      if (window.sounds && typeof window.sounds.playWordClashTick === 'function') {
+        window.sounds.playWordClashTick(ceilSec, false);
+      } else if (window.sounds && typeof window.sounds.playKey === 'function') {
         window.sounds.playKey();
       }
     }
@@ -33100,15 +33168,69 @@ function wcRenderLoop(now) {
   ctx.arc(WC_CX, WC_CY, WC_ARENA_R * 0.62, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Center watermark if arena is empty
+  // Ambient motion + watermark when arena is empty (keeps live canvas alive without static frame)
   if (alive.length === 0) {
-    ctx.fillStyle = isLightTheme ? 'rgba(28,20,13,0.35)' : 'rgba(255,255,255,0.22)';
+    var noAnim = document.body.classList.contains('no-animations');
+    if (!noAnim) {
+      // 2 gentle expanding ripples from center
+      for (var ri = 0; ri < 2; ri++) {
+        var rp = ((now * 0.00024) + ri * 0.5) % 1;
+        var rr = WC_ARENA_R * (0.14 + rp * 0.84);
+        var ra = Math.sin(rp * Math.PI) * (isLightTheme ? 0.18 : 0.16);
+        ctx.strokeStyle = isLightTheme
+          ? ('rgba(180,83,9,' + ra.toFixed(3) + ')')
+          : ('rgba(245,158,11,' + ra.toFixed(3) + ')');
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(WC_CX, WC_CY, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // 2 slow rotating warm amber accent arcs along the outer arena ring
+      var arcRot = now * 0.00045;
+      ctx.strokeStyle = isLightTheme ? 'rgba(180,83,9,0.42)' : 'rgba(245,158,11,0.46)';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      for (var ai = 0; ai < 2; ai++) {
+        var aSt = arcRot + ai * Math.PI;
+        ctx.beginPath();
+        ctx.arc(WC_CX, WC_CY, WC_ARENA_R, aSt, aSt + 0.55);
+        ctx.stroke();
+      }
+      // Floating dust motes (halved in low-power mode)
+      var moteStep = isLowPowerMode ? 2 : 1;
+      for (var mi = 0; mi < WC_LOBBY_MOTES.length; mi += moteStep) {
+        var mt = WC_LOBBY_MOTES[mi];
+        var mAng = mt.a + now * mt.sp;
+        var mRad = WC_ARENA_R * mt.rf + Math.sin(now * 0.0012 + mt.ph) * 6.5;
+        var mx = WC_CX + Math.cos(mAng) * mRad;
+        var my = WC_CY + Math.sin(mAng) * mRad;
+        var mAl = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(now * 0.002 + mt.ph));
+        ctx.fillStyle = isLightTheme
+          ? ('rgba(146,64,14,' + mAl.toFixed(3) + ')')
+          : ('rgba(255,213,79,' + mAl.toFixed(3) + ')');
+        ctx.beginPath();
+        ctx.arc(mx, my, mt.sz, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    var breathe = noAnim ? 1 : (0.72 + 0.28 * (0.5 + 0.5 * Math.sin(now * 0.0024)));
+    ctx.fillStyle = isLightTheme
+      ? ('rgba(44,33,23,' + (0.45 * breathe).toFixed(3) + ')')
+      : ('rgba(241,245,249,' + (0.36 * breathe).toFixed(3) + ')');
     ctx.font = '900 13px Outfit, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('ARENA SIAP', WC_CX, WC_CY - 8);
+    ctx.fillStyle = isLightTheme ? 'rgba(66,52,40,0.46)' : 'rgba(203,213,225,0.32)';
     ctx.font = '700 10.5px Outfit, sans-serif';
     ctx.fillText('Ketik ' + wcFormatJoinKeywordsPlain() + ' di chat TikTok...', WC_CX, WC_CY + 10);
+    // Subtle real-time live clock at lower inner ring
+    var _dNow = new Date();
+    var _hh = _dNow.getHours(); var _mm = _dNow.getMinutes(); var _ss = _dNow.getSeconds();
+    var _clk = (_hh < 10 ? '0' : '') + _hh + ':' + (_mm < 10 ? '0' : '') + _mm + ':' + (_ss < 10 ? '0' : '') + _ss;
+    ctx.fillStyle = isLightTheme ? 'rgba(146,64,14,0.58)' : 'rgba(245,158,11,0.52)';
+    ctx.font = '800 9px Outfit, sans-serif';
+    ctx.fillText('LIVE · ' + _clk, WC_CX, WC_CY + WC_ARENA_R * 0.78);
   }
   ctx.restore();
 
@@ -33919,10 +34041,11 @@ function syncWordClashSettingsUI() {
   var kws = wcGetJoinKeywords();
   var kwCanon = kws.join(', ');
   wcSettings.joinKeyword = kwCanon;
+  var isFreeKw = kws[0] === '*';
   var kwLbl = document.getElementById('wcJoinKeywordLabel');
-  if (kwLbl) kwLbl.textContent = kws.join(' / ');
+  if (kwLbl) kwLbl.textContent = isFreeKw ? 'Bebas (2 Kata)' : kws.join(' / ');
   var kwInp = document.getElementById('wcJoinKeywordInput');
-  if (kwInp && document.activeElement !== kwInp) kwInp.value = kwCanon;
+  if (kwInp && document.activeElement !== kwInp) kwInp.value = isFreeKw ? 'BEBAS' : kwCanon;
   document.querySelectorAll('[data-wc-joinkw]').forEach(function(btn) {
     btn.classList.toggle('active', kws.length === 1 && btn.getAttribute('data-wc-joinkw') === kws[0]);
   });
@@ -34141,6 +34264,19 @@ function applyWordClashRulePreset(presetKey, e) {
   if (typeof showToast === 'function') showToast('Filter Rule: ' + (labels[presetKey] || presetKey), 1600);
 }
 
+var wcActiveSettingsTab = 'arena';
+function setWordClashSettingsTab(tabKey, e) {
+  if (e) e.stopPropagation();
+  var valid = (tabKey === 'mini' || tabKey === 'rules') ? tabKey : 'arena';
+  wcActiveSettingsTab = valid;
+  document.querySelectorAll('[data-wc-settab]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-settab') === valid);
+  });
+  document.querySelectorAll('[data-wc-setpane]').forEach(function(pane) {
+    pane.classList.toggle('active', pane.getAttribute('data-wc-setpane') === valid);
+  });
+}
+
 function setWordClashJoinMode(mode, e) {
   if (e) e.stopPropagation();
   wcSettings.joinMode = (mode === 'lobby') ? 'lobby' : 'auto';
@@ -34156,7 +34292,7 @@ function setWordClashJoinKeyword(rawVal, e) {
   wcSaveSettings();
   syncWordClashSettingsUI();
   var kwInp = document.getElementById('wcJoinKeywordInput');
-  if (kwInp) kwInp.value = wcSettings.joinKeyword;
+  if (kwInp) kwInp.value = (kws[0] === '*') ? 'BEBAS' : wcSettings.joinKeyword;
   if (wcPhase === 'lobby') {
     var titleEl = document.getElementById('wcRuleTitle');
     var subEl = document.getElementById('wcRuleSub');
@@ -34170,7 +34306,7 @@ function setWordClashJoinKeyword(rawVal, e) {
     }
   }
   if (typeof showToast === 'function') {
-    showToast('Kata Kunci Join: ' + kws.join(' / '), 1600);
+    showToast('Join Lobby: ' + (kws[0] === '*' ? 'Bebas (2 Kata)' : kws.join(' / ')), 1600);
   }
 }
 
@@ -34359,6 +34495,7 @@ window.toggleWordClashBotDemo = toggleWordClashBotDemo;
 window.resetWordClashArena = resetWordClashArena;
 window.resetWordClashHof = resetWordClashHof;
 window.resetWordClashMiniW500Hof = resetWordClashMiniW500Hof;
+window.setWordClashSettingsTab = setWordClashSettingsTab;
 window.setWordClashJoinMode = setWordClashJoinMode;
 window.setWordClashJoinKeyword = setWordClashJoinKeyword;
 window.setWordClashLobbyDuration = setWordClashLobbyDuration;

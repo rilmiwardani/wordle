@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=148">
+  <link rel="stylesheet" href="style.css?v=150">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -699,11 +699,50 @@
 
                     <div class="wc-set-block">
                       <div class="wc-set-row-head">
-                        <span>Visual Kostum Streak</span>
-                        <span id="wcStreakStyleLabel" class="wc-set-val">Evolusi Laut</span>
+                        <span>Latar Arena Angkasa</span>
+                        <span id="wcArenaThemeLabel" class="wc-set-val">Angkasa Orbit</span>
                       </div>
                       <div class="wc-set-pill-row" style="flex-wrap: wrap;">
-                        <button type="button" class="wc-set-pill active" data-wc-streak="evo" onclick="setWordClashStreakStyle('evo', event)">
+                        <button type="button" class="wc-set-pill active" data-wc-arenatheme="space" onclick="setWordClashArenaTheme('space', event)">
+                          <i class="fa-solid fa-meteor"></i> Angkasa Orbit
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-arenatheme="constellation" onclick="setWordClashArenaTheme('constellation', event)">
+                          <i class="fa-solid fa-star"></i> Rasi Bintang
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-arenatheme="station" onclick="setWordClashArenaTheme('station', event)">
+                          <i class="fa-solid fa-compass"></i> Stasiun Orbit
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-arenatheme="off" onclick="setWordClashArenaTheme('off', event)">
+                          <i class="fa-solid fa-ban"></i> OFF (Polos)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="wc-set-block">
+                      <div class="wc-set-row-head">
+                        <span>Visual Kostum Streak</span>
+                        <span id="wcStreakStyleLabel" class="wc-set-val">Evolusi Angkasa</span>
+                      </div>
+                      <div class="wc-set-pill-row" style="flex-wrap: wrap;">
+                        <button type="button" class="wc-set-pill active" data-wc-streak="space_evo" onclick="setWordClashStreakStyle('space_evo', event)">
+                          <i class="fa-solid fa-shuttle-space"></i> Evolusi Angkasa
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-streak="alien" onclick="setWordClashStreakStyle('alien', event)">
+                          <i class="fa-solid fa-ghost"></i> Alien
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-streak="astro" onclick="setWordClashStreakStyle('astro', event)">
+                          <i class="fa-solid fa-user-astronaut"></i> Astronot
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-streak="rocket" onclick="setWordClashStreakStyle('rocket', event)">
+                          <i class="fa-solid fa-rocket"></i> Roket
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-streak="ufo" onclick="setWordClashStreakStyle('ufo', event)">
+                          <i class="fa-solid fa-satellite"></i> UFO
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-streak="saturn" onclick="setWordClashStreakStyle('saturn', event)">
+                          <i class="fa-solid fa-globe"></i> Saturnus
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-streak="evo" onclick="setWordClashStreakStyle('evo', event)">
                           <i class="fa-solid fa-star"></i> Evolusi Laut
                         </button>
                         <button type="button" class="wc-set-pill" data-wc-streak="crab" onclick="setWordClashStreakStyle('crab', event)">
@@ -1650,6 +1689,29 @@
                   <span class="arrow">▼</span>
                 </div>
                 <div class="settings-group-content">
+                  <!-- Preset Latar Cepat -->
+                  <div
+                    style="font-size: 10px; color: #aaa; margin-bottom: 5px; font-weight: 700; text-transform: uppercase; text-align: left;">
+                    Preset Latar Cepat</div>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 9px;">
+                    <button type="button" class="lang-option" onclick="applyPresetBackground('assets/bg_space.jpg', event)"
+                      style="justify-content: center; padding: 6px 8px; font-size: 11px; background: rgba(15,23,42,0.75); border-color: rgba(245,158,11,0.4);">
+                      <i class="fa-solid fa-meteor" style="color: #fbbf24; margin-right: 5px;"></i> Angkasa
+                    </button>
+                    <button type="button" class="lang-option" onclick="applyPresetBackground('assets/bg_nature.png', event)"
+                      style="justify-content: center; padding: 6px 8px; font-size: 11px;">
+                      <i class="fa-solid fa-leaf" style="color: #4ade80; margin-right: 5px;"></i> Alam
+                    </button>
+                    <button type="button" class="lang-option" onclick="applyPresetBackground('assets/bg_city.png', event)"
+                      style="justify-content: center; padding: 6px 8px; font-size: 11px;">
+                      <i class="fa-solid fa-city" style="color: #94a3b8; margin-right: 5px;"></i> Kota
+                    </button>
+                    <button type="button" class="lang-option" onclick="clearBackground()"
+                      style="justify-content: center; padding: 6px 8px; font-size: 11px; color: #fda4af; border-color: rgba(254,44,85,0.3);">
+                      <i class="fa-solid fa-ban" style="margin-right: 5px;"></i> Default / OFF
+                    </button>
+                  </div>
+
                   <!-- Gambar/URL -->
                   <div
                     style="font-size: 10px; color: #aaa; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; text-align: left;">
@@ -4440,14 +4502,14 @@
     </div>
   </div>
 
-  <script src="audio.js?v=2"></script>
+  <script src="audio.js?v=3"></script>
   <script src="squareword_puzzles.js"></script>
   <script src="squareword_puzzles_en.js"></script>
   <script src="wordladder_puzzles.js"></script>
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=249"></script>
+  <script src="app.js?v=255"></script>
 </body>
 
 </html>

@@ -6312,6 +6312,9 @@ function loadWordLists(lang, forceReload) {
       loadedDictLang = fullValidDictionary.size > 50 ? normLang : '';
       wordsLoaded = fullValidDictionary.size > 50;
       betweenleSortedDicts = {};
+      if (typeof betweenleDictMap !== 'undefined') betweenleDictMap = {};
+      if (typeof allAvailableBetweenleWords !== 'undefined') allAvailableBetweenleWords = {};
+      if (typeof allAvailableAntiwordleWords !== 'undefined') allAvailableAntiwordleWords = {};
       syncValidWordsSet();
       console.log(`Loaded target words (${normLang}) - Length 3: ${allTargetWords[3].length}, 4: ${allTargetWords[4].length}, 5: ${allTargetWords[5].length}, 6: ${allTargetWords[6].length}, 7: ${allTargetWords[7].length}, 8: ${allTargetWords[8].length}`);
       console.log(`Loaded FULL dictionary (${normLang}): ${fullValidDictionary.size} words`);
@@ -9673,6 +9676,102 @@ function parseWinnerNicknameForStarter(winnerObj) {
   return null;
 }
 
+// Unified Shuffle-Bag Word-Length Picker (respects host allowed_lengths, clamps unsupported bounds, prevents back-to-back repeats)
+const _wordLengthBags = {};
+
+function getSavedAllowedLengths(fallbackLengths = [5, 6, 7, 8]) {
+  try {
+    const raw = localStorage.getItem('allowed_lengths');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const cleaned = Array.from(new Set(
+          parsed.map(v => parseInt(v, 10)).filter(n => !isNaN(n) && n >= 3 && n <= 8)
+        )).sort((a, b) => a - b);
+        if (cleaned.length > 0) return cleaned;
+      }
+    }
+  } catch (e) {}
+  return Array.isArray(fallbackLengths) && fallbackLengths.length > 0 ? [...fallbackLengths] : [5];
+}
+
+function resetWordLengthBags(modeKey = null) {
+  if (modeKey) {
+    delete _wordLengthBags[modeKey];
+  } else {
+    Object.keys(_wordLengthBags).forEach(k => delete _wordLengthBags[k]);
+  }
+}
+
+function pickNextAllowedWordLength(modeKey, supportedLengths = [3, 4, 5, 6, 7, 8], fallbackLengths = [5]) {
+  const sup = Array.from(new Set(
+    (Array.isArray(supportedLengths) && supportedLengths.length > 0 ? supportedLengths : [3, 4, 5, 6, 7, 8])
+      .map(v => parseInt(v, 10))
+      .filter(n => !isNaN(n))
+  )).sort((a, b) => a - b);
+
+  const saved = getSavedAllowedLengths(sup);
+  let valid = saved.filter(l => sup.includes(l));
+
+  if (valid.length === 0 && sup.length > 0) {
+    // Clamp host's chosen lengths to the closest supported boundary so mode never gets stuck on stale length
+    const minSup = sup[0];
+    const maxSup = sup[sup.length - 1];
+    valid = Array.from(new Set(saved.map(l => {
+      const clamped = Math.max(minSup, Math.min(maxSup, l));
+      let best = sup[0];
+      let bestDist = Math.abs(clamped - best);
+      for (let i = 1; i < sup.length; i++) {
+        const d = Math.abs(clamped - sup[i]);
+        if (d < bestDist) { best = sup[i]; bestDist = d; }
+      }
+      return best;
+    }))).sort((a, b) => a - b);
+  }
+
+  if (valid.length === 0) {
+    valid = Array.isArray(fallbackLengths) && fallbackLengths.length > 0 ? [...fallbackLengths] : [5];
+  }
+  if (valid.length === 1) {
+    const k = String(modeKey || 'default');
+    _wordLengthBags[k] = { key: String(valid[0]), bag: [], lastLen: valid[0] };
+    return valid[0];
+  }
+
+  const k = String(modeKey || 'default');
+  const poolKey = valid.join(',');
+  let state = _wordLengthBags[k];
+  if (!state || state.key !== poolKey) {
+    state = { key: poolKey, bag: [], lastLen: state ? state.lastLen : null };
+    _wordLengthBags[k] = state;
+  }
+
+  if (state.bag.length === 0) {
+    state.bag = [...valid];
+    for (let i = state.bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = state.bag[i];
+      state.bag[i] = state.bag[j];
+      state.bag[j] = tmp;
+    }
+    // Avoid immediately repeating the last round's length on bag refill
+    if (state.bag.length > 1 && state.lastLen !== null && state.bag[state.bag.length - 1] === state.lastLen) {
+      const swapIdx = Math.floor(Math.random() * (state.bag.length - 1));
+      const tmp = state.bag[state.bag.length - 1];
+      state.bag[state.bag.length - 1] = state.bag[swapIdx];
+      state.bag[swapIdx] = tmp;
+    }
+  }
+
+  const picked = state.bag.pop();
+  state.lastLen = picked;
+  return picked;
+}
+
+window.getSavedAllowedLengths = getSavedAllowedLengths;
+window.resetWordLengthBags = resetWordLengthBags;
+window.pickNextAllowedWordLength = pickNextAllowedWordLength;
+
 // Start Game
 function startNewRound() {
   applyGameModeUI();
@@ -9763,50 +9862,14 @@ function startNewRound() {
     parsedWinnerWord = parseWinnerNicknameForStarter(lastRoundWinner);
   }
 
-  // Word500 uses lengths selected by host from allowed_lengths (Panjang Kata checkboxes)
+  // Always pick WORD_LENGTH from host's allowed_lengths first (via anti-repeat shuffle bag).
+  // Auto-Starter then adapts to WORD_LENGTH (matching nickname/prev target if same length, else clean starter word).
   if (currentGameMode === 'word500') {
-    if (isAutoStarterPreviousTarget && lastRoundTargetWord && lastRoundTargetWord.length >= 4 && lastRoundTargetWord.length <= 6) {
-      WORD_LENGTH = lastRoundTargetWord.length;
-    } else {
-      let allowedLengths = [5];
-      try {
-        const saved = JSON.parse(localStorage.getItem('allowed_lengths') || '[5]');
-        // Ambil panjang kata yang dipilih host (cocok untuk Word500: 4, 5, 6 huruf)
-        const validForW500 = saved.filter(l => l >= 4 && l <= 6);
-        if (validForW500.length > 0) {
-          allowedLengths = validForW500;
-        } else if (saved.some(l => l > 6)) {
-          allowedLengths = [6];
-        } else if (saved.includes(3)) {
-          allowedLengths = [4];
-        }
-      } catch(e) {}
-      const rIdx = Math.floor(Math.random() * allowedLengths.length);
-      WORD_LENGTH = allowedLengths[rIdx];
-    }
-  } else if (isAutoStarterWinnerNickname && isGuessMode && parsedWinnerWord) {
-    // Jumlah huruf yang dimainkan mengikuti jumlah huruf nickname pemenang (maks 8 huruf)
-    WORD_LENGTH = parsedWinnerWord.length;
-    if (currentGameMode === 'colorfit' && WORD_LENGTH > 6) {
-      WORD_LENGTH = 6;
-      parsedWinnerWord = parsedWinnerWord.slice(0, 6);
-    }
-  } else if ((isAutoStarterWinnerNickname || isAutoStarterPreviousTarget) && isGuessMode && lastRoundTargetWord && lastRoundTargetWord.length >= 3 && lastRoundTargetWord.length <= 8) {
-    // Jika auto-starter target sebelumnya aktif, atau fallback dari nickname pemenang:
-    // jumlah huruf ronde baru mengikuti kata target sebelumnya agar bisa langsung disambung
-    WORD_LENGTH = lastRoundTargetWord.length;
-    if (currentGameMode === 'colorfit' && WORD_LENGTH > 6) {
-      WORD_LENGTH = 6;
-    }
+    WORD_LENGTH = pickNextAllowedWordLength('word500', [4, 5, 6], [5]);
+  } else if (currentGameMode === 'colorfit') {
+    WORD_LENGTH = pickNextAllowedWordLength('colorfit', [3, 4, 5, 6], [5]);
   } else {
-    let allowedLengths = [5, 6, 7];
-    try { allowedLengths = JSON.parse(localStorage.getItem('allowed_lengths') || '[5,6,7,8]'); } catch(e) {}
-    if (!allowedLengths || allowedLengths.length === 0) allowedLengths = [5];
-    const rIdx = Math.floor(Math.random() * allowedLengths.length);
-    WORD_LENGTH = allowedLengths[rIdx];
-    if (currentGameMode === 'colorfit' && WORD_LENGTH > 6) {
-      WORD_LENGTH = 6;
-    }
+    WORD_LENGTH = pickNextAllowedWordLength(currentGameMode || 'wordle', [3, 4, 5, 6, 7, 8], [5]);
   }
   document.documentElement.style.setProperty('--word-length', WORD_LENGTH);
   updateBoardScaleUI();
@@ -11542,7 +11605,14 @@ function applyRemoteGameSettings(settings) {
         const cb = document.getElementById(`len${n}Toggle`);
         if (cb) cb.checked = settings.allowedLengths.includes(n);
       });
-      if (settings.restartRound) needNewRound = true;
+      if (typeof resetWordLengthBags === 'function') resetWordLengthBags();
+      if (typeof betweenleLengthMode !== 'undefined') betweenleLengthMode = 'auto';
+      if (settings.restartRound) {
+        lastRoundTargetWord = null;
+        lastRoundWinner = null;
+        currentWord = null;
+        needNewRound = true;
+      }
     } catch(e) {}
   }
 
@@ -15014,6 +15084,22 @@ window.changeBackground = function() {
   }
 };
 
+window.applyPresetBackground = function(url, e) {
+  if (e) e.stopPropagation();
+  if (!url) { if (typeof clearBackground === 'function') clearBackground(); return; }
+  try {
+    localStorage.setItem('custom_bg_url', url);
+    localStorage.removeItem('custom_bg_color');
+    const urlInp = document.getElementById('bgUrlInput');
+    if (urlInp) urlInp.value = url;
+    const toggle = document.getElementById('dynamicBgToggle');
+    if (toggle) toggle.checked = false;
+    if (typeof toggleDynamicBg === 'function') toggleDynamicBg(false);
+    if (typeof applyStaticBg === 'function') applyStaticBg();
+    if (typeof showToast === 'function') showToast('Background diterapkan!', 1500);
+  } catch (err) {}
+};
+
 window.updateBgEffects = function() {
   const blurSlider = document.getElementById('bgBlurSlider');
   const dimSlider = document.getElementById('bgDimSlider');
@@ -15347,6 +15433,13 @@ window.updateAllowedLengths = function() {
   }
   
   localStorage.setItem('allowed_lengths', JSON.stringify(lengths));
+  if (typeof resetWordLengthBags === 'function') resetWordLengthBags();
+  if (typeof betweenleLengthMode !== 'undefined') betweenleLengthMode = 'auto';
+  try {
+    if (typeof localSocket !== 'undefined' && localSocket && localSocket.connected) {
+      localSocket.emit('update-game-settings', { allowedLengths: lengths, restartRound: false });
+    }
+  } catch(e) {}
 };
 
 window.applyAllowedLengths = function(e) {
@@ -15357,19 +15450,17 @@ window.applyAllowedLengths = function(e) {
   try {
     const newLengths = JSON.parse(localStorage.getItem('allowed_lengths') || '[5]');
     if (typeof localSocket !== 'undefined' && localSocket && localSocket.connected) {
-      localSocket.emit('update-game-settings', { allowedLengths: newLengths });
+      localSocket.emit('update-game-settings', { allowedLengths: newLengths, restartRound: true });
     }
   } catch(e) {}
 
-  // Reset state ronde sebelumnya agar startNewRound tidak terkunci di panjang kata lama.
-  // PENTING: currentWord juga harus di-null-kan karena baris pertama startNewRound()
-  // selalu mengisi ulang lastRoundTargetWord dari currentWord, sehingga cabang
-  // (isAutoStarterWinnerNickname && lastRoundTargetWord) akan mengabaikan allowed_lengths.
+  if (typeof resetWordLengthBags === 'function') resetWordLengthBags();
+  if (typeof betweenleLengthMode !== 'undefined') betweenleLengthMode = 'auto';
   lastRoundTargetWord = null;
   lastRoundWinner = null;
   currentWord = null;
   startNewRound();
-  showToast("⚡ Panjang kata diterapkan & ronde baru dimulai!");
+  showToast("Panjang kata diterapkan & ronde baru dimulai!");
 };
 
 // Word500/WordFit manual hint marking
@@ -17637,16 +17728,18 @@ function pruneBetweenleQueue() {
   betweenleGuessQueue = validQueue;
 }
 
-// Mengatur panjang huruf (4, 5, 6, 7, 8, atau acak)
+// Mengatur panjang huruf (3, 4, 5, 6, 7, 8, atau acak)
 function setBetweenleLength(len) {
   if (betweenleIsAnimating) return;
   if (len === 'random' || len === 'auto') {
     betweenleLengthMode = 'auto';
-    const options = [4, 5, 6, 7, 8];
-    betweenleLetterLength = options[Math.floor(Math.random() * options.length)];
+    if (typeof resetWordLengthBags === 'function') resetWordLengthBags('betweenle');
   } else {
     betweenleLengthMode = 'fixed';
-    betweenleLetterLength = parseInt(len);
+    const parsed = parseInt(len, 10);
+    if (!isNaN(parsed) && parsed >= 3 && parsed <= 8) {
+      betweenleLetterLength = parsed;
+    }
   }
 
   // Mulai game baru dengan panjang huruf baru
@@ -17658,16 +17751,13 @@ window.setBetweenleLength = setBetweenleLength;
 
 // Memulai atau me-reset ronde permainan Betweenle sesuai aturan resmi
 function startBetweenleGame() {
-  // Ambil panjang kata yang diizinkan dari pengaturan game jika mode auto/acak
+  // Ambil panjang kata yang diizinkan dari pengaturan game jika mode auto/acak (dukung 3–8 huruf)
   if (betweenleLengthMode !== 'fixed') {
-    try {
-      const savedLengths = JSON.parse(localStorage.getItem('allowed_lengths') || '[5,6,7,8]');
-      const validBetweenle = savedLengths.filter(l => [4, 5, 6, 7, 8].includes(l));
-      if (validBetweenle.length > 0) {
-        betweenleLetterLength = validBetweenle[Math.floor(Math.random() * validBetweenle.length)];
-      }
-    } catch(e) {}
+    betweenleLetterLength = pickNextAllowedWordLength('betweenle', [3, 4, 5, 6, 7, 8], [5]);
   }
+  WORD_LENGTH = betweenleLetterLength;
+  document.documentElement.style.setProperty('--word-length', betweenleLetterLength);
+  if (typeof updateBoardScaleUI === 'function') updateBoardScaleUI();
 
   const activeDict = getBetweenleSortedDict(betweenleLetterLength);
   if (!activeDict || activeDict.length < 10) {
@@ -17765,8 +17855,14 @@ function startBetweenleGame() {
   const hostInput = document.getElementById('hostGuessInput');
   if (hostInput) hostInput.placeholder = `Tebak kata ${betweenleLetterLength} huruf...`;
 
+  const feedListEl = document.getElementById('betweenleFeedList');
+  if (feedListEl) {
+    feedListEl.innerHTML = '<div class="betweenle-feed-empty">Belum ada tebakan...</div>';
+  }
+  betweenleGuessHistory = [];
   resetBetweenleMiddleRow(true);
   renderBetweenleUI();
+  if (typeof updateBetweenleProximityHint === 'function') updateBetweenleProximityHint();
   console.log(`[Betweenle] Ronde ${betweenleRound} dimulai. Kata Rahasia: "${betweenleSecretWord}" (${betweenleLetterLength}H, idx: ${betweenleSecretIndex}/${activeDict.length}). Rentang awal: ${betweenleTopBound.word} - ${betweenleBottomBound.word} (${betweenleCurrentWordsCount} kata).`);
 }
 
@@ -20316,18 +20412,8 @@ function startWordMatchGame(forceWord = null) {
     wordMatchCurrentWord = forceWord.toUpperCase().trim().replace(/[^A-Z]/g, '');
     WORD_LENGTH = wordMatchCurrentWord.length;
   } else {
-    // Ambil opsi panjang kata yang diaktifkan host di pengaturan (localStorage allowed_lengths)
-    let allowedLengths = [4, 5, 6, 7, 8];
-    try {
-      const saved = JSON.parse(localStorage.getItem('allowed_lengths'));
-      if (Array.isArray(saved) && saved.length > 0) {
-        allowedLengths = saved.filter(l => l >= 3 && l <= 8);
-      }
-    } catch(e) {}
-    if (allowedLengths.length === 0) allowedLengths = [4, 5, 6, 7];
-
-    // Acak panjang kata tiap ronde baru dari daftar panjang kata yang dipilih host
-    const chosenLen = allowedLengths[Math.floor(Math.random() * allowedLengths.length)];
+    // Ambil panjang kata tiap ronde dari shuffle bag allowed_lengths host (3–8 huruf)
+    const chosenLen = pickNextAllowedWordLength('wordmatch', [3, 4, 5, 6, 7, 8], [5]);
     WORD_LENGTH = chosenLen;
 
     if (typeof window._wordMatchUsedWords === 'undefined') {
@@ -23394,18 +23480,10 @@ function startAntiwordleGame() {
   antiwordleGuessedWords.clear();
   antiwordleUserCooldown.clear();
 
-  // Sinkronkan panjang kata dari pengaturan host
-  try {
-    const savedLengths = JSON.parse(localStorage.getItem('allowed_lengths') || '[5,6,7,8]');
-    const validLens = savedLengths.filter(l => [4, 5, 6, 7, 8].includes(l));
-    if (validLens.length > 0) {
-      antiwordleLetterLength = validLens[Math.floor(Math.random() * validLens.length)];
-    } else {
-      antiwordleLetterLength = 5;
-    }
-  } catch(e) {
-    antiwordleLetterLength = 5;
-  }
+  // Sinkronkan panjang kata dari pengaturan host (dukung 3–8 huruf via shuffle bag)
+  antiwordleLetterLength = pickNextAllowedWordLength('antiwordle', [3, 4, 5, 6, 7, 8], [5]);
+  WORD_LENGTH = antiwordleLetterLength;
+  document.documentElement.style.setProperty('--word-length', antiwordleLetterLength);
 
   // Ambil kata target rahasia dengan Anti-Pengulangan (Shuffle Bag)
   let chosenWord = '';
@@ -23646,6 +23724,7 @@ function renderAntiwordleUI() {
 
   // 1. Render Papan Ubin Tebakan (5 Baris Rapi Presisi seperti Wordle)
   if (boardEl) {
+    boardEl.setAttribute('data-len', antiwordleLetterLength);
     boardEl.innerHTML = '';
     const VISIBLE_ROWS = 5;
 
@@ -23826,15 +23905,7 @@ function startAbsurdleGame() {
     lastRoundTargetWord = currentWord;
   }
 
-  let allowedLens = [5];
-  try {
-    const saved = JSON.parse(localStorage.getItem('allowed_lengths'));
-    if (Array.isArray(saved) && saved.length > 0) {
-      allowedLens = saved.filter(l => l >= 4 && l <= 8);
-    }
-  } catch (e) {}
-  if (allowedLens.length === 0) allowedLens = [5];
-  WORD_LENGTH = allowedLens[Math.floor(Math.random() * allowedLens.length)];
+  WORD_LENGTH = pickNextAllowedWordLength('absurdle', [3, 4, 5, 6, 7, 8], [5]);
   document.documentElement.style.setProperty('--word-length', WORD_LENGTH);
   updateBoardScaleUI();
 
@@ -24129,15 +24200,7 @@ function startXordleGame() {
     lastRoundTargetWord = xordleTargets[1] || xordleTargets[0];
   }
 
-  let allowedLens = [5, 6, 7, 8];
-  try {
-    const saved = JSON.parse(localStorage.getItem('allowed_lengths') || '[5,6,7,8]');
-    if (Array.isArray(saved) && saved.length > 0) {
-      const filtered = saved.filter(l => l >= 3 && l <= 8);
-      if (filtered.length > 0) allowedLens = filtered;
-    }
-  } catch (e) {}
-  WORD_LENGTH = allowedLens[Math.floor(Math.random() * allowedLens.length)];
+  WORD_LENGTH = pickNextAllowedWordLength('xordle', [3, 4, 5, 6, 7, 8], [5]);
   document.documentElement.style.setProperty('--word-length', WORD_LENGTH);
   updateBoardScaleUI();
 
@@ -24282,16 +24345,7 @@ let shuntleRound = 1;
 let shuntleUsedWords = new Set();
 
 function pickShuntleTarget() {
-  let allowedLens = [4, 5, 6, 7];
-  try {
-    const saved = JSON.parse(localStorage.getItem('allowed_lengths') || '[4,5,6,7]');
-    if (Array.isArray(saved) && saved.length > 0) {
-      const filtered = saved.filter(l => l >= 4 && l <= 7);
-      if (filtered.length > 0) allowedLens = filtered;
-    }
-  } catch (e) {}
-
-  const targetLen = allowedLens[Math.floor(Math.random() * allowedLens.length)];
+  const targetLen = pickNextAllowedWordLength('shuntle', [4, 5, 6, 7], [5]);
   let pool = [];
   if (allTargetWords && allTargetWords[targetLen] && allTargetWords[targetLen].length > 0) {
     pool = [...allTargetWords[targetLen]];
@@ -26036,7 +26090,8 @@ var wcSettings = {
   maxPlayers: 30,        // 12, 20, 30, 40
   uniqueScope: 'round',  // 'round' | 'match'
   lagGraceEnabled: true, // true: +3s stream lag tolerance | false: straight to Clash
-  streakStyle: 'evo',     // 'evo' | 'crab' | 'jelly' | 'squid' | 'octo' | 'wings' | 'off'
+  streakStyle: 'space_evo', // 'space_evo' | 'alien' | 'astro' | 'rocket' | 'ufo' | 'saturn' | 'evo' | 'crab' | 'jelly' | 'squid' | 'octo' | 'wings' | 'off'
+  arenaTheme: 'space',    // 'space' | 'constellation' | 'station' | 'off'
   miniW500Layout: 'A',    // 'A' (Bawah 2-Kolom) | 'B' (Atas 3-Kolom) | 'C' (Bawah Papan Murni) | 'off'
   miniSideGameMode: 'w500', // 'w500' | 'anagram' | 'blank' | 'mix'
   miniW500RevealSec: 60   // 0 (Langsung), 30, 60, 90, 120 seconds before revealing shuffled clue colors
@@ -26299,6 +26354,176 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 var WC_CX = 180;
 var WC_CY = 188;
 var WC_ARENA_R = 148;
+var WC_SPACE_STARS = (function() {
+  var arr = [];
+  for (var i = 0; i < 38; i++) {
+    arr.push({
+      x: ((i * 89 + 23) % 344) + 8,
+      y: ((i * 137 + 41) % 344) + 8,
+      r: (i % 7 === 0) ? 1.55 : ((i % 3 === 0) ? 1.05 : 0.7),
+      warm: (i % 4 === 0),
+      ph: i * 0.83,
+      tw: 0.0018 + (i % 5) * 0.00065,
+      dr: 0.07 + (i % 3) * 0.05
+    });
+  }
+  return arr;
+})();
+var WC_CONSTELLATION_NODES = [
+  { a: 0.25, rf: 0.42 }, { a: 0.85, rf: 0.56 }, { a: 1.42, rf: 0.34 },
+  { a: 2.10, rf: 0.72 }, { a: 2.65, rf: 0.48 }, { a: 3.30, rf: 0.76 },
+  { a: 3.95, rf: 0.40 }, { a: 4.55, rf: 0.68 }, { a: 5.20, rf: 0.52 },
+  { a: 5.75, rf: 0.78 }
+];
+var WC_CONSTELLATION_EDGES = [[0,1],[1,2],[2,0],[2,4],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0],[6,2]];
+var wcSpaceMeteor = { x: 40, y: 50, vx: 3.4, vy: 1.7, life: 0, wait: 2.0 };
+
+function wcDrawSpaceArenaFloor(ctx, now, dt, isLightTheme, isLowPowerMode, noAnim, isWarnRing, isLagRing, hasSafeMix) {
+  var theme = wcSettings.arenaTheme || 'space';
+  if (theme === 'off') return false;
+  var isClashNow = (wcPhase === 'clash');
+  var speedMult = noAnim ? 0 : (isClashNow ? 2.8 : (isWarnRing || isLagRing ? 1.5 : 0.9));
+
+  // 1. Crisp astronomical starfield
+  var starStep = isLowPowerMode ? 2 : 1;
+  for (var si = 0; si < WC_SPACE_STARS.length; si += starStep) {
+    var st = WC_SPACE_STARS[si];
+    var sx = (st.x + now * 0.006 * st.dr * speedMult) % WC_CANVAS_W;
+    var sy = (st.y + now * 0.003 * st.dr * speedMult) % WC_CANVAS_H;
+    var tw = noAnim ? 0.75 : (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * st.tw + st.ph)));
+    if (isLightTheme) {
+      ctx.fillStyle = st.warm
+        ? ('rgba(120, 53, 15, ' + (0.36 * tw).toFixed(2) + ')')
+        : ('rgba(44, 33, 23, ' + (0.30 * tw).toFixed(2) + ')');
+    } else {
+      ctx.fillStyle = st.warm
+        ? ('rgba(253, 224, 71, ' + (0.64 * tw).toFixed(2) + ')')
+        : ('rgba(226, 232, 240, ' + (0.72 * tw).toFixed(2) + ')');
+    }
+    ctx.beginPath();
+    ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2. Shooting star for Opsi 1 ('space')
+  if (theme === 'space' && !noAnim && !isLowPowerMode) {
+    if (wcSpaceMeteor.life > 0) {
+      wcSpaceMeteor.x += wcSpaceMeteor.vx;
+      wcSpaceMeteor.y += wcSpaceMeteor.vy;
+      wcSpaceMeteor.life -= dt * 1.45;
+      if (wcSpaceMeteor.life > 0) {
+        ctx.save();
+        ctx.strokeStyle = isLightTheme
+          ? ('rgba(146, 64, 14, ' + (wcSpaceMeteor.life * 0.52).toFixed(2) + ')')
+          : ('rgba(254, 240, 138, ' + (wcSpaceMeteor.life * 0.62).toFixed(2) + ')');
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(wcSpaceMeteor.x, wcSpaceMeteor.y);
+        ctx.lineTo(wcSpaceMeteor.x - wcSpaceMeteor.vx * 5.2, wcSpaceMeteor.y - wcSpaceMeteor.vy * 5.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      wcSpaceMeteor.wait -= dt;
+      if (wcSpaceMeteor.wait <= 0) {
+        wcSpaceMeteor.x = 24 + Math.random() * 140;
+        wcSpaceMeteor.y = 20 + Math.random() * 100;
+        wcSpaceMeteor.vx = 3.1 + Math.random() * 1.8;
+        wcSpaceMeteor.vy = 1.4 + Math.random() * 1.1;
+        wcSpaceMeteor.life = 1;
+        wcSpaceMeteor.wait = 2.8 + Math.random() * 3.0;
+      }
+    }
+  }
+
+  // 3. Clash battle center pulse rings
+  if (isClashNow && !noAnim) {
+    for (var cp = 0; cp < 2; cp++) {
+      var prg = ((now * 0.00075) + cp * 0.5) % 1;
+      var prR = WC_ARENA_R * (0.12 + prg * 0.86);
+      var prA = Math.sin(prg * Math.PI) * (isLightTheme ? 0.24 : 0.24);
+      ctx.strokeStyle = 'rgba(254, 44, 85, ' + prA.toFixed(3) + ')';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(WC_CX, WC_CY, prR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // 4. Subtle outer safe band tint when safe+unsafe are separated
+  if (hasSafeMix && !isClashNow) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(WC_CX, WC_CY, WC_ARENA_R, 0, Math.PI * 2);
+    ctx.arc(WC_CX, WC_CY, WC_ARENA_R * 0.64, 0, Math.PI * 2, true);
+    ctx.fillStyle = isLightTheme ? 'rgba(22, 163, 74, 0.10)' : 'rgba(34, 197, 94, 0.055)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 5. Mode-specific orbital accents
+  var rot = noAnim ? 0 : (now * (isClashNow ? 0.0014 : (isWarnRing || isLagRing ? 0.00055 : 0.00028)));
+  if (theme === 'constellation') {
+    var pts = [];
+    for (var ni = 0; ni < WC_CONSTELLATION_NODES.length; ni++) {
+      var nd = WC_CONSTELLATION_NODES[ni];
+      pts.push({ x: WC_CX + Math.cos(nd.a + rot * 0.6) * (WC_ARENA_R * nd.rf), y: WC_CY + Math.sin(nd.a + rot * 0.6) * (WC_ARENA_R * nd.rf) });
+    }
+    ctx.strokeStyle = isClashNow
+      ? 'rgba(254, 44, 85, 0.24)'
+      : (isLightTheme ? 'rgba(66, 52, 40, 0.20)' : 'rgba(226, 232, 240, 0.13)');
+    ctx.lineWidth = 1.0;
+    for (var ei = 0; ei < WC_CONSTELLATION_EDGES.length; ei++) {
+      var ed = WC_CONSTELLATION_EDGES[ei];
+      ctx.beginPath();
+      ctx.moveTo(pts[ed[0]].x, pts[ed[0]].y);
+      ctx.lineTo(pts[ed[1]].x, pts[ed[1]].y);
+      ctx.stroke();
+    }
+    for (var pi = 0; pi < pts.length; pi++) {
+      ctx.fillStyle = isClashNow ? '#fda4af' : (isLightTheme ? '#78350f' : '#fde047');
+      ctx.beginPath();
+      ctx.arc(pts[pi].x, pts[pi].y, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (theme === 'station') {
+    ctx.save();
+    ctx.translate(WC_CX, WC_CY);
+    ctx.rotate(rot);
+    ctx.strokeStyle = isClashNow
+      ? 'rgba(245, 158, 11, 0.44)'
+      : (isLightTheme ? 'rgba(44, 33, 23, 0.26)' : 'rgba(226, 232, 240, 0.16)');
+    for (var tk = 0; tk < 24; tk++) {
+      var ta = (tk / 24) * Math.PI * 2;
+      var maj = (tk % 6 === 0);
+      ctx.lineWidth = maj ? 1.8 : 0.9;
+      var tIn = WC_ARENA_R - (maj ? 8 : 4);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ta) * tIn, Math.sin(ta) * tIn);
+      ctx.lineTo(Math.cos(ta) * (WC_ARENA_R - 1), Math.sin(ta) * (WC_ARENA_R - 1));
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else {
+    // 'space': 2 orbiting tiny moons/satellites along outer & inner rings
+    var m1x = WC_CX + Math.cos(rot * 1.2) * WC_ARENA_R;
+    var m1y = WC_CY + Math.sin(rot * 1.2) * WC_ARENA_R;
+    var m2x = WC_CX + Math.cos(-rot * 1.8) * (WC_ARENA_R * 0.62);
+    var m2y = WC_CY + Math.sin(-rot * 1.8) * (WC_ARENA_R * 0.62);
+    ctx.fillStyle = isClashNow ? '#fde047' : (isLightTheme ? '#92400e' : '#fcd34d');
+    ctx.beginPath();
+    ctx.arc(m1x, m1y, 3.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = isLightTheme ? '#423428' : '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(m2x, m2y, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  return true;
+}
+
 var WC_LOBBY_MOTES = [
   { a: 0.00, rf: 0.30, sp:  0.00018, sz: 1.5, ph: 0.0 },
   { a: 0.63, rf: 0.43, sp: -0.00024, sz: 2.1, ph: 1.3 },
@@ -29965,11 +30190,460 @@ function wcDrawStreakCrab(ctx, x, y, rad, now, seed, isLowPower) {
   }
 }
 
-// Selectable zero-shadowBlur cel-shaded streak costume dispatcher (evo | crab | jelly | squid | octo | wings | off)
+function wcResolveSpaceCostumeType(style, streak) {
+  if (style === 'alien' || style === 'astro' || style === 'rocket' || style === 'ufo' || style === 'saturn') {
+    return style;
+  }
+  if (style === 'space_evo') {
+    if (streak >= 6) return 'saturn';
+    if (streak >= 5) return 'ufo';
+    if (streak >= 4) return 'rocket';
+    if (streak >= 3) return 'astro';
+    return 'alien';
+  }
+  return '';
+}
+
+function wcDrawStreakSpaceBack(ctx, type, x, y, r, now, seed, isLowPower) {
+  ctx.save();
+  var phase = (seed || 0) * 1.7;
+  var t = isLowPower ? 0 : now;
+
+  if (type === 'alien') {
+    var sway = isLowPower ? 0 : Math.sin(t * 0.0055 + phase) * 0.14;
+    // 2 alien pointed ears
+    ctx.fillStyle = '#16a34a';
+    ctx.strokeStyle = '#86efac';
+    ctx.lineWidth = Math.max(1.3, r * 0.06);
+    var dirsA = [-1, 1];
+    for (var ei = 0; ei < 2; ei++) {
+      var dir = dirsA[ei];
+      ctx.beginPath();
+      ctx.moveTo(x + dir * r * 0.78, y - r * 0.28);
+      ctx.quadraticCurveTo(x + dir * r * 1.48, y - r * 0.48, x + dir * r * 1.32, y + r * 0.14);
+      ctx.quadraticCurveTo(x + dir * r * 1.05, y + r * 0.26, x + dir * r * 0.76, y + r * 0.16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    // 2 bouncy antennas with gold tips
+    for (var ai = 0; ai < 2; ai++) {
+      var aDir = dirsA[ai];
+      var bx = x + aDir * r * 0.38;
+      var by = y - r * 0.85;
+      var tx = x + aDir * r * (0.72 + (isLowPower ? 0 : Math.sin(t * 0.0055 + phase + aDir) * 0.12));
+      var ty = y - r * (1.58 + (isLowPower ? 0 : Math.cos(t * 0.0055 + phase) * 0.06));
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = Math.max(2.0, r * 0.10);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(x + aDir * r * (0.55 + sway * aDir), y - r * 1.28, tx, ty);
+      ctx.stroke();
+
+      var pulse = isLowPower ? 1 : (0.85 + 0.15 * Math.sin(t * 0.009 + phase + aDir));
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = Math.max(1.1, r * 0.05);
+      ctx.beginPath();
+      ctx.arc(tx, ty, r * 0.20 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (type === 'astro') {
+    // Comm antenna on top-right
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = Math.max(1.8, r * 0.085);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + r * 0.62, y - r * 0.85);
+    ctx.lineTo(x + r * 0.82, y - r * 1.48);
+    ctx.stroke();
+    ctx.fillStyle = '#fe2c55';
+    ctx.beginPath();
+    ctx.arc(x + r * 0.82, y - r * 1.48, r * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2 side ear-pods
+    var dirsH = [-1, 1];
+    for (var hi = 0; hi < 2; hi++) {
+      var hDir = dirsH[hi];
+      var ex = x + (hDir === -1 ? -r * 1.38 : r * 1.04);
+      var ey = y - r * 0.36;
+      var ew = r * 0.34;
+      var eh = r * 0.72;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = Math.max(1.3, r * 0.06);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(ex, ey, ew, eh, r * 0.14);
+      } else {
+        ctx.rect(ex, ey, ew, eh);
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fe2c55';
+      ctx.fillRect(x + (hDir === -1 ? -r * 1.30 : r * 1.12), y - r * 0.16, r * 0.18, r * 0.32);
+    }
+
+    // Outer white helmet shell
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = Math.max(1.8, r * 0.07);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (type === 'rocket') {
+    // 1. Multi-layer thruster flame emerging from nozzle
+    var flk = isLowPower ? 1.0 : (0.90 + 0.16 * Math.sin(t * 0.034 + phase));
+    var flk2 = isLowPower ? 1.0 : (0.88 + 0.18 * Math.cos(t * 0.045 + phase));
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.44, y + r * 1.24);
+    ctx.bezierCurveTo(x - r * 0.50, y + r * 1.62, x - r * 0.18, y + r * (1.88 * flk), x, y + r * (2.02 * flk));
+    ctx.bezierCurveTo(x + r * 0.18, y + r * (1.88 * flk), x + r * 0.50, y + r * 1.62, x + r * 0.44, y + r * 1.24);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.24, y + r * 1.24);
+    ctx.bezierCurveTo(x - r * 0.26, y + r * 1.48, x - r * 0.08, y + r * (1.64 * flk2), x, y + r * (1.72 * flk2));
+    ctx.bezierCurveTo(x + r * 0.08, y + r * (1.64 * flk2), x + r * 0.26, y + r * 1.48, x + r * 0.24, y + r * 1.24);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Metallic thruster nozzle bell
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = Math.max(1.2, r * 0.048);
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.54, y + r * 1.06);
+    ctx.lineTo(x - r * 0.64, y + r * 1.28);
+    ctx.lineTo(x + r * 0.64, y + r * 1.28);
+    ctx.lineTo(x + r * 0.54, y + r * 1.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Swept curved red side fins
+    var dirsR = [-1, 1];
+    for (var fi = 0; fi < 2; fi++) {
+      var fDir = dirsR[fi];
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = Math.max(1.3, r * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(x + fDir * r * 1.08, y + r * 0.08);
+      ctx.bezierCurveTo(x + fDir * r * 1.66, y + r * 0.36, x + fDir * r * 1.64, y + r * 0.94, x + fDir * r * 1.46, y + r * 1.26);
+      ctx.quadraticCurveTo(x + fDir * r * 1.18, y + r * 1.02, x + fDir * r * 0.78, y + r * 1.02);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(254, 202, 202, 0.7)';
+      ctx.lineWidth = Math.max(1.0, r * 0.036);
+      ctx.beginPath();
+      ctx.moveTo(x + fDir * r * 1.12, y + r * 0.16);
+      ctx.quadraticCurveTo(x + fDir * r * 1.50, y + r * 0.44, x + fDir * r * 1.46, y + r * 1.08);
+      ctx.stroke();
+    }
+
+    // 4. Continuous smooth bullet-shaped fuselage (ogive profile)
+    var drawBody = function() {
+      ctx.beginPath();
+      ctx.moveTo(x, y - r * 1.88);
+      ctx.bezierCurveTo(x + r * 0.76, y - r * 1.52, x + r * 1.26, y - r * 0.72, x + r * 1.20, y + r * 0.18);
+      ctx.bezierCurveTo(x + r * 1.16, y + r * 0.72, x + r * 0.96, y + r * 1.02, x + r * 0.78, y + r * 1.14);
+      ctx.lineTo(x - r * 0.78, y + r * 1.14);
+      ctx.bezierCurveTo(x - r * 0.96, y + r * 1.02, x - r * 1.16, y + r * 0.72, x - r * 1.20, y + r * 0.18);
+      ctx.bezierCurveTo(x - r * 1.26, y - r * 0.72, x - r * 0.76, y - r * 1.52, x, y - r * 1.88);
+      ctx.closePath();
+    };
+
+    ctx.save();
+    drawBody();
+    var bodyGrad = ctx.createLinearGradient(x - r * 1.2, y, x + r * 1.2, y);
+    bodyGrad.addColorStop(0, '#cbd5e1');
+    bodyGrad.addColorStop(0.32, '#ffffff');
+    bodyGrad.addColorStop(0.74, '#e2e8f0');
+    bodyGrad.addColorStop(1, '#94a3b8');
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    ctx.clip();
+    // Painted red nose cone
+    ctx.fillStyle = '#fe2c55';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 1.4, y - r * 1.95);
+    ctx.lineTo(x + r * 1.4, y - r * 1.95);
+    ctx.lineTo(x + r * 1.4, y - r * 1.06);
+    ctx.quadraticCurveTo(x, y - r * 0.92, x - r * 1.4, y - r * 1.06);
+    ctx.closePath();
+    ctx.fill();
+    // Nose cone gloss
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.22, y - r * 1.38, r * 0.14, r * 0.34, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    // Red base trim stripe
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(x - r * 1.3, y + r * 0.98, r * 2.6, r * 0.22);
+    ctx.restore();
+
+    drawBody();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = Math.max(1.5, r * 0.055);
+    ctx.stroke();
+  } else if (type === 'ufo') {
+    var sy = y + r * 0.56;
+    // 1. Soft tractor beam cone + descending rings below saucer
+    var bA = isLowPower ? 0.18 : (0.18 + 0.06 * Math.sin(t * 0.006 + phase));
+    var beamGrad = ctx.createLinearGradient(x, sy + r * 0.26, x, y + r * 1.90);
+    beamGrad.addColorStop(0, 'rgba(253, 224, 71, ' + (bA * 1.3).toFixed(2) + ')');
+    beamGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.52, sy + r * 0.24);
+    ctx.lineTo(x - r * 1.18, y + r * 1.90);
+    ctx.lineTo(x + r * 1.18, y + r * 1.90);
+    ctx.lineTo(x + r * 0.52, sy + r * 0.24);
+    ctx.closePath();
+    ctx.fill();
+
+    if (!isLowPower) {
+      for (var rk = 0; rk < 2; rk++) {
+        var rp = ((t * 0.00075 + phase * 0.2 + rk * 0.5) % 1);
+        var ry = sy + r * 0.42 + rp * r * 0.85;
+        var rx = r * (0.50 + rp * 0.48);
+        ctx.strokeStyle = 'rgba(254, 240, 138, ' + ((1 - rp) * 0.45).toFixed(2) + ')';
+        ctx.lineWidth = Math.max(1.0, r * 0.038);
+        ctx.beginPath();
+        ctx.ellipse(x, ry, rx, rx * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Saucer lower belly dome
+    ctx.fillStyle = '#475569';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = Math.max(1.3, r * 0.05);
+    ctx.beginPath();
+    ctx.ellipse(x, sy + r * 0.16, r * 1.16, r * 0.36, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3. Wide metallic saucer disc
+    var discGrad = ctx.createLinearGradient(x - r * 1.72, sy, x + r * 1.72, sy);
+    discGrad.addColorStop(0, '#64748b');
+    discGrad.addColorStop(0.28, '#e2e8f0');
+    discGrad.addColorStop(0.52, '#f8fafc');
+    discGrad.addColorStop(0.80, '#94a3b8');
+    discGrad.addColorStop(1, '#475569');
+    ctx.fillStyle = discGrad;
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = Math.max(1.5, r * 0.055);
+    ctx.beginPath();
+    ctx.ellipse(x, sy, r * 1.72, r * 0.46, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Recessed collar socket
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.ellipse(x, sy - r * 0.06, r * 1.16, r * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Mini antenna nub on dome apex
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = Math.max(1.5, r * 0.065);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 1.15);
+    ctx.lineTo(x, y - r * 1.38);
+    ctx.stroke();
+    ctx.fillStyle = '#fe2c55';
+    ctx.beginPath();
+    ctx.arc(x, y - r * 1.40, r * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. Seamless glass cockpit dome backdrop seated into saucer socket
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+    ctx.beginPath();
+    ctx.arc(x, y + r * 0.04, r * 1.18, Math.PI * 0.86, Math.PI * 0.14);
+    ctx.quadraticCurveTo(x, sy + r * 0.16, x - Math.cos(Math.PI * 0.14) * r * 1.18, y + r * 0.04 + Math.sin(Math.PI * 0.14) * r * 1.18);
+    ctx.closePath();
+    ctx.fill();
+  } else if (type === 'saturn') {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.34);
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = Math.max(3.6, r * 0.24);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.72, r * 0.52, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = Math.max(1.5, r * 0.09);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.72, r * 0.52, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    var mA = isLowPower ? -0.9 : (t * 0.0028 + phase);
+    if (Math.sin(mA) < 0) {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(Math.cos(mA) * r * 1.72, Math.sin(mA) * r * 0.52, r * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function wcDrawStreakSpaceFront(ctx, type, x, y, r, now, seed, isLowPower) {
+  if (type !== 'astro' && type !== 'rocket' && type !== 'ufo' && type !== 'saturn') return;
+  ctx.save();
+  var phase = (seed || 0) * 1.7;
+  var t = isLowPower ? 0 : now;
+
+  if (type === 'astro') {
+    // Glass visor specular arc on upper-left of avatar
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = Math.max(1.8, r * 0.10);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.80, -Math.PI * 0.82, -Math.PI * 0.45);
+    ctx.stroke();
+  } else if (type === 'rocket') {
+    // Metallic porthole bezel ring + 4 rivets + glass gleam
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = Math.max(2.4, r * 0.12);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.03, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = Math.max(1.1, r * 0.045);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.03, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    for (var rv = 0; rv < 4; rv++) {
+      var ra = Math.PI * 0.25 + rv * Math.PI * 0.5;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(ra) * r * 1.03, y + Math.sin(ra) * r * 1.03, Math.max(1.0, r * 0.04), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = Math.max(1.4, r * 0.075);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.78, -Math.PI * 0.80, -Math.PI * 0.50);
+    ctx.stroke();
+  } else if (type === 'ufo') {
+    var sy = y + r * 0.56;
+    // Glass cockpit dome front contour & glossy highlight
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+    ctx.lineWidth = Math.max(1.5, r * 0.055);
+    ctx.beginPath();
+    ctx.arc(x, y + r * 0.04, r * 1.18, Math.PI * 0.86, Math.PI * 0.14);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.70)';
+    ctx.lineWidth = Math.max(1.8, r * 0.085);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(x, y + r * 0.04, r * 0.94, -Math.PI * 0.82, -Math.PI * 0.52);
+    ctx.stroke();
+
+    // Front metallic crescent lip ONLY (keeps avatar face unobstructed)
+    var frontGrad = ctx.createLinearGradient(x - r * 1.72, sy, x + r * 1.72, sy);
+    frontGrad.addColorStop(0, '#475569');
+    frontGrad.addColorStop(0.26, '#cbd5e1');
+    frontGrad.addColorStop(0.50, '#f8fafc');
+    frontGrad.addColorStop(0.76, '#94a3b8');
+    frontGrad.addColorStop(1, '#334155');
+    ctx.fillStyle = frontGrad;
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = Math.max(1.3, r * 0.05);
+    ctx.beginPath();
+    ctx.ellipse(x, sy, r * 1.72, r * 0.46, 0, 0, Math.PI);
+    ctx.quadraticCurveTo(x, sy + r * 0.24, x + r * 1.72, sy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 5 chasing UFO rim lights along curved lower rim
+    var activeIdx = isLowPower ? 2 : (Math.floor((t + phase * 120) / 180) % 5);
+    var angles = [0.16, 0.33, 0.50, 0.67, 0.84];
+    for (var li = 0; li < 5; li++) {
+      var ang = Math.PI * angles[li];
+      var lx = x + Math.cos(ang) * r * 1.40;
+      var ly = sy + Math.sin(ang) * r * 0.29;
+      var isLit = (li === activeIdx) || (li === (activeIdx + 2) % 5);
+      ctx.fillStyle = isLit ? '#fde047' : (li % 2 === 0 ? '#fe2c55' : '#25f4ee');
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = Math.max(0.9, r * 0.032);
+      ctx.beginPath();
+      ctx.arc(lx, ly, r * (isLit ? 0.13 : 0.105), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (type === 'saturn') {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.34);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = Math.max(3.8, r * 0.25);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.72, r * 0.52, 0, 0, Math.PI);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = Math.max(1.5, r * 0.09);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.72, r * 0.52, 0, 0, Math.PI);
+    ctx.stroke();
+
+    var mAF = isLowPower ? 0.7 : (t * 0.0028 + phase);
+    if (Math.sin(mAF) >= 0) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = Math.max(1.1, r * 0.04);
+      ctx.beginPath();
+      ctx.arc(Math.cos(mAF) * r * 1.72, Math.sin(mAF) * r * 0.52, r * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function wcDrawStreakFrontLayer(ctx, x, y, rad, streak, now, seed, isLowPower, isLightTheme) {
+  if (!streak || streak < 2) return;
+  var style = (wcSettings && wcSettings.streakStyle) ? wcSettings.streakStyle : 'space_evo';
+  if (style === 'off') return;
+  var spaceType = wcResolveSpaceCostumeType(style, streak);
+  if (spaceType) {
+    wcDrawStreakSpaceFront(ctx, spaceType, x, y, rad, now, seed, isLowPower);
+  }
+}
+
+// Selectable zero-shadowBlur cel-shaded streak costume dispatcher (space_evo | alien | astro | rocket | ufo | saturn | evo | crab | jelly | squid | octo | wings | off)
 function wcDrawStreakFlameHalo(ctx, x, y, rad, streak, now, seed, isLowPower, isLightTheme, isOverlay, hasCrown) {
   if (!streak || streak < 2) return;
-  var style = (wcSettings && wcSettings.streakStyle) ? wcSettings.streakStyle : 'evo';
+  var style = (wcSettings && wcSettings.streakStyle) ? wcSettings.streakStyle : 'space_evo';
   if (style === 'off') return;
+  var spaceType = wcResolveSpaceCostumeType(style, streak);
+  if (spaceType) {
+    wcDrawStreakSpaceBack(ctx, spaceType, x, y, rad, now, seed, isLowPower);
+    return;
+  }
   var crownActive = (typeof hasCrown === 'boolean') ? hasCrown : !!isOverlay;
 
   if (style === 'crab') {
@@ -29983,7 +30657,7 @@ function wcDrawStreakFlameHalo(ctx, x, y, rad, streak, now, seed, isLowPower, is
   } else if (style === 'wings') {
     wcDrawStreakWings(ctx, x, y, rad, streak, now, seed, isLowPower);
   } else {
-    // Default 'evo': 2x Chibi Crab -> 3x Crystal Jellyfish -> 4x Chibi Squid -> 5x+ Chibi Octopus
+    // 'evo': 2x Chibi Crab -> 3x Crystal Jellyfish -> 4x Chibi Squid -> 5x+ Chibi Octopus
     if (streak >= 5) wcDrawStreakOctopus(ctx, x, y, rad, streak, now, seed, isLowPower, crownActive);
     else if (streak >= 4) wcDrawStreakSquid(ctx, x, y, rad, streak, now, seed, isLowPower);
     else if (streak >= 3) wcDrawStreakJellyfish(ctx, x, y, rad, streak, now, seed, isLowPower, crownActive);
@@ -29993,7 +30667,13 @@ function wcDrawStreakFlameHalo(ctx, x, y, rad, streak, now, seed, isLowPower, is
 
 function wcGetCrownStackConfig(streak, rad) {
   if (!streak || streak < 2) return { liftY: 0, scaleMult: 1 };
-  var st = (wcSettings && wcSettings.streakStyle) ? wcSettings.streakStyle : 'evo';
+  var st = (wcSettings && wcSettings.streakStyle) ? wcSettings.streakStyle : 'space_evo';
+  var sp = wcResolveSpaceCostumeType(st, streak);
+  if (sp === 'rocket') return { liftY: -rad * 0.88, scaleMult: 0.72 };
+  if (sp === 'ufo') return { liftY: -rad * 0.44, scaleMult: 0.76 };
+  if (sp === 'alien') return { liftY: -rad * 0.36, scaleMult: 0.78 };
+  if (sp === 'astro') return { liftY: -rad * 0.22, scaleMult: 0.86 };
+  if (sp === 'saturn') return { liftY: -rad * 0.08, scaleMult: 0.92 };
   var s = Math.min(1.85, rad / 26);
   if (st === 'squid' || (st === 'evo' && streak === 4)) {
     return { liftY: -22.0 * s, scaleMult: 0.72 };
@@ -30920,7 +31600,7 @@ function wcStartBattlePhase() {
   wcPhase = 'clash';
   wcClashStartTs = performance.now();
   var targetRatio = losers.length / Math.max(1, safeOnes.length);
-  wcClashDurationMs = Math.min(4800, Math.max(3200, Math.round(2800 + targetRatio * 550)));
+  wcClashDurationMs = Math.min(5500, Math.max(4000, Math.round(3600 + targetRatio * 550)));
   wcClashLosersSnapshot = losers.slice();
   wcClashLastSweepTs = 0;
   wcClashClearDoneTs = 0;
@@ -32838,7 +33518,7 @@ function wcRenderLoop(now) {
     var remainingTargets = wcPlayers.filter(function(p) { return p.alive && !p.safe; });
     if (remainingTargets.length === 0) {
       if (!wcClashClearDoneTs) wcClashClearDoneTs = now;
-      if (now - wcClashClearDoneTs >= 450) {
+      if (now - wcClashClearDoneTs >= 750) {
         wcFinishBattlePhase();
       }
     } else if (cElapsed >= wcClashDurationMs) {
@@ -32898,14 +33578,44 @@ function wcRenderLoop(now) {
       p.vx *= 0.86;
       p.vy *= 0.86;
     } else if (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'lobby' || wcPhase === 'rolling') {
-      p.wanderTurn += (Math.random() - 0.5) * 0.004;
-      p.wanderTurn = Math.max(-0.025, Math.min(0.025, p.wanderTurn));
+      // Lazy-init per-player personality traits (natural idle-glide rhythm, mixed orbit dir, unique bob phase)
+      if (typeof p.orbitDir !== 'number') p.orbitDir = Math.random() < 0.5 ? 1 : -1;
+      if (typeof p.bobPhase !== 'number') p.bobPhase = Math.random() * Math.PI * 2;
+      if (typeof p.moveStateTimer !== 'number') {
+        p.isResting = Math.random() < 0.28;
+        p.moveStateTimer = 0.6 + Math.random() * 1.9;
+        p.speedJitter = 0.86 + Math.random() * 0.34;
+      }
+
+      if (p.clashTrail && p.clashTrail.length > 0) p.clashTrail.length = 0;
+      var isNervousUnsafe = (!p.safe) && ((wcPhase === 'playing' && wcTimerStarted && wcTimeLeft <= 5.0) || wcPhase === 'lag_grace');
+      p.moveStateTimer -= dt;
+      if (p.moveStateTimer <= 0) {
+        if (p.isResting) {
+          p.isResting = false;
+          p.moveStateTimer = 1.2 + Math.random() * 2.1;
+          p.speedJitter = 0.85 + Math.random() * 0.4;
+          p.wanderAngle += (Math.random() - 0.5) * 1.65;
+          if (Math.random() < 0.25) p.orbitDir = -p.orbitDir;
+        } else {
+          p.isResting = !isNervousUnsafe && Math.random() < 0.58;
+          p.moveStateTimer = p.isResting ? (0.55 + Math.random() * 0.95) : (1.1 + Math.random() * 1.8);
+        }
+      }
+      if (isNervousUnsafe) p.isResting = false;
+
+      var turnNoise = isNervousUnsafe ? 0.011 : 0.0045;
+      p.wanderTurn += (Math.random() - 0.5) * turnNoise;
+      var maxTurn = isNervousUnsafe ? 0.045 : 0.026;
+      p.wanderTurn = Math.max(-maxTurn, Math.min(maxTurn, p.wanderTurn));
       p.wanderAngle += p.wanderTurn;
 
-      var targetVx = Math.cos(p.wanderAngle) * p.cruiseSpeed;
-      var targetVy = Math.sin(p.wanderAngle) * p.cruiseSpeed;
-      p.vx += (targetVx - p.vx) * 0.035;
-      p.vy += (targetVy - p.vy) * 0.035;
+      var spdMult = p.isResting ? 0.16 : (isNervousUnsafe ? 1.38 : (p.speedJitter || 1));
+      var targetVx = Math.cos(p.wanderAngle) * p.cruiseSpeed * spdMult;
+      var targetVy = Math.sin(p.wanderAngle) * p.cruiseSpeed * spdMult;
+      var steerEase = p.isResting ? 0.055 : (isNervousUnsafe ? 0.055 : 0.036);
+      p.vx += (targetVx - p.vx) * steerEase;
+      p.vy += (targetVy - p.vy) * steerEase;
 
       var dxOut = p.x - WC_CX;
       var dyOut = p.y - WC_CY;
@@ -32917,11 +33627,12 @@ function wcRenderLoop(now) {
       if (useRingSep) {
         var maxRingR = Math.max(24, WC_ARENA_R - p.r - 10);
         if (p.safe) {
-          // Safe players glide smoothly to outer perimeter ring (72%-90%) to clear center & set up Clash lunge
+          // Safe players glide smoothly to outer perimeter ring (72%-90%) in mixed natural directions
           var innerSafeR = maxRingR * 0.72;
           var outerSafeR = maxRingR * 0.90;
           if (distC < innerSafeR) {
             transitioningOut = true;
+            p.isResting = false;
             var pushOut = Math.min(0.11, (innerSafeR - distC) * 0.0022) + 0.028;
             p.vx += ux * pushOut;
             p.vy += uy * pushOut;
@@ -32929,9 +33640,11 @@ function wcRenderLoop(now) {
             p.vx -= ux * 0.024;
             p.vy -= uy * 0.024;
           }
-          // Gentle perimeter orbit so safe avatars stay lively along outer ring
-          p.vx += (-uy) * 0.007;
-          p.vy += (ux) * 0.007;
+          if (!p.isResting) {
+            var tangForce = 0.006 * p.orbitDir;
+            p.vx += (-uy) * tangForce;
+            p.vy += (ux) * tangForce;
+          }
         } else {
           // Unanswered players stay grouped in center zone (scales gently with crowd size)
           var centerFrac = Math.min(0.56, 0.44 + unsafeCountRound * 0.008);
@@ -32957,7 +33670,7 @@ function wcRenderLoop(now) {
           p.vy = (p.vy / kbSpd) * 5.6;
         }
       } else {
-        var maxCruise = transitioningOut ? 1.95 : 1.35;
+        var maxCruise = transitioningOut ? 1.95 : (isNervousUnsafe ? 1.72 : 1.35);
         var curSpd = Math.hypot(p.vx, p.vy);
         if (curSpd > maxCruise) {
           p.vx = (p.vx / curSpd) * maxCruise;
@@ -32966,40 +33679,55 @@ function wcRenderLoop(now) {
       }
     } else if (wcPhase === 'clash') {
       if (p.clashHitCooldown > 0) p.clashHitCooldown = Math.max(0, p.clashHitCooldown - dt);
-      var cProg = Math.min(1, Math.max(0, (now - wcClashStartTs) / Math.max(1, wcClashDurationMs)));
+      var cElapsedNow = Math.max(0, now - wcClashStartTs);
+      var windUpMs = 420;
+      var inWindUp = cElapsedNow < windUpMs;
+      var chaseProg = Math.min(1, Math.max(0, (cElapsedNow - windUpMs) / Math.max(1, wcClashDurationMs - windUpMs)));
       if (p.safe) {
-        // True anti-orbit homing dash toward nearest failed target (ramps into turbo lunge so every target is physically hit!)
-        var targetL = null;
-        var bestLD = Infinity;
-        for (var ti = 0; ti < alive.length; ti++) {
-          if (alive[ti].safe) continue;
-          var td = Math.hypot(alive[ti].x - p.x, alive[ti].y - p.y);
-          if (td < bestLD) { bestLD = td; targetL = alive[ti]; }
-        }
-        var maxHSpd = 7.4 + cProg * 5.8; // 7.4 -> 13.2 px/frame turbo lunge
-        if (targetL) {
-          var hdx = targetL.x - p.x;
-          var hdy = targetL.y - p.y;
-          var hlen = Math.max(1, Math.hypot(hdx, hdy));
-          // Blend velocity directly toward target (damps sideways drift so hunter never orbits!)
-          var steer = 0.22 + cProg * 0.24;
-          var desVx = (hdx / hlen) * maxHSpd;
-          var desVy = (hdy / hlen) * maxHSpd;
-          p.vx += (desVx - p.vx) * steer;
-          p.vy += (desVy - p.vy) * steer;
+        if (inWindUp) {
+          // 0.42s dramatic wind-up: blades spin up & hunters coil slightly outward before charging
+          if (p.clashTrail && p.clashTrail.length > 0) p.clashTrail.length = 0;
+          var wdx = p.x - WC_CX;
+          var wdy = p.y - WC_CY;
+          var wlen = Math.max(1, Math.hypot(wdx, wdy));
+          p.vx = p.vx * 0.84 + (wdx / wlen) * 0.14;
+          p.vy = p.vy * 0.84 + (wdy / wlen) * 0.14;
+          p.popScale = Math.max(p.popScale || 1, 1.07);
         } else {
-          // All targets physically shattered: calm celebration coast
-          p.vx *= 0.94;
-          p.vy *= 0.94;
-        }
-        var hSpd = Math.hypot(p.vx, p.vy);
-        if (hSpd > maxHSpd) {
-          p.vx = (p.vx / hSpd) * maxHSpd;
-          p.vy = (p.vy / hSpd) * maxHSpd;
+          if (!p.clashTrail) p.clashTrail = [];
+          p.clashTrail.push({ x: p.x, y: p.y });
+          if (p.clashTrail.length > 6) p.clashTrail.shift();
+          // Readable dramatic pursuit (3.4 -> 9.6 px/frame) ramping into guaranteed physical intercept
+          var targetL = null;
+          var bestLD = Infinity;
+          for (var ti = 0; ti < alive.length; ti++) {
+            if (alive[ti].safe) continue;
+            var td = Math.hypot(alive[ti].x - p.x, alive[ti].y - p.y);
+            if (td < bestLD) { bestLD = td; targetL = alive[ti]; }
+          }
+          var maxHSpd = 3.4 + chaseProg * 6.2; // 3.4 -> 9.6 px/frame
+          if (targetL) {
+            var hdx = targetL.x - p.x;
+            var hdy = targetL.y - p.y;
+            var hlen = Math.max(1, Math.hypot(hdx, hdy));
+            var steer = 0.11 + chaseProg * 0.27;
+            var desVx = (hdx / hlen) * maxHSpd;
+            var desVy = (hdy / hlen) * maxHSpd;
+            p.vx += (desVx - p.vx) * steer;
+            p.vy += (desVy - p.vy) * steer;
+          } else {
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+          }
+          var hSpd = Math.hypot(p.vx, p.vy);
+          if (hSpd > maxHSpd) {
+            p.vx = (p.vx / hSpd) * maxHSpd;
+            p.vy = (p.vy / hSpd) * maxHSpd;
+          }
         }
       } else {
-        // Failed player panics briefly & slows down as clash progresses so hunters visibly catch & smash them
-        var maxLSpd = Math.max(0.9, 2.5 - cProg * 1.5);
+        // Failed target dodges briskly early, then slows down so hunters cleanly catch & smash every target
+        var maxLSpd = Math.max(0.85, 3.1 - chaseProg * 2.15);
         var nearH = null;
         var bestHD = Infinity;
         for (var hi = 0; hi < alive.length; hi++) {
@@ -33007,15 +33735,15 @@ function wcRenderLoop(now) {
           var hd = Math.hypot(alive[hi].x - p.x, alive[hi].y - p.y);
           if (hd < bestHD) { bestHD = hd; nearH = alive[hi]; }
         }
-        if (nearH && bestHD < 95 && cProg < 0.65) {
+        if (nearH && bestHD < 120 && chaseProg < 0.62) {
           var edx = p.x - nearH.x;
           var edy = p.y - nearH.y;
           var elen = Math.max(1, Math.hypot(edx, edy));
-          p.vx += (edx / elen) * 0.14;
-          p.vy += (edy / elen) * 0.14;
+          p.vx += (edx / elen) * 0.24;
+          p.vy += (edy / elen) * 0.24;
         } else {
-          p.vx *= 0.94;
-          p.vy *= 0.94;
+          p.vx *= 0.93;
+          p.vy *= 0.93;
         }
         var lSpd = Math.hypot(p.vx, p.vy);
         if (lSpd > maxLSpd) {
@@ -33044,10 +33772,20 @@ function wcRenderLoop(now) {
         p.vx -= 1.65 * dotW * nxW;
         p.vy -= 1.65 * dotW * nyW;
         p.wanderAngle = Math.atan2(p.vy, p.vx);
+        if (dotW > 0.38) {
+          p.squash = Math.min(0.16, Math.max(p.squash || 0, dotW * 0.055));
+          p.squashAngle = Math.atan2(nyW, nxW);
+        }
       }
     }
 
     p.popScale += (1 - p.popScale) * 0.14;
+    if (p.squash) {
+      p.squash *= 0.80;
+      if (p.squash < 0.004) p.squash = 0;
+    }
+    if (p.bumpFlash > 0) p.bumpFlash = Math.max(0, p.bumpFlash - dt);
+    if (p.bumpCd > 0) p.bumpCd = Math.max(0, p.bumpCd - dt);
     if (p.dupShakeTime > 0) p.dupShakeTime = Math.max(0, p.dupShakeTime - dt);
     if (p.safeFlashTime > 0) p.safeFlashTime = Math.max(0, p.safeFlashTime - dt);
     if (p.chatBubble) {
@@ -33077,7 +33815,7 @@ function wcRenderLoop(now) {
         // Physical hunter-target collision KO (fires on direct contact even on glancing or corner hits!)
         if (wcPhase === 'clash' && a.alive && b.alive && a.safe !== b.safe) {
           var cNowElapsed = now - wcClashStartTs;
-          if (cNowElapsed >= 110) {
+          if (cNowElapsed >= 420) {
             var hunter = a.safe ? a : b;
             var victim = a.safe ? b : a;
             var midX = (a.x + b.x) * 0.5;
@@ -33096,16 +33834,48 @@ function wcRenderLoop(now) {
         var rvy = b.vy - a.vy;
         var vn = rvx * nx + rvy * ny;
         if (vn < 0) {
-          var restitution = (wcPhase === 'clash') ? 0.82 : 0.45;
+          var impactSpd = Math.abs(vn);
+          var restitution = (wcPhase === 'clash') ? 0.82 : 0.52;
           var jImp = -(1 + restitution) * vn * 0.5;
           a.vx -= jImp * nx;
           a.vy -= jImp * ny;
           b.vx += jImp * nx;
           b.vy += jImp * ny;
+          // Nudge resting avatars awake naturally when bumped
+          if (impactSpd > 0.25) {
+            a.isResting = false;
+            b.isResting = false;
+            var bumpAng = Math.atan2(ny, nx);
+            var sqAmt = Math.min(0.24, 0.055 + impactSpd * 0.072);
+            if (sqAmt > (a.squash || 0)) { a.squash = sqAmt; a.squashAngle = bumpAng; }
+            if (sqAmt > (b.squash || 0)) { b.squash = sqAmt; b.squashAngle = bumpAng; }
+          }
           if (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'lobby' || wcPhase === 'rolling') {
             a.wanderAngle = Math.atan2(a.vy, a.vx);
             b.wanderAngle = Math.atan2(b.vy, b.vx);
-          } else if (wcPhase === 'clash' && a.alive && b.alive && Math.abs(vn) > 2.2) {
+            if (impactSpd > 0.36 && !(a.bumpCd > 0) && !(b.bumpCd > 0)) {
+              a.bumpCd = 0.24;
+              b.bumpCd = 0.24;
+              a.bumpFlash = 0.22;
+              b.bumpFlash = 0.22;
+              var cxB = (a.x + b.x) * 0.5;
+              var cyB = (a.y + b.y) * 0.5;
+              var isHardBump = impactSpd > 1.15;
+              if (!document.body.classList.contains('low-power-mode')) {
+                wcSpawnBurst(cxB, cyB, isHardBump ? '#fde047' : '#ffffff', isHardBump ? 4 : 2, isHardBump ? 2.6 : 1.7);
+                wcShockwaves.push({
+                  x: cxB, y: cyB,
+                  r: 3, maxR: isHardBump ? 22 : 14,
+                  alpha: isHardBump ? 0.65 : 0.45,
+                  color: isHardBump ? '#fde047' : '#ffffff',
+                  thin: true
+                });
+              }
+              if (impactSpd > 0.72 && window.sounds && typeof window.sounds.playWordClashBump === 'function') {
+                window.sounds.playWordClashBump(Math.min(1, impactSpd / 2.2));
+              }
+            }
+          } else if (wcPhase === 'clash' && a.alive && b.alive && impactSpd > 2.2) {
             wcSpawnBurst((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, '#fde047', 4, 2.8);
           }
         }
@@ -33151,22 +33921,37 @@ function wcRenderLoop(now) {
   var isLagRing = (wcPhase === 'lag_grace');
   var warnPulse = (isWarnRing || isLagRing) ? (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.014))) : 0;
 
+  var noAnimFloor = document.body.classList.contains('no-animations');
   ctx.save();
-  ctx.strokeStyle = isLagRing
-    ? ('rgba(249, 115, 22, ' + warnPulse.toFixed(2) + ')')
-    : (isWarnRing
-      ? ('rgba(254, 44, 85, ' + warnPulse.toFixed(2) + ')')
-      : (isLightTheme ? 'rgba(28,20,13,0.22)' : 'rgba(255,255,255,0.1)'));
-  ctx.lineWidth = (isWarnRing || isLagRing) ? 3 : 2;
+  var drewSpaceFloor = wcDrawSpaceArenaFloor(ctx, now, dt, isLightTheme, isLowPowerMode, noAnimFloor, isWarnRing, isLagRing, useRingSep);
+  if (arenaBoxEl) arenaBoxEl.classList.toggle('is-space-arena', drewSpaceFloor);
+
+  var isClashRing = (wcPhase === 'clash');
+  ctx.strokeStyle = isClashRing
+    ? 'rgba(254, 44, 85, 0.72)'
+    : (isLagRing
+      ? ('rgba(249, 115, 22, ' + warnPulse.toFixed(2) + ')')
+      : (isWarnRing
+        ? ('rgba(254, 44, 85, ' + warnPulse.toFixed(2) + ')')
+        : (isLightTheme ? 'rgba(28,20,13,0.26)' : (drewSpaceFloor ? 'rgba(226,232,240,0.18)' : 'rgba(255,255,255,0.1)'))));
+  ctx.lineWidth = (isClashRing || isWarnRing || isLagRing) ? 2.8 : 2;
   ctx.beginPath();
   ctx.arc(WC_CX, WC_CY, WC_ARENA_R, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = isLightTheme ? 'rgba(28,20,13,0.12)' : 'rgba(255,255,255,0.045)';
-  ctx.lineWidth = 1;
+  ctx.save();
+  if (drewSpaceFloor && typeof ctx.setLineDash === 'function') {
+    ctx.setLineDash([6, 8]);
+    if (!noAnimFloor) ctx.lineDashOffset = -(now * (isClashRing ? 0.025 : 0.008));
+  }
+  ctx.strokeStyle = isClashRing
+    ? 'rgba(254, 44, 85, 0.32)'
+    : (isLightTheme ? 'rgba(28,20,13,0.18)' : (drewSpaceFloor ? 'rgba(226,232,240,0.12)' : 'rgba(255,255,255,0.045)'));
+  ctx.lineWidth = drewSpaceFloor ? 1.2 : 1;
   ctx.beginPath();
   ctx.arc(WC_CX, WC_CY, WC_ARENA_R * 0.62, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.restore();
 
   // Ambient motion + watermark when arena is empty (keeps live canvas alive without static frame)
   if (alive.length === 0) {
@@ -33240,7 +34025,7 @@ function wcRenderLoop(now) {
     ctx.save();
     ctx.strokeStyle = sw.color;
     ctx.globalAlpha = sw.alpha;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = sw.thin ? 1.5 : 3;
     ctx.beginPath();
     ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
     ctx.stroke();
@@ -33281,10 +34066,27 @@ function wcRenderLoop(now) {
     var shakeOffX = pl.dupShakeTime > 0 ? Math.sin(pl.dupShakeTime * 58) * 5.5 : 0;
     var panicX = (isDangerState && isPanicWindow && !isLowPower) ? Math.sin(now * 0.048 + pi * 2.1) * 1.15 : 0;
     var panicY = (isDangerState && isPanicWindow && !isLowPower) ? Math.cos(now * 0.043 + pi * 1.7) * 0.95 : 0;
+    var noAnimAv = document.body.classList.contains('no-animations');
+    var bobY = (!isLowPower && !noAnimAv && wcPhase !== 'clash') ? Math.sin(now * 0.0032 + (pl.bobPhase || 0)) * 1.35 : 0;
     var drawX = pl.x + shakeOffX + panicX;
-    var drawY = pl.y + panicY;
+    var drawY = pl.y + panicY + bobY;
 
     ctx.save();
+
+    // 0. Clash Mode Opsi 1: Hunter Gold Motion Trail (behind shadow)
+    if (wcPhase === 'clash' && isSafeState && !isLowPower && !noAnimAv && Array.isArray(pl.clashTrail) && pl.clashTrail.length > 1) {
+      var trLen = pl.clashTrail.length;
+      for (var tiC = 0; tiC < trLen; tiC++) {
+        var fracC = (tiC + 1) / trLen;
+        var trPt = pl.clashTrail[tiC];
+        ctx.beginPath();
+        ctx.arc(trPt.x, trPt.y, rad * (0.42 + fracC * 0.46), 0, Math.PI * 2);
+        ctx.fillStyle = isLightTheme
+          ? ('rgba(180, 83, 9, ' + (fracC * 0.22).toFixed(2) + ')')
+          : ('rgba(245, 158, 11, ' + (fracC * 0.25).toFixed(2) + ')');
+        ctx.fill();
+      }
+    }
 
     // 1. Subtle natural contact drop shadow (no blurry neon aura)
     ctx.save();
@@ -33300,6 +34102,47 @@ function wcRenderLoop(now) {
     }
 
     // 2. Outer Animated Status Polish Ring (behind/around avatar rim)
+    if (wcPhase === 'clash' && isSafeState) {
+      // Opsi 1 Clash Hunter: 8 crisp rotating gold blades/spikes signaling attack mode
+      ctx.save();
+      ctx.translate(drawX, drawY);
+      ctx.rotate(noAnimAv ? 0 : (now * 0.0095 + pi * 0.4));
+      var spLen = Math.max(5.5, rad * 0.42);
+      ctx.fillStyle = isLightTheme ? '#d97706' : '#f59e0b';
+      ctx.strokeStyle = isLightTheme ? '#fef08a' : '#fef08a';
+      ctx.lineWidth = 1.2;
+      for (var sk = 0; sk < 8; sk++) {
+        var sa = (sk / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(sa - 0.2) * (rad + 0.8), Math.sin(sa - 0.2) * (rad + 0.8));
+        ctx.lineTo(Math.cos(sa) * (rad + spLen), Math.sin(sa) * (rad + spLen));
+        ctx.lineTo(Math.cos(sa + 0.2) * (rad + 0.8), Math.sin(sa + 0.2) * (rad + 0.8));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (wcPhase === 'clash' && isDangerState) {
+      // Opsi 1 Clash Target: 4 crisp rotating crimson crosshair ticks
+      ctx.save();
+      var chPulse = 0.65 + 0.35 * Math.sin(now * 0.016);
+      ctx.strokeStyle = isLightTheme
+        ? ('rgba(190, 18, 60, ' + chPulse.toFixed(2) + ')')
+        : ('rgba(254, 44, 85, ' + chPulse.toFixed(2) + ')');
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      var chIn = rad + 2.2;
+      var chOut = rad + Math.max(6.5, rad * 0.38);
+      for (var ck = 0; ck < 4; ck++) {
+        var ca = ck * (Math.PI * 0.5) + (noAnimAv ? 0 : (now * 0.0022));
+        ctx.beginPath();
+        ctx.moveTo(drawX + Math.cos(ca) * chIn, drawY + Math.sin(ca) * chIn);
+        ctx.lineTo(drawX + Math.cos(ca) * chOut, drawY + Math.sin(ca) * chOut);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     if (isSafeState) {
       // Crisp emerald outer shield ring + slow orbiting gold-white shield arcs
       ctx.save();
@@ -33341,7 +34184,16 @@ function wcRenderLoop(now) {
       ctx.restore();
     }
 
-    // 3. Clipped Avatar Portrait + State Tint / Fresh-Answer Gloss Sheen
+    // 3. Clipped Avatar Portrait + Elastic Bump Squash-and-Stretch
+    var hasSquash = !isLowPower && !noAnimAv && (pl.squash > 0.005);
+    if (hasSquash) {
+      ctx.save();
+      ctx.translate(drawX, drawY);
+      ctx.rotate(pl.squashAngle || 0);
+      ctx.scale(1 - pl.squash, 1 + pl.squash * 0.85);
+      ctx.rotate(-(pl.squashAngle || 0));
+      ctx.translate(-drawX, -drawY);
+    }
     ctx.save();
     ctx.beginPath();
     ctx.arc(drawX, drawY, rad, 0, Math.PI * 2);
@@ -33417,6 +34269,21 @@ function wcRenderLoop(now) {
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = (wcPhase === 'lobby') ? '#38bdf8' : '#f59e0b';
       ctx.stroke();
+    }
+    if (pl.bumpFlash > 0 && !rejPal) {
+      ctx.beginPath();
+      ctx.arc(drawX, drawY, rad + 1.2, 0, Math.PI * 2);
+      ctx.lineWidth = 2.0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(0.85, pl.bumpFlash * 3.4).toFixed(2) + ')';
+      ctx.stroke();
+    }
+    if (hasSquash) {
+      ctx.restore();
+    }
+
+    // 4b. Match Win-Streak 3D Front Layer (Astronaut visor, Rocket porthole, UFO front rim, Saturn front ring)
+    if (plStreak >= 2 && typeof wcDrawStreakFrontLayer === 'function') {
+      wcDrawStreakFrontLayer(ctx, drawX, drawY, rad, plStreak, now, pi * 1.37 + 0.5, isLowPower, isLightTheme);
     }
 
     // 5. Corner Status Badge (Green Checkmark for SAFE | Urgent "!" for UNSAFE in final 5s/lag/clash)
@@ -34096,10 +34963,34 @@ function syncWordClashSettingsUI() {
     btn.classList.toggle('active', btn.getAttribute('data-wc-lag') === (lagOn ? 'on' : 'off'));
   });
 
-  var sStyle = wcSettings.streakStyle || 'evo';
-  var sNames = { evo: 'Evolusi Laut', crab: 'Kepiting', jelly: 'Ubur-Ubur', squid: 'Cumi-Cumi', octo: 'Gurita', wings: 'Sayap', off: 'Badge Saja' };
+  var aTheme = wcSettings.arenaTheme || 'space';
+  var aThemeNames = { space: 'Angkasa Orbit', constellation: 'Rasi Bintang', station: 'Stasiun Orbit', off: 'OFF (Polos)' };
+  var aLbl = document.getElementById('wcArenaThemeLabel');
+  if (aLbl) aLbl.textContent = aThemeNames[aTheme] || 'Angkasa Orbit';
+  document.querySelectorAll('[data-wc-arenatheme]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-arenatheme') === aTheme);
+  });
+  var aBoxSync = document.getElementById('wcArenaBox');
+  if (aBoxSync) aBoxSync.classList.toggle('is-space-arena', aTheme !== 'off');
+
+  var sStyle = wcSettings.streakStyle || 'space_evo';
+  var sNames = {
+    space_evo: 'Evolusi Angkasa',
+    alien: 'Alien Kosmik',
+    astro: 'Helm Astronot',
+    rocket: 'Roket Angkasa',
+    ufo: 'Piring Terbang UFO',
+    saturn: 'Planet Saturnus',
+    evo: 'Evolusi Laut',
+    crab: 'Kepiting',
+    jelly: 'Ubur-Ubur',
+    squid: 'Cumi-Cumi',
+    octo: 'Gurita',
+    wings: 'Sayap',
+    off: 'Badge Saja'
+  };
   var sLbl = document.getElementById('wcStreakStyleLabel');
-  if (sLbl) sLbl.textContent = sNames[sStyle] || 'Evolusi Laut';
+  if (sLbl) sLbl.textContent = sNames[sStyle] || 'Evolusi Angkasa';
   document.querySelectorAll('[data-wc-streak]').forEach(function(btn) {
     btn.classList.toggle('active', btn.getAttribute('data-wc-streak') === sStyle);
   });
@@ -34378,10 +35269,35 @@ function setWordClashLagGrace(enabled, e) {
   }
 }
 
+function setWordClashArenaTheme(theme, e) {
+  if (e) e.stopPropagation();
+  var valid = { space: 'Angkasa Orbit', constellation: 'Rasi Bintang', station: 'Stasiun Orbit', off: 'OFF (Polos)' };
+  wcSettings.arenaTheme = valid[theme] ? theme : 'space';
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast('Latar Arena: ' + valid[wcSettings.arenaTheme], 1500);
+  }
+}
+
 function setWordClashStreakStyle(style, e) {
   if (e) e.stopPropagation();
-  var valid = { evo: 'Evolusi Laut', crab: 'Kepiting Chibi', jelly: 'Ubur-Ubur', squid: 'Cumi-Cumi Chibi', octo: 'Gurita Chibi', wings: 'Sayap Berlapis', off: 'Badge Saja (OFF)' };
-  wcSettings.streakStyle = valid[style] ? style : 'evo';
+  var valid = {
+    space_evo: 'Evolusi Angkasa',
+    alien: 'Alien Kosmik',
+    astro: 'Helm Astronot',
+    rocket: 'Roket Angkasa',
+    ufo: 'Piring Terbang UFO',
+    saturn: 'Planet Saturnus',
+    evo: 'Evolusi Laut',
+    crab: 'Kepiting Chibi',
+    jelly: 'Ubur-Ubur',
+    squid: 'Cumi-Cumi Chibi',
+    octo: 'Gurita Chibi',
+    wings: 'Sayap Berlapis',
+    off: 'Badge Saja (OFF)'
+  };
+  wcSettings.streakStyle = valid[style] ? style : 'space_evo';
   wcSaveSettings();
   syncWordClashSettingsUI();
   if (typeof showToast === 'function') {
@@ -34505,6 +35421,7 @@ window.setWordClashMinTime = setWordClashMinTime;
 window.setWordClashMaxPlayers = setWordClashMaxPlayers;
 window.setWordClashUniqueScope = setWordClashUniqueScope;
 window.setWordClashLagGrace = setWordClashLagGrace;
+window.setWordClashArenaTheme = setWordClashArenaTheme;
 window.setWordClashStreakStyle = setWordClashStreakStyle;
 window.setWordClashMiniW500Layout = setWordClashMiniW500Layout;
 window.setWordClashMiniSideGameMode = setWordClashMiniSideGameMode;

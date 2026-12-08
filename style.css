@@ -8689,12 +8689,14 @@ body.no-animations .win-wave {
   position: relative;
 }
 
+.betweenle-main-board[data-len="3"] { --betweenle-shift: -66px; }
 .betweenle-main-board[data-len="4"] { --betweenle-shift: -62px; }
 .betweenle-main-board[data-len="5"] { --betweenle-shift: -54px; }
 .betweenle-main-board[data-len="6"] { --betweenle-shift: -48px; }
 .betweenle-main-board[data-len="7"] { --betweenle-shift: -43px; }
 .betweenle-main-board[data-len="8"] { --betweenle-shift: -39px; }
 
+.betweenle-main-board[data-len="3"] .betweenle-track-col { height: 192px; }
 .betweenle-main-board[data-len="4"] .betweenle-track-col { height: 180px; }
 .betweenle-main-board[data-len="5"] .betweenle-track-col { height: 156px; }
 .betweenle-main-board[data-len="6"] .betweenle-track-col { height: 138px; }
@@ -8827,7 +8829,10 @@ body.no-animations .win-wave {
   transition: all 0.2s ease;
 }
 
-/* 4-letter to 8-letter responsive tile & avatar sizes */
+/* 3-letter to 8-letter responsive tile & avatar sizes */
+.betweenle-row[data-len="3"] .betweenle-tile,
+.betweenle-row[data-len="3"] .betweenle-avatar { width: 60px; height: 60px; font-size: 30px; }
+
 .betweenle-row[data-len="4"] .betweenle-tile,
 .betweenle-row[data-len="4"] .betweenle-avatar { width: 56px; height: 56px; font-size: 28px; }
 
@@ -16086,6 +16091,16 @@ body.theme-sepia .sambungkata-ctrl-btn.reset-btn {
   transition: all 0.2s ease;
 }
 
+.antiwordle-board[data-len="3"] .antiwordle-tile { width: 54px; height: 54px; font-size: 27px; }
+.antiwordle-board[data-len="4"] .antiwordle-tile { width: 52px; height: 52px; font-size: 26px; }
+.antiwordle-board[data-len="5"] .antiwordle-tile { width: 46px; height: 46px; font-size: 23px; }
+.antiwordle-board[data-len="6"] .antiwordle-tiles-group { gap: 5px; }
+.antiwordle-board[data-len="6"] .antiwordle-tile { width: 40px; height: 40px; font-size: 20px; }
+.antiwordle-board[data-len="7"] .antiwordle-tiles-group { gap: 4px; }
+.antiwordle-board[data-len="7"] .antiwordle-tile { width: 34px; height: 34px; font-size: 17px; }
+.antiwordle-board[data-len="8"] .antiwordle-tiles-group { gap: 3px; }
+.antiwordle-board[data-len="8"] .antiwordle-tile { width: 30px; height: 30px; font-size: 15px; border-radius: 5px; }
+
 .antiwordle-tile.tile-locked {
   background: #dc2626;
   border: 2px solid #b91c1c;
@@ -19584,6 +19599,24 @@ body.theme-sepia .wc-rule-card.wc-state-clash .wc-tier-tag { color: #5e0920 !imp
 body.theme-sepia .wc-rule-card.wc-state-clash .wc-norepeat-tag { color: #5e0920 !important; }
 body.theme-sepia .wc-rule-card.wc-state-clash .wc-rule-title { color: #26050c !important; }
 body.theme-sepia .wc-rule-card.wc-state-clash .wc-rule-sub { color: #3d0b16 !important; }
+
+/* Space Theme Arena Backdrop (Deep Astronomical Night Sky / Sepia Vintage Celestial Chart) */
+.wc-arena-box.is-space-arena {
+  background: radial-gradient(circle at 50% 44%, #0f172a 0%, #070b15 76%, #04060d 100%) !important;
+  border-color: rgba(226, 232, 240, 0.16);
+}
+body.theme-sepia .wc-arena-box.is-space-arena {
+  background: radial-gradient(circle at 50% 44%, #9c8a72 0%, #83725d 78%, #6e5e4b 100%) !important;
+  border-color: #5c4b39;
+}
+.wc-arena-box.is-battle {
+  border-color: #fe2c55 !important;
+  box-shadow: inset 0 0 0 1px rgba(254, 44, 85, 0.45), 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+body.theme-sepia .wc-arena-box.is-battle {
+  border-color: #be123c !important;
+  box-shadow: inset 0 0 0 1px rgba(190, 18, 60, 0.4), 0 6px 14px rgba(66, 52, 40, 0.25);
+}
 
 /* ============================================================================
    WORD CLASH SIDE-GAME: MINIMALIST MINI WORD 500 (LAYOUT A / B / C / OFF)

@@ -1243,6 +1243,32 @@ class SoundEngine {
             noise.start(now);
         } catch(e) {}
     }
+
+    // Bunyi pantulan lembut antar avatar saat bersentuhan cukup keras (throttle 180ms agar tidak bising saat ramai)
+    playWordClashBump(intensity = 0.5) {
+        if (!this.enabled) return;
+        const ts = Date.now();
+        if (this._lastWcBumpTs && (ts - this._lastWcBumpTs) < 180) return;
+        this._lastWcBumpTs = ts;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const amt = Math.max(0.2, Math.min(1, Number(intensity) || 0.5));
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            const baseF = 185 + Math.random() * 55;
+            osc.frequency.setValueAtTime(baseF, now);
+            osc.frequency.exponentialRampToValueAtTime(baseF * 0.58, now + 0.055);
+            gain.gain.setValueAtTime(0.03 + amt * 0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+        } catch(e) {}
+    }
 }
 
 window.sounds = new SoundEngine();

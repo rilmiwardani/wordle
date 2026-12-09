@@ -24281,3 +24281,714 @@ body.theme-sepia .dict-reload-btn:hover:not(:disabled) {
   background: #fffdf8;
   border-color: rgba(66, 52, 40, 0.48);
 }
+
+
+/* ============================================================================
+   WORD CLASH HYBRID UI — TACTILE SOLID RULE CARD (B) + SEAMLESS 0-OUTLINE (A)
+   Zero nested borders, zero AI-style left stripes / corner brackets / neon glow.
+   ============================================================================ */
+
+/* 1. HOF Strip — Seamless Borderless Pill (Opsi A) */
+.wc-hof-bar,
+body.theme-espresso .wc-hof-bar,
+body.theme-forest .wc-hof-bar,
+body.theme-nord .wc-hof-bar {
+  border: none !important;
+  border-radius: 999px;
+  padding: 4px 6px;
+  background: rgba(12, 17, 28, 0.56);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.wc-hof-label {
+  border: none !important;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.wc-hof-item,
+body.theme-sepia.theme-sage .wc-hof-item {
+  border: none !important;
+  background: transparent;
+  padding: 2px 6px 2px 3px;
+}
+
+.wc-hof-item.rank-1 {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.wc-hof-av {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-sepia .wc-hof-bar,
+body.theme-sepia.theme-sage .wc-hof-bar {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.10);
+  box-shadow: none;
+}
+
+body.theme-sepia .wc-hof-label {
+  border: none !important;
+  background: rgba(146, 64, 14, 0.16);
+  color: #78350f;
+}
+
+body.theme-sepia .wc-hof-item {
+  background: transparent;
+}
+
+body.theme-sepia .wc-hof-item.rank-1 {
+  background: rgba(255, 255, 255, 0.44);
+}
+
+/* 2. Escalating Rule Card — Tactile Game Matte (Opsi B: Solid Warm Fill + Soft Bottom Depth, 0 Border) */
+.wc-rule-card,
+body.theme-espresso .wc-rule-card,
+body.theme-forest .wc-rule-card,
+body.theme-nord .wc-rule-card,
+body.theme-sepia .wc-rule-card,
+body.theme-sepia.theme-sage .wc-rule-card {
+  border: none !important;
+  border-radius: 18px;
+  padding: 10px 12px 11px 13px;
+}
+
+.wc-rule-card.has-len-badge {
+  padding: 10px 12px 11px 13px;
+}
+
+.wc-rule-card.has-len-badge .wc-rule-meta {
+  border-bottom: none !important;
+  padding-bottom: 0;
+  margin-bottom: 6px;
+}
+
+.wc-rule-card .wc-norepeat-tag {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.24);
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.wc-rule-card .wc-rule-title {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.26);
+}
+
+.wc-rule-card .wc-rule-sub {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+/* Tactile State Palettes (Dark & Eye-Comfort Themes) */
+.wc-rule-card.wc-state-lobby {
+  background: #164463 !important;
+  box-shadow: 0 4px 0 #0c2b40, 0 10px 22px rgba(0, 0, 0, 0.34) !important;
+}
+.wc-rule-card.wc-state-lobby .wc-tier-tag { color: #e0f2fe !important; }
+
+.wc-rule-card.wc-state-rolling {
+  background: #7c4a0d !important;
+  box-shadow: 0 4px 0 #523007, 0 10px 22px rgba(0, 0, 0, 0.34) !important;
+}
+.wc-rule-card.wc-state-rolling .wc-tier-tag { color: #fef3c7 !important; }
+
+.wc-rule-card.wc-state-active {
+  background: #164e34 !important;
+  box-shadow: 0 4px 0 #0d3221, 0 10px 22px rgba(0, 0, 0, 0.34) !important;
+}
+.wc-rule-card.wc-state-active .wc-tier-tag { color: #dcfce7 !important; }
+
+.wc-rule-card.wc-state-active.wc-tier-extreme {
+  background: #881337 !important;
+  box-shadow: 0 4px 0 #520a21, 0 10px 24px rgba(0, 0, 0, 0.38) !important;
+}
+.wc-rule-card.wc-state-active.wc-tier-extreme .wc-tier-tag { color: #fde68a !important; }
+
+.wc-rule-card.wc-state-lag {
+  background: #9a3412 !important;
+  box-shadow: 0 4px 0 #662009, 0 10px 22px rgba(0, 0, 0, 0.36) !important;
+}
+.wc-rule-card.wc-state-lag .wc-tier-tag { color: #ffedd5 !important; }
+
+.wc-rule-card.wc-state-clash {
+  background: #9f1239 !important;
+  box-shadow: 0 4px 0 #630820, 0 10px 24px rgba(0, 0, 0, 0.40) !important;
+}
+.wc-rule-card.wc-state-clash .wc-tier-tag { color: #ffe4e6 !important; }
+
+/* Tactile State Palettes (Daylight Sepia & Sage — Warm Rich Matte for Punchy Readability) */
+body.theme-sepia .wc-rule-card.wc-state-lobby {
+  background: #2b5d7a !important;
+  box-shadow: 0 4px 0 #1b3d52, 0 8px 18px rgba(66, 52, 40, 0.20) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-lobby .wc-tier-tag { color: #e0f2fe !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-rolling {
+  background: #9c6216 !important;
+  box-shadow: 0 4px 0 #6b410b, 0 8px 18px rgba(66, 52, 40, 0.20) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-tier-tag { color: #fef3c7 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-active {
+  background: #2d6a4f !important;
+  box-shadow: 0 4px 0 #1b4332, 0 8px 18px rgba(66, 52, 40, 0.20) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-active .wc-tier-tag { color: #dcfce7 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-active.wc-tier-extreme {
+  background: #9f1239 !important;
+  box-shadow: 0 4px 0 #6b0822, 0 8px 18px rgba(66, 52, 40, 0.22) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-active.wc-tier-extreme .wc-tier-tag { color: #fde68a !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-lag {
+  background: #b45309 !important;
+  box-shadow: 0 4px 0 #78350f, 0 8px 18px rgba(66, 52, 40, 0.22) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-lag .wc-tier-tag { color: #ffedd5 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-clash {
+  background: #9f1239 !important;
+  box-shadow: 0 4px 0 #630820, 0 8px 18px rgba(66, 52, 40, 0.24) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-clash .wc-tier-tag { color: #ffe4e6 !important; }
+
+/* Keep white high-contrast text & inline letters crisp inside dark-matte Sepia Rule Card */
+body.theme-sepia .wc-rule-card .wc-rule-title { color: #ffffff !important; }
+body.theme-sepia .wc-rule-card .wc-rule-sub { color: rgba(255, 255, 255, 0.88) !important; }
+body.theme-sepia .wc-rule-card .wc-norepeat-tag { color: rgba(255, 255, 255, 0.86) !important; }
+body.theme-sepia .wc-rule-card .wc-inline-letters { color: #ffffff !important; }
+body.theme-sepia .wc-rule-card .wc-inline-letters.forbid { color: #fecdd3 !important; }
+body.theme-sepia .wc-rule-card .wc-inline-letters.pick { color: #fde68a !important; }
+body.theme-sepia .wc-rule-card .wc-inline-sep { color: rgba(255, 255, 255, 0.52) !important; }
+
+/* Tactile Length Chip inside Rule Card (Solid Matte + Bottom Depth, Zero Border) */
+.wc-rule-len-block,
+body.theme-sepia .wc-rule-len-block {
+  border: none !important;
+  border-radius: 12px;
+  min-height: 46px;
+}
+
+.wc-rule-len-block.is-min,
+body.theme-sepia .wc-rule-len-block.is-min {
+  background: #fbbf24;
+  color: #1c1305;
+  box-shadow: 0 3px 0 #b45309;
+}
+
+.wc-rule-len-block.is-exact,
+body.theme-sepia .wc-rule-len-block.is-exact {
+  background: #4ade80;
+  color: #052e16;
+  box-shadow: 0 3px 0 #15803d;
+}
+
+.wc-rule-len-block.is-range,
+body.theme-sepia .wc-rule-len-block.is-range {
+  background: #7dd3fc;
+  color: #0c4a6e;
+  box-shadow: 0 3px 0 #0284c7;
+}
+
+.wc-rule-len-block.is-parity,
+body.theme-sepia .wc-rule-len-block.is-parity {
+  background: #fda4af;
+  color: #4c0519;
+  box-shadow: 0 3px 0 #be123c;
+}
+
+.wc-rule-len-block.is-free,
+body.theme-sepia .wc-rule-len-block.is-free {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.26);
+}
+
+.wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-min,
+.wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-parity,
+.wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-exact,
+body.theme-sepia .wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-min,
+body.theme-sepia .wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-parity,
+body.theme-sepia .wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-exact {
+  background: #fff1f2;
+  color: #881337;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.30);
+}
+
+/* 3. Fuse Timer — Seamless Recessed Groove (Opsi A) */
+.wc-fuse-track {
+  height: 8px;
+  border: none !important;
+  background: rgba(12, 17, 28, 0.56);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+body.theme-sepia .wc-fuse-track {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.18);
+  box-shadow: inset 0 1px 2px rgba(66, 52, 40, 0.25);
+}
+
+.wc-fuse-spark {
+  width: 11px;
+  height: 11px;
+  border: none !important;
+  background: #fef9c3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* 4. Frameless Circular Battle Arena & Borderless HUD Pills (Opsi A) */
+.wc-arena-box,
+body.theme-espresso .wc-arena-box,
+body.theme-forest .wc-arena-box,
+body.theme-nord .wc-arena-box,
+body.theme-sepia .wc-arena-box,
+body.theme-sepia.theme-sage .wc-arena-box {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 20px;
+}
+
+.wc-arena-box.is-space-arena {
+  background: radial-gradient(circle at 50% 50%, rgba(11, 17, 32, 0.72) 0%, rgba(7, 11, 22, 0.34) 66%, transparent 98%) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .wc-arena-box.is-space-arena {
+  background: radial-gradient(circle at 50% 50%, rgba(126, 108, 86, 0.34) 0%, rgba(126, 108, 86, 0.14) 66%, transparent 98%) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Warning / Lag / Battle pulse lives cleanly on the circular canvas ring, never a square outer box */
+.wc-arena-box.is-warning,
+.wc-arena-box.is-lag,
+.wc-arena-box.is-battle,
+body.theme-sepia .wc-arena-box.is-warning,
+body.theme-sepia .wc-arena-box.is-lag,
+body.theme-sepia .wc-arena-box.is-battle {
+  animation: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.wc-hud-pill {
+  border: none !important;
+  padding: 4px 10px;
+  background: rgba(11, 15, 24, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.26);
+}
+
+.wc-hud-pill.safe { color: #86efac; }
+.wc-hud-pill.lang { color: rgba(226, 232, 240, 0.76); }
+.wc-hud-pill.danger { color: #fda4af; }
+
+body.theme-sepia .wc-hud-pill {
+  border: none !important;
+  background: rgba(242, 234, 220, 0.86);
+  box-shadow: 0 2px 8px rgba(66, 52, 40, 0.14);
+}
+body.theme-sepia .wc-hud-pill.safe { color: #166534; }
+body.theme-sepia .wc-hud-pill.lang { color: #5c4938; }
+body.theme-sepia .wc-hud-pill.danger { color: #9f1239; }
+
+.wc-lobby-hint {
+  border: none !important;
+  background: rgba(11, 15, 24, 0.78);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+}
+
+/* 5. KO Marquee Strip & Host Dock — Seamless Borderless (Opsi A) */
+.wc-ko-marquee-bar,
+body.theme-espresso .wc-ko-marquee-bar,
+body.theme-forest .wc-ko-marquee-bar,
+body.theme-nord .wc-ko-marquee-bar {
+  border: none !important;
+  border-radius: 999px;
+  height: 28px;
+  padding: 0 10px 0 4px;
+  background: rgba(12, 17, 28, 0.56);
+}
+
+.wc-ko-marquee-badge {
+  border: none !important;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: rgba(254, 44, 85, 0.22);
+  color: #fda4af;
+}
+
+body.theme-sepia .wc-ko-marquee-bar,
+body.theme-sepia.theme-sage .wc-ko-marquee-bar {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.10);
+}
+
+body.theme-sepia .wc-ko-marquee-badge {
+  border: none !important;
+  background: rgba(190, 18, 60, 0.16);
+  color: #9f1239;
+}
+
+.wc-host-dock-toggle {
+  border: none !important;
+  background: rgba(12, 18, 28, 0.58);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+}
+
+.wc-host-dock-body {
+  border: none !important;
+  background: rgba(10, 16, 26, 0.72);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.40);
+}
+
+body.theme-sepia .wc-host-dock-toggle {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.12);
+  box-shadow: none;
+}
+
+body.theme-sepia .wc-host-dock-body {
+  border: none !important;
+  background: rgba(244, 235, 220, 0.88);
+  box-shadow: 0 8px 20px rgba(66, 52, 40, 0.18);
+}
+
+
+/* 6. In Memoriam (KO Summary Overlay) — Seamless Borderless Soft Cards */
+.wc-ko-overlay {
+  border-radius: 20px;
+  border: none !important;
+  background: rgba(9, 13, 22, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wc-ko-card,
+body.theme-sepia .wc-ko-card {
+  border: none !important;
+  border-radius: 14px;
+  background: rgba(254, 44, 85, 0.14);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+.wc-ko-card img,
+.wc-ko-grid.cols-1 .wc-ko-card img {
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+.wc-ko-card-skull {
+  border: none !important;
+  background: #e11d48;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.wc-ko-chip {
+  border: none !important;
+  background: rgba(254, 44, 85, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+body.theme-sepia .wc-ko-overlay {
+  background: rgba(44, 33, 23, 0.88);
+}
+
+body.theme-sepia .wc-ko-card {
+  background: rgba(190, 18, 60, 0.24);
+}
+
+/* 7. Last Survivor (Victory / Champion Overlay) — Tactile Matte Pills & 0-Outline */
+.wc-champ-overlay {
+  border-radius: 20px;
+  border: none !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.wc-champ-eyebrow,
+body.theme-sepia .wc-champ-eyebrow {
+  border: none !important;
+  padding: 4px 13px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+body.theme-sepia .wc-champ-eyebrow {
+  background: rgba(124, 46, 20, 0.18);
+  color: #5c280d;
+}
+
+.wc-champ-av-img {
+  border: none !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+}
+
+.wc-champ-ring-ripple {
+  border-width: 2.5px;
+  opacity: 0.55;
+}
+
+.wc-champ-win-pill {
+  border: none !important;
+  background: #16a34a;
+  box-shadow: 0 3px 0 #14532d, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-streak-pill.s2 {
+  border: none !important;
+  background: #c2410c;
+  box-shadow: 0 3px 0 #7c2d12, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-streak-pill.s3 {
+  border: none !important;
+  background: #be123c;
+  box-shadow: 0 3px 0 #881337, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-streak-pill.s5 {
+  border: none !important;
+  background: #0e7490;
+  box-shadow: 0 3px 0 #164e63, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-breaker-pill,
+body.theme-sepia .wc-champ-breaker-pill {
+  border: none !important;
+  border-radius: 999px;
+  background: rgba(254, 44, 85, 0.22);
+  color: #fecdd3;
+}
+
+body.theme-sepia .wc-champ-breaker-pill {
+  background: rgba(159, 18, 57, 0.18);
+  color: #5c1026;
+}
+
+.wc-champ-word-box,
+body.theme-sepia .wc-champ-word-box {
+  border: none !important;
+  border-radius: 14px;
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+body.theme-sepia .wc-champ-word-box {
+  background: rgba(28, 20, 13, 0.12);
+  box-shadow: none;
+}
+
+/* 8. Floating Answer Pills & Host Dock Buttons — Consistent Borderless Tactile */
+.wc-answer-float {
+  border: none !important;
+  background: rgba(16, 22, 34, 0.94);
+  box-shadow: 0 3px 0 #b45309, 0 8px 18px rgba(0, 0, 0, 0.44);
+}
+
+.wc-answer-float.is-dup {
+  border: none !important;
+  background: rgba(48, 12, 22, 0.95);
+  box-shadow: 0 3px 0 #881337, 0 8px 18px rgba(0, 0, 0, 0.44);
+}
+
+.wc-answer-av {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.wc-qbtn,
+body.theme-sepia .wc-qbtn {
+  border: none !important;
+}
+
+
+/* 9. Side-Game Panel (Mini Word 500, Susun Kata, Kata Bolong, Mini Wordle) — Hybrid 0-Outline */
+.wc-m500-card {
+  border: none !important;
+  border-radius: 16px;
+  background: rgba(14, 20, 32, 0.78);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.30);
+}
+
+body.theme-sepia .wc-m500-card {
+  border: none !important;
+  background: #ebe1cf;
+  box-shadow: 0 5px 14px rgba(66, 52, 40, 0.14);
+}
+
+.wc-m500-card.is-wrong {
+  border: none !important;
+  background: rgba(64, 16, 28, 0.90) !important;
+  box-shadow: 0 3px 0 #9f1239, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-wrong {
+  border: none !important;
+  background: #f5d5dc !important;
+  box-shadow: 0 3px 0 #be123c, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wc-m500-card.is-dup {
+  border: none !important;
+  box-shadow: 0 3px 0 #b45309, 0 8px 20px rgba(0, 0, 0, 0.32) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-dup {
+  border: none !important;
+  box-shadow: 0 3px 0 #b45309, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wc-m500-card.is-win,
+.wc-m500-card.is-win-reveal {
+  border: none !important;
+  background: #164e34 !important;
+  box-shadow: 0 3px 0 #0d3221, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-win,
+body.theme-sepia .wc-m500-card.is-win-reveal {
+  border: none !important;
+  background: #dcfce7 !important;
+  box-shadow: 0 3px 0 #15803d, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wc-m500-card.is-host-reveal {
+  border: none !important;
+  background: #5c3709 !important;
+  box-shadow: 0 3px 0 #3b2205, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-host-reveal {
+  border: none !important;
+  background: #fef3c7 !important;
+  box-shadow: 0 3px 0 #b45309, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+/* Inner Top Player Card, Pills, History Chips & Layout B Columns — Borderless */
+.wc-m500-top-card,
+body.theme-sepia .wc-m500-top-card {
+  border: none !important;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.15);
+}
+
+body.theme-sepia .wc-m500-top-card {
+  background: rgba(180, 83, 9, 0.14);
+}
+
+.wc-m500-top-card.is-empty,
+body.theme-sepia .wc-m500-top-card.is-empty {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.theme-sepia .wc-m500-top-card.is-empty {
+  background: rgba(66, 52, 40, 0.07);
+}
+
+.wc-m500-top-av,
+.wc-m500-top-av-empty,
+.wc-m500-top-mini,
+.wc-m500-top-mini img,
+.wc-m500-lock-timer,
+.wc-m500-pts-pill,
+.wc-m500-tried-chip,
+.wc-m500-tried-more,
+.wc-m500-hcol,
+.wc-m500-win-av,
+.wc-m500-win-cnt,
+body.theme-sepia .wc-m500-top-av,
+body.theme-sepia .wc-m500-top-av-empty,
+body.theme-sepia .wc-m500-top-mini,
+body.theme-sepia .wc-m500-top-mini img,
+body.theme-sepia .wc-m500-lock-timer,
+body.theme-sepia .wc-m500-pts-pill,
+body.theme-sepia .wc-m500-tried-chip,
+body.theme-sepia .wc-m500-tried-more,
+body.theme-sepia .wc-m500-hcol,
+body.theme-sepia .wc-m500-win-cnt {
+  border: none !important;
+}
+
+.wc-m500-top-av,
+.wc-m500-win-av {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+}
+
+.wc-m500-tried-strip,
+body.theme-sepia .wc-m500-tried-strip {
+  border-top: none !important;
+  padding-top: 3px;
+}
+
+.wc-m500-tried-chip {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-sepia .wc-m500-tried-chip {
+  background: rgba(66, 52, 40, 0.10);
+}
+
+.wc-m500-hcol {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-sepia .wc-m500-hcol {
+  background: rgba(255, 253, 248, 0.72);
+}
+
+/* Tactile Borderless Side-Game Letter Tiles & Score Chips */
+.wc-m500-tile,
+.wc-sg-tile,
+.wc-mw-tile,
+body.theme-sepia .wc-m500-tile,
+body.theme-sepia .wc-sg-tile,
+body.theme-sepia .wc-mw-tile {
+  border: none !important;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+body.theme-sepia .wc-m500-tile,
+body.theme-sepia .wc-sg-tile,
+body.theme-sepia .wc-mw-tile {
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.18);
+}
+
+.wc-m500-tile.absent,
+.wc-mw-tile.absent,
+.wc-sg-tile.blank,
+.wc-mw-tile.empty,
+.wc-m500-sc.blind,
+body.theme-sepia .wc-m500-tile.absent,
+body.theme-sepia .wc-mw-tile.absent,
+body.theme-sepia .wc-sg-tile.blank,
+body.theme-sepia .wc-mw-tile.empty,
+body.theme-sepia .wc-m500-sc.blind {
+  border: none !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+body.theme-sepia .wc-sg-tile.blank,
+body.theme-sepia .wc-mw-tile.empty,
+body.theme-sepia .wc-m500-sc.blind {
+  background: rgba(66, 52, 40, 0.11);
+  box-shadow: inset 0 1px 2px rgba(66, 52, 40, 0.16);
+}

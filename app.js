@@ -31385,6 +31385,200 @@ function wcDrawStreakBadge(ctx, x, y, rad, streak) {
   ctx.restore();
 }
 
+// Controlled Clash Hunter Weapon & Non-Red Color System
+// Red (#fe2c55) stays 100% exclusive to Targets; hunters get deterministic non-red blade + palette,
+// while King HOF & Win Streak players automatically upgrade to exclusive prestige blades.
+var WC_CLASH_HUNTER_PALETTES = [
+  // 0: Amber Gold
+  { darkFill: '#f59e0b', darkEdge: '#fef08a', darkTrail: '245, 158, 11', lightFill: '#d97706', lightEdge: '#fef3c7', lightTrail: '180, 83, 9' },
+  // 1: Emerald Green
+  { darkFill: '#16a34a', darkEdge: '#bbf7d0', darkTrail: '34, 197, 94',  lightFill: '#15803d', lightEdge: '#dcfce7', lightTrail: '21, 128, 61' },
+  // 2: Ice Sky / Cyan
+  { darkFill: '#0ea5e9', darkEdge: '#e0f2fe', darkTrail: '14, 165, 233', lightFill: '#0284c7', lightEdge: '#e0f2fe', lightTrail: '3, 105, 161' },
+  // 3: Steel Silver
+  { darkFill: '#cbd5e1', darkEdge: '#ffffff', darkTrail: '203, 213, 225', lightFill: '#64748b', lightEdge: '#f1f5f9', lightTrail: '71, 85, 105' }
+];
+var WC_CLASH_HUNTER_SHAPES = ['sawblade', 'spikes', 'shuriken', 'gear'];
+
+function wcHashPlayerKey(keyStr) {
+  var s = String(keyStr || 'p');
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function wcGetClashBladeSpec(pl, isKingPlayer, plStreak, isLightTheme) {
+  if (plStreak >= 5) {
+    return {
+      shape: 'crescent',
+      tier: 'streak5',
+      fill: isLightTheme ? '#b45309' : '#fde047',
+      edge: '#ffffff',
+      trailRgb: isLightTheme ? '180, 83, 9' : '250, 204, 21',
+      spinRate: 0.0135,
+      doubleRing: true
+    };
+  }
+  if (plStreak >= 2) {
+    return {
+      shape: 'crescent',
+      tier: 'streak',
+      fill: isLightTheme ? '#0891b2' : '#25f4ee',
+      edge: isLightTheme ? '#ecfeff' : '#ffffff',
+      trailRgb: isLightTheme ? '8, 145, 178' : '37, 244, 238',
+      spinRate: 0.012,
+      doubleRing: false
+    };
+  }
+  if (isKingPlayer) {
+    return {
+      shape: 'royal_star',
+      tier: 'king',
+      fill: isLightTheme ? '#b45309' : '#facc15',
+      edge: '#ffffff',
+      trailRgb: isLightTheme ? '180, 83, 9' : '250, 204, 21',
+      spinRate: 0.0112,
+      doubleRing: false
+    };
+  }
+  var h = wcHashPlayerKey((pl && (pl.id || pl.name)) || 'hunter');
+  var shape = WC_CLASH_HUNTER_SHAPES[h & 3];
+  var pal = WC_CLASH_HUNTER_PALETTES[(h >>> 2) & 3];
+  return {
+    shape: shape,
+    tier: 'regular',
+    fill: isLightTheme ? pal.lightFill : pal.darkFill,
+    edge: isLightTheme ? pal.lightEdge : pal.darkEdge,
+    trailRgb: isLightTheme ? pal.lightTrail : pal.darkTrail,
+    spinRate: 0.0095,
+    doubleRing: false
+  };
+}
+
+function wcDrawClashHunterBlades(ctx, drawX, drawY, rad, spec, now, seed, noAnim) {
+  if (!spec) return;
+  var baseR = rad + 0.8;
+  var spLen = Math.max(5.5, rad * 0.44);
+  ctx.save();
+  ctx.translate(drawX, drawY);
+  ctx.rotate(noAnim ? 0 : (now * spec.spinRate + seed * 0.4));
+  ctx.fillStyle = spec.fill;
+  ctx.strokeStyle = spec.edge;
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
+
+  if (spec.shape === 'sawblade') {
+    // 10-tooth asymmetric circular saw leaning into rotation direction
+    var nSaw = 10;
+    for (var si = 0; si < nSaw; si++) {
+      var a0 = (si / nSaw) * Math.PI * 2;
+      var aTip = a0 + 0.34;
+      var aBack = a0 + 0.42;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * baseR, Math.sin(a0) * baseR);
+      ctx.lineTo(Math.cos(aTip) * (rad + spLen * 1.05), Math.sin(aTip) * (rad + spLen * 1.05));
+      ctx.lineTo(Math.cos(aBack) * baseR, Math.sin(aBack) * baseR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (spec.shape === 'shuriken') {
+    // 6-blade swept ninja shuriken
+    var nSh = 6;
+    for (var ki = 0; ki < nSh; ki++) {
+      var ka = (ki / nSh) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ka - 0.22) * baseR, Math.sin(ka - 0.22) * baseR);
+      ctx.quadraticCurveTo(
+        Math.cos(ka + 0.08) * (rad + spLen * 0.72),
+        Math.sin(ka + 0.08) * (rad + spLen * 0.72),
+        Math.cos(ka + 0.34) * (rad + spLen * 1.18),
+        Math.sin(ka + 0.34) * (rad + spLen * 1.18)
+      );
+      ctx.lineTo(Math.cos(ka + 0.20) * baseR, Math.sin(ka + 0.20) * baseR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (spec.shape === 'gear') {
+    // 8-tooth chunky flat-top battle cog (ultra-legible at 480p)
+    var nG = 8;
+    var outerR = rad + spLen * 0.92;
+    for (var gi = 0; gi < nG; gi++) {
+      var ga = (gi / nG) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ga - 0.22) * baseR, Math.sin(ga - 0.22) * baseR);
+      ctx.lineTo(Math.cos(ga - 0.14) * outerR, Math.sin(ga - 0.14) * outerR);
+      ctx.lineTo(Math.cos(ga + 0.14) * outerR, Math.sin(ga + 0.14) * outerR);
+      ctx.lineTo(Math.cos(ga + 0.22) * baseR, Math.sin(ga + 0.22) * baseR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (spec.shape === 'royal_star') {
+    // Prestige King HOF: 8 alternating long & short royal star blades
+    for (var ri = 0; ri < 8; ri++) {
+      var ra = (ri / 8) * Math.PI * 2;
+      var isMajor = (ri % 2 === 0);
+      var rTip = rad + spLen * (isMajor ? 1.24 : 0.78);
+      var halfW = isMajor ? 0.23 : 0.16;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ra - halfW) * baseR, Math.sin(ra - halfW) * baseR);
+      ctx.lineTo(Math.cos(ra) * rTip, Math.sin(ra) * rTip);
+      ctx.lineTo(Math.cos(ra + halfW) * baseR, Math.sin(ra + halfW) * baseR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (spec.shape === 'crescent') {
+    // Prestige Win Streak: 6 sweeping curved scythe blades (+ counter ring on 5+ streak)
+    var nCr = 6;
+    for (var ci = 0; ci < nCr; ci++) {
+      var ca = (ci / nCr) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ca - 0.25) * baseR, Math.sin(ca - 0.25) * baseR);
+      ctx.quadraticCurveTo(
+        Math.cos(ca + 0.05) * (rad + spLen * 1.15),
+        Math.sin(ca + 0.05) * (rad + spLen * 1.15),
+        Math.cos(ca + 0.44) * (rad + spLen * 1.12),
+        Math.sin(ca + 0.44) * (rad + spLen * 1.12)
+      );
+      ctx.quadraticCurveTo(
+        Math.cos(ca + 0.18) * (rad + spLen * 0.52),
+        Math.sin(ca + 0.18) * (rad + spLen * 0.52),
+        Math.cos(ca + 0.16) * baseR,
+        Math.sin(ca + 0.16) * baseR
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    if (spec.doubleRing) {
+      ctx.beginPath();
+      ctx.arc(0, 0, rad + spLen * 0.52, 0, Math.PI * 2);
+      ctx.strokeStyle = spec.edge;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  } else {
+    // 'spikes': 8 crisp tapered spikes
+    for (var sk = 0; sk < 8; sk++) {
+      var sa = (sk / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(sa - 0.20) * baseR, Math.sin(sa - 0.20) * baseR);
+      ctx.lineTo(Math.cos(sa) * (rad + spLen), Math.sin(sa) * (rad + spLen));
+      ctx.lineTo(Math.cos(sa + 0.20) * baseR, Math.sin(sa + 0.20) * baseR);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 function renderWordClashKoMarquee() {
   var badge = document.getElementById('wcKoMarqueeBadge');
   var vp = document.getElementById('wcKoMarqueeViewport');
@@ -34587,18 +34781,43 @@ function wcRenderLoop(now) {
 
   var noAnimFloor = document.body.classList.contains('no-animations');
   ctx.save();
+
+  // Seamless circular arena floor disc + soft ambient drop shadow (replaces square outer box border)
+  var isSpaceThemeActive = (wcSettings.arenaTheme || 'space') !== 'off';
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(WC_CX, WC_CY + 5, WC_ARENA_R, 0, Math.PI * 2);
+  ctx.fillStyle = isLightTheme ? 'rgba(58, 43, 28, 0.16)' : 'rgba(0, 0, 0, 0.42)';
+  ctx.fill();
+  var discGrad = ctx.createRadialGradient(WC_CX, WC_CY - 28, 18, WC_CX, WC_CY, WC_ARENA_R);
+  if (isLightTheme) {
+    discGrad.addColorStop(0, isSpaceThemeActive ? 'rgba(232, 220, 200, 0.90)' : 'rgba(243, 235, 220, 0.92)');
+    discGrad.addColorStop(1, isSpaceThemeActive ? 'rgba(186, 170, 146, 0.88)' : 'rgba(218, 204, 180, 0.90)');
+  } else if (isSpaceThemeActive) {
+    discGrad.addColorStop(0, 'rgba(22, 34, 60, 0.88)');
+    discGrad.addColorStop(1, 'rgba(10, 15, 30, 0.92)');
+  } else {
+    discGrad.addColorStop(0, 'rgba(22, 34, 30, 0.84)');
+    discGrad.addColorStop(1, 'rgba(11, 18, 18, 0.90)');
+  }
+  ctx.beginPath();
+  ctx.arc(WC_CX, WC_CY, WC_ARENA_R, 0, Math.PI * 2);
+  ctx.fillStyle = discGrad;
+  ctx.fill();
+  ctx.restore();
+
   var drewSpaceFloor = wcDrawSpaceArenaFloor(ctx, now, dt, isLightTheme, isLowPowerMode, noAnimFloor, isWarnRing, isLagRing, useRingSep);
   if (arenaBoxEl) arenaBoxEl.classList.toggle('is-space-arena', drewSpaceFloor);
 
   var isClashRing = (wcPhase === 'clash');
   ctx.strokeStyle = isClashRing
-    ? 'rgba(254, 44, 85, 0.72)'
+    ? 'rgba(254, 44, 85, 0.88)'
     : (isLagRing
       ? ('rgba(249, 115, 22, ' + warnPulse.toFixed(2) + ')')
       : (isWarnRing
         ? ('rgba(254, 44, 85, ' + warnPulse.toFixed(2) + ')')
-        : (isLightTheme ? 'rgba(28,20,13,0.26)' : (drewSpaceFloor ? 'rgba(226,232,240,0.18)' : 'rgba(255,255,255,0.1)'))));
-  ctx.lineWidth = (isClashRing || isWarnRing || isLagRing) ? 2.8 : 2;
+        : (isLightTheme ? 'rgba(66, 52, 40, 0.18)' : (drewSpaceFloor ? 'rgba(226, 232, 240, 0.14)' : 'rgba(255, 255, 255, 0.09)'))));
+  ctx.lineWidth = (isClashRing || isWarnRing || isLagRing) ? 4.2 : 2.2;
   ctx.beginPath();
   ctx.arc(WC_CX, WC_CY, WC_ARENA_R, 0, Math.PI * 2);
   ctx.stroke();
@@ -34737,17 +34956,19 @@ function wcRenderLoop(now) {
 
     ctx.save();
 
-    // 0. Clash Mode Opsi 1: Hunter Gold Motion Trail (behind shadow)
-    if (wcPhase === 'clash' && isSafeState && !isLowPower && !noAnimAv && Array.isArray(pl.clashTrail) && pl.clashTrail.length > 1) {
+    var clashBladeSpec = (wcPhase === 'clash' && isSafeState)
+      ? wcGetClashBladeSpec(pl, isKingPlayer, plStreak, isLightTheme)
+      : null;
+
+    // 0. Clash Mode Hunter Color-Matched Motion Trail (behind shadow)
+    if (clashBladeSpec && !isLowPower && !noAnimAv && Array.isArray(pl.clashTrail) && pl.clashTrail.length > 1) {
       var trLen = pl.clashTrail.length;
       for (var tiC = 0; tiC < trLen; tiC++) {
         var fracC = (tiC + 1) / trLen;
         var trPt = pl.clashTrail[tiC];
         ctx.beginPath();
         ctx.arc(trPt.x, trPt.y, rad * (0.42 + fracC * 0.46), 0, Math.PI * 2);
-        ctx.fillStyle = isLightTheme
-          ? ('rgba(180, 83, 9, ' + (fracC * 0.22).toFixed(2) + ')')
-          : ('rgba(245, 158, 11, ' + (fracC * 0.25).toFixed(2) + ')');
+        ctx.fillStyle = 'rgba(' + clashBladeSpec.trailRgb + ', ' + (fracC * (isLightTheme ? 0.22 : 0.26)).toFixed(2) + ')';
         ctx.fill();
       }
     }
@@ -34766,26 +34987,8 @@ function wcRenderLoop(now) {
     }
 
     // 2. Outer Animated Status Polish Ring (behind/around avatar rim)
-    if (wcPhase === 'clash' && isSafeState) {
-      // Opsi 1 Clash Hunter: 8 crisp rotating gold blades/spikes signaling attack mode
-      ctx.save();
-      ctx.translate(drawX, drawY);
-      ctx.rotate(noAnimAv ? 0 : (now * 0.0095 + pi * 0.4));
-      var spLen = Math.max(5.5, rad * 0.42);
-      ctx.fillStyle = isLightTheme ? '#d97706' : '#f59e0b';
-      ctx.strokeStyle = isLightTheme ? '#fef08a' : '#fef08a';
-      ctx.lineWidth = 1.2;
-      for (var sk = 0; sk < 8; sk++) {
-        var sa = (sk / 8) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(sa - 0.2) * (rad + 0.8), Math.sin(sa - 0.2) * (rad + 0.8));
-        ctx.lineTo(Math.cos(sa) * (rad + spLen), Math.sin(sa) * (rad + spLen));
-        ctx.lineTo(Math.cos(sa + 0.2) * (rad + 0.8), Math.sin(sa + 0.2) * (rad + 0.8));
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.restore();
+    if (clashBladeSpec) {
+      wcDrawClashHunterBlades(ctx, drawX, drawY, rad, clashBladeSpec, now, pi, noAnimAv);
     } else if (wcPhase === 'clash' && isDangerState) {
       // Opsi 1 Clash Target: 4 crisp rotating crimson crosshair ticks
       ctx.save();
@@ -34812,13 +35015,13 @@ function wcRenderLoop(now) {
       ctx.save();
       ctx.beginPath();
       ctx.arc(drawX, drawY, rad + 3.4, 0, Math.PI * 2);
-      ctx.strokeStyle = wcPhase === 'clash' ? 'rgba(250, 204, 21, 0.52)' : 'rgba(34, 197, 94, 0.42)';
+      ctx.strokeStyle = clashBladeSpec ? ('rgba(' + clashBladeSpec.trailRgb + ', 0.52)') : 'rgba(34, 197, 94, 0.42)';
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
       if (!isLowPower) {
         var orbitAng = (now * 0.0022) + (pi * 0.9);
-        ctx.strokeStyle = wcPhase === 'clash' ? '#fde047' : '#86efac';
+        ctx.strokeStyle = clashBladeSpec ? clashBladeSpec.edge : '#86efac';
         ctx.lineWidth = 2.0;
         ctx.lineCap = 'round';
         ctx.beginPath();

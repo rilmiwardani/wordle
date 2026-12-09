@@ -114,6 +114,7 @@ let gameSettings = {
   hardMode: "off", // "off" | "hard" | "ultra"
   noRepeat: false, // isogram
   noYellow: false,
+  dictValidation: true, // true: wajib kamus baku | false: boleh kata bebas/gaul (Wordle, Word Match, Word500, dll)
   showHints: true,
   displayRows: 6,
   boardScale: 100,

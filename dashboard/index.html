@@ -1777,6 +1777,18 @@
                 </select>
               </div>
 
+              <!-- Validasi Kamus Baku (Global) -->
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-book" style="color: #38bdf8; margin-right: 6px;"></i> Validasi Kamus Baku (Global)</div>
+                  <div class="dash-toggle-sub">OFF = boleh kata bebas/gaul di Wordle, Word Match, Word500, Absurdle, Xordle, Shuntle, Cascadle, Kotak Kata</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashDictValidationToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
               <!-- Tanpa Huruf Ganda (Isogram) -->
               <div class="dash-toggle-row">
                 <div>
@@ -2861,6 +2873,7 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       hardMode: "off",
       noRepeat: false,
       noYellow: false,
+      dictValidation: true,
       showHints: true,
       autoStarterWinner: true,
       autoStarterPreviousTarget: false,
@@ -2911,6 +2924,10 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       // 5. No Repeat
       const nr = document.getElementById("dashNoRepeatToggle");
       if (nr) nr.checked = !!cfg.noRepeat;
+
+      // 5b. Global Dictionary Validation
+      const dv = document.getElementById("dashDictValidationToggle");
+      if (dv) dv.checked = cfg.dictValidation !== false;
 
       // 6. No Yellow
       const ny = document.getElementById("dashNoYellowToggle");
@@ -3123,6 +3140,7 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       currentGameSettings.hardMode = document.getElementById("dashHardModeSelect")?.value || "off";
 
       // Toggles
+      currentGameSettings.dictValidation = document.getElementById("dashDictValidationToggle")?.checked ?? true;
       currentGameSettings.noRepeat = document.getElementById("dashNoRepeatToggle")?.checked ?? false;
       currentGameSettings.noYellow = document.getElementById("dashNoYellowToggle")?.checked ?? false;
       currentGameSettings.showHints = document.getElementById("dashShowHintsToggle")?.checked ?? true;

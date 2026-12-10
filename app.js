@@ -1219,7 +1219,7 @@ function isUnsupportedAvatarUrl(url) {
 }
 
 function makeViewerInitialsAvatar(name) {
-  const clean = String(name || '').replace(/^@+/, '').trim();
+  const clean = String(name || '').replace(/^@+/, '').replace(/[\uD800-\uDFFF]/g, '').trim();
   if (!clean || /^(sistem|system|fibble|target sblm|kata awal|belum ada|—|-|anon|unknown)$/i.test(clean)) {
     return DEFAULT_VIEWER_AVATAR;
   }
@@ -1229,11 +1229,13 @@ function makeViewerInitialsAvatar(name) {
   const words = clean.split(/\s+/).filter(Boolean);
   let initials = '';
   for (let i = 0; i < words.length && initials.length < 2; i++) {
-    const ch = words[i].replace(/[^a-zA-Z0-9\u00C0-\u024F]/g, '').charAt(0);
-    if (ch) initials += ch.toUpperCase();
+    const letters = words[i].replace(/[^a-zA-Z0-9\u00C0-\u024F]/g, '');
+    if (letters) initials += letters.charAt(0).toUpperCase();
   }
   if (!initials) {
-    initials = clean.charAt(0).toUpperCase() || 'P';
+    // Nickname hanya emoji/simbol tanpa huruf Latin: pakai siluet bersih (bebas lone-surrogate & bebas emoji Unicode)
+    viewerFallbackSvgCache[cacheKey] = DEFAULT_VIEWER_AVATAR;
+    return DEFAULT_VIEWER_AVATAR;
   }
 
   let hash = 0;
@@ -1242,16 +1244,24 @@ function makeViewerInitialsAvatar(name) {
     hash |= 0;
   }
   const bg = VIEWER_AVATAR_PALETTE[Math.abs(hash) % VIEWER_AVATAR_PALETTE.length];
-  const safeText = initials.replace(/[<>&"']/g, '');
+  const safeText = initials.replace(/[<>&"'\uD800-\uDFFF]/g, '');
+  if (!safeText) {
+    viewerFallbackSvgCache[cacheKey] = DEFAULT_VIEWER_AVATAR;
+    return DEFAULT_VIEWER_AVATAR;
+  }
   const fontSize = safeText.length > 1 ? 36 : 42;
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
     + '<circle cx="50" cy="50" r="50" fill="' + bg + '"/>'
     + '<text x="50" y="53" text-anchor="middle" dominant-baseline="central" '
     + 'font-family="Outfit,Segoe UI,Arial,sans-serif" font-weight="800" font-size="' + fontSize + '" fill="#ffffff">'
     + safeText + '</text></svg>';
-  const uri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-  viewerFallbackSvgCache[cacheKey] = uri;
-  return uri;
+  try {
+    const uri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    viewerFallbackSvgCache[cacheKey] = uri;
+    return uri;
+  } catch (e) {
+    return DEFAULT_VIEWER_AVATAR;
+  }
 }
 
 function collectAvatarCandidatesClient(data) {
@@ -2997,7 +3007,7 @@ function initWeeklyLeaderboard() {
   renderLeaderboard();
   initTrackers();
 }
-initWeeklyLeaderboard();
+try { initWeeklyLeaderboard(); } catch (e) { console.error('[Leaderboard] init error:', e); }
 window.initAllTimeLeaderboard = initWeeklyLeaderboard;
 
 function getWeeklyPts(username) {

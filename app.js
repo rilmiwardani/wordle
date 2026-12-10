@@ -6377,6 +6377,9 @@ function loadWordLists(lang, forceReload) {
       if (typeof wcRefreshMiniW500ForLang === 'function') {
         try { wcRefreshMiniW500ForLang(); } catch(e) {}
       }
+      if (typeof wcTwOnDictionaryReady === 'function') {
+        try { wcTwOnDictionaryReady(); } catch(e) {}
+      }
       if (mySeq === wordListLoadSeq) {
         wordListInFlightLang = '';
         wordListInFlightPromise = null;
@@ -7646,12 +7649,7 @@ function triggerGiftPeekClue(senderName, giftName, durationMs) {
   if (isGameOver) return;
 
   if (!word500History || word500History.length === 0) {
-    if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) {
-      showToast('Buat tebakan dulu untuk membuka bantuan warna ubin!', 3000);
-    } else {
-      const displayName = senderName ? `@${senderName}` : 'Penonton';
-      showToast(`🎁 Gift dari ${displayName}! Buat tebakan dulu untuk membuka warna ubin!`, 3000);
-    }
+    showToast('Buat tebakan dulu untuk membuka bantuan warna ubin!', 3000);
     return;
   }
 
@@ -7682,13 +7680,7 @@ function triggerGiftPeekClue(senderName, giftName, durationMs) {
     window.sounds.playGreenChime();
   }
 
-  if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) {
-    showToast(`Bantuan warna ubin terbuka ${durSeconds} detik!`, 3500);
-  } else {
-    const displayName = senderName ? `@${senderName}` : 'Penonton';
-    const giftLabel = giftName ? ` [${giftName}]` : '';
-    showToast(`🎁 Gift${giftLabel} dari ${displayName}! Clue warna terbuka ${durSeconds} detik!`, 3500);
-  }
+  showToast(`Bantuan warna ubin terbuka ${durSeconds} detik!`, 3500);
 
   // Kembalikan ubin ke blind mode setelah durasi selesai
   giftPeekTimer = setTimeout(() => {
@@ -8043,9 +8035,9 @@ function getInstructionText() {
   // 3. Request Music (only if enabled)
   if (musicSettings.requestsEnabled !== false) {
     steps.push(() => {
-      if (lastLang === 'id') return `Ketik !play&nbsp;<b>judul lagu</b>&nbsp;untuk request musik 🎵`;
+      if (lastLang === 'id') return `Ketik !play&nbsp;<b>judul lagu</b>&nbsp;untuk request musik <i class="fa-solid fa-music" style="color:#38bdf8;margin-left:4px;"></i>`;
       if (lastLang === 'mixed') return `Ketik !play&nbsp;<b>judul</b>&nbsp;untuk musik! / Type !play&nbsp;<b>title</b>&nbsp;for music!`;
-      return `Type !play&nbsp;<b>song title</b>&nbsp;in chat to request music 🎵`;
+      return `Type !play&nbsp;<b>song title</b>&nbsp;in chat to request music <i class="fa-solid fa-music" style="color:#38bdf8;margin-left:4px;"></i>`;
     });
   }
   
@@ -8053,9 +8045,9 @@ function getInstructionText() {
   const includeSocialStep = !(typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode);
   if (includeSocialStep) {
     steps.push(() => {
-      if (lastLang === 'id') return `Tap-tap layar & follow live ini ya! ❤️`;
-      if (lastLang === 'mixed') return `Tap layar & follow! / Tap & follow! ❤️`;
-      return `Tap the screen & follow this live! ❤️`;
+      if (lastLang === 'id') return `Tap-tap layar &amp; follow live ini ya! <i class="fa-solid fa-heart" style="color:#fe2c55;margin-left:4px;"></i>`;
+      if (lastLang === 'mixed') return `Tap layar &amp; follow! / Tap &amp; follow! <i class="fa-solid fa-heart" style="color:#fe2c55;margin-left:4px;"></i>`;
+      return `Tap the screen &amp; follow this live! <i class="fa-solid fa-heart" style="color:#fe2c55;margin-left:4px;"></i>`;
     });
   }
   
@@ -9711,7 +9703,11 @@ function hasActiveGameRound() {
   }
   if (currentGameMode === 'wordclash') {
     const wcContainer = document.getElementById('wordclashContainer');
-    return !!(wcContainer && wcContainer.style.display === 'flex');
+    if (!wcContainer || wcContainer.style.display !== 'flex') return false;
+    if (typeof wcIsTeamWarActive === 'function' && wcIsTeamWarActive()) {
+      return typeof wcTw !== 'undefined' && wcTw && wcTw.phase !== 'idle';
+    }
+    return typeof wcPhase !== 'undefined' && wcPhase !== 'idle';
   }
   return !!currentWord;
 }
@@ -12439,6 +12435,7 @@ function setupSocketListeners() {
   });
 
   let socialAlertTimeout = null;
+  let socialAlertExitTimer = null;
   function showSocialAlert(userData, actionType) {
     if (typeof isOcrSafeMode !== 'undefined' && isOcrSafeMode) return;
     const container = document.getElementById('socialAlertContainer');
@@ -12450,69 +12447,50 @@ function setupSocketListeners() {
     const giftWrap = document.getElementById('socialAlertGiftWrap');
     const giftImg = document.getElementById('socialAlertGiftImg');
     const giftCount = document.getElementById('socialAlertGiftCount');
+    const lifeFill = document.getElementById('socialAlertLifeFill');
 
     if (!container || !userData) return;
 
     avatar.onerror = function() { this.onerror = null; this.src = 'assets/default-avatar.png'; };
     avatar.src = userData.profilePictureUrl || 'assets/default-avatar.png';
-    const rawNick = userData.nickname || userData.uniqueId || 'Seseorang';
-    const cleanNick = rawNick.replace(/^@+/, '').trim() || 'Seseorang';
-    if (nameEl) nameEl.textContent = actionType === 'gift' ? cleanNick : `@${cleanNick}`;
+    const rawNick = userData.nickname || userData.uniqueId || 'Penonton';
+    const cleanNick = rawNick.replace(/^@+/, '').trim() || 'Penonton';
+    if (nameEl) nameEl.textContent = cleanNick;
 
-    // Reset alert type modifier classes
-    container.classList.remove('alert-type-follow', 'alert-type-share', 'alert-type-gift');
-    container.classList.add(`alert-type-${actionType}`);
-
+    // Option 1 Soft Floating Pill: hide explicit OCR tag pill (GIFT/FOLLOW/SHARE) for clean calm look
+    if (tagEl) tagEl.style.display = 'none';
     if (giftWrap) giftWrap.style.display = 'none';
     if (giftImg) giftImg.style.display = 'none';
     if (giftCount) giftCount.style.display = 'none';
 
+    container.classList.remove('alert-type-follow', 'alert-type-share', 'alert-type-gift', 'show', 'is-exit');
+    container.classList.add(`alert-type-${actionType}`);
+
     if (actionType === 'share') {
-      if (tagEl) {
-        tagEl.className = 'social-alert-tag tag-share';
-        tagEl.innerHTML = '<i class="fa-solid fa-share-nodes"></i> SHARE';
-      }
       if (badgeIconEl) {
         badgeIconEl.className = 'social-alert-badge-icon badge-share';
-        badgeIconEl.innerHTML = '<i class="fa-solid fa-share-nodes"></i>';
-      }
-      if (actionEl) actionEl.textContent = 'Membagikan siaran live!';
-    } else if (actionType === 'follow') {
-      if (tagEl) {
-        tagEl.className = 'social-alert-tag tag-follow';
-        tagEl.innerHTML = '<i class="fa-solid fa-heart"></i> FOLLOW';
-      }
-      if (badgeIconEl) {
-        badgeIconEl.className = 'social-alert-badge-icon badge-follow';
         badgeIconEl.innerHTML = '<i class="fa-solid fa-heart"></i>';
       }
-      if (actionEl) actionEl.textContent = 'Mulai mengikuti live!';
+      if (actionEl) actionEl.textContent = 'Terima kasih sudah berbagi!';
+    } else if (actionType === 'follow') {
+      if (badgeIconEl) {
+        badgeIconEl.className = 'social-alert-badge-icon badge-follow';
+        badgeIconEl.innerHTML = '<i class="fa-solid fa-user-plus"></i>';
+      }
+      if (actionEl) actionEl.textContent = 'Selamat bergabung di arena!';
       playSocialAlertAudio(socialAudioSettings.followSound);
     } else if (actionType === 'gift') {
-      const giftName = userData.giftName ? userData.giftName.toUpperCase() : 'GIFT';
-      if (tagEl) {
-        tagEl.className = 'social-alert-tag tag-gift';
-        tagEl.innerHTML = '<i class="fa-solid fa-gift"></i> GIFT';
-      }
+      const rep = Number(userData.repeatCount) || 1;
       if (badgeIconEl) {
         badgeIconEl.className = 'social-alert-badge-icon badge-gift';
-        badgeIconEl.innerHTML = '<i class="fa-solid fa-gift"></i>';
+        badgeIconEl.innerHTML = rep >= 3 ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-solid fa-heart"></i>';
       }
-      if (actionEl) actionEl.textContent = `Mengirim ${giftName}!`;
+      if (actionEl) actionEl.textContent = rep >= 3 ? 'Dukungan luar biasa!' : 'Terima kasih dukungannya!';
 
-      let hasGiftMedia = false;
-      if (giftImg && userData.giftPictureUrl) {
-        giftImg.src = userData.giftPictureUrl;
-        giftImg.style.display = 'block';
-        hasGiftMedia = true;
-      }
-      if (giftCount && userData.repeatCount) {
-        giftCount.textContent = `x${userData.repeatCount}`;
-        giftCount.style.display = 'block';
-        hasGiftMedia = true;
-      }
-      if (giftWrap && hasGiftMedia) {
-        giftWrap.style.display = 'flex';
+      if (giftCount && rep > 1) {
+        giftCount.textContent = `×${rep}`;
+        giftCount.style.display = 'inline-flex';
+        if (giftWrap) giftWrap.style.display = 'flex';
       }
 
       const rawGiftName = userData.giftName ? userData.giftName.trim().toLowerCase() : '';
@@ -12521,11 +12499,23 @@ function setupSocketListeners() {
       playSocialAlertAudio(giftSoundUrl);
     }
 
+    // Restart lifetime drain bar & smooth slide-in cleanly on consecutive alerts
+    if (lifeFill) {
+      lifeFill.style.animation = 'none';
+      void lifeFill.offsetWidth;
+      lifeFill.style.animation = '';
+    }
+    void container.offsetWidth;
     container.classList.add('show');
 
     if (socialAlertTimeout) clearTimeout(socialAlertTimeout);
+    if (socialAlertExitTimer) clearTimeout(socialAlertExitTimer);
     socialAlertTimeout = setTimeout(() => {
       container.classList.remove('show');
+      container.classList.add('is-exit');
+      socialAlertExitTimer = setTimeout(() => {
+        container.classList.remove('is-exit');
+      }, 320);
     }, 3800);
   }
 
@@ -12907,7 +12897,7 @@ function setupSocketListeners() {
         const newTopGift = getTop3(playerGifts);
         const isOvertakeGift = Boolean(prevTopGift && prevTopGift.username !== username && newTopGift[0] && newTopGift[0].username === username);
         if (newTopGift.some(u => u.username === username)) {
-          triggerSupporterLiveEffect('gift', username, isOvertakeGift ? 'KUDETA #1!' : `+${formatShortNumber(coins)} Koin!`, isOvertakeGift, false);
+          triggerSupporterLiveEffect('gift', username, isOvertakeGift ? 'TERATAS #1!' : `+${formatShortNumber(coins)} Dukungan!`, isOvertakeGift, false);
         }
       }
       
@@ -20424,7 +20414,10 @@ let wordMatchIdleExamples = [];
 let wordMatchWaveEnergy = 0.28;
 let wordMatchWaveBars = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25];
 let wordMatchTickerOffset = 0;
-let wordMatchTickerSingleW = 320;
+let wordMatchTickerSingleW = 0;
+let wordMatchTickerPendingHtml = null;
+let wordMatchTickerNeedsMeasure = true;
+let wordMatchTickerFontHooked = false;
 
 function wmEscapeHtml(str) {
   return String(str == null ? '' : str)
@@ -20548,29 +20541,79 @@ function wmShowRecordBanner(text, isWinBanner = false) {
   }, 2200);
 }
 
-function wmRefreshTickerContent() {
+function wmTrimTickerName(raw, maxLen = 16) {
+  const s = String(raw || '').trim();
+  if (!s) return 'Penonton';
+  return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
+}
+
+function wmMeasureTickerWidth(track) {
+  if (!track) return false;
+  const copies = track.querySelectorAll('.wm-ticker-copy');
+  let dist = 0;
+  if (copies.length >= 2) {
+    dist = copies[1].offsetLeft - copies[0].offsetLeft;
+    if (!(dist > 100)) dist = copies[0].offsetWidth;
+  } else if (track.scrollWidth > 0) {
+    dist = track.scrollWidth / 2;
+  }
+  if (dist > 100) {
+    wordMatchTickerSingleW = dist;
+    wordMatchTickerNeedsMeasure = false;
+    if (wordMatchTickerOffset >= wordMatchTickerSingleW) {
+      wordMatchTickerOffset = wordMatchTickerOffset % wordMatchTickerSingleW;
+    }
+    return true;
+  }
+  return false;
+}
+
+function wmRefreshTickerContent(forceImmediate = false) {
   const track = document.getElementById('wmTickerTrack');
   if (!track) return;
   const len = wordMatchCurrentWord ? wordMatchCurrentWord.length : 5;
   const top = wordMatchGuesses.length > 0 ? wordMatchGuesses[0] : null;
+  const topNick = top ? wmTrimTickerName(top.nickname, 16) : '';
+  const lastWinNick = wordMatchLastWinnerName ? wmTrimTickerName(wordMatchLastWinnerName, 16) : '';
   const items = [
     `RONDE ${wordMatchRound} · KATA ${len} HURUF`,
     `TEBAKAN MASUK: ${wordMatchTotalIncoming}`,
     top
-      ? `REKOR TERDEKAT: ${top.score}% (${top.word} oleh ${top.nickname})`
+      ? `REKOR TERDEKAT: ${top.score}% (${top.word} oleh ${topNick})`
       : 'REKOR TERDEKAT: BELUM ADA · JADI YANG PERTAMA!',
-    wordMatchLastWinnerName
-      ? `JUARA TERAKHIR: ${wordMatchLastWinnerName}`
+    lastWinNick
+      ? `JUARA TERAKHIR: ${lastWinNick}`
       : 'MAKIN MIRIP HURUF & POSISINYA, MAKIN TINGGI % BARNYA',
     `KETIK KATA ${len} HURUF DI KOMENTAR LIVE`
   ];
   const seg = items.map(t => `<span>${wmEscapeHtml(t)}</span><span class="wm-ticker-sep">•</span>`).join('');
-  track.innerHTML = seg + seg;
-  requestAnimationFrame(() => {
-    if (track.scrollWidth > 0) {
-      wordMatchTickerSingleW = Math.max(200, track.scrollWidth / 2);
+  const html = `<div class="wm-ticker-copy">${seg}</div><div class="wm-ticker-copy" aria-hidden="true">${seg}</div>`;
+
+  const noAnim = document.body.classList.contains('no-animations');
+  const isEmpty = !track.firstElementChild;
+
+  if (forceImmediate || isEmpty || noAnim || wordMatchTickerOffset < 8) {
+    track.innerHTML = html;
+    wordMatchTickerPendingHtml = null;
+    wordMatchTickerNeedsMeasure = true;
+    if (forceImmediate || noAnim) {
+      wordMatchTickerOffset = 0;
+      track.style.transform = 'translate3d(0px, 0, 0)';
     }
-  });
+    if (!wmMeasureTickerWidth(track)) {
+      requestAnimationFrame(() => wmMeasureTickerWidth(track));
+    }
+  } else {
+    // Queue update and swap seamlessly at the exact wrap seam so text never jumps mid-scroll
+    wordMatchTickerPendingHtml = html;
+  }
+
+  if (!wordMatchTickerFontHooked && document.fonts && document.fonts.ready) {
+    wordMatchTickerFontHooked = true;
+    document.fonts.ready.then(() => {
+      wordMatchTickerNeedsMeasure = true;
+    }).catch(() => {});
+  }
 }
 
 function wmStepTileFocusCursor() {
@@ -20659,14 +20702,37 @@ function wmVisualLoop(now) {
     }
   }
 
-  // Smooth continuous broadcast ticker scroll
-  if (!document.body.classList.contains('no-animations')) {
-    wordMatchTickerOffset += dt * 0.042;
-    if (wordMatchTickerOffset >= wordMatchTickerSingleW) {
-      wordMatchTickerOffset -= wordMatchTickerSingleW;
+  // Smooth continuous broadcast ticker scroll (exact 2-copy seam + deferred swap)
+  const tickerTrack = document.getElementById('wmTickerTrack');
+  if (tickerTrack) {
+    if (document.body.classList.contains('no-animations')) {
+      if (wordMatchTickerPendingHtml) {
+        tickerTrack.innerHTML = wordMatchTickerPendingHtml;
+        wordMatchTickerPendingHtml = null;
+        wordMatchTickerNeedsMeasure = true;
+      }
+      if (wordMatchTickerOffset !== 0) {
+        wordMatchTickerOffset = 0;
+        tickerTrack.style.transform = 'translate3d(0px, 0, 0)';
+      }
+    } else {
+      if (wordMatchTickerNeedsMeasure || wordMatchTickerSingleW <= 100) {
+        wmMeasureTickerWidth(tickerTrack);
+      }
+      if (wordMatchTickerSingleW > 100) {
+        wordMatchTickerOffset += dt * 0.042;
+        if (wordMatchTickerOffset >= wordMatchTickerSingleW) {
+          wordMatchTickerOffset = wordMatchTickerOffset % wordMatchTickerSingleW;
+          if (wordMatchTickerPendingHtml) {
+            tickerTrack.innerHTML = wordMatchTickerPendingHtml;
+            wordMatchTickerPendingHtml = null;
+            wordMatchTickerNeedsMeasure = true;
+            wmMeasureTickerWidth(tickerTrack);
+          }
+        }
+        tickerTrack.style.transform = `translate3d(${(-wordMatchTickerOffset).toFixed(2)}px, 0, 0)`;
+      }
     }
-    const track = document.getElementById('wmTickerTrack');
-    if (track) track.style.transform = `translate3d(${(-wordMatchTickerOffset).toFixed(1)}px, 0, 0)`;
   }
 
   wordMatchRafId = requestAnimationFrame(wmVisualLoop);
@@ -20677,7 +20743,10 @@ function startWordMatchVisualLoops() {
   if (currentGameMode !== 'wordmatch') return;
 
   wmUpdateLiveClock();
-  wmRefreshTickerContent();
+  wordMatchTickerOffset = 0;
+  wordMatchTickerPendingHtml = null;
+  wordMatchTickerNeedsMeasure = true;
+  wmRefreshTickerContent(true);
   wordMatchLastFrameTs = performance.now();
   wordMatchRafId = requestAnimationFrame(wmVisualLoop);
   wordMatchClockTimer = setInterval(wmUpdateLiveClock, 1000);
@@ -20713,6 +20782,9 @@ function startWordMatchGame(forceWord = null) {
   wordMatchFocusHiddenSlot = 0;
   wordMatchRecentGuessTimes = [];
   wordMatchWaveEnergy = 0.45;
+  wordMatchTickerOffset = 0;
+  wordMatchTickerPendingHtml = null;
+  wordMatchTickerNeedsMeasure = true;
 
   const recBanner = document.getElementById('wmRecordBanner');
   if (recBanner) recBanner.classList.remove('show', 'is-win-banner');
@@ -21012,7 +21084,8 @@ function renderWordMatchGuesses() {
     container.appendChild(latestTitle);
 
     container.appendChild(createWordMatchGuessElement(wordMatchLatestGuess, wordMatchLatestGuess.isNew, {
-      isNewRecord: !!wordMatchLatestGuess.isNewRecord,
+      isLatest: true,
+      isNewRecord: false,
       isFlood: !!wordMatchLatestGuess.isFlood
     }));
     wordMatchLatestGuess.isNew = false;
@@ -21056,6 +21129,7 @@ function wmAnimateScoreCount(el, targetScore) {
 function createWordMatchGuessElement(guessObj, isNew = false, opts = {}) {
   const el = document.createElement('div');
   let cls = 'wm-guess-item';
+  if (opts.isLatest) cls += ' is-latest';
   if (opts.isRank1) cls += ' is-rank1';
   if (guessObj.score >= 75) cls += ' is-hot-bar';
   if (isNew && !opts.isFlood) cls += (opts.isNewRecord ? ' new-record' : ' new-pop');
@@ -26491,7 +26565,11 @@ var wcSettings = {
   arenaTheme: 'space',    // 'space' | 'constellation' | 'station' | 'off'
   miniW500Layout: 'A',    // 'A' (Bawah 2-Kolom) | 'B' (Atas 3-Kolom) | 'C' (Bawah Papan Murni) | 'off'
   miniSideGameMode: 'w500', // 'w500' | 'anagram' | 'blank' | 'mix'
-  miniW500RevealSec: 60   // 0 (Langsung), 30, 60, 90, 120 seconds before revealing shuffled clue colors
+  miniW500RevealSec: 60,  // 0 (Langsung), 30, 60, 90, 120 seconds before revealing shuffled clue colors
+  battleFormat: 'survival', // 'survival' | 'teamwar' (Perisai HP Merah vs Biru)
+  teamWarContrib: 'free',   // 'free' (Cooldown 2.5d) | 'max3' (Maks. 3 Kata) | 'one' (1 Kata/Ronde)
+  teamWarDuration: 25,      // 20, 25, 30, 35, 40s per round
+  teamWarShields: 3         // 3 | 5 shields per team
 };
 
 try {
@@ -26620,9 +26698,27 @@ try {
   }
 } catch (e) {}
 
+var WC_RULE_COOLDOWN_ROUNDS = 50;
+var wcRecentRuleIds = [];
+try {
+  var _savedWcRecent = localStorage.getItem('wordclash_recent_rules_v1');
+  if (_savedWcRecent) {
+    var _parsedRecent = JSON.parse(_savedWcRecent);
+    if (Array.isArray(_parsedRecent)) {
+      for (var _ri = 0; _ri < _parsedRecent.length; _ri++) {
+        if (typeof _parsedRecent[_ri] === 'string' && _parsedRecent[_ri]) wcRecentRuleIds.push(_parsedRecent[_ri]);
+      }
+      if (wcRecentRuleIds.length > WC_RULE_COOLDOWN_ROUNDS) {
+        wcRecentRuleIds = wcRecentRuleIds.slice(-WC_RULE_COOLDOWN_ROUNDS);
+      }
+    }
+  }
+} catch (e) {}
+
 function wcSaveUsedRules() {
   try {
     localStorage.setItem('wordclash_used_rules_v1', JSON.stringify(Array.from(wcUsedRuleIds)));
+    localStorage.setItem('wordclash_recent_rules_v1', JSON.stringify(wcRecentRuleIds.slice(-WC_RULE_COOLDOWN_ROUNDS)));
   } catch (e) {}
 }
 
@@ -26644,14 +26740,16 @@ var WC_RULE_CATEGORIES = [
   { key: 'keyboard',       name: 'Keyboard HP' },
   { key: 'alphabet',       name: 'Urutan Abjad' },
   { key: 'structure',      name: 'Struktur Vokal' },
-  { key: 'visual',         name: 'Visual Huruf' }
+  { key: 'visual',         name: 'Visual Huruf' },
+  { key: 'anti_affix',     name: 'Kata Dasar' },
+  { key: 'syllables',      name: 'Suku Kata' }
 ];
 
 var WC_RULE_PRESETS = {
   all:      WC_RULE_CATEGORIES.map(function(c) { return c.key; }),
-  casual:   ['contains', 'contains_combo', 'starts', 'ends', 'length', 'forbidden', 'vowels', 'consonants', 'repeat', 'position'],
-  antidict: ['contains_combo', 'length', 'length_combo', 'forbidden', 'vowels', 'consonants', 'repeat', 'position', 'palindrome', 'keyboard', 'alphabet', 'structure', 'visual'],
-  pola:     ['palindrome', 'keyboard', 'alphabet', 'structure', 'visual', 'position', 'repeat', 'length_combo']
+  casual:   ['contains', 'contains_combo', 'starts', 'ends', 'length', 'forbidden', 'vowels', 'consonants', 'repeat', 'position', 'syllables'],
+  antidict: ['contains_combo', 'length', 'length_combo', 'forbidden', 'vowels', 'consonants', 'repeat', 'position', 'palindrome', 'keyboard', 'alphabet', 'structure', 'visual', 'anti_affix', 'syllables'],
+  pola:     ['palindrome', 'keyboard', 'alphabet', 'structure', 'visual', 'position', 'repeat', 'length_combo', 'anti_affix', 'syllables']
 };
 
 var wcDisabledRuleGroups = new Set();
@@ -26687,6 +26785,9 @@ var wcLastRuleId = '';
 var wcLastRuleType = '';
 var wcLastRuleGroup = '';
 var wcRecentRuleGroups = [];
+var wcRecentGroupsByTier = { 1: [], 2: [], 3: [] };
+var wcLastRuleIdByTier = { 1: '', 2: '', 3: '' };
+var wcLastRuleTypeByTier = { 1: '', 2: '', 3: '' };
 var wcRafId = null;
 var wcLastFrameTs = 0;
 var wcConfettiRafId = null;
@@ -27134,6 +27235,68 @@ var WC_SCRABBLE_PTS = {
 
 function wcIsVowelChar(c) {
   return c === 'A' || c === 'E' || c === 'I' || c === 'O' || c === 'U';
+}
+
+var wcKbbiSyllableExceptions = Object.create(null);
+var wcKbbiSyllablesLoaded = false;
+function wcLoadKbbiSyllables() {
+  if (wcKbbiSyllablesLoaded || typeof fetch !== 'function') return;
+  wcKbbiSyllablesLoaded = true;
+  fetch('wordlist/kbbi_syllables.json')
+    .then(function(r) { return r && r.ok ? r.json() : null; })
+    .then(function(data) {
+      if (data && typeof data === 'object') {
+        for (var k in data) {
+          if (Object.prototype.hasOwnProperty.call(data, k)) {
+            wcKbbiSyllableExceptions[k] = data[k];
+          }
+        }
+      }
+    })
+    .catch(function() {});
+}
+wcLoadKbbiSyllables();
+
+function wcCountSyllables(w) {
+  if (!w) return 0;
+  var exc = wcKbbiSyllableExceptions[w];
+  if (typeof exc === 'number') return exc;
+  var v = (w.match(/[AEIOU]/g) || []).length;
+  if (v <= 1) return Math.max(1, v);
+  if (/(?:AI|AU|OI|EI)$/.test(w) && w.length >= 4) v -= 1;
+  return Math.max(1, v);
+}
+
+var wcKbbiAffixedSet = new Set();
+var wcKbbiAffixedLoaded = false;
+var wcKbbiAffixedReady = false;
+function wcLoadKbbiAffixed() {
+  if (wcKbbiAffixedLoaded || typeof fetch !== 'function') return;
+  wcKbbiAffixedLoaded = true;
+  fetch('wordlist/kbbi_affixed.txt')
+    .then(function(r) { return r && r.ok ? r.text() : ''; })
+    .then(function(txt) {
+      if (!txt) return;
+      var lines = txt.split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        var w = lines[i].trim().toUpperCase();
+        if (w) wcKbbiAffixedSet.add(w);
+      }
+      wcKbbiAffixedReady = wcKbbiAffixedSet.size > 1000;
+    })
+    .catch(function() {});
+}
+wcLoadKbbiAffixed();
+
+function wcIsKbbiRootWord(w) {
+  if (!w) return false;
+  if (wcKbbiAffixedReady) {
+    if (wcKbbiAffixedSet.has(w)) return false;
+    if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.has(w)) {
+      return true;
+    }
+  }
+  return !/^(ME|PE|BE|TE|KE|SE|DI)/.test(w) && !/(AN|KAN|NYA|LAH|KAH|PUN|I)$/.test(w);
 }
 
 // Compact catalog of all 259 Short Fuse rules + 17 Indonesian KBBI natural replacements
@@ -28196,6 +28359,26 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_stex_SEL_8', 3, 'EXACT_LENGTH_STARTS', '8H · SEL', ["SEL"], 3, 99, 8, 0, 'id');
   add('sf_id_stno8_R_A', 3, 'STARTS_WITH_NO_LETTER', 'R · NO A', ["R","A"], 8, 99, 0, 0, 'id');
   add('sf_id_stno8_C_A', 3, 'STARTS_WITH_NO_LETTER', 'C · NO A', ["C","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_G_A', 3, 'STARTS_WITH_NO_LETTER', 'G · NO A', ["G","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_D_A', 3, 'STARTS_WITH_NO_LETTER', 'D · NO A', ["D","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_F_A', 3, 'STARTS_WITH_NO_LETTER', 'F · NO A', ["F","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_L_A', 3, 'STARTS_WITH_NO_LETTER', 'L · NO A', ["L","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_O_A', 3, 'STARTS_WITH_NO_LETTER', 'O · NO A', ["O","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_I_A', 3, 'STARTS_WITH_NO_LETTER', 'I · NO A', ["I","A"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_J_E', 3, 'STARTS_WITH_NO_LETTER', 'J · NO E', ["J","E"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_H_I', 3, 'STARTS_WITH_NO_LETTER', 'H · NO I', ["H","I"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_C_N', 3, 'STARTS_WITH_NO_LETTER', 'C · NO N', ["C","N"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_W_E', 3, 'STARTS_WITH_NO_LETTER', 'W · NO E', ["W","E"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_E_I', 3, 'STARTS_WITH_NO_LETTER', 'E · NO I', ["E","I"], 8, 99, 0, 0, 'id');
+  add('sf_id_stno8_V_N', 3, 'STARTS_WITH_NO_LETTER', 'V · NO N', ["V","N"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_KOL', 3, 'STARTS_WITH', 'KOL···', ["KOL"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_SIN', 3, 'STARTS_WITH', 'SIN···', ["SIN"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_HID', 3, 'STARTS_WITH', 'HID···', ["HID"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_TAK', 3, 'STARTS_WITH', 'TAK···', ["TAK"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_SEN', 3, 'STARTS_WITH', 'SEN···', ["SEN"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_GER', 3, 'STARTS_WITH', 'GER···', ["GER"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_ELE', 3, 'STARTS_WITH', 'ELE···', ["ELE"], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_SAN', 3, 'STARTS_WITH', 'SAN···', ["SAN"], 8, 99, 0, 0, 'id');
   add('sf_id_enmin_TOR_9', 3, 'ENDS_WITH_MIN_LENGTH', 'TOR · 9+', ["TOR"], 9, 99, 0, 0, 'id');
   add('sf_id_enmin_TIS_9', 3, 'ENDS_WITH_MIN_LENGTH', 'TIS · 9+', ["TIS"], 9, 99, 0, 0, 'id');
   add('sf_id_enmin_PAN_9', 3, 'ENDS_WITH_MIN_LENGTH', 'PAN · 9+', ["PAN"], 9, 99, 0, 0, 'id');
@@ -28460,6 +28643,106 @@ function wcBuildShortFuseCatalog() {
   add('sf_en_az_3B', 3, 'REPEATED_SPECIFIC_LETTER', '3+ B', ["B"], 7, 99, 0, 3, 'en');
   add('sf_en_az_3Y', 3, 'REPEATED_SPECIFIC_LETTER', '3+ Y', ["Y"], 7, 99, 0, 3, 'en');
   add('sf_en_az_3F', 3, 'REPEATED_SPECIFIC_LETTER', '3+ F', ["F"], 7, 99, 0, 3, 'en');
+
+  // ── Category Fill + New Categories Pack (+82 KBBI-calibrated rules) ──
+  // Structure (Struktur Vokal: +3 Tier 1, +10 Tier 3)
+  add('sf_id_st1_vdiff',   1, 'STARTS_ENDS_DIFF_VOWEL', 'V1≠V2', [], 3, 99, 0, 0, 'id');
+  add('sf_id_st1_vclust',  1, 'VOWEL_CLUSTER_2', 'VV', [], 3, 99, 0, 0, 'id');
+  add('sf_id_st1_vgt',     1, 'MORE_VOWELS_THAN_CONS', 'V > K', [], 3, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyAU',  3, 'ONLY_EXACT_VOWELS', 'V: A/U', ['A','U'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyAO',  3, 'ONLY_EXACT_VOWELS', 'V: A/O', ['A','O'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyIU',  3, 'ONLY_EXACT_VOWELS', 'V: I/U', ['I','U'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyEI',  3, 'ONLY_EXACT_VOWELS', 'V: E/I', ['E','I'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyEU',  3, 'ONLY_EXACT_VOWELS', 'V: E/U', ['E','U'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyEO',  3, 'ONLY_EXACT_VOWELS', 'V: E/O', ['E','O'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyIO',  3, 'ONLY_EXACT_VOWELS', 'V: I/O', ['I','O'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyOU',  3, 'ONLY_EXACT_VOWELS', 'V: O/U', ['O','U'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyAOU', 3, 'ONLY_EXACT_VOWELS', 'V: A/O/U', ['A','O','U'], 8, 99, 0, 0, 'id');
+  add('sf_id_st3_onlyEIU', 3, 'ONLY_EXACT_VOWELS', 'V: E/I/U', ['E','I','U'], 8, 99, 0, 0, 'id');
+
+  // Visual (Visual Huruf: +3 Tier 1, +3 Tier 2, +7 Tier 3)
+  add('sf_id_vis1_nodesc',  1, 'VISUAL_NO_DESCENDER', 'NO EKOR', [], 3, 99, 0, 0, 'id');
+  add('sf_id_vis1_hole2',   1, 'VISUAL_HOLES_MIN', '2+ LUBANG', [], 3, 99, 0, 2, 'id');
+  add('sf_id_vis1_hole3',   1, 'VISUAL_HOLES_MIN', '3+ LUBANG', [], 3, 99, 0, 3, 'id');
+  add('sf_id_vis2_noasc',   2, 'VISUAL_NO_ASCENDER', 'NO TANGKAI', [], 5, 99, 0, 0, 'id');
+  add('sf_id_vis2_desc2',   2, 'VISUAL_DESCENDERS_MIN', '2+ EKOR', [], 5, 99, 0, 2, 'id');
+  add('sf_id_vis2_hole6',   2, 'VISUAL_HOLES_MIN', '6+ LUBANG', [], 7, 99, 0, 6, 'id');
+  add('sf_id_vis3_nohole8', 3, 'VISUAL_NO_HOLE', 'NO LUBANG 8+', [], 8, 99, 0, 0, 'id');
+  add('sf_id_vis3_str8',    3, 'VISUAL_STRAIGHT_ONLY', 'LURUS 8+', [], 8, 99, 0, 0, 'id');
+  add('sf_id_vis3_hole7',   3, 'VISUAL_HOLES_MIN', '7+ LUBANG', [], 8, 99, 0, 7, 'id');
+  add('sf_id_vis3_noasc10', 3, 'VISUAL_NO_ASCENDER', 'NO TANGKAI 10+', [], 10, 99, 0, 0, 'id');
+  add('sf_id_vis3_noasc11', 3, 'VISUAL_NO_ASCENDER', 'NO TANGKAI 11+', [], 11, 99, 0, 0, 'id');
+  add('sf_id_vis3_nodesc14',3, 'VISUAL_NO_DESCENDER', 'NO EKOR 14+', [], 14, 99, 0, 0, 'id');
+  add('sf_id_vis3_desc4',   3, 'VISUAL_DESCENDERS_MIN', '4+ EKOR', [], 8, 99, 0, 4, 'id');
+
+  // Position (Posisi Huruf & X Sebelum Y: +5 Tier 1, +14 Tier 3)
+  add('sf_id_pos1_2A',    1, 'SECOND_LETTER', '2: A', ['A'], 3, 99, 0, 0, 'id');
+  add('sf_id_pos1_2E',    1, 'SECOND_LETTER', '2: E', ['E'], 3, 99, 0, 0, 'id');
+  add('sf_id_pos1_2I',    1, 'SECOND_LETTER', '2: I', ['I'], 3, 99, 0, 0, 'id');
+  add('sf_id_pos1_2lA',   1, 'SECOND_TO_LAST_LETTER', '-2: A', ['A'], 3, 99, 0, 0, 'id');
+  add('sf_id_pos1_2lN',   1, 'SECOND_TO_LAST_LETTER', '-2: N', ['N'], 3, 99, 0, 0, 'id');
+  add('sf_id_pos3_befGB', 3, 'LETTER_BEFORE_LETTER', 'G → B', ['G','B'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befHK', 3, 'LETTER_BEFORE_LETTER', 'H → K', ['H','K'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befBJ', 3, 'LETTER_BEFORE_LETTER', 'B → J', ['B','J'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befDG', 3, 'LETTER_BEFORE_LETTER', 'D → G', ['D','G'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befFT', 3, 'LETTER_BEFORE_LETTER', 'F → T', ['F','T'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befCK', 3, 'LETTER_BEFORE_LETTER', 'C → K', ['C','K'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befWR', 3, 'LETTER_BEFORE_LETTER', 'W → R', ['W','R'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befJN', 3, 'LETTER_BEFORE_LETTER', 'J → N', ['J','N'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befVT', 3, 'LETTER_BEFORE_LETTER', 'V → T', ['V','T'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_befZA', 3, 'LETTER_BEFORE_LETTER', 'Z → A', ['Z','A'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_2K',    3, 'SECOND_LETTER', '2: K (8+)', ['K'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_2S',    3, 'SECOND_LETTER', '2: S (8+)', ['S'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_2T',    3, 'SECOND_LETTER', '2: T (8+)', ['T'], 8, 99, 0, 0, 'id');
+  add('sf_id_pos3_2lK',   3, 'SECOND_TO_LAST_LETTER', '-2: K (8+)', ['K'], 8, 99, 0, 0, 'id');
+
+  // Alphabet & Keyboard (Tier 3 8+: +4 Alphabet, +7 Keyboard)
+  add('sf_id_ab3_FZ',      3, 'ONLY_LETTER_RANGE', 'F–Z (8+)', ['F','Z'], 8, 99, 0, 0, 'id');
+  add('sf_id_ab3_BP',      3, 'ONLY_LETTER_RANGE', 'B–P (8+)', ['B','P'], 8, 99, 0, 0, 'id');
+  add('sf_id_ab3_AD_TZ',   3, 'EDGE_ALPHA_SPLIT', 'A–D ··· T–Z', ['A','D','T','Z'], 8, 99, 0, 0, 'id');
+  add('sf_id_ab3_SZ_AD',   3, 'EDGE_ALPHA_SPLIT', 'S–Z ··· A–D', ['S','Z','A','D'], 8, 99, 0, 0, 'id');
+  add('sf_id_kb3_noBot11', 3, 'NO_BOT_KB_ROW', 'NO BAWAH 11+', [], 11, 99, 0, 0, 'id');
+  add('sf_id_kb3_noBot12', 3, 'NO_BOT_KB_ROW', 'NO BAWAH 12+', [], 12, 99, 0, 0, 'id');
+  add('sf_id_kb3_noBotAE8',3, 'NO_BOT_KB_NO_TWO', 'NO BWH+A/E', ['A','E'], 8, 99, 0, 0, 'id');
+
+  // Kata Dasar Resmi KBBI & Anti-Imbuhan (+6 Tier 2, +11 Tier 3 calibrated <= 2,000 KBBI root words)
+  add('sf_id_aa2_noPre',  2, 'NO_PREFIX_AFF', 'NO AWALAN', [], 6, 99, 0, 0, 'id');
+  add('sf_id_aa2_noSuf',  2, 'NO_SUFFIX_AFF', 'NO AKHIRAN', [], 7, 99, 0, 0, 'id');
+  add('sf_id_aa2_pure7',  2, 'PURE_ROOT_NO_AFFIX', 'DASAR 7+', [], 7, 99, 0, 0, 'id');
+  add('sf_id_aa2_pure9',  2, 'PURE_ROOT_NO_AFFIX', 'DASAR 9+', [], 9, 99, 0, 0, 'id');
+  add('sf_id_aa2_pure11', 2, 'PURE_ROOT_NO_AFFIX', 'DASAR 11+', [], 11, 99, 0, 0, 'id');
+  add('sf_id_aa2_pure14', 2, 'PURE_ROOT_NO_AFFIX', 'DASAR 14+', [], 14, 99, 0, 0, 'id');
+  add('sf_id_aa3_pure15', 3, 'PURE_ROOT_NO_AFFIX', 'DASAR 15+', [], 15, 99, 0, 0, 'id');
+  add('sf_id_aa3_pure16', 3, 'PURE_ROOT_NO_AFFIX', 'DASAR 16+', [], 16, 99, 0, 0, 'id');
+  add('sf_id_aa3_H',      3, 'PURE_ROOT_CONTAINS', 'DASAR+H 11+', ['H'], 11, 99, 0, 0, 'id');
+  add('sf_id_aa3_C',      3, 'PURE_ROOT_CONTAINS', 'DASAR+C 9+', ['C'], 9, 99, 0, 0, 'id');
+  add('sf_id_aa3_J',      3, 'PURE_ROOT_CONTAINS', 'DASAR+J 9+', ['J'], 9, 99, 0, 0, 'id');
+  add('sf_id_aa3_W',      3, 'PURE_ROOT_CONTAINS', 'DASAR+W 9+', ['W'], 9, 99, 0, 0, 'id');
+  add('sf_id_aa3_Y',      3, 'PURE_ROOT_CONTAINS', 'DASAR+Y 9+', ['Y'], 9, 99, 0, 0, 'id');
+  add('sf_id_aa3_V',      3, 'PURE_ROOT_CONTAINS', 'DASAR+V 9+', ['V'], 9, 99, 0, 0, 'id');
+  add('sf_id_aa3_Z',      3, 'PURE_ROOT_CONTAINS', 'DASAR+Z 9+', ['Z'], 9, 99, 0, 0, 'id');
+  add('sf_id_aa3_F11',    3, 'PURE_ROOT_CONTAINS', 'DASAR+F 11+', ['F'], 11, 99, 0, 0, 'id');
+  add('sf_id_aa3_B11',    3, 'PURE_ROOT_CONTAINS', 'DASAR+B 11+', ['B'], 11, 99, 0, 0, 'id');
+
+  // Suku Kata (NEW category: +3 Tier 1, +4 Tier 2, +8 Tier 3)
+  add('sf_id_syl1_ex2',   1, 'EXACT_SYLLABLES', '2 SUKU', [], 3, 99, 0, 2, 'id');
+  add('sf_id_syl1_ex3',   1, 'EXACT_SYLLABLES', '3 SUKU', [], 3, 99, 0, 3, 'id');
+  add('sf_id_syl1_min3',  1, 'MIN_SYLLABLES', '3+ SUKU', [], 3, 99, 0, 3, 'id');
+  add('sf_id_syl2_ex4',   2, 'EXACT_SYLLABLES', '4 SUKU', [], 5, 99, 0, 4, 'id');
+  add('sf_id_syl2_ex5',   2, 'EXACT_SYLLABLES', '5 SUKU', [], 5, 99, 0, 5, 'id');
+  add('sf_id_syl2_ex6',   2, 'EXACT_SYLLABLES', '6 SUKU', [], 6, 99, 0, 6, 'id');
+  add('sf_id_syl2_4noA',  2, 'EXACT_SYLLABLES_NO_LETTER', '4 SUKU NO A', ['A'], 6, 99, 0, 4, 'id');
+  add('sf_id_syl3_ex7',   3, 'EXACT_SYLLABLES', '7 SUKU', [], 8, 99, 0, 7, 'id');
+  add('sf_id_syl3_min7',  3, 'MIN_SYLLABLES', '7+ SUKU', [], 8, 99, 0, 7, 'id');
+  add('sf_id_syl3_2syl8', 3, 'EXACT_SYLLABLES', '2 SUKU (8+)', [], 8, 99, 0, 2, 'id');
+  add('sf_id_syl3_5noA',  3, 'EXACT_SYLLABLES_NO_LETTER', '5 SUKU NO A', ['A'], 8, 99, 0, 5, 'id');
+  add('sf_id_syl3_5noI',  3, 'EXACT_SYLLABLES_NO_LETTER', '5 SUKU NO I', ['I'], 8, 99, 0, 5, 'id');
+  add('sf_id_syl3_6noA',  3, 'EXACT_SYLLABLES_NO_LETTER', '6 SUKU NO A', ['A'], 8, 99, 0, 6, 'id');
+  add('sf_id_syl3_6noE',  3, 'EXACT_SYLLABLES_NO_LETTER', '6 SUKU NO E', ['E'], 8, 99, 0, 6, 'id');
+  add('sf_id_syl3_6noI',  3, 'EXACT_SYLLABLES_NO_LETTER', '6 SUKU NO I', ['I'], 8, 99, 0, 6, 'id');
+  add('sf_id_syl3_ex8',   3, 'EXACT_SYLLABLES', '8 SUKU', [], 8, 99, 0, 8, 'id');
+  add('sf_id_syl3_6noN',  3, 'EXACT_SYLLABLES_NO_LETTER', '6 SUKU NO N', ['N'], 8, 99, 0, 6, 'id');
+
   return list;
 }
 
@@ -28831,6 +29114,62 @@ function wcEvalSfRule(w, d) {
       }
       return false;
     }
+    case 'STARTS_ENDS_DIFF_VOWEL':
+      return /^[AEIOU]/.test(w) && /[AEIOU]$/.test(w) && w[0] !== w[w.length - 1];
+    case 'VOWEL_CLUSTER_2':
+      return /[AEIOU]{2}/.test(w);
+    case 'MORE_VOWELS_THAN_CONS':
+      return (w.match(/[AEIOU]/g) || []).length > (w.length / 2);
+    case 'ONLY_EXACT_VOWELS': {
+      var oev = w.match(/[AEIOU]/g) || [];
+      if (oev.length === 0) return false;
+      var oevSet = {};
+      for (var oi = 0; oi < oev.length; oi++) {
+        if (p.indexOf(oev[oi]) === -1) return false;
+        oevSet[oev[oi]] = true;
+      }
+      for (var op = 0; op < p.length; op++) {
+        if (!oevSet[p[op]]) return false;
+      }
+      return true;
+    }
+    case 'VISUAL_NO_ASCENDER':
+      return !/[BDFHKLT]/.test(w);
+    case 'VISUAL_NO_DESCENDER':
+      return !/[GJPQY]/.test(w);
+    case 'VISUAL_HOLES_MIN':
+      return (w.match(/[ABDOPQR]/g) || []).length >= c;
+    case 'VISUAL_DESCENDERS_MIN':
+      return (w.match(/[GJPQY]/g) || []).length >= c;
+    case 'ONLY_LETTER_RANGE': {
+      var rLo = p[0].charCodeAt(0), rHi = p[1].charCodeAt(0);
+      for (var ri = 0; ri < w.length; ri++) {
+        var rc = w.charCodeAt(ri);
+        if (rc < rLo || rc > rHi) return false;
+      }
+      return true;
+    }
+    case 'EDGE_ALPHA_SPLIT': {
+      var s0 = w.charCodeAt(0), e0 = w.charCodeAt(w.length - 1);
+      return s0 >= p[0].charCodeAt(0) && s0 <= p[1].charCodeAt(0) &&
+             e0 >= p[2].charCodeAt(0) && e0 <= p[3].charCodeAt(0);
+    }
+    case 'NO_BOT_KB_NO_TWO':
+      return !/[ZXCVBNM]/.test(w) && w.indexOf(p[0]) === -1 && w.indexOf(p[1]) === -1;
+    case 'NO_PREFIX_AFF':
+      return !/^(ME|PE|BE|TE|KE|SE|DI)/.test(w);
+    case 'NO_SUFFIX_AFF':
+      return !/(AN|KAN|NYA)$/.test(w);
+    case 'PURE_ROOT_NO_AFFIX':
+      return wcIsKbbiRootWord(w);
+    case 'PURE_ROOT_CONTAINS':
+      return wcIsKbbiRootWord(w) && w.indexOf(p[0]) !== -1;
+    case 'EXACT_SYLLABLES':
+      return wcCountSyllables(w) === c;
+    case 'MIN_SYLLABLES':
+      return wcCountSyllables(w) >= c;
+    case 'EXACT_SYLLABLES_NO_LETTER':
+      return wcCountSyllables(w) === c && w.indexOf(p[0]) === -1;
     default: return false;
   }
 }
@@ -29481,6 +29820,83 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       sub = isEn ? 'PICK 2 DIFFERENT: F J Q V W X Y Z' : 'PILIH 2 BEDA: F J Q V W X Y Z';
       subHtml = wcInlineLettersHtml('pick', isEn ? 'PICK 2' : 'PILIH 2 BEDA', ['FJQVWXYZ'], false);
       break;
+    case 'STARTS_ENDS_DIFF_VOWEL':
+      title = isEn ? 'STARTS & ENDS DIFF. VOWELS' : 'AWAL & AKHIR VOKAL BEDA';
+      sub = isEn ? 'Starts and ends with two different vowels (A/E/I/O/U)' : 'Huruf pertama dan terakhir vokal, tetapi harus berbeda (mis. API, ILMU)';
+      break;
+    case 'VOWEL_CLUSTER_2':
+      title = isEn ? '2 ADJACENT VOWELS' : '2 VOKAL BERURUTAN';
+      sub = isEn ? 'Contains at least two vowels side by side (AI/AU/EA/UA)' : 'Ada 2 huruf vokal berdempetan (mis. BUAH, LAUT, DAUN)';
+      break;
+    case 'MORE_VOWELS_THAN_CONS':
+      title = isEn ? 'MORE VOWELS THAN CONS.' : 'VOKAL LEBIH BANYAK';
+      sub = isEn ? 'Vowel count is strictly greater than consonant count' : 'Jumlah huruf vokal lebih banyak dari konsonan (mis. BUAYA, SUARA)';
+      break;
+    case 'ONLY_EXACT_VOWELS':
+      title = isEn ? ('ONLY VOWELS ' + p.join(' & ')) : ('HANYA VOKAL ' + p.join(' & '));
+      sub = isEn ? ('Must use ONLY vowels ' + p.join(' & ') + ' (all must appear)') : ('Wajib memuat semua vokal ' + p.join(' & ') + ' dan tanpa vokal lain');
+      break;
+    case 'VISUAL_NO_ASCENDER':
+      title = isEn ? ('NO TALL LETTERS (' + d.minL + '+)') : ('TANPA TANGKAI TINGGI (' + d.minL + '+)');
+      sub = isEn ? ('FORBID: B D F H K L T (' + d.minL + '+)') : ('DILARANG: B D F H K L T (' + d.minL + '+)');
+      subHtml = wcInlineLettersHtml('forbid', isEn ? 'FORBID' : 'DILARANG', ['BDFHKLT'], false);
+      break;
+    case 'VISUAL_NO_DESCENDER':
+      title = isEn ? ('NO TAIL LETTERS (' + d.minL + '+)') : ('TANPA HURUF BEREKOR (' + d.minL + '+)');
+      sub = isEn ? ('FORBID: G J P Q Y (' + d.minL + '+)') : ('DILARANG: G J P Q Y (' + d.minL + '+)');
+      subHtml = wcInlineLettersHtml('forbid', isEn ? 'FORBID' : 'DILARANG', ['GJPQY'], false);
+      break;
+    case 'VISUAL_HOLES_MIN':
+      title = isEn ? ('MIN. ' + d.cnt + ' HOLED LETTERS') : ('MIN. ' + d.cnt + ' HURUF BERLUBANG');
+      sub = isEn ? ('At least ' + d.cnt + ' letters from A B D O P Q R') : ('Minimal ' + d.cnt + ' huruf dari: A B D O P Q R');
+      subHtml = wcInlineLettersHtml('pick', isEn ? ('MIN ' + d.cnt) : ('MIN ' + d.cnt), ['ABDOPQR'], false);
+      break;
+    case 'VISUAL_DESCENDERS_MIN':
+      title = isEn ? ('MIN. ' + d.cnt + ' TAIL LETTERS') : ('MIN. ' + d.cnt + ' HURUF BEREKOR');
+      sub = isEn ? ('At least ' + d.cnt + ' letters from G J P Q Y') : ('Minimal ' + d.cnt + ' huruf dari: G J P Q Y');
+      subHtml = wcInlineLettersHtml('pick', isEn ? ('MIN ' + d.cnt) : ('MIN ' + d.cnt), ['GJPQY'], false);
+      break;
+    case 'ONLY_LETTER_RANGE':
+      title = isEn ? ('ONLY LETTERS ' + p[0] + '–' + p[1] + ' (' + d.minL + '+)') : ('HANYA HURUF ' + p[0] + '–' + p[1] + ' (' + d.minL + '+)');
+      sub = isEn ? ('Every letter must be between ' + p[0] + ' and ' + p[1]) : ('Semua huruf wajib di rentang abjad ' + p[0] + ' sampai ' + p[1]);
+      break;
+    case 'EDGE_ALPHA_SPLIT':
+      title = isEn ? ('START ' + p[0] + '–' + p[1] + ' · END ' + p[2] + '–' + p[3]) : ('AWAL ' + p[0] + '–' + p[1] + ' · AKHIR ' + p[2] + '–' + p[3]);
+      sub = isEn ? ('Starts ' + p[0] + '–' + p[1] + ' and ends ' + p[2] + '–' + p[3]) : ('Huruf pertama ' + p[0] + '–' + p[1] + ' dan huruf terakhir ' + p[2] + '–' + p[3]);
+      break;
+    case 'NO_BOT_KB_NO_TWO':
+      title = isEn ? ('NO BOTTOM KB · NO ' + p[0] + '/' + p[1]) : ('TANPA BARIS BAWAH + ' + p[0] + '/' + p[1]);
+      sub = isEn ? ('FORBID: Z X C V B N M + ' + p[0] + ' ' + p[1]) : ('DILARANG: Z X C V B N M + ' + p[0] + ' ' + p[1]);
+      subHtml = wcInlineLettersHtml('forbid', isEn ? 'FORBID' : 'DILARANG', ['ZXCVBNM', p[0] + p[1]], false);
+      break;
+    case 'NO_PREFIX_AFF':
+      title = isEn ? ('NO COMMON PREFIX (' + d.minL + '+)') : ('TANPA AWALAN IMBUHAN (' + d.minL + '+)');
+      sub = isEn ? ('Do NOT start with ME / PE / BE / TE / KE / SE / DI') : ('Bukan awalan: ME · PE · BE · TE · KE · SE · DI');
+      break;
+    case 'NO_SUFFIX_AFF':
+      title = isEn ? ('NO COMMON SUFFIX (' + d.minL + '+)') : ('TANPA AKHIRAN -AN/-KAN/-NYA');
+      sub = isEn ? ('Do NOT end with -AN / -KAN / -NYA') : ('Dilarang berakhiran: -AN · -KAN · -NYA');
+      break;
+    case 'PURE_ROOT_NO_AFFIX':
+      title = isEn ? ('ROOT WORD (' + d.minL + '+)') : ('KATA DASAR (' + d.minL + '+)');
+      sub = isEn ? ('Official root word without affixes') : ('Kata dasar resmi KBBI tanpa imbuhan');
+      break;
+    case 'PURE_ROOT_CONTAINS':
+      title = isEn ? ('ROOT WORD + "' + p[0] + '" (' + d.minL + '+)') : ('KATA DASAR + ADA "' + p[0] + '" (' + d.minL + '+)');
+      sub = isEn ? ('Official root word containing "' + p[0] + '"') : ('Kata dasar resmi KBBI yang mengandung huruf "' + p[0] + '"');
+      break;
+    case 'EXACT_SYLLABLES':
+      title = isEn ? ('EXACTLY ' + d.cnt + ' SYLLABLES') : ('TEPAT ' + d.cnt + ' SUKU KATA');
+      sub = isEn ? ('Word with exactly ' + d.cnt + ' syllables') : ('Kata dengan tepat ' + d.cnt + ' suku kata sesuai pemenggalan KBBI');
+      break;
+    case 'MIN_SYLLABLES':
+      title = isEn ? ('MIN. ' + d.cnt + ' SYLLABLES') : ('MINIMAL ' + d.cnt + ' SUKU KATA');
+      sub = isEn ? ('Word with at least ' + d.cnt + ' syllables') : ('Kata dengan minimal ' + d.cnt + ' suku kata sesuai pemenggalan KBBI');
+      break;
+    case 'EXACT_SYLLABLES_NO_LETTER':
+      title = isEn ? (d.cnt + ' SYLLABLES · NO "' + p[0] + '"') : (d.cnt + ' SUKU KATA · TANPA "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.cnt + ' syllables without any "' + p[0] + '"') : ('Tepat ' + d.cnt + ' suku kata (KBBI) dan tanpa huruf "' + p[0] + '"');
+      break;
     default:
       title = 'KATA VALID';
       sub = 'Ketik kata kamus valid';
@@ -29507,11 +29923,13 @@ function wcFormatSfRule(d, tierLabel, isEn) {
 function wcGetRuleGroup(t) {
   var u = String(t || '').toUpperCase();
   if (!u) return 'general';
+  if (u === 'NO_PREFIX_AFF' || u === 'NO_SUFFIX_AFF' || u === 'PURE_ROOT_NO_AFFIX' || u === 'PURE_ROOT_CONTAINS') return 'anti_affix';
+  if (u === 'EXACT_SYLLABLES' || u === 'MIN_SYLLABLES' || u === 'EXACT_SYLLABLES_NO_LETTER') return 'syllables';
   if (u.indexOf('VISUAL_') === 0) return 'visual';
   if (u === 'PURE_PALINDROME' || u === 'SUB_PALINDROME' || u === 'SEMORDNILAP' || u === 'MIRROR_EDGES' || u === 'REPEAT_EDGES' || u === 'HALVES_REPEAT' || u === 'VOWEL_PALINDROME' || u === 'CONS_PALINDROME' || u === 'PALINDROME_OR_MIN_LENGTH') return 'palindrome';
-  if (u === 'LEFT_HAND_KB' || u === 'RIGHT_HAND_KB' || u === 'TOP_KEYBOARD_ROW' || u === 'MID_KEYBOARD_ROW' || u === 'NO_TOP_KB_ROW' || u === 'NO_MID_KB_ROW' || u === 'NO_BOT_KB_ROW' || u === 'ALT_HAND_KB') return 'keyboard';
-  if (u === 'ALPHA_ASCENDING' || u === 'ALPHA_DESCENDING' || u === 'ALPHABETICAL_ORDER' || u === 'ALPHABETICAL_PAIR' || u === 'SCRABBLE_SCORE_MIN' || u === 'CONSECUTIVE_LETTERS' || u === 'FIRST_HALF_ALPHABET' || u === 'SECOND_HALF_ALPHABET' || u === 'START_LT_END' || u === 'START_GT_END' || u === 'START_ADJACENT_END' || u === 'REVERSE_ALPHA_PAIR' || u === 'CONSEC_ALPHA_PAIRS_MIN' || u === 'CONSEC_ALPHA_3' || u === 'ONLY_A_TO_J' || u === 'ONLY_K_TO_Z' || u === 'MID_ALPHABET_ONLY') return 'alphabet';
-  if (u === 'VOWELS_EVEN_POS' || u === 'VOWELS_ODD_POS' || u === 'UNIQUE_VOWELS' || u === 'VOWELS_ALPHA_ASC' || u === 'VOWELS_ALPHA_DESC' || u === 'BEHEADABLE' || u === 'VOWEL_SANDWICH' || u === 'CONS_SANDWICH') return 'structure';
+  if (u === 'LEFT_HAND_KB' || u === 'RIGHT_HAND_KB' || u === 'TOP_KEYBOARD_ROW' || u === 'MID_KEYBOARD_ROW' || u === 'NO_TOP_KB_ROW' || u === 'NO_MID_KB_ROW' || u === 'NO_BOT_KB_ROW' || u === 'NO_BOT_KB_NO_TWO' || u === 'ALT_HAND_KB') return 'keyboard';
+  if (u === 'ALPHA_ASCENDING' || u === 'ALPHA_DESCENDING' || u === 'ALPHABETICAL_ORDER' || u === 'ALPHABETICAL_PAIR' || u === 'SCRABBLE_SCORE_MIN' || u === 'CONSECUTIVE_LETTERS' || u === 'FIRST_HALF_ALPHABET' || u === 'SECOND_HALF_ALPHABET' || u === 'START_LT_END' || u === 'START_GT_END' || u === 'START_ADJACENT_END' || u === 'REVERSE_ALPHA_PAIR' || u === 'CONSEC_ALPHA_PAIRS_MIN' || u === 'CONSEC_ALPHA_3' || u === 'ONLY_A_TO_J' || u === 'ONLY_K_TO_Z' || u === 'MID_ALPHABET_ONLY' || u === 'ONLY_LETTER_RANGE' || u === 'EDGE_ALPHA_SPLIT') return 'alphabet';
+  if (u === 'VOWELS_EVEN_POS' || u === 'VOWELS_ODD_POS' || u === 'UNIQUE_VOWELS' || u === 'VOWELS_ALPHA_ASC' || u === 'VOWELS_ALPHA_DESC' || u === 'BEHEADABLE' || u === 'VOWEL_SANDWICH' || u === 'CONS_SANDWICH' || u === 'STARTS_ENDS_DIFF_VOWEL' || u === 'VOWEL_CLUSTER_2' || u === 'MORE_VOWELS_THAN_CONS' || u === 'ONLY_EXACT_VOWELS') return 'structure';
   if (u === 'SECOND_LETTER' || u === 'THIRD_LETTER' || u === 'SECOND_TO_LAST_LETTER' || u === 'MIDDLE_LETTER' || u === 'LETTER_BEFORE_LETTER' || u === 'POS_PAIR_SAME' || u === 'POS_SECOND_EQ_END' || u === 'FIRST_EQ_MIDDLE' || u === 'LAST_EQ_MIDDLE' || u === 'POS_2ND_EQ_2ND_LAST' || u === 'POS_3RD_EQ_3RD_LAST') return 'position';
   if (u === 'REPEATED_VOWEL_ANY' || u === 'REPEATED_CONS_ANY' || u === 'CONTAINS_XYXY_DIFF' || u === 'MAX_DISTINCT_LETTERS' || u === 'NO_SINGLETON_LETTERS') return 'repeat';
   if (u === 'ENDS_TWO_VOWELS' || u === 'ONLY_TWO_SPECIFIC_VOWELS' || u === 'VOWEL_RATIO_MIN') return 'vowels';
@@ -29654,7 +30072,7 @@ function wcFormatWordGridRule(clue, tierLabel, isEn) {
 }
 
 // Empirically calibrated Indonesian 3-Tier map verified against 113,813-word KBBI dictionary
-// Ensures strict difficulty escalation: Tier 1 (Mudah, >=8k words) -> Tier 2 (Sedang, ~1.8k-8.7k median) -> Tier 3 (Sulit, 127-1k median, zero English leftovers)
+// Ensures strict difficulty escalation: Tier 1 (Mudah, >=8k words) -> Tier 2 (Sedang) -> Tier 3 (Sulit/Ekstrem, strict <=2,000 KBBI words at 8+ floor, zero English leftovers)
 var WC_ID_CALIBRATED_TIER = {
   'wg_ends_with_R':2, 'sf_t1_e2v':2, 'wg_ends_with_T':2, 'wg_contains_D':1, 'sf_t1_2nd_I':2, 'wg_contains_Y':1, 'wg_ends_with_G':2, 'sf_t1_sw_A':2,
   'wg_contains_SA':1, 'sf_t1_m2v':1, 'sf_t1_c_AR':1, 'sf_t1_ex3':1, 'wg_contains_S':1, 'wg_contains_N':1, 'wg_ends_with_A':1, 'sf_t1_sw_L':2,
@@ -29671,7 +30089,7 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_t1_s2c':2, 'sf_t1_sw_R':2, 'sf_t1_c_Y5':2, 'wg_contains_IM':1, 'sf_t1_sec':1, 'sf_t1_both_HT':2, 'sf_t1_rep2':1, 'sf_t1_sw_F':2,
   'wg_starts_with_E':2, 'sf_t1_min5':1, 'wg_length_7':2, 'sf_t1_2nd_E':2, 'sf_t1_sw_B':1, 'wg_contains_multiple_FE':2, 'wg_ends_with_NG':2, 'sf_t2_6sw_C':2,
   'sf_t2_all_MAN':2, 'wg_contains_AM':1, 'wg_contains_multiple_EG':2, 'wg_contains_AP':1, 'sf_t2_novv':2, 'wg_contains_UM':1, 'sf_t2_6sw_M':2, 'wg_multiple_letter_E':2,
-  'wg_multiple_letter_C':3, 'sf_t2_6sw_S':2, 'sf_t2_no_T':1, 'wg_contains_IG':1, 'sf_t2_c_K5':2, 'wg_length_11':3, 'sf_t2_uniq5':2, 'sf_t2_2last_E':2,
+  'wg_multiple_letter_C':3, 'sf_t2_6sw_S':2, 'sf_t2_no_T':1, 'wg_contains_IG':1, 'sf_t2_c_K5':2, 'wg_length_11':2, 'sf_t2_uniq5':2, 'sf_t2_2last_E':2,
   'wg_starts_with_WA':2, 'sf_t2_dv':2, 'wg_ends_with_US':2, 'wg_contains_NYA':1, 'sf_id_sw_BER':2, 'sf_t2_5_noA':2, 'sf_t2_se_SE':2, 'wg_contains_multiple_BI':2,
   'wg_starts_with_CA':2, 'wg_not_contains_U':1, 'wg_contains_multiple_OU':2, 'sf_t2_c_V5':2, 'wg_starts_with_UN':2, 'wg_contains_BER':1, 'wg_contains_IL':1, 'wg_contains_multiple_EU':2,
   'sf_t2_m4c':1, 'sf_id_c_NY':1, 'sf_t2_both_FR':2, 'wg_starts_with_GL':2, 'wg_starts_with_FO':2, 'sf_t2_m5c':1, 'wg_ends_with_ON':2, 'wg_no_repeat_letter_true':2,
@@ -29689,7 +30107,7 @@ var WC_ID_CALIBRATED_TIER = {
   'wg_contains_multiple_EI':2, 'sf_t2_se_BR':2, 'sf_t2_bef_CT':2, 'sf_t2_no_R':1, 'wg_starts_with_BO':2, 'wg_multiple_letter_I':2, 'wg_not_contains_multiple_AS':2, 'wg_ends_with_M':2,
   'wg_not_contains_multiple_AU':2, 'wg_ends_with_IS':2, 'sf_t2_6_2v':2, 'sf_t2_mid_A':2, 'wg_contains_multiple_SZ':3, 'wg_ends_with_AS':2, 'sf_t2_swS_noE':2, 'sf_t2_no_A':1,
   'wg_contains_ET':1, 'sf_t2_bef_AE':2, 'wg_length_range_4_6':1, 'sf_t2_3rd_N':2, 'wg_starts_with_MI':2, 'sf_t2_no_E':1, 'wg_starts_with_IN':2, 'sf_t2_sw_BR':2,
-  'wg_contains_PL':1, 'sf_t2_r67':2, 'wg_starts_with_SE':2, 'sf_t2_c_SP':1, 'wg_starts_with_DE':2, 'sf_t2_2nd_H':2, 'wg_starts_with_SA':2, 'wg_length_10':3,
+  'wg_contains_PL':1, 'sf_t2_r67':2, 'wg_starts_with_SE':2, 'sf_t2_c_SP':1, 'wg_starts_with_DE':2, 'sf_t2_2nd_H':2, 'wg_starts_with_SA':2, 'wg_length_10':2,
   'wg_contains_multiple_PH':2, 'sf_t2_no_O':1, 'sf_t2_se_AE':2, 'wg_contains_multiple_DT':2, 'wg_starts_with_PA':2, 'sf_t2_abcpair':2, 'wg_contains_BL':1, 'sf_t2_5sw_P':2,
   'wg_contains_multiple_LI':2, 'sf_t2_e3v':2, 'sf_t2_ew_LE':2, 'wg_contains_B':1, 'sf_t2_bef_SP':2, 'wg_starts_with_CO':2, 'sf_id_c_SY':1, 'wg_starts_with_BE':2,
   'sf_t2_sev':2, 'sf_t2_c_GR':1, 'wg_starts_with_MA':2, 'sf_t2_min7':2, 'wg_contains_US':1, 'wg_ends_with_ID':2, 'wg_contains_UL':1, 'sf_t2_5_cR':2,
@@ -29707,7 +30125,7 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_t3_ccc':2, 'sf_t3_6sw_T':2, 'wg_contains_BEL':1, 'sf_t3_no_RT':2, 'wg_contains_J':1, 'wg_not_contains_multiple_ACR':2, 'sf_t3_swC_noE':2, 'sf_t3_ex5c':2,
   'sf_t3_7no_S':2, 'wg_not_contains_multiple_ALN':2, 'wg_not_contains_multiple_EOS':2, 'sf_t3_am':2, 'wg_not_contains_multiple_AES':2, 'wg_not_contains_multiple_ICNG':2, 'wg_not_contains_P':1, 'sf_t3_7sw_R':2,
   'wg_not_contains_M':1, 'wg_not_contains_multiple_ELN':2, 'wg_not_contains_multiple_AET':2, 'wg_not_contains_multiple_AEP':2, 'sf_t3_se_MN':2, 'wg_not_contains_multiple_SDRT':2, 'sf_t3_altvc':2, 'wg_not_contains_multiple_AEI':2,
-  'wg_not_contains_multiple_ACE':2, 'wg_not_contains_multiple_AEO':2, 'wg_not_contains_multiple_EIL':2, 'wg_not_contains_multiple_INT':2, 'wg_length_12':3, 'wg_not_contains_multiple_EMN':2, 'sf_t3_dc':2, 'wg_not_contains_multiple_ADS':2,
+  'wg_not_contains_multiple_ACE':2, 'wg_not_contains_multiple_AEO':2, 'wg_not_contains_multiple_EIL':2, 'wg_not_contains_multiple_INT':2, 'wg_length_12':2, 'wg_not_contains_multiple_EMN':2, 'sf_t3_dc':2, 'wg_not_contains_multiple_ADS':2,
   'sf_t3_min10':2, 'sf_t3_no_ES':2, 'wg_not_contains_multiple_UOA':2, 'sf_t3_vgtc':2, 'wg_contains_PAN':1, 'wg_not_contains_multiple_GIA':2, 'wg_not_contains_multiple_SAOD':2, 'sf_t3_qwerty':2,
   'wg_contains_C':1, 'wg_not_contains_multiple_DEN':2, 'wg_not_contains_L':1, 'wg_contains_Z':1, 'sf_t3_6sw_M':2, 'wg_not_contains_multiple_MANGO':2, 'wg_not_contains_multiple_GIR':2, 'wg_not_contains_multiple_EIS':2,
   'sf_id_ew_KAN':2, 'wg_not_contains_multiple_OEDM':2, 'wg_not_contains_multiple_EMO':2, 'sf_t3_uniq6':2, 'wg_not_contains_multiple_TMRE':2, 'wg_contains_W':1, 'sf_t3_6_noE':2, 'wg_contains_EKS':1,
@@ -29741,20 +30159,20 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_inf_ENG':2, 'sf_id_inf_ANG':2, 'sf_id_inf_NGA':2, 'sf_id_inf_NGK':2, 'sf_id_inf_ERA':2, 'sf_id_inf_ELA':2, 'sf_id_inf_NTA':2, 'sf_id_inf_MBA':2,
   'sf_id_inf_UNG':2, 'sf_id_inf_NDA':2, 'sf_id_inf_MPA':2, 'sf_id_inf_NYA':2, 'sf_id_inf_TRA':2, 'sf_id_inf_GRA':2, 'sf_id_inf_STR':2, 'sf_id_inf_NTR':2,
   'sf_id_inf_KRO':2, 'sf_id_inf_NCI':2, 'sf_id_inf_NDR':2, 'sf_id_inf_MPL':2, 'sf_id_inf_KTR':2, 'sf_id_inf_SYA':2, 'sf_id_inf_SKR':2, 'sf_id_inf_KHA':2,
-  'sf_id_inf_SPR':2, 'sf_id_t3_pal3':1, 'sf_id_t3_pal4':1, 'sf_id_t3_uniq8':3, 'sf_id_t3_uniq9':3, 'sf_id_t3_uniq10':3, 'sf_id_t3_rep4':3, 'sf_id_t3_rep5':3,
-  'sf_id_t3_midkb':1, 'sf_id_t3_am6':2, 'sf_id_t3_am7':3, 'sf_id_t3_nz5':2, 'sf_id_t3_noAEI':3, 'sf_id_t3_noAEO':3, 'sf_id_t3_noAUE':3, 'sf_id_t3_1vt7':3,
-  'sf_id_t3_1vt8':3, 'sf_id_t3_all5v':3, 'sf_id_t3_same7':3, 'sf_id_t3_same8':3, 'sf_id_t3_asc4':2, 'sf_id_t3_7noA':2, 'sf_id_t3_8noA':2, 'sf_id_t3_8noE':2,
-  'sf_id_t3_8noAE':3, 'sf_id_t3_7noAI':3, 'sf_id_t3_7dbl':3, 'sf_id_t3_8dbl':3, 'sf_id_t3_7_2v':3, 'sf_id_t3_8_2v':3, 'sf_id_t3_7uniq':2, 'sf_id_t3_8uniq':3,
+  'sf_id_inf_SPR':2, 'sf_id_t3_pal3':1, 'sf_id_t3_pal4':1, 'sf_id_t3_uniq8':2, 'sf_id_t3_uniq9':3, 'sf_id_t3_uniq10':3, 'sf_id_t3_rep4':2, 'sf_id_t3_rep5':3,
+  'sf_id_t3_midkb':1, 'sf_id_t3_am6':2, 'sf_id_t3_am7':3, 'sf_id_t3_nz5':2, 'sf_id_t3_noAEI':3, 'sf_id_t3_noAEO':3, 'sf_id_t3_noAUE':3, 'sf_id_t3_1vt7':2,
+  'sf_id_t3_1vt8':2, 'sf_id_t3_all5v':3, 'sf_id_t3_same7':2, 'sf_id_t3_same8':2, 'sf_id_t3_asc4':2, 'sf_id_t3_7noA':2, 'sf_id_t3_8noA':2, 'sf_id_t3_8noE':2,
+  'sf_id_t3_8noAE':3, 'sf_id_t3_7noAI':2, 'sf_id_t3_7dbl':3, 'sf_id_t3_8dbl':3, 'sf_id_t3_7_2v':2, 'sf_id_t3_8_2v':3, 'sf_id_t3_7uniq':2, 'sf_id_t3_8uniq':2,
   'sf_id_t3_9uniq':3, 'sf_id_t3_7same':3, 'sf_id_t3_8same':3, 'sf_id_t3_7midK':3, 'sf_id_t3_7midN':3, 'sf_id_t3_7midR':3, 'sf_id_t3_7midS':3, 'sf_id_t3_7midT':3,
-  'sf_id_t3_3E':3, 'sf_id_t3_3I':3, 'sf_id_t3_3N':3, 'sf_id_t3_3K':3, 'sf_id_t3_3R':3, 'sf_id_t3_3S':3, 'sf_id_t3_3T':3, 'sf_id_t3_4cons':3,
+  'sf_id_t3_3E':2, 'sf_id_t3_3I':2, 'sf_id_t3_3N':2, 'sf_id_t3_3K':3, 'sf_id_t3_3R':3, 'sf_id_t3_3S':3, 'sf_id_t3_3T':3, 'sf_id_t3_4cons':3,
   'sf_id_t3_3vow':3, 'sf_id_t3_lhand6':2, 'sf_id_t3_rhand5':2, 'sf_id_t3_topkb6':3, 'sf_id_t3_midkb5':2, 'sf_id_t3_desc4':2, 'sf_id_t3_onlyVA':3, 'sf_id_t3_onlyVI':3,
-  'sf_id_t3_onlyVE':3, 'sf_id_t3_onlyVO':3, 'sf_id_t3_onlyVU':3, 'sf_id_t3_ex16':3, 'sf_id_t3_ex17':3, 'sf_id_t3_ex18':3, 'sf_id_t3_6eqvc':2, 'sf_id_t3_8eqvc':3,
-  'sf_id_t3_10eqvc':3, 'sf_id_t3_9_2v':3, 'sf_id_t3_9_3v':3, 'sf_id_t3_10_3v':3, 'sf_id_t3_7noAE':3, 'sf_id_t3_7noAO':3, 'sf_id_t3_7noEI':2, 'sf_id_t3_7noNR':2,
-  'sf_id_t3_7noST':2, 'sf_id_t3_8noAI':3, 'sf_id_t3_8noEI':3, 'sf_id_t3_8noNS':2, 'sf_id_t3_8noRT':2, 'sf_id_t3_9noAE':3, 'sf_id_t3_9noAI':3, 'sf_id_t3_10uniq':3,
+  'sf_id_t3_onlyVE':3, 'sf_id_t3_onlyVO':3, 'sf_id_t3_onlyVU':3, 'sf_id_t3_ex16':2, 'sf_id_t3_ex17':2, 'sf_id_t3_ex18':2, 'sf_id_t3_6eqvc':2, 'sf_id_t3_8eqvc':2,
+  'sf_id_t3_10eqvc':2, 'sf_id_t3_9_2v':3, 'sf_id_t3_9_3v':2, 'sf_id_t3_10_3v':3, 'sf_id_t3_7noAE':3, 'sf_id_t3_7noAO':2, 'sf_id_t3_7noEI':2, 'sf_id_t3_7noNR':2,
+  'sf_id_t3_7noST':2, 'sf_id_t3_8noAI':2, 'sf_id_t3_8noEI':2, 'sf_id_t3_8noNS':2, 'sf_id_t3_8noRT':2, 'sf_id_t3_9noAE':3, 'sf_id_t3_9noAI':3, 'sf_id_t3_10uniq':3,
   'sf_id_t3_9dbl':3, 'sf_id_t3_10dbl':3, 'sf_id_t3_6same':2, 'sf_id_t3_9same':3, 'sf_id_t3_10same':3, 'sf_id_t3_5midK':2, 'sf_id_t3_5midM':2, 'sf_id_t3_5midN':2,
   'sf_id_t3_5midR':2, 'sf_id_t3_5midS':2, 'sf_id_t3_5midT':2, 'sf_id_t3_5midL':2, 'sf_id_t3_7midB':3, 'sf_id_t3_7midD':3, 'sf_id_t3_7midG':3, 'sf_id_t3_7midL':3,
   'sf_id_t3_7midM':3, 'sf_id_t3_7midP':3, 'sf_id_t3_9midA':3, 'sf_id_t3_9midE':3, 'sf_id_t3_9midI':3, 'sf_id_t3_9midN':3, 'sf_id_t3_9midR':3, 'sf_id_t3_9midS':3,
-  'sf_id_t3_9midT':3, 'sf_id_t3_pos13':2, 'sf_id_t3_pos14':2, 'sf_id_t3_pos25':3, 'sf_id_t3_pos2end':2, 'sf_id_t3_altvc8':2, 'sf_id_t3_altvc9':3, 'sf_id_t3_4repTypes':3,
+  'sf_id_t3_9midT':3, 'sf_id_t3_pos13':2, 'sf_id_t3_pos14':2, 'sf_id_t3_pos25':2, 'sf_id_t3_pos2end':2, 'sf_id_t3_altvc8':2, 'sf_id_t3_altvc9':2, 'sf_id_t3_4repTypes':2,
   'sf_id_t3_3L':3, 'sf_id_t3_3M':3, 'sf_id_t3_3P':3, 'sf_id_t3_3G':3, 'sf_id_t3_3O':3, 'sf_id_t3_3U':3, 'sf_id_t3_4A':3, 'sf_id_t3_4E':3,
   'sf_id_t3_4I':3, 'sf_id_t3_4N':3, 'sf_id_t3_no4AEIN':3, 'sf_id_t3_no4AIOR':3, 'sf_id_t3_no4AENT':3, 'sf_id_t3_pairZK':3, 'sf_id_t3_pairZM':3, 'sf_id_t3_pairZT':3,
   'sf_id_t3_pairZB':3, 'sf_id_t3_pairZL':3, 'sf_id_t3_pairZP':3, 'sf_id_t3_pairZD':3, 'sf_id_t3_pairZG':3, 'sf_id_t3_pairZH':3, 'sf_id_t3_pairVB':3, 'sf_id_t3_pairVG':3,
@@ -29763,21 +30181,21 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_t3_triCDR':3, 'sf_id_t3_triWKT':3, 'sf_id_t3_triWBR':3, 'sf_id_t3_triWSP':3, 'sf_id_t3_triYBR':3, 'sf_id_t3_triHDP':3, 'sf_id_t3_triHCR':3, 'sf_id_t3_triBJK':3,
   'sf_id_t3_qCMPR':3, 'sf_id_t3_qCNTK':3, 'sf_id_t3_qDLMP':3, 'sf_id_t3_qJLNG':3, 'sf_id_t3_qJMPN':3, 'sf_id_t3_qWNTR':3, 'sf_id_t3_qBCRT':3, 'sf_id_t3_qBHSR':3,
   'sf_id_t3_qBJRN':3, 'sf_id_t3_qGHRS':3, 'sf_id_t3_qHPST':3, 'sf_id_t3_qWRNG':3, 'sf_id_t3_cZnoA':3, 'sf_id_t3_cZnoAI':2, 'sf_id_t3_cZnoAE':3, 'sf_id_t3_cVnoAI':3,
-  'sf_id_t3_cVnoAE':3, 'sf_id_t3_cFnoAEI':2, 'sf_id_t3_cJnoAEI':3, 'sf_id_t3_cWnoAEI':2, 'sf_id_t3_cCnoAEI':3, 'sf_id_t3_cYnoAEI':3, 'sf_id_t3_pal5':2, 'sf_id_t3_subpal4':3,
-  'sf_id_t3_subpal5':3, 'sf_id_t3_anadrom4':1, 'sf_id_t3_anadrom5':2, 'sf_id_t3_anadrom6':2, 'sf_id_t3_mir2_6':3, 'sf_id_t3_mir2_8':3, 'sf_id_t3_mir3_6':3, 'sf_id_t3_rep2_6':3,
+  'sf_id_t3_cVnoAE':3, 'sf_id_t3_cFnoAEI':2, 'sf_id_t3_cJnoAEI':3, 'sf_id_t3_cWnoAEI':2, 'sf_id_t3_cCnoAEI':3, 'sf_id_t3_cYnoAEI':3, 'sf_id_t3_pal5':2, 'sf_id_t3_subpal4':2,
+  'sf_id_t3_subpal5':2, 'sf_id_t3_anadrom4':1, 'sf_id_t3_anadrom5':2, 'sf_id_t3_anadrom6':2, 'sf_id_t3_mir2_6':3, 'sf_id_t3_mir2_8':3, 'sf_id_t3_mir3_6':3, 'sf_id_t3_rep2_6':3,
   'sf_id_t3_rep2_8':3, 'sf_id_t3_rep3_6':3, 'sf_id_t3_halves6':3, 'sf_id_t3_vpal4':3, 'sf_id_t3_vpal5':3, 'sf_id_t3_cpal4':3, 'sf_id_t3_cpal5':3, 'sf_id_t1_2repTypes':1,
   'sf_id_t1_3repTypes':1, 'sf_id_t1_vowRep':1, 'sf_id_t1_consRep':1, 'sf_id_t1_uniq4':1, 'sf_id_t1_startCons':1, 'sf_id_t1_min3c':1, 'sf_id_t1_min7c':1, 'sf_id_t1_consGtVow':1,
   'sf_id_t1_adj2c':1, 'sf_id_t1_2distV':1, 'sf_id_t1_min5v':1, 'sf_id_t1_evenV':1, 'sf_id_t1_oddV':1, 'sf_id_t1_startLtEnd':1, 'sf_id_t1_startGtEnd':1, 'sf_id_t1_vowEven5':2,
   'sf_id_t1_vowOdd5':2, 'sf_id_t2_noTopKb':2, 'sf_id_t2_noMidKb':2, 'sf_id_t2_noBotKb5':2, 'sf_id_t2_altHand5':2, 'sf_id_t2_lhand4':2, 'sf_id_t2_rhand4':1, 'sf_id_t2_adjEnds5':2,
   'sf_id_t2_revPair5':2, 'sf_id_t2_2consecPair':2, 'sf_id_t2_onlyKZ5':2, 'sf_id_t2_vowAsc3':2, 'sf_id_t2_ex2c':2, 'sf_id_t2_ex6c':2, 'sf_id_t2_ex7c':2, 'sf_id_t2_2cClust':2,
   'sf_id_t2_uniqC5':2, 'sf_id_t2_start3c':2, 'sf_id_t2_uniqV3':2, 'sf_id_t2_vowDesc3':2, 'sf_id_t2_firstMid5':2, 'sf_id_t2_lastMid5':2, 'sf_id_t2_2ndEq2ndLast5':2, 'sf_id_t2_3rdEq3rdLast6':2,
-  'sf_id_t3_ex8c':3, 'sf_id_t3_ex9c':3, 'sf_id_t3_ex10c':3, 'sf_id_t3_min11c':3, 'sf_id_t3_3cClust':3, 'sf_id_t3_uniqC6':3, 'sf_id_t3_uniqC7':3, 'sf_id_t3_consAsc4':3,
-  'sf_id_t3_consDesc4':3, 'sf_id_t3_noTopKb6':3, 'sf_id_t3_noMidKb6':3, 'sf_id_t3_noBotKb10':3, 'sf_id_t3_altHand7':3, 'sf_id_t3_altHand8':3, 'sf_id_t3_lhand7':3, 'sf_id_t3_rhand6':3,
-  'sf_id_t3_3consecAlpha':3, 'sf_id_t3_onlyAJ5':2, 'sf_id_t3_onlyKZ7':3, 'sf_id_t3_adjEnds7':3, 'sf_id_t3_vowEven7':2, 'sf_id_t3_vowOdd7':3, 'sf_id_t3_uniqV4':3, 'sf_id_t3_vowAsc4':3,
-  'sf_id_t3_vowDesc4':3, 'sf_id_t3_firstMid7':3, 'sf_id_t3_lastMid7':3, 'sf_id_t3_2ndEq2ndLast8':3, 'sf_id_t3_no5AEIRS':3, 'sf_id_t3_no5AENRT':3, 'sf_id_t1_end2v4':1, 'sf_id_t1_abab4':2,
+  'sf_id_t3_ex8c':2, 'sf_id_t3_ex9c':3, 'sf_id_t3_ex10c':3, 'sf_id_t3_min11c':3, 'sf_id_t3_3cClust':2, 'sf_id_t3_uniqC6':2, 'sf_id_t3_uniqC7':3, 'sf_id_t3_consAsc4':3,
+  'sf_id_t3_consDesc4':3, 'sf_id_t3_noTopKb6':3, 'sf_id_t3_noMidKb6':3, 'sf_id_t3_noBotKb10':2, 'sf_id_t3_altHand7':3, 'sf_id_t3_altHand8':3, 'sf_id_t3_lhand7':3, 'sf_id_t3_rhand6':3,
+  'sf_id_t3_3consecAlpha':3, 'sf_id_t3_onlyAJ5':2, 'sf_id_t3_onlyKZ7':3, 'sf_id_t3_adjEnds7':2, 'sf_id_t3_vowEven7':2, 'sf_id_t3_vowOdd7':2, 'sf_id_t3_uniqV4':2, 'sf_id_t3_vowAsc4':2,
+  'sf_id_t3_vowDesc4':2, 'sf_id_t3_firstMid7':3, 'sf_id_t3_lastMid7':3, 'sf_id_t3_2ndEq2ndLast8':2, 'sf_id_t3_no5AEIRS':3, 'sf_id_t3_no5AENRT':3, 'sf_id_t1_end2v4':1, 'sf_id_t1_abab4':2,
   'sf_id_t1_behead5':2, 'sf_id_t1_v2_ai':1, 'sf_id_t1_v2_au':1, 'sf_id_t2_vis_straight5':2, 'sf_id_t2_vis_nohole5':2, 'sf_id_t2_kvvk4':1, 'sf_id_t2_midalpha5':2, 'sf_id_t2_max3u5':2,
-  'sf_id_t2_1constype4':2, 'sf_id_t2_vratio60':2, 'sf_id_t3_vis_mirror4':3, 'sf_id_t3_vis_curved4':2, 'sf_id_t3_vkkv4':2, 'sf_id_t3_2ng':3, 'sf_id_t3_nosingle4':3, 'sf_id_t3_2rare':3,
-  'sf_id_t3_min11':3, 'sf_id_cx_SI':1, 'sf_id_cx_LA':1, 'sf_id_cx_MEN':1, 'sf_id_cx_MA':1, 'sf_id_cx_GA':1, 'sf_id_cx_TI':1, 'sf_id_cx_ENG':1,
+  'sf_id_t2_1constype4':2, 'sf_id_t2_vratio60':2, 'sf_id_t3_vis_mirror4':3, 'sf_id_t3_vis_curved4':2, 'sf_id_t3_vkkv4':2, 'sf_id_t3_2ng':2, 'sf_id_t3_nosingle4':3, 'sf_id_t3_2rare':3,
+  'sf_id_t3_min11':2, 'sf_id_cx_SI':1, 'sf_id_cx_LA':1, 'sf_id_cx_MEN':1, 'sf_id_cx_MA':1, 'sf_id_cx_GA':1, 'sf_id_cx_TI':1, 'sf_id_cx_ENG':1,
   'sf_id_cx_BA':1, 'sf_id_cx_PA':1, 'sf_id_cx_NA':1, 'sf_id_cx_DA':1, 'sf_id_cx_PEN':1, 'sf_id_cx_NI':1, 'sf_id_cx_DI':1, 'sf_id_cx_NGA':1,
   'sf_id_cx_MI':1, 'sf_id_cx_HA':1, 'sf_id_cx_KU':1, 'sf_id_cx_TU':1, 'sf_id_cx_BU':1, 'sf_id_cx_TAN':2, 'sf_id_cx_LAN':2, 'sf_id_cx_KI':2,
   'sf_id_cx_MEM':2, 'sf_id_cx_PU':2, 'sf_id_cx_DU':2, 'sf_id_cx_ONG':2, 'sf_id_cx_SAN':2, 'sf_id_cx_NTA':2, 'sf_id_cx_MBA':2, 'sf_id_cx_NDA':2,
@@ -29835,13 +30253,15 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_cf2_TA':1, 'sf_id_cf2_PG':1, 'sf_id_cf2_KG':1, 'sf_id_cf2_KS':1, 'sf_id_cf2_TG':1, 'sf_id_cf2_ML':1, 'sf_id_cf2_SG':1, 'sf_id_cf2_AS':1,
   'sf_id_cf2_ST':1, 'sf_id_cf2_SK':1, 'sf_id_cf2_PR':1, 'sf_id_cf2_MH':2, 'sf_id_cf2_BS':2, 'sf_id_cf2_SR':2, 'sf_id_cf2_KT':2, 'sf_id_cf2_DI':2,
   'sf_id_cf2_KR':2, 'sf_id_cf2_TS':2, 'sf_id_cf2_PL':2, 'sf_id_cf2_BL':2, 'sf_id_cf2_BH':2, 'sf_id_cf2_ME_AN':2, 'sf_id_cf2_BE_AN':2, 'sf_id_cf2_ME_NG':2,
-  'sf_id_cf2_BE_NG':2, 'sf_id_cf2_PE_NG':2, 'sf_id_cf2_TE_AN':2, 'sf_id_cf8b_MK':3, 'sf_id_cf8b_BG':3, 'sf_id_cf8b_PI':3, 'sf_id_cf8b_BI':3, 'sf_id_cf8b_PA':3,
-  'sf_id_cf8b_MT':3, 'sf_id_cf8b_TN':3, 'sf_id_cf8b_SN':3, 'sf_id_cf8b_BA':3, 'sf_id_cf8b_TI':3, 'sf_id_cf8b_EI':3, 'sf_id_cf8b_FI':3, 'sf_id_cf8b_ME_SI':3,
+  'sf_id_cf2_BE_NG':2, 'sf_id_cf2_PE_NG':2, 'sf_id_cf2_TE_AN':2, 'sf_id_cf8b_MK':2, 'sf_id_cf8b_BG':2, 'sf_id_cf8b_PI':2, 'sf_id_cf8b_BI':2, 'sf_id_cf8b_PA':2,
+  'sf_id_cf8b_MT':2, 'sf_id_cf8b_TN':2, 'sf_id_cf8b_SN':2, 'sf_id_cf8b_BA':2, 'sf_id_cf8b_TI':2, 'sf_id_cf8b_EI':3, 'sf_id_cf8b_FI':3, 'sf_id_cf8b_ME_SI':3,
   'sf_id_cf8b_BE_SI':3, 'sf_id_cf8b_DE_SI':3, 'sf_id_cf8b_RE_SI':3, 'sf_id_cf8b_KO_SI':3, 'sf_id_cf8b_PE_KAN':3, 'sf_id_cf8b_TE_KAN':3, 'sf_id_cf8b_KE_KAN':3, 'sf_id_az_c_H':1,
   'sf_id_az_c_Q':2, 'sf_id_az_c_X':3, 'sf_id_az_sw_Q':2, 'sf_id_az_sw_X':3, 'sf_id_az_ew_U':1, 'sf_id_az_ew_O':1, 'sf_id_az_ew_C':1, 'sf_id_az_ew_B':2,
   'sf_id_az_ew_Y':2, 'sf_id_az_ew_V':2, 'sf_id_az_ew_Z':2, 'sf_id_az_ew_W':2, 'sf_id_az_ew_J':2, 'sf_id_az_2K':2, 'sf_id_az_2G':2, 'sf_id_az_2P':2,
   'sf_id_az_2B':2, 'sf_id_az_2D':2, 'sf_id_az_2H':2, 'sf_id_az_2F':2, 'sf_id_az_2J':2, 'sf_id_az_2W':3, 'sf_id_az_2Y':3, 'sf_id_az_2V':3,
-  'sf_id_az_3A':2, 'sf_id_az_3B':3
+  'sf_id_az_3A':2, 'sf_id_az_3B':3,
+  'sf_id_stno8_G_A':3, 'sf_id_stno8_D_A':3, 'sf_id_stno8_F_A':3, 'sf_id_stno8_L_A':3, 'sf_id_stno8_O_A':3, 'sf_id_stno8_I_A':3, 'sf_id_stno8_J_E':3, 'sf_id_stno8_H_I':3, 'sf_id_stno8_C_N':3, 'sf_id_stno8_W_E':3, 'sf_id_stno8_E_I':3, 'sf_id_stno8_V_N':3, 'sf_id_st3_KOL':3, 'sf_id_st3_SIN':3, 'sf_id_st3_HID':3, 'sf_id_st3_TAK':3, 'sf_id_st3_SEN':3, 'sf_id_st3_GER':3, 'sf_id_st3_ELE':3, 'sf_id_st3_SAN':3,
+  'sf_id_st1_vdiff':1, 'sf_id_st1_vclust':1, 'sf_id_st1_vgt':1, 'sf_id_st3_onlyAU':3, 'sf_id_st3_onlyAO':3, 'sf_id_st3_onlyIU':3, 'sf_id_st3_onlyEI':3, 'sf_id_st3_onlyEU':3, 'sf_id_st3_onlyEO':3, 'sf_id_st3_onlyIO':3, 'sf_id_st3_onlyOU':3, 'sf_id_st3_onlyAOU':3, 'sf_id_st3_onlyEIU':3, 'sf_id_vis1_nodesc':1, 'sf_id_vis1_hole2':1, 'sf_id_vis1_hole3':1, 'sf_id_vis2_noasc':2, 'sf_id_vis2_desc2':2, 'sf_id_vis2_hole6':2, 'sf_id_vis3_nohole8':3, 'sf_id_vis3_str8':3, 'sf_id_vis3_hole7':3, 'sf_id_vis3_noasc10':3, 'sf_id_vis3_noasc11':3, 'sf_id_vis3_nodesc14':3, 'sf_id_vis3_desc4':3, 'sf_id_pos1_2A':1, 'sf_id_pos1_2E':1, 'sf_id_pos1_2I':1, 'sf_id_pos1_2lA':1, 'sf_id_pos1_2lN':1, 'sf_id_pos3_befGB':3, 'sf_id_pos3_befHK':3, 'sf_id_pos3_befBJ':3, 'sf_id_pos3_befDG':3, 'sf_id_pos3_befFT':3, 'sf_id_pos3_befCK':3, 'sf_id_pos3_befWR':3, 'sf_id_pos3_befJN':3, 'sf_id_pos3_befVT':3, 'sf_id_pos3_befZA':3, 'sf_id_pos3_2K':3, 'sf_id_pos3_2S':3, 'sf_id_pos3_2T':3, 'sf_id_pos3_2lK':3, 'sf_id_ab3_FZ':3, 'sf_id_ab3_BP':3, 'sf_id_ab3_AD_TZ':3, 'sf_id_ab3_SZ_AD':3, 'sf_id_kb3_noBot11':3, 'sf_id_kb3_noBot12':3, 'sf_id_kb3_noBotAE8':3, 'sf_id_aa2_noPre':2, 'sf_id_aa2_noSuf':2, 'sf_id_aa2_pure7':2, 'sf_id_aa2_pure9':2, 'sf_id_aa2_pure11':2, 'sf_id_aa2_pure14':2, 'sf_id_aa3_pure15':3, 'sf_id_aa3_pure16':3, 'sf_id_aa3_H':3, 'sf_id_aa3_C':3, 'sf_id_aa3_J':3, 'sf_id_aa3_W':3, 'sf_id_aa3_Y':3, 'sf_id_aa3_V':3, 'sf_id_aa3_Z':3, 'sf_id_aa3_F11':3, 'sf_id_aa3_B11':3, 'sf_id_syl1_ex2':1, 'sf_id_syl1_ex3':1, 'sf_id_syl1_min3':1, 'sf_id_syl2_ex4':2, 'sf_id_syl2_ex5':2, 'sf_id_syl2_ex6':2, 'sf_id_syl2_4noA':2, 'sf_id_syl3_ex7':3, 'sf_id_syl3_min7':3, 'sf_id_syl3_2syl8':3, 'sf_id_syl3_5noA':3, 'sf_id_syl3_5noI':2, 'sf_id_syl3_6noA':3, 'sf_id_syl3_6noE':3, 'sf_id_syl3_6noI':3, 'sf_id_syl3_ex8':3, 'sf_id_syl3_6noN':3
 };
 var WC_EN_CALIBRATED_TIER = {"sf_t1_c_ER":1,"sf_t1_c_AN":1,"sf_t1_c_IN":1,"sf_t1_c_ST":1,"sf_t1_c_ON":1,"sf_t1_c_AR":1,"sf_t1_c_OR":1,"sf_t1_c_AL":1,"sf_t1_c_EN":1,"sf_t1_c_EA":1,"sf_t1_c_OU":1,"sf_t1_c_AT":1,"sf_t2_c_QU":1,"sf_t2_c_CH":1,"sf_t2_c_TH":1,"sf_t2_c_SH":1,"sf_t2_c_CK":1,"sf_t2_c_NG":1,"sf_t2_c_ND":1,"sf_t2_c_TR":1,"sf_t2_c_PR":1,"sf_t2_c_GR":1,"sf_t2_c_BR":1,"sf_t2_c_CR":1,"sf_t2_c_SP":1,"sf_t3_c_STR":1,"sf_t3_c_TCH":1,"sf_t3_c_ACK":1,"sf_t3_c_IGH":1,"sf_t3_c_EAR":1,"sf_t3_c_OUT":1,"sf_t1_sw_B":1,"sf_t1_sw_S":1,"sf_t1_sw_T":1,"sf_t1_sw_M":1,"sf_t1_sw_P":1,"sf_t1_sw_A":1,"sf_t1_sw_C":1,"sf_t1_sw_D":1,"sf_t1_sw_F":2,"sf_t1_sw_G":2,"sf_t1_sw_H":2,"sf_t1_sw_L":2,"sf_t1_sw_R":2,"sf_t1_sw_W":2,"sf_t1_sw_ST":2,"sf_t1_ew_ED":1,"sf_t1_ew_LY":1,"sf_t1_ew_ER":1,"sf_t1_ew_ING":1,"sf_t1_ew_ES":1,"sf_t1_ew_AL":1,"sf_t2_ew_ING7":2,"sf_t2_ew_LE":2,"sf_t2_se_SE":2,"sf_t2_sw_CH":2,"sf_t2_sw_SH":2,"sf_t2_sw_TR":2,"sf_t2_sw_PR":2,"sf_t2_sw_BR":2,"sf_t2_sw_RE":2,"sf_t2_sw_SP":2,"sf_t2_ew_EN":2,"sf_t2_ew_OR":2,"sf_t2_ew_IC":2,"sf_t2_ew_NT":2,"sf_t2_ew_ST":2,"sf_t2_ew_ER7":2,"sf_t2_se_CE":2,"sf_t2_se_BR":2,"sf_t2_se_TR":2,"sf_t2_se_AE":2,"sf_t3_ew_TION":2,"sf_t3_ew_MENT":2,"sf_t3_ew_NESS":2,"sf_t3_ew_ABLE":2,"sf_t3_ew_OUS":2,"sf_t3_se_MN":2,"sf_t3_se_PT":2,"sf_t1_ex3":1,"sf_t1_ex4":1,"sf_t1_ex5":2,"sf_t1_max4":1,"sf_t1_max5":1,"sf_t1_r45":1,"sf_t1_r56":1,"sf_t1_min5":1,"sf_t1_min6":1,"sf_t1_even":1,"sf_t1_odd":1,"sf_t2_6sw_C":2,"sf_t2_6sw_S":2,"sf_t2_6sw_M":2,"sf_t2_6sw_P":2,"sf_t2_ex6":2,"sf_t2_min7":2,"sf_t2_r67":1,"sf_t3_ex7":2,"sf_t3_ex8":2,"sf_t3_ex9":2,"sf_t3_min8":2,"sf_t3_min9":2,"sf_t3_min10":2,"sf_t3_r78":1,"sf_t3_7sw_R":2,"sf_t2_no_E":2,"sf_t2_no_A":2,"sf_t2_no_S":2,"sf_t2_no_O":2,"sf_t2_no_I":2,"sf_t2_no_R":2,"sf_t2_no_T":2,"sf_t2_no_N":2,"sf_t2_no_IO":2,"sf_t3_7no_E":2,"sf_t3_7no_A":2,"sf_t3_7no_S":2,"sf_t3_no_EA":2,"sf_t3_no_ES":2,"sf_t3_no_AO":2,"sf_t3_no_RT":2,"sf_t3_no_EAI":2,"sf_t3_no_RST":3,"sf_t1_sv":1,"sf_t1_ev":1,"sf_t1_vv":2,"sf_t1_m2v":1,"sf_t1_e2v":2,"sf_t2_m3v":1,"sf_t2_e1v":3,"sf_t2_e3v":2,"sf_t2_d3v":2,"sf_t2_sev":2,"sf_t2_dv":2,"sf_t2_eqvc":2,"sf_t2_novv":2,"sf_t3_m4v":1,"sf_t3_e4v":2,"sf_t3_d4v":2,"sf_t3_1vt":2,"sf_t3_vgtc":2,"sf_t1_s2c":2,"sf_t1_sec":2,"sf_t1_e3c":2,"sf_t2_e2c":2,"sf_t2_m4c":1,"sf_t2_m5c":1,"sf_t2_ex4c":2,"sf_t2_nocc":2,"sf_t3_dc":2,"sf_t3_ccc":2,"sf_t3_m6c":1,"sf_t3_ex5c":2,"sf_t3_altvc":2,"sf_t1_2nd_A":2,"sf_t1_2nd_O":2,"sf_t1_2nd_E":2,"sf_t1_2nd_I":2,"sf_t1_rep2":1,"sf_t2_uniq5":2,"sf_t2_2nd_R":2,"sf_t2_2nd_U":2,"sf_t2_2nd_L":2,"sf_t2_2nd_H":2,"sf_t2_3rd_A":2,"sf_t2_3rd_R":2,"sf_t2_3rd_N":2,"sf_t2_2last_E":2,"sf_t2_2last_R":2,"sf_t2_mid_A":3,"sf_t2_mid_E":3,"sf_t2_mid_O":3,"sf_t2_two_E":2,"sf_t2_two_A":2,"sf_t2_two_S":2,"sf_t2_two_O":2,"sf_t2_two_T":2,"sf_t2_two_L":2,"sf_t3_uniq6":2,"sf_t3_uniq7":2,"sf_t3_rep3":1,"sf_t3_mid_R":3,"sf_t1_both_RT":2,"sf_t1_both_SN":2,"sf_t1_both_DN":2,"sf_t1_both_GR":2,"sf_t1_both_HT":2,"sf_t2_both_CL":2,"sf_t2_both_PR":2,"sf_t2_both_FR":2,"sf_t2_both_WR":2,"sf_t2_both_BL":2,"sf_t2_all_STR":2,"sf_t2_all_CAR":2,"sf_t2_all_PLE":2,"sf_t2_all_MAN":2,"sf_t2_bef_AE":2,"sf_t2_bef_CT":2,"sf_t2_bef_SP":2,"sf_t3_both_MN":2,"sf_t3_both_BR":2,"sf_t3_all_BER":2,"sf_t3_all_GRN":2,"sf_t3_bef_BR":2,"sf_t1_c_W5":2,"sf_t1_c_Y5":2,"sf_t2_c_K5":2,"sf_t2_c_V5":2,"sf_t3_c_Z4":2,"sf_t3_c_X4":2,"sf_t2_abcpair":2,"sf_t2_scr10":2,"sf_t3_dbl":2,"sf_t3_same4":1,"sf_t3_2dbl":3,"sf_t3_am":2,"sf_t3_nz":2,"sf_t3_qwerty":2,"sf_t3_scr14":2,"sf_t3_same5":2,"sf_t1_4_2v":1,"sf_t2_5sw_S":2,"sf_t2_5sw_C":2,"sf_t2_5sw_B":2,"sf_t2_5sw_P":2,"sf_t2_5ew_E":2,"sf_t2_5ew_Y":2,"sf_t2_5_2v":2,"sf_t2_6_2v":2,"sf_t2_5_dbl":2,"sf_t2_5_noE":2,"sf_t2_5_noA":2,"sf_t2_5_cR":2,"sf_t2_swS_noE":2,"sf_t2_cR_3v":2,"sf_t3_5_3v":2,"sf_t3_6_3v":2,"sf_t3_7_3v":2,"sf_t3_6sw_T":2,"sf_t3_6sw_M":2,"sf_t3_6ew_R":2,"sf_t3_6_dbl":2,"sf_t3_6_noE":2,"sf_t3_swC_noE":2,"sf_t3_cS_3v":2,"sf_id_t3_pal3":1,"sf_id_t3_pal4":1,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":1,"sf_id_t3_am6":2,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":2,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":2,"sf_id_t3_rhand5":2,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":2,"sf_id_t3_desc4":2,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":2,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":2,"sf_id_t3_5midM":2,"sf_id_t3_5midN":2,"sf_id_t3_5midR":2,"sf_id_t3_5midS":2,"sf_id_t3_5midT":2,"sf_id_t3_5midL":2,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3,"sf_id_t3_pairZK":3,"sf_id_t3_pairZM":3,"sf_id_t3_pairZT":3,"sf_id_t3_pairZB":3,"sf_id_t3_pairZL":3,"sf_id_t3_pairZP":3,"sf_id_t3_pairZD":3,"sf_id_t3_pairZG":3,"sf_id_t3_pairZH":3,"sf_id_t3_pairVB":3,"sf_id_t3_pairVG":3,"sf_id_t3_pairVD":3,"sf_id_t3_pairVH":3,"sf_id_t3_pairFW":3,"sf_id_t3_pairFY":3,"sf_id_t3_pairJW":3,"sf_id_t3_pairJY":3,"sf_id_t3_pairCW":3,"sf_id_t3_pairCY":3,"sf_id_t3_pairWY":3,"sf_id_t3_triZAR":3,"sf_id_t3_triZIN":3,"sf_id_t3_triZAT":3,"sf_id_t3_triZAN":3,"sf_id_t3_triJMP":3,"sf_id_t3_triJDL":3,"sf_id_t3_triCPT":3,"sf_id_t3_triCDR":3,"sf_id_t3_triWKT":3,"sf_id_t3_triWBR":3,"sf_id_t3_triWSP":3,"sf_id_t3_triYBR":3,"sf_id_t3_triHDP":3,"sf_id_t3_triHCR":3,"sf_id_t3_triBJK":3,"sf_id_t3_qCMPR":3,"sf_id_t3_qCNTK":3,"sf_id_t3_qDLMP":3,"sf_id_t3_qJLNG":3,"sf_id_t3_qWNTR":3,"sf_id_t3_qBCRT":3,"sf_id_t3_qBHSR":3,"sf_id_t3_qBJRN":3,"sf_id_t3_qGHRS":3,"sf_id_t3_qHPST":3,"sf_id_t3_qWRNG":3,"sf_id_t3_cZnoA":3,"sf_id_t3_cZnoAI":3,"sf_id_t3_cZnoAE":3,"sf_id_t3_cVnoAI":3,"sf_id_t3_cVnoAE":3,"sf_id_t3_cFnoAEI":3,"sf_id_t3_cJnoAEI":3,"sf_id_t3_cWnoAEI":3,"sf_id_t3_cCnoAEI":3,"sf_id_t3_cYnoAEI":3,"sf_id_t3_pal5":2,"sf_id_t3_subpal4":3,"sf_id_t3_subpal5":3,"sf_id_t3_anadrom4":1,"sf_id_t3_anadrom5":2,"sf_id_t3_anadrom6":3,"sf_id_t3_mir2_6":3,"sf_id_t3_mir2_8":3,"sf_id_t3_mir3_6":3,"sf_id_t3_rep2_6":3,"sf_id_t3_rep2_8":3,"sf_id_t3_rep3_6":3,"sf_id_t3_halves6":3,"sf_id_t3_vpal4":3,"sf_id_t3_vpal5":3,"sf_id_t3_cpal4":3,"sf_id_t3_cpal5":3,"sf_id_t1_2repTypes":1,"sf_id_t1_3repTypes":1,"sf_id_t1_vowRep":1,"sf_id_t1_consRep":1,"sf_id_t1_uniq4":1,"sf_id_t1_startCons":1,"sf_id_t1_min3c":1,"sf_id_t1_min7c":1,"sf_id_t1_consGtVow":1,"sf_id_t1_adj2c":1,"sf_id_t1_2distV":1,"sf_id_t1_min5v":1,"sf_id_t1_evenV":1,"sf_id_t1_oddV":1,"sf_id_t1_startLtEnd":1,"sf_id_t1_startGtEnd":1,"sf_id_t1_vowEven5":2,"sf_id_t1_vowOdd5":2,"sf_id_t2_noTopKb":2,"sf_id_t2_noMidKb":2,"sf_id_t2_noBotKb5":2,"sf_id_t2_altHand5":2,"sf_id_t2_lhand4":2,"sf_id_t2_rhand4":1,"sf_id_t2_adjEnds5":2,"sf_id_t2_revPair5":2,"sf_id_t2_2consecPair":2,"sf_id_t2_onlyKZ5":2,"sf_id_t2_vowAsc3":2,"sf_id_t2_ex2c":2,"sf_id_t2_ex6c":2,"sf_id_t2_ex7c":2,"sf_id_t2_2cClust":2,"sf_id_t2_uniqC5":2,"sf_id_t2_start3c":2,"sf_id_t2_uniqV3":2,"sf_id_t2_vowDesc3":2,"sf_id_t2_firstMid5":2,"sf_id_t2_lastMid5":2,"sf_id_t2_2ndEq2ndLast5":2,"sf_id_t2_3rdEq3rdLast6":2,"sf_id_t3_ex8c":3,"sf_id_t3_ex9c":3,"sf_id_t3_ex10c":3,"sf_id_t3_min11c":3,"sf_id_t3_3cClust":3,"sf_id_t3_uniqC6":3,"sf_id_t3_uniqC7":3,"sf_id_t3_consAsc4":3,"sf_id_t3_consDesc4":3,"sf_id_t3_noTopKb6":3,"sf_id_t3_noMidKb6":3,"sf_id_t3_noBotKb10":3,"sf_id_t3_altHand7":3,"sf_id_t3_altHand8":3,"sf_id_t3_lhand7":3,"sf_id_t3_rhand6":3,"sf_id_t3_3consecAlpha":3,"sf_id_t3_onlyAJ5":3,"sf_id_t3_onlyKZ7":3,"sf_id_t3_adjEnds7":3,"sf_id_t3_vowEven7":3,"sf_id_t3_vowOdd7":3,"sf_id_t3_uniqV4":3,"sf_id_t3_vowAsc4":3,"sf_id_t3_vowDesc4":3,"sf_id_t3_firstMid7":3,"sf_id_t3_lastMid7":3,"sf_id_t3_2ndEq2ndLast8":3,"sf_id_t3_no5AEIRS":3,"sf_id_t3_no5AENRT":3,"wg_length_max_7":1,"wg_length_min_4":1,"wg_contains_A":1,"wg_contains_E":1,"wg_contains_I":1,"wg_contains_O":1,"wg_contains_U":1,"wg_contains_OB":1,"wg_contains_IM":1,"wg_contains_multiple_AI":2,"wg_contains_multiple_AE":2,"wg_ends_with_E":1,"wg_ends_with_S":1,"wg_ends_with_D":1,"wg_ends_with_Y":1,"wg_ends_with_T":1,"wg_ends_with_N":1,"wg_ends_consonant_true":1,"wg_length_max_6":1,"wg_contains_D":1,"wg_contains_F":1,"wg_contains_G":1,"wg_contains_K":1,"wg_contains_L":1,"wg_contains_N":1,"wg_contains_P":1,"wg_contains_T":1,"wg_contains_X":1,"wg_contains_Y":1,"wg_ends_with_G":1,"wg_ends_with_H":2,"wg_ends_with_K":2,"wg_ends_with_L":2,"wg_ends_with_P":2,"wg_ends_with_R":1,"wg_starts_with_E":2,"wg_starts_with_I":2,"wg_starts_with_J":2,"wg_starts_with_K":2,"wg_starts_with_N":2,"wg_starts_with_O":2,"wg_starts_with_U":1,"wg_starts_with_V":2,"wg_starts_with_Z":2,"wg_length_10":3,"wg_length_11":3,"wg_length_range_4_6":1,"wg_length_range_5_7":1,"wg_not_contains_U":1,"wg_not_contains_multiple_IO":2,"wg_not_contains_multiple_GSU":2,"wg_contains_GHT":1,"wg_contains_STA":1,"wg_contains_REA":1,"wg_contains_TER":1,"wg_contains_AIN":1,"wg_contains_ING":1,"wg_contains_TION":1,"wg_contains_ATE":1,"wg_contains_PRO":1,"wg_contains_PRE":1,"wg_contains_CON":1,"wg_contains_multiple_KN":2,"wg_contains_multiple_AU":2,"wg_multiple_letter_I":2,"wg_no_repeat_letter_true":2,"wg_contains_multiple_AO":2,"wg_contains_AB":1,"wg_contains_AD":1,"wg_contains_AM":1,"wg_contains_AP":1,"wg_contains_AS":1,"wg_contains_multiple_BI":2,"wg_contains_multiple_BP":2,"wg_contains_BL":1,"wg_contains_BO":1,"wg_contains_multiple_CK":2,"wg_contains_multiple_DT":2,"wg_contains_multiple_EG":2,"wg_contains_multiple_EI":2,"wg_contains_multiple_EL":2,"wg_contains_multiple_EU":2,"wg_contains_ED":1,"wg_contains_EE":1,"wg_contains_EG":1,"wg_contains_EL":1,"wg_contains_EM":1,"wg_contains_EP":1,"wg_contains_ES":1,"wg_contains_ET":1,"wg_contains_EX":1,"wg_contains_multiple_FE":2,"wg_contains_multiple_FL":2,"wg_contains_multiple_HR":2,"wg_contains_multiple_HS":2,"wg_contains_multiple_HY":2,"wg_contains_ID":1,"wg_contains_IG":1,"wg_contains_IL":1,"wg_contains_IS":1,"wg_contains_multiple_KT":2,"wg_contains_multiple_LI":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_LR":2,"wg_contains_multiple_LT":2,"wg_contains_LI":1,"wg_contains_multiple_MO":2,"wg_contains_multiple_NP":2,"wg_contains_multiple_OD":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_OU":2,"wg_contains_multiple_OR":2,"wg_contains_OG":1,"wg_contains_OL":1,"wg_contains_OM":1,"wg_contains_OO":1,"wg_contains_OS":1,"wg_contains_OT":1,"wg_contains_multiple_PH":2,"wg_contains_PH":1,"wg_contains_PL":1,"wg_contains_RI":1,"wg_contains_multiple_ST":2,"wg_contains_multiple_SZ":2,"wg_contains_SL":1,"wg_contains_SM":1,"wg_contains_SU":1,"wg_contains_multiple_UG":2,"wg_contains_multiple_UY":2,"wg_contains_UL":1,"wg_contains_UM":1,"wg_contains_UN":1,"wg_contains_UP":1,"wg_contains_UR":1,"wg_contains_US":1,"wg_contains_UT":1,"wg_contains_multiple_WA":2,"wg_not_contains_multiple_AN":2,"wg_not_contains_multiple_AP":2,"wg_not_contains_multiple_AS":2,"wg_not_contains_multiple_AU":2,"wg_not_contains_multiple_EG":2,"wg_not_contains_multiple_EI":2,"wg_not_contains_multiple_EN":2,"wg_not_contains_multiple_EP":2,"wg_not_contains_multiple_ER":2,"wg_not_contains_multiple_ES":2,"wg_not_contains_multiple_ET":2,"wg_not_contains_multiple_IP":2,"wg_not_contains_multiple_IR":2,"wg_not_contains_multiple_IT":2,"wg_not_contains_multiple_PU":2,"wg_not_contains_multiple_TU":2,"wg_not_contains_multiple_UL":2,"wg_ends_with_AR":2,"wg_ends_with_AS":2,"wg_ends_with_ID":2,"wg_ends_with_IS":2,"wg_ends_with_ON":2,"wg_ends_with_OS":2,"wg_ends_with_US":2,"wg_multiple_letter_C":2,"wg_multiple_letter_M":2,"wg_multiple_letter_N":2,"wg_multiple_letter_R":2,"wg_starts_with_BA":2,"wg_starts_with_BE":2,"wg_starts_with_BO":2,"wg_starts_with_CA":2,"wg_starts_with_CL":2,"wg_starts_with_CO":2,"wg_starts_with_CR":2,"wg_starts_with_DE":2,"wg_starts_with_DO":2,"wg_starts_with_DR":2,"wg_starts_with_FO":2,"wg_starts_with_GL":2,"wg_starts_with_HE":2,"wg_starts_with_IN":2,"wg_starts_with_MA":2,"wg_starts_with_MI":2,"wg_starts_with_MO":2,"wg_starts_with_PA":2,"wg_starts_with_RA":2,"wg_starts_with_SA":2,"wg_starts_with_SC":2,"wg_starts_with_SE":2,"wg_starts_with_SL":2,"wg_starts_with_UN":2,"wg_starts_with_WA":2,"wg_length_12":3,"wg_length_13":3,"wg_length_14":3,"wg_length_15":3,"wg_length_range_7_9":1,"wg_not_contains_multiple_UOA":2,"wg_not_contains_multiple_STR":2,"wg_not_contains_multiple_LNE":2,"wg_not_contains_multiple_CHP":2,"wg_not_contains_multiple_MDG":2,"wg_not_contains_multiple_EOT":2,"wg_contains_J":1,"wg_contains_Q":1,"wg_contains_Z":1,"wg_contains_V":1,"wg_contains_W":1,"wg_contains_BB":1,"wg_contains_ZZ":1,"wg_contains_multiple_NG":2,"wg_starts_with_Q":2,"wg_starts_with_Y":2,"wg_ends_with_M":2,"wg_ends_with_Z":2,"wg_ends_with_X":2,"wg_ends_with_W":2,"wg_multiple_letter_U":2,"wg_contains_CL":1,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_ACR":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ADS":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_AEP":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AGR":2,"wg_not_contains_multiple_AIL":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_AMD":2,"wg_not_contains_multiple_AMO":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_AND":2,"wg_not_contains_multiple_ANSR":2,"wg_not_contains_multiple_APS":2,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_AST":2,"wg_not_contains_multiple_ATSN":2,"wg_not_contains_multiple_CES":2,"wg_not_contains_multiple_CGI":2,"wg_not_contains_multiple_COP":2,"wg_not_contains_multiple_CTU":2,"wg_not_contains_multiple_DEN":2,"wg_not_contains_multiple_DGI":2,"wg_not_contains_multiple_DIM":2,"wg_not_contains_multiple_DIS":2,"wg_not_contains_multiple_DOS":2,"wg_not_contains_multiple_EGI":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_EIN":2,"wg_not_contains_multiple_EIS":2,"wg_not_contains_multiple_EIT":2,"wg_not_contains_multiple_EMN":2,"wg_not_contains_multiple_EMO":2,"wg_not_contains_multiple_ENA":2,"wg_not_contains_multiple_EOP":2,"wg_not_contains_multiple_EOS":2,"wg_not_contains_multiple_ERT":2,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_GNU":2,"wg_not_contains_multiple_GOA":2,"wg_not_contains_multiple_GPU":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_INT":2,"wg_not_contains_multiple_IRU":2,"wg_not_contains_multiple_LOR":2,"wg_not_contains_multiple_LPU":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_MERG":2,"wg_not_contains_multiple_MOP":2,"wg_not_contains_multiple_MOS":2,"wg_not_contains_multiple_NBS":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_OPR":2,"wg_not_contains_multiple_RAN":2,"wg_not_contains_multiple_RDE":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_SAOD":2,"wg_not_contains_multiple_SDRT":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_TMRE":2,"wg_not_contains_multiple_TSLO":2,"wg_not_contains_multiple_USD":2,"wg_not_contains_multiple_USDLCM":2,"sf_id_t1_end2v4":1,"sf_id_t1_abab4":2,"sf_id_t1_behead5":2,"sf_id_t1_v2_ai":1,"sf_id_t1_v2_au":1,"sf_id_t2_vis_straight5":2,"sf_id_t2_vis_nohole5":2,"sf_id_t2_kvvk4":2,"sf_id_t2_midalpha5":2,"sf_id_t2_max3u5":2,"sf_id_t2_1constype4":2,"sf_id_t2_vratio60":2,"sf_id_t3_2rare":2,"sf_id_t3_vis_mirror4":3,"sf_id_t3_vis_curved4":3,"sf_id_t3_vkkv4":2,"sf_id_t3_2ng":3,"sf_id_t3_nosingle4":3,"sf_en_az_c_B":1,"sf_en_az_c_C":1,"sf_en_az_c_H":1,"sf_en_az_c_M":1,"sf_en_az_c_R":1,"sf_en_az_c_S":1,"sf_en_az_sw_X":3,"sf_en_az_ew_A":1,"sf_en_az_ew_C":1,"sf_en_az_ew_I":2,"sf_en_az_ew_O":2,"sf_en_az_ew_F":2,"sf_en_az_ew_U":2,"sf_en_az_ew_B":2,"sf_en_az_ew_V":2,"sf_en_az_2B":2,"sf_en_az_2D":2,"sf_en_az_2F":2,"sf_en_az_2G":2,"sf_en_az_2H":2,"sf_en_az_2K":2,"sf_en_az_2P":2,"sf_en_az_2V":2,"sf_en_az_2W":2,"sf_en_az_2Y":2,"sf_en_az_2Z":2,"sf_en_az_2Q":3,"sf_en_az_2J":3,"sf_en_az_2X":3,"sf_en_az_3A":2,"sf_en_az_3C":2,"sf_en_az_3D":2,"sf_en_az_3H":3,"sf_en_az_3B":3,"sf_en_az_3Y":3,"sf_en_az_3F":3};
 
@@ -29866,7 +30286,7 @@ function wcEffectiveMinForStage(ruleType, baseMin, stageFloor) {
   return req;
 }
 
-function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter) {
+function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
   // 4-Stage Word-Length Escalation Ladder (ID & EN):
   // R1-2: Tier 1 (Mudah/Easy, 3+) -> R3-4: Tier 2 (Sedang/Medium, 5+) -> R5-6: Tier 3 (Sulit/Hard, 7+) -> R7+: Sudden Death (Ekstrem/Extreme, 8+)
@@ -29892,6 +30312,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter) {
     if (tierMap[sfDef.id] !== tierIdx) continue;
     if (isSuddenDeath && sdExclude[sfDef.id]) continue;
     if ((sfDef.exactL && sfDef.exactL < stageFloor) || (sfDef.maxL && sfDef.maxL < stageFloor)) continue;
+    if (openLengthOnly && ((sfDef.exactL && sfDef.exactL > 0) || (sfDef.maxL && sfDef.maxL < 99))) continue;
 
     var effSfDef = sfDef;
     if (stageFloor > 3 && !sfDef.exactL) {
@@ -29926,6 +30347,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter) {
     if (isSuddenDeath && sdExclude[formattedWg.id]) continue;
     var lm = formattedWg.lenMeta || { minL: 3, maxL: 99, exactL: 0 };
     if ((lm.exactL && lm.exactL < stageFloor) || (lm.maxL && lm.maxL < stageFloor)) continue;
+    if (openLengthOnly && ((lm.exactL && lm.exactL > 0) || (lm.maxL && lm.maxL < 99))) continue;
     if (stageFloor > 3 && !lm.exactL && (lm.minL || 3) < stageFloor) {
       lm.minL = stageFloor;
       formattedWg.lenMeta = lm;
@@ -29953,7 +30375,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter) {
       var fallbackList = [];
       var fallbackRounds = [1, 3, 5];
       for (var fi = 0; fi < fallbackRounds.length; fi++) {
-        var rawTier = wcBuildRuleCandidates(fallbackRounds[fi], true);
+        var rawTier = wcBuildRuleCandidates(fallbackRounds[fi], true, openLengthOnly);
         for (var fj = 0; fj < rawTier.length; fj++) {
           var fr = rawTier[fj];
           if (!wcIsRuleGroupEnabled(fr.ruleGroup)) continue;
@@ -29974,93 +30396,152 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter) {
   return merged;
 }
 
-function wcPickRuleForRound(roundNum) {
-  var candidates = wcBuildRuleCandidates(roundNum);
+function wcPickRuleForRound(roundNum, opts) {
+  var openOnly = !!(opts && opts.openLengthOnly);
+  var candidates = wcBuildRuleCandidates(roundNum, false, openOnly);
+  if (openOnly && candidates.length === 0) {
+    candidates = wcBuildRuleCandidates(roundNum, true, true);
+  }
   var dictReady = (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.size > 50);
+  var tierKey = roundNum <= 2 ? 1 : (roundNum <= 4 ? 2 : 3);
+  if (!wcRecentGroupsByTier[tierKey]) wcRecentGroupsByTier[tierKey] = [];
+  var tierRecent = wcRecentGroupsByTier[tierKey];
+  var lastTierId = wcLastRuleIdByTier[tierKey] || '';
+  var lastTierType = wcLastRuleTypeByTier[tierKey] || '';
+
+  var recentIdSet = new Set();
+  if (typeof wcRecentRuleIds !== 'undefined' && Array.isArray(wcRecentRuleIds)) {
+    var rStart = Math.max(0, wcRecentRuleIds.length - WC_RULE_COOLDOWN_ROUNDS);
+    for (var rci = rStart; rci < wcRecentRuleIds.length; rci++) recentIdSet.add(wcRecentRuleIds[rci]);
+  }
 
   function commitRule(chosen) {
     wcUsedRuleIds.add(chosen.id);
+    if (typeof wcRecentRuleIds !== 'undefined' && Array.isArray(wcRecentRuleIds) && chosen.id) {
+      wcRecentRuleIds.push(chosen.id);
+      if (wcRecentRuleIds.length > WC_RULE_COOLDOWN_ROUNDS) wcRecentRuleIds.shift();
+    }
     wcLastRuleId = chosen.id || '';
     wcLastRuleType = chosen.ruleType || '';
     wcLastRuleGroup = chosen.ruleGroup || '';
+    wcLastRuleIdByTier[tierKey] = chosen.id || '';
+    wcLastRuleTypeByTier[tierKey] = chosen.ruleType || '';
     if (wcLastRuleGroup) {
       wcRecentRuleGroups.push(wcLastRuleGroup);
       if (wcRecentRuleGroups.length > 2) wcRecentRuleGroups.shift();
+      tierRecent.push(wcLastRuleGroup);
+      if (tierRecent.length > 4) tierRecent.shift();
     }
     wcSaveUsedRules();
     return chosen;
   }
 
-  // Category-First Balanced Sampling: pick a random non-empty ruleGroup first (excluding recent groups),
-  // then pick a random unused rule inside that group so huge categories cannot drown out rare mechanics.
-  function findUnusedBalanced(cooldownDepth) {
-    var excluded = {};
-    if (cooldownDepth > 0 && wcRecentRuleGroups.length > 0) {
-      var startIdx = Math.max(0, wcRecentRuleGroups.length - cooldownDepth);
-      for (var ei = startIdx; ei < wcRecentRuleGroups.length; ei++) {
-        excluded[wcRecentRuleGroups[ei]] = true;
+  // Group ALL tier candidates by category so every category stays alive across multi-hour streams.
+  // Each category recycles its own deck independently instead of waiting for giant categories to empty.
+  var allByGroup = {};
+  var allGroups = [];
+  for (var i = 0; i < candidates.length; i++) {
+    var cand = candidates[i];
+    var gk = cand.ruleGroup || 'pattern';
+    if (!allByGroup[gk]) {
+      allByGroup[gk] = [];
+      allGroups.push(gk);
+    }
+    allByGroup[gk].push(cand);
+  }
+
+  function passesDict(ruleObj, minWords) {
+    return !dictReady || wcCountMatchingUnusedWords(ruleObj.check, minWords + 5) >= minWords;
+  }
+
+  function pickFromGroup(gk, avoidLastType, enforceRecentGuard) {
+    var arr = allByGroup[gk];
+    if (!arr || arr.length === 0) return null;
+
+    // 1. Prefer an unused rule inside this category (never repeating within last 50 rounds)
+    for (var u = 0; u < arr.length; u++) {
+      var ru = arr[u];
+      if (wcUsedRuleIds.has(ru.id)) continue;
+      if (enforceRecentGuard && recentIdSet.has(ru.id)) continue;
+      if ((ru.id === wcLastRuleId || ru.id === lastTierId) && arr.length > 1) continue;
+      if (avoidLastType && ((wcLastRuleType && ru.ruleType === wcLastRuleType) || (lastTierType && ru.ruleType === lastTierType))) continue;
+      if (passesDict(ru, 25)) return ru;
+    }
+
+    // 2. Category deck exhausted: recycle ONLY this category's IDs if at least one rule passed the 50-round cooldown
+    var hadAnyUnused = false;
+    var hasOutsideRecent = !enforceRecentGuard;
+    for (var c = 0; c < arr.length; c++) {
+      if (!wcUsedRuleIds.has(arr[c].id)) hadAnyUnused = true;
+      if (enforceRecentGuard && !recentIdSet.has(arr[c].id)) hasOutsideRecent = true;
+    }
+    if (!hadAnyUnused && hasOutsideRecent) {
+      for (var d = 0; d < arr.length; d++) {
+        wcUsedRuleIds.delete(arr[d].id);
       }
-    }
-    if (cooldownDepth > 0 && wcLastRuleGroup) excluded[wcLastRuleGroup] = true;
-
-    var buckets = {};
-    var groupList = [];
-    for (var i = 0; i < candidates.length; i++) {
-      var r = candidates[i];
-      if (wcUsedRuleIds.has(r.id)) continue;
-      var g = r.ruleGroup || 'pattern';
-      if (cooldownDepth > 0 && excluded[g]) continue;
-      if (cooldownDepth > 0 && wcLastRuleType && r.ruleType === wcLastRuleType) continue;
-      if (!buckets[g]) {
-        buckets[g] = [];
-        groupList.push(g);
-      }
-      buckets[g].push(r);
-    }
-    if (groupList.length === 0) return null;
-
-    // Fisher-Yates shuffle category order so every available category gets equal 1/G probability
-    for (var gi = groupList.length - 1; gi > 0; gi--) {
-      var gj = Math.floor(Math.random() * (gi + 1));
-      var tmpG = groupList[gi];
-      groupList[gi] = groupList[gj];
-      groupList[gj] = tmpG;
-    }
-
-    for (var k = 0; k < groupList.length; k++) {
-      var arr = buckets[groupList[k]];
-      for (var m = 0; m < arr.length; m++) {
-        if (!dictReady || wcCountMatchingUnusedWords(arr[m].check, 30) >= 25) {
-          return arr[m];
-        }
+      for (var r = 0; r < arr.length; r++) {
+        var rr = arr[r];
+        if (enforceRecentGuard && recentIdSet.has(rr.id)) continue;
+        if ((rr.id === wcLastRuleId || rr.id === lastTierId) && arr.length > 1) continue;
+        if (avoidLastType && ((wcLastRuleType && rr.ruleType === wcLastRuleType) || (lastTierType && rr.ruleType === lastTierType))) continue;
+        if (passesDict(rr, 25)) return rr;
       }
     }
     return null;
   }
 
-  // Pass 1..3: Pick an unused rule via balanced category-first sampling (2-step cooldown -> 1-step -> any unused)
-  var picked = findUnusedBalanced(2) || findUnusedBalanced(1) || findUnusedBalanced(0);
+  // Sqrt-Weighted Category Sampling without replacement:
+  // keeps large categories naturally rich while small categories stay alive without over-repeating.
+  function tryWeightedPass(tierCool, globalCool, avoidLastType, enforceRecentGuard) {
+    var excluded = {};
+    if (tierCool > 0 && tierRecent.length > 0) {
+      var ts = Math.max(0, tierRecent.length - tierCool);
+      for (var ti = ts; ti < tierRecent.length; ti++) excluded[tierRecent[ti]] = true;
+    }
+    if (globalCool > 0 && wcRecentRuleGroups.length > 0) {
+      var gs = Math.max(0, wcRecentRuleGroups.length - globalCool);
+      for (var gi = gs; gi < wcRecentRuleGroups.length; gi++) excluded[wcRecentRuleGroups[gi]] = true;
+    }
+
+    var pool = [];
+    for (var pi = 0; pi < allGroups.length; pi++) {
+      var g = allGroups[pi];
+      if (!excluded[g]) {
+        pool.push({ key: g, w: Math.sqrt(allByGroup[g].length) });
+      }
+    }
+
+    while (pool.length > 0) {
+      var totalW = 0;
+      for (var wi = 0; wi < pool.length; wi++) totalW += pool[wi].w;
+      var roll = Math.random() * totalW;
+      var chosenIdx = pool.length - 1;
+      for (var si = 0; si < pool.length; si++) {
+        roll -= pool[si].w;
+        if (roll <= 0) { chosenIdx = si; break; }
+      }
+      var pickedGroup = pool.splice(chosenIdx, 1)[0].key;
+      var hit = pickFromGroup(pickedGroup, avoidLastType, enforceRecentGuard);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  // Pass 1..4: strict 50-round no-repeat guard + category cooldown; Pass 5..6: relax 50-round guard only if host filtered pool < 50 rules
+  var picked =
+    tryWeightedPass(4, 2, true, true) ||
+    tryWeightedPass(2, 1, true, true) ||
+    tryWeightedPass(1, 0, false, true) ||
+    tryWeightedPass(0, 0, false, true) ||
+    tryWeightedPass(1, 0, false, false) ||
+    tryWeightedPass(0, 0, false, false);
   if (picked) return commitRule(picked);
-
-  // Deck Exhausted for THIS tier only: recycle ONLY this tier's IDs while preserving other tiers' no-repeat progress
-  for (var ci = 0; ci < candidates.length; ci++) {
-    wcUsedRuleIds.delete(candidates[ci].id);
-  }
-  if (wcLastRuleId) wcUsedRuleIds.add(wcLastRuleId); // Avoid immediate back-to-back repeat across deck wrap
-
-  picked = findUnusedBalanced(2) || findUnusedBalanced(1) || findUnusedBalanced(0);
-  if (picked) {
-    if (wcLastRuleId && wcLastRuleId !== picked.id) wcUsedRuleIds.delete(wcLastRuleId);
-    return commitRule(picked);
-  }
 
   // Emergency fallback if dictionary is tiny/empty
   for (var j = 0; j < candidates.length; j++) {
     var r2 = candidates[j];
     if (r2.id === wcLastRuleId && candidates.length > 1) continue;
-    if (!dictReady || wcCountMatchingUnusedWords(r2.check, 15) >= 10) {
-      return commitRule(r2);
-    }
+    if (passesDict(r2, 10)) return commitRule(r2);
   }
   return commitRule(candidates[0]);
 }
@@ -32664,24 +33145,57 @@ function wcLaunchConfettiBurst(streakCount) {
   var colors = wcChampStreakCount >= 2
     ? wcGetStreakPalette(wcChampStreakCount).confetti
     : ['#facc15', '#fe2c55', '#22c55e', '#38bdf8', '#f59e0b', '#ffffff'];
-  var count = isLowP ? 32 : 76;
+  var wave1Count = isLowP ? 28 : 58;
+  var wave2Count = isLowP ? 18 : 38;
+  var moteCount = isLowP ? 10 : 22;
 
   wcConfettiPieces = [];
-  for (var i = 0; i < count; i++) {
-    var fromLeft = (i % 2 === 0);
-    wcConfettiPieces.push({
-      x: fromLeft ? 20 : cssW - 20,
-      y: cssH * 0.72,
-      vx: (fromLeft ? 1 : -1) * (2.5 + Math.random() * 6.5),
-      vy: -(7.5 + Math.random() * 8.5),
-      w: 6 + Math.random() * 6,
-      h: 4 + Math.random() * 4,
-      color: colors[i % colors.length],
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.22,
-      spin: Math.random() * Math.PI * 2,
-      vspin: 0.14 + Math.random() * 0.16,
-      life: 1
+  function pushConfettiWave(cnt, fromCorners) {
+    for (var i = 0; i < cnt; i++) {
+      var fromLeft = (i % 2 === 0);
+      var ox = fromCorners ? (fromLeft ? 22 : cssW - 22) : (cssW * 0.5 + (Math.random() - 0.5) * 90);
+      var oy = fromCorners ? (cssH * 0.78) : (cssH * 0.34);
+      var ang = fromCorners
+        ? (fromLeft ? (-Math.PI * 0.34 + (Math.random() - 0.5) * 0.45) : (-Math.PI * 0.66 + (Math.random() - 0.5) * 0.45))
+        : (-Math.PI * 0.5 + (Math.random() - 0.5) * 1.9);
+      var spd = fromCorners ? (6.2 + Math.random() * 5.2) : (3.6 + Math.random() * 6.4);
+      wcConfettiPieces.push({
+        x: ox,
+        y: oy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (fromCorners ? 1.4 : 2.0),
+        w: 6 + Math.random() * 5,
+        h: 3.5 + Math.random() * 4,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.24,
+        spin: Math.random() * Math.PI * 2,
+        vspin: 0.13 + Math.random() * 0.15,
+        shape: i % 3,
+        life: 1
+      });
+    }
+  }
+
+  // Wave 1 immediate burst + Wave 2 corner fountain at 1.8s so all 5s stay lively
+  pushConfettiWave(wave1Count, false);
+  var wave2Timer = setTimeout(function() {
+    if (wcPhase === 'champion' && currentGameMode === 'wordclash') {
+      pushConfettiWave(wave2Count, true);
+    }
+  }, 1800);
+  wcTimers.push(wave2Timer);
+
+  // Continuous rising ambient diamond motes (guarantees 60fps anti-static motion across all 5s)
+  var motes = [];
+  for (var mi = 0; mi < moteCount; mi++) {
+    motes.push({
+      x: Math.random() * cssW,
+      y: Math.random() * (cssH * 0.88),
+      vy: -(0.45 + Math.random() * 0.85),
+      vx: (Math.random() - 0.5) * 0.32,
+      size: 2 + Math.random() * 2.4,
+      phase: Math.random() * Math.PI * 2
     });
   }
 
@@ -32691,41 +33205,86 @@ function wcLaunchConfettiBurst(streakCount) {
     if (typeof cCtx.setTransform === 'function') cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cCtx.clearRect(0, 0, cssW, cssH);
 
+    var isSepiaTheme = document.body.classList.contains('theme-sepia');
+
+    // 1. Rising ambient diamond motes
+    for (var m = 0; m < motes.length; m++) {
+      var mt = motes[m];
+      mt.y += mt.vy;
+      mt.x += mt.vx + Math.sin(mt.phase) * 0.22;
+      mt.phase += 0.04;
+      if (mt.y < -10) { mt.y = cssH * 0.88; mt.x = Math.random() * cssW; }
+      var ma = 0.26 + 0.24 * Math.sin(mt.phase * 1.5);
+      cCtx.save();
+      cCtx.translate(mt.x, mt.y);
+      cCtx.rotate(Math.PI * 0.25);
+      cCtx.fillStyle = isSepiaTheme ? ('rgba(180, 83, 9, ' + ma.toFixed(2) + ')') : ('rgba(251, 191, 36, ' + ma.toFixed(2) + ')');
+      cCtx.fillRect(-mt.size * 0.5, -mt.size * 0.5, mt.size, mt.size);
+      cCtx.restore();
+    }
+
+    // 2. Win-streak halo (2+ streak)
     var hasFlame = wcChampStreakCount >= 2;
     if (hasFlame) {
-      var isSepiaTheme = document.body.classList.contains('theme-sepia');
       wcDrawStreakFlameHalo(cCtx, cssW * 0.5, wcChampAvCenterY, 52, wcChampStreakCount, ts, 1.5, isLowP, isSepiaTheme, true, true);
     }
 
-    var anyAlive = false;
+    // 3. 3D tumbling multi-shape confetti pieces
     for (var i = 0; i < wcConfettiPieces.length; i++) {
       var p = wcConfettiPieces[i];
       if (p.y > cssH + 20 || p.life <= 0.02) continue;
-      anyAlive = true;
-      p.vy += 0.24;
-      p.vx *= 0.99;
+      p.vy += 0.16;
+      p.vx *= 0.992;
       p.x += p.vx;
       p.y += p.vy;
       p.rot += p.vrot;
       p.spin += p.vspin;
-      if (p.y > cssH * 0.85) p.life *= 0.94;
+      if (p.y > cssH * 0.78) p.life *= 0.95;
 
       cCtx.save();
-      cCtx.globalAlpha = p.life;
+      cCtx.globalAlpha = Math.max(0, p.life);
       cCtx.translate(p.x, p.y);
       cCtx.rotate(p.rot);
       cCtx.scale(1, Math.cos(p.spin));
       cCtx.fillStyle = p.color;
-      cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      if (p.shape === 0) {
+        cCtx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+      } else if (p.shape === 1) {
+        cCtx.beginPath();
+        cCtx.moveTo(0, -p.w * 0.5);
+        cCtx.lineTo(p.w * 0.5, p.w * 0.5);
+        cCtx.lineTo(-p.w * 0.5, p.w * 0.5);
+        cCtx.closePath();
+        cCtx.fill();
+      } else {
+        cCtx.beginPath();
+        cCtx.arc(0, 0, p.h * 0.65, 0, Math.PI * 2);
+        cCtx.fill();
+      }
       cCtx.restore();
     }
-    if ((anyAlive || hasFlame) && wcPhase === 'champion' && currentGameMode === 'wordclash') {
+    if (wcPhase === 'champion' && currentGameMode === 'wordclash') {
       wcConfettiRafId = requestAnimationFrame(tickConfetti);
     } else {
       wcConfettiRafId = null;
     }
   }
   wcConfettiRafId = requestAnimationFrame(tickConfetti);
+}
+
+function wcBuildChampWordHtml(rawWord) {
+  var cleanWord = String(rawWord || 'SURVIVOR').toUpperCase().trim() || 'SURVIVOR';
+  if (cleanWord.length <= 11) {
+    var isCompact = cleanWord.length >= 9;
+    var tileCls = isCompact ? 'wc-mini-tile compact' : 'wc-mini-tile';
+    var tiles = '';
+    for (var wi = 0; wi < cleanWord.length; wi++) {
+      tiles += '<span class="' + tileCls + '" style="--ti:' + wi + ';">' + wcEscapeHtml(cleanWord[wi]) + '</span>';
+    }
+    return '<div class="wc-word-tiles">' + tiles + '</div>';
+  }
+  var fs = cleanWord.length >= 22 ? 12.5 : (cleanWord.length >= 18 ? 14 : (cleanWord.length >= 15 ? 15.5 : 17));
+  return '<div class="wc-word-tiles"><div class="wc-word-long-pill" style="font-size:' + fs + 'px;">' + wcEscapeHtml(cleanWord) + '</div></div>';
 }
 
 function wcShowChampionOverlay(champ) {
@@ -32747,7 +33306,7 @@ function wcShowChampionOverlay(champ) {
 
   var ov = document.getElementById('wcChampOverlay');
   var card = document.getElementById('wcChampCard');
-  var secLeft = 10;
+  var secLeft = 5;
   var nextLabel = !wcBotDemoActive ? 'Masuk ke Lobby dalam' : 'Match baru dimulai dalam';
 
   if (ov && card) {
@@ -32762,7 +33321,7 @@ function wcShowChampionOverlay(champ) {
         ov.style.setProperty('--wc-ring-color', sPal.ringColor);
         ov.style.setProperty('--wc-av-border', sPal.avBorder);
       } else {
-        ov.style.setProperty('--wc-ray-color', 'rgba(245, 158, 11, 0.14)');
+        ov.style.setProperty('--wc-ray-color', 'rgba(245, 158, 11, 0.16)');
         ov.style.setProperty('--wc-ring-color', '#f59e0b');
         ov.style.setProperty('--wc-av-border', '#f59e0b');
       }
@@ -32780,6 +33339,7 @@ function wcShowChampionOverlay(champ) {
       + '<div class="wc-champ-av-stage" id="wcChampAvStage">'
       + '<div class="wc-champ-rays"></div>'
       + '<span class="wc-champ-ring-ripple"></span>'
+      + '<span class="wc-champ-ring-ripple r2"></span>'
       + '<img class="wc-champ-av-img" src="' + avSrc + '" onerror="this.src=\'' + wcMakeFallbackAvatarDataUri(champ.name, champ.color) + '\'" />'
       + '<i class="fa-solid fa-crown wc-champ-crown"></i>'
       + '</div>'
@@ -32789,10 +33349,14 @@ function wcShowChampionOverlay(champ) {
       + streakPillHtml
       + '</div>'
       + breakerHtml
-      + '<div class="wc-champ-word-box">Kata penentu terakhir:<strong>' + wcEscapeHtml(lastWord) + '</strong></div>'
-      + '<div class="wc-champ-countdown" id="wcChampAutoCountdown"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;margin-right:4px;"></i>' + nextLabel + ' <strong style="color:#fbbf24;">' + secLeft + 'd</strong>...</div>';
+      + '<div class="wc-champ-word-box"><div class="wc-champ-word-label">Kata Penentu Terakhir</div>' + wcBuildChampWordHtml(lastWord) + '</div>'
+      + '<div class="wc-champ-countdown" id="wcChampAutoCountdown"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;"></i><span>' + nextLabel + '</span><span class="wc-cd-num" id="wcChampCdNum">' + secLeft + 'd</span></div>'
+      + '<div class="wc-champ-life"><div class="wc-champ-life-fill" id="wcChampLifeFill"></div></div>';
 
+    ov.classList.remove('show');
+    void ov.offsetWidth;
     ov.classList.add('show');
+
     // Measure champion avatar vertical center ONCE (zero per-frame layout reflow!)
     var avStageEl = document.getElementById('wcChampAvStage');
     if (avStageEl && typeof avStageEl.getBoundingClientRect === 'function' && typeof ov.getBoundingClientRect === 'function') {
@@ -32809,15 +33373,18 @@ function wcShowChampionOverlay(champ) {
   wcNextMatchInterval = setInterval(function() {
     if (wcPaused) return;
     secLeft -= 1;
-    var cdEl = document.getElementById('wcChampAutoCountdown');
+    var numEl = document.getElementById('wcChampCdNum');
     if (secLeft <= 0) {
       clearInterval(wcNextMatchInterval);
       wcNextMatchInterval = null;
       if (wcPhase === 'champion' && currentGameMode === 'wordclash') {
         resetWordClashArena();
       }
-    } else if (cdEl) {
-      cdEl.innerHTML = '<i class="fa-solid fa-hourglass-half" style="color:#f59e0b;margin-right:4px;"></i>' + nextLabel + ' <strong style="color:#fbbf24;">' + secLeft + 'd</strong>...';
+    } else if (numEl) {
+      numEl.textContent = secLeft + 'd';
+      numEl.classList.remove('tick');
+      void numEl.offsetWidth;
+      numEl.classList.add('tick');
     }
   }, 1000);
 }
@@ -33431,6 +33998,10 @@ function wcSyncMiniW500Placement() {
 }
 
 function wcInitMiniW500Puzzle(forceNew) {
+  if (typeof wcIsTeamWarActive === 'function' && wcIsTeamWarActive()) {
+    wcStopMiniW500Timers();
+    return;
+  }
   var mode = wcSettings.miniW500Layout || 'A';
   if (mode === 'off') {
     wcStopMiniW500Timers();
@@ -33459,6 +34030,12 @@ function wcInitMiniW500Puzzle(forceNew) {
     pool = wcGetMiniW500Pool();
     if (!pool || pool.length < 4) {
       wcSyncMiniW500Placement();
+      if (typeof loadWordLists === 'function') {
+        var _dl = (typeof normalizeDictLang === 'function')
+          ? normalizeDictLang((typeof lastLang !== 'undefined' && lastLang) ? lastLang : (localStorage.getItem('wordle_lang') || 'id'))
+          : 'id';
+        loadWordLists(_dl).catch(function() {});
+      }
       return;
     }
   }
@@ -33561,13 +34138,21 @@ function wcInitMiniW500Puzzle(forceNew) {
 }
 
 function wcRefreshMiniW500ForLang() {
+  if (typeof wcIsTeamWarActive === 'function' && wcIsTeamWarActive()) {
+    wcStopMiniW500Timers();
+    return;
+  }
   var langKey = wcGetMiniW500LangKey();
   if (wcSettings.miniW500Layout === 'off') {
     wcSyncMiniW500Placement();
     return;
   }
-  if (!wcMiniW500.secret || wcMiniW500.lang !== langKey) {
+  if (!wcMiniW500.secret || wcMiniW500.lang !== langKey || (wcMiniW500.gameType === 'w500' && wcMiniW500.clues.length < 3)) {
     wcInitMiniW500Puzzle(true);
+  } else {
+    wcSyncMiniW500Placement();
+    wcRenderMiniW500Card();
+    if (currentGameMode === 'wordclash' && !wcMiniW500.tickInterval) wcStartMiniW500Ticker();
   }
 }
 
@@ -34113,6 +34698,11 @@ function processWordClashChat(rawComment, userData) {
   var displayName = String(userData.nickname || userData.uniqueId || 'Penonton').replace(/^@+/, '').trim() || 'Penonton';
   var avatarUrl = userData.profilePictureUrl || '';
 
+  if (wcIsTeamWarActive()) {
+    wcTwProcessChat(trimmed, userId, displayName, avatarUrl);
+    return;
+  }
+
   // Non-playing phases (clash, ko_overlay, champion, R2+ rolling): comments can play Mini Word 500 directly!
   if (wcPhase !== 'lobby' && wcPhase !== 'rolling' && wcPhase !== 'playing' && wcPhase !== 'lag_grace') {
     wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
@@ -34265,6 +34855,11 @@ function wcRenderLoop(now) {
   if (!canvas) return;
   var ctx = canvas.getContext('2d');
   var arenaBoxEl = document.getElementById('wcArenaBox');
+
+  if (wcIsTeamWarActive()) {
+    wcTwRenderFrame(canvas, ctx, now, dt);
+    return;
+  }
 
   // Update smooth Auto-Join Lobby countdown (no minimum player requirement)
   if (!wcPaused && wcPhase === 'lobby' && wcSettings.joinMode === 'auto' && !wcBotDemoActive && wcLobbyStartTs > 0) {
@@ -35530,6 +36125,22 @@ function toggleWordClashBotDemo(e) {
   wcBotDemoActive = !wcBotDemoActive;
   wcUpdateBotButtonsUI();
 
+  if (wcIsTeamWarActive()) {
+    if (wcBotDemoActive) {
+      wcTwSeedDemoBots();
+      if (wcTw.phase === 'playing') {
+        wcTw.timerStarted = true;
+        wcTwUpdateHud();
+        wcTwScheduleBots();
+      }
+      if (typeof showToast === 'function') showToast('Simulasi Bot Team War aktif!', 1800);
+    } else {
+      wcTwClearBotTimer();
+      if (typeof showToast === 'function') showToast('Simulasi Bot dimatikan', 1500);
+    }
+    return;
+  }
+
   if (wcBotDemoActive) {
     // Spawn bots if fewer than 6 players are currently in the arena
     var needed = Math.min(wcSettings.maxPlayers, 12);
@@ -35583,6 +36194,15 @@ function toggleWordClashHostDock(e) {
 
 function toggleWordClashPause(e) {
   if (e) e.stopPropagation();
+  if (wcIsTeamWarActive()) {
+    wcPaused = !wcPaused;
+    wcPausedAtTs = wcPaused ? performance.now() : 0;
+    wcTwUpdateHud();
+    syncWordClashHostDockUI();
+    if (!wcPaused && wcBotDemoActive && wcTw.phase === 'playing') wcTwScheduleBots();
+    if (typeof showToast === 'function') showToast(wcPaused ? 'Team War dijeda' : 'Team War dilanjutkan!', 1400);
+    return;
+  }
   var now = performance.now();
   if (!wcPaused) {
     wcPaused = true;
@@ -35639,6 +36259,15 @@ function rerollWordClashRule(e) {
   if (e) e.stopPropagation();
   wcPaused = false;
   wcPausedAtTs = 0;
+  if (wcIsTeamWarActive()) {
+    if ((wcTw.phase === 'playing' || wcTw.phase === 'rolling' || wcTw.phase === 'lag_grace') && !wcTw.roundTransitionLock) {
+      wcTwSetupRound(wcTw.round, true);
+      if (typeof showToast === 'function') showToast('Mengacak ulang aturan Team War Ronde ' + wcTw.round + '!', 1500);
+    } else {
+      if (typeof showToast === 'function') showToast('Acak ulang tersedia saat Ronde Aktif', 1400);
+    }
+    return;
+  }
   if (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'rolling') {
     wcSetupRound(wcRoundNumber);
     if (typeof showToast === 'function') showToast('Mengacak ulang aturan Ronde ' + wcRoundNumber + '!', 1500);
@@ -35652,6 +36281,24 @@ function rerollWordClashRule(e) {
 function extendWordClashTime(sec, e) {
   if (e) e.stopPropagation();
   var addSec = Math.max(1, parseInt(sec, 10) || 10);
+  if (wcIsTeamWarActive()) {
+    if (wcTw.phase === 'playing' && !wcTw.roundTransitionLock) {
+      wcTw.timeLeft += addSec;
+      wcTw.maxTime = Math.max(wcTw.maxTime, wcTw.timeLeft);
+      wcTwUpdateHud();
+      if (window.sounds && typeof window.sounds.playGreenChime === 'function') window.sounds.playGreenChime();
+      if (typeof showToast === 'function') showToast('+' + addSec + ' detik ditambahkan!', 1400);
+    } else if (wcTw.phase === 'lag_grace' && !wcTw.roundTransitionLock) {
+      wcTw.lagRemain += addSec;
+      wcTw.lagMax = Math.max(wcTw.lagMax, wcTw.lagRemain);
+      wcTwUpdateHud();
+      if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+      if (typeof showToast === 'function') showToast('+' + addSec + ' detik jeda lag!', 1400);
+    } else {
+      if (typeof showToast === 'function') showToast('Tambah waktu tersedia saat Ronde Aktif', 1400);
+    }
+    return;
+  }
   if (wcPhase === 'playing') {
     wcTimeLeft += addSec;
     wcMaxTime = Math.max(wcMaxTime, wcTimeLeft);
@@ -35679,6 +36326,20 @@ function triggerWordClashPrimaryAction(e) {
   if (e) e.stopPropagation();
   wcPaused = false;
   wcPausedAtTs = 0;
+  if (wcIsTeamWarActive()) {
+    if (wcTw.phase === 'victory') {
+      wcTwStartNewMatch();
+    } else if (wcTw.phase === 'rolling') {
+      wcTwLockAndStartRound();
+    } else if (wcTw.phase === 'playing' && !wcTw.roundTransitionLock) {
+      wcTw.timerStarted = true;
+      wcTw.timeLeft = 0;
+      wcTwStartLagGracePhase();
+    } else if (wcTw.phase === 'lag_grace' && !wcTw.roundTransitionLock) {
+      wcTwResolveRound();
+    }
+    return;
+  }
   if (wcPhase === 'lobby') {
     wcSetupRound(1);
   } else if (wcPhase === 'rolling') {
@@ -35702,6 +36363,10 @@ function resetWordClashArena(e) {
   if (e) e.stopPropagation();
   wcClearTimers();
   wcClearBotTimers();
+  if (wcIsTeamWarActive()) {
+    wcTwStartNewMatch();
+    return;
+  }
   if (wcConfettiRafId) {
     cancelAnimationFrame(wcConfettiRafId);
     wcConfettiRafId = null;
@@ -35766,6 +36431,48 @@ function resetWordClashHof(e) {
 
 // Settings Setters & UI Sync
 function syncWordClashSettingsUI() {
+  var isTw = wcIsTeamWarActive();
+  var twShieldsMax = wcGetTeamWarMaxShields();
+  var fmtLbl = document.getElementById('wcBattleFormatLabel');
+  if (fmtLbl) fmtLbl.textContent = isTw ? ('Team War (' + twShieldsMax + ' Perisai)') : 'Survival';
+  document.querySelectorAll('[data-wc-format]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-format') === (isTw ? 'teamwar' : 'survival'));
+  });
+  var twShLbl = document.getElementById('wcTwShieldsLabel');
+  if (twShLbl) twShLbl.textContent = twShieldsMax + ' Perisai';
+  document.querySelectorAll('[data-wc-twshields]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-twshields'), 10) === twShieldsMax);
+  });
+  var twBlock = document.getElementById('wcTeamWarSettingsBlock');
+  if (twBlock) twBlock.style.display = isTw ? 'block' : 'none';
+  document.querySelectorAll('.wc-survival-only-set').forEach(function(el) {
+    el.style.display = isTw ? 'none' : '';
+  });
+
+  var twContrib = wcGetTeamWarContribMode();
+  var twContribNames = { free: 'Bebas (2.5d)', max3: 'Maks. 3 Kata', one: '1 Kata/Ronde' };
+  var twContribLbl = document.getElementById('wcTwContribLabel');
+  if (twContribLbl) twContribLbl.textContent = twContribNames[twContrib] || 'Bebas (2.5d)';
+  document.querySelectorAll('[data-wc-twcontrib]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-twcontrib') === twContrib);
+  });
+
+  var twDur = wcGetTeamWarDurationSec();
+  var twDurLbl = document.getElementById('wcTwDurationLabel');
+  if (twDurLbl) twDurLbl.textContent = twDur + ' Detik';
+  document.querySelectorAll('[data-wc-twdur]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-twdur'), 10) === twDur);
+  });
+
+  var wcCont = document.getElementById('wordclashContainer');
+  if (wcCont) wcCont.classList.toggle('wc-is-teamwar', isTw);
+  var qFmtBtn = document.getElementById('wcQuickFormatBtn');
+  var qFmtIcon = document.getElementById('wcQuickFormatIcon');
+  var qFmtLbl = document.getElementById('wcQuickFormatLabel');
+  if (qFmtBtn) qFmtBtn.classList.toggle('is-teamwar', isTw);
+  if (qFmtIcon) qFmtIcon.className = isTw ? 'fa-solid fa-skull' : 'fa-solid fa-shield-halved';
+  if (qFmtLbl) qFmtLbl.textContent = isTw ? 'Ke Survival' : 'Team War';
+
   var joinLbl = document.getElementById('wcJoinModeLabel');
   if (joinLbl) joinLbl.textContent = wcSettings.joinMode === 'lobby' ? 'Lobby JOIN' : 'Auto-Join R1';
   document.querySelectorAll('[data-wc-join]').forEach(function(btn) {
@@ -36228,10 +36935,2296 @@ function setWordClashMiniW500RevealSec(sec, e) {
   }
 }
 
+// ============================================================================
+// WORD CLASH — MODE TEAM WAR (3 PERISAI HP · MERAH VS BIRU + MLBB VICTORY)
+// ============================================================================
+
+var wcTw = {
+  phase: 'idle',
+  maxHp: 3,
+  redHp: 3,
+  blueHp: 3,
+  round: 1,
+  timeLeft: 25.0,
+  maxTime: 25.0,
+  timerStarted: false,
+  lagRemain: 0,
+  lagMax: 3.0,
+  rollingDuration: 3.5,
+  rollingElapsed: 0,
+  rollingTickIdx: 0,
+  rollingTickAccum: 0,
+  rollingMaxTicks: 15,
+  rollingTickStep: 0.105,
+  rollingLockedBeat: false,
+  rollingPendingRule: null,
+  rollingPool: [],
+  rollingIsReroll: false,
+  redRoundScore: 0,
+  blueRoundScore: 0,
+  redPlayers: [],
+  bluePlayers: [],
+  playerTeamMap: {},
+  usedWords: new Set(),
+  nextAutoTeam: 'red',
+  rule: null,
+  frontier: 0.5,
+  targetFrontier: 0.5,
+  shakeAmt: 0,
+  bolts: [],
+  sparks: [],
+  floatTexts: [],
+  shockwaves: [],
+  ripples: [],
+  bubbles: [],
+  shieldShatter: null,
+  roundTransitionLock: false,
+  pendingTimer: null,
+  botTimer: null,
+  botPoolWords: [],
+  winFxActive: false,
+  winFxTime: 0,
+  winFxWave2Done: false,
+  winConfetti: [],
+  winMotes: [],
+  winAccent: '#fe2c55',
+  winCdTimer: null,
+  winCdSec: 7,
+  lastLongestWord: '-'
+};
+
+var WC_TW_CONTRIB_LABELS = {
+  free: 'BEBAS (COOLDOWN 2.5D)',
+  max3: 'MAKS. 3 KATA / PEMAIN',
+  one: '1 KATA / PEMAIN / RONDE'
+};
+
+function wcIsTeamWarActive() {
+  return wcSettings && wcSettings.battleFormat === 'teamwar';
+}
+
+function wcGetTeamWarContribMode() {
+  var m = wcSettings && wcSettings.teamWarContrib;
+  return (m === 'max3' || m === 'one') ? m : 'free';
+}
+
+function wcGetTeamWarMaxShields() {
+  var s = parseInt(wcSettings && wcSettings.teamWarShields, 10);
+  return s === 5 ? 5 : 3;
+}
+
+function wcGetTeamWarDurationSec() {
+  var d = parseInt(wcSettings && wcSettings.teamWarDuration, 10);
+  if (isNaN(d)) return 25;
+  return Math.max(10, Math.min(60, d));
+}
+
+function wcTwRenderShieldIcons() {
+  var maxS = wcTw.maxHp || wcGetTeamWarMaxShields();
+  var rows = [document.getElementById('wcTwRedHpRow'), document.getElementById('wcTwBlueHpRow')];
+  var hps = [wcTw.redHp, wcTw.blueHp];
+  for (var ri = 0; ri < 2; ri++) {
+    var rowEl = rows[ri];
+    if (!rowEl) continue;
+    rowEl.classList.toggle('is-5-shields', maxS >= 5);
+    var existing = rowEl.querySelectorAll ? rowEl.querySelectorAll('.wc-tw-hp-icon') : [];
+    if (!existing || existing.length !== maxS) {
+      var htmlIcons = '';
+      for (var k = 0; k < maxS; k++) {
+        htmlIcons += '<i class="fa-solid fa-shield-heart wc-tw-hp-icon' + (k >= hps[ri] ? ' lost' : '') + '"></i>';
+      }
+      rowEl.innerHTML = htmlIcons;
+    } else {
+      existing.forEach(function(ic, idx) { ic.classList.toggle('lost', idx >= hps[ri]); });
+    }
+  }
+}
+
+function wcTwClearTimers() {
+  if (wcTw.pendingTimer) {
+    clearTimeout(wcTw.pendingTimer);
+    wcTw.pendingTimer = null;
+  }
+  if (wcTw.winCdTimer) {
+    clearInterval(wcTw.winCdTimer);
+    wcTw.winCdTimer = null;
+  }
+}
+
+function wcTwClearBotTimer() {
+  if (wcTw.botTimer) {
+    clearTimeout(wcTw.botTimer);
+    wcTw.botTimer = null;
+  }
+}
+
+function wcTwStopWinFx() {
+  wcTw.winFxActive = false;
+  if (wcTw.winCdTimer) {
+    clearInterval(wcTw.winCdTimer);
+    wcTw.winCdTimer = null;
+  }
+  var fxc = document.getElementById('wcTwWinFxCanvas');
+  if (fxc) {
+    var fctx = fxc.getContext('2d');
+    if (fctx) {
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.clearRect(0, 0, fxc.width, fxc.height);
+    }
+  }
+  var ov = document.getElementById('wcTwWinOverlay');
+  if (ov) ov.classList.remove('show');
+}
+
+function wcTwStopAll() {
+  wcTwClearTimers();
+  wcTwClearBotTimer();
+  wcTwStopWinFx();
+  wcTw.phase = 'idle';
+  wcTw.roundTransitionLock = false;
+  wcTw.timerStarted = false;
+  wcTw.lagRemain = 0;
+  wcTw.rollingElapsed = 0;
+  wcTw.rollingLockedBeat = false;
+  wcTw.rollingPendingRule = null;
+  wcTw.rollingPool = [];
+  wcTw.shieldShatter = null;
+  wcTw.bolts = [];
+  wcTw.sparks = [];
+  wcTw.floatTexts = [];
+  wcTw.shockwaves = [];
+  wcTw.ripples = [];
+}
+
+function wcTwAttachRealPhoto(pl, url) {
+  if (!pl || !url || typeof Image === 'undefined') return;
+  var u = String(url).trim();
+  if (!/^https?:/i.test(u) && (!/^data:image/i.test(u) || /svg/i.test(u.slice(0, 24)))) return;
+  pl.avatarUrl = u;
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function() {
+    if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+      pl.photoImg = img;
+      pl.photoLoaded = true;
+    }
+  };
+  img.onerror = function() {
+    pl.photoLoaded = false;
+  };
+  img.src = url;
+}
+
+function wcTwSpawnPointForTeam(team, idx) {
+  var CX = 180, CY = 180, R = 160;
+  var fx = CX - R + wcTw.frontier * (R * 2);
+  var row = idx % 3;
+  var col = Math.floor(idx / 3);
+  var yOffsets = [-64, 0, 64];
+  var yJitter = ((idx * 19) % 18) - 9;
+  var y = CY + yOffsets[row] + yJitter;
+  var xSpan = team === 'red' ? Math.max(46, fx - (CX - R) - 52) : Math.max(46, (CX + R) - fx - 52);
+  var frac = 0.28 + ((col % 3) * 0.26) + ((row === 1) ? 0.10 : 0);
+  var x = team === 'red'
+    ? (CX - R + 32 + Math.min(0.84, frac) * xSpan)
+    : (CX + R - 32 - Math.min(0.84, frac) * xSpan);
+  var dx = x - CX, dy = y - CY;
+  var d = Math.sqrt(dx * dx + dy * dy) || 1;
+  if (d > R - 32) {
+    x = CX + (dx / d) * (R - 32);
+    y = CY + (dy / d) * (R - 32);
+  }
+  return { x: x, y: y };
+}
+
+function wcTwMakePlayer(userId, displayName, avatarUrl, team, isBot) {
+  var roster = team === 'red' ? wcTw.redPlayers : wcTw.bluePlayers;
+  var idx = roster.length;
+  var cleanName = String(displayName || 'Penonton').trim() || 'Penonton';
+  var shortName = cleanName.length > 9 ? (cleanName.slice(0, 8) + '…') : cleanName;
+  var initChar = cleanName.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase() || cleanName.charAt(0).toUpperCase() || 'P';
+  var pt = wcTwSpawnPointForTeam(team, idx);
+  var pl = {
+    id: userId,
+    name: cleanName,
+    shortName: shortName,
+    init: initChar,
+    avatarUrl: '',
+    photoImg: null,
+    photoLoaded: false,
+    isBot: !!isBot,
+    team: team,
+    x: pt.x,
+    y: pt.y,
+    vx: (Math.random() - 0.5) * 14,
+    vy: (Math.random() - 0.5) * 14,
+    bobPhase: Math.random() * Math.PI * 2,
+    pop: 0.7,
+    pwr: 0,
+    words: 0,
+    bonus8: 0,
+    roundWords: 0,
+    lastWordTs: 0,
+    lastRejectTs: 0,
+    dupShakeTime: 0,
+    chatBubble: null,
+    longest: ''
+  };
+  if (avatarUrl) wcTwAttachRealPhoto(pl, avatarUrl);
+  return pl;
+}
+
+function wcTwGetOrAssignPlayer(userId, displayName, avatarUrl, preferredTeam, isBot) {
+  var existingTeam = wcTw.playerTeamMap[userId];
+  if (existingTeam) {
+    var list = existingTeam === 'red' ? wcTw.redPlayers : wcTw.bluePlayers;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === userId) {
+        if (avatarUrl && !list[i].avatarUrl) {
+          wcTwAttachRealPhoto(list[i], avatarUrl);
+        }
+        return list[i];
+      }
+    }
+  }
+
+  var maxPerTeam = Math.max(8, Math.min(25, Math.ceil((wcSettings.maxPlayers || 30) / 2)));
+  var redCnt = wcTw.redPlayers.length;
+  var blueCnt = wcTw.bluePlayers.length;
+  var chosenTeam = null;
+
+  if (preferredTeam === 'red' && redCnt <= blueCnt + 2 && redCnt < maxPerTeam) {
+    chosenTeam = 'red';
+  } else if (preferredTeam === 'blue' && blueCnt <= redCnt + 2 && blueCnt < maxPerTeam) {
+    chosenTeam = 'blue';
+  } else {
+    if (redCnt < blueCnt) chosenTeam = 'red';
+    else if (blueCnt < redCnt) chosenTeam = 'blue';
+    else {
+      chosenTeam = wcTw.nextAutoTeam;
+      wcTw.nextAutoTeam = (wcTw.nextAutoTeam === 'red') ? 'blue' : 'red';
+    }
+  }
+
+  var targetRoster = chosenTeam === 'red' ? wcTw.redPlayers : wcTw.bluePlayers;
+  if (targetRoster.length >= maxPerTeam) {
+    var otherTeam = chosenTeam === 'red' ? 'blue' : 'red';
+    var otherRoster = otherTeam === 'red' ? wcTw.redPlayers : wcTw.bluePlayers;
+    if (otherRoster.length >= maxPerTeam) return null;
+    chosenTeam = otherTeam;
+    targetRoster = otherRoster;
+  }
+
+  var pl = wcTwMakePlayer(userId, displayName, avatarUrl, chosenTeam, isBot);
+  targetRoster.push(pl);
+  wcTw.playerTeamMap[userId] = chosenTeam;
+  return pl;
+}
+
+function wcTwGetPlayerPos(p) {
+  if (!p) return { x: 180, y: 180 };
+  if (typeof p.x !== 'number' || isNaN(p.x) || typeof p.y !== 'number' || isNaN(p.y)) {
+    var pt = wcTwSpawnPointForTeam(p.team || 'red', 0);
+    p.x = pt.x;
+    p.y = pt.y;
+  }
+  return { x: p.x, y: p.y };
+}
+
+function wcTwGetRosterRadius(count) {
+  if (count > 12) return 12.5;
+  if (count > 8) return 14;
+  if (count > 5) return 15.5;
+  return 17;
+}
+
+function wcTwStepPlayerPhysics(dt, now, noAnim) {
+  var CX = 180, CY = 180, R = 160;
+  var fx = CX - R + wcTw.frontier * (R * 2);
+
+  function stepTeam(roster, team) {
+    var n = roster.length;
+    if (n === 0) return;
+    var rad = wcTwGetRosterRadius(n);
+    var minX = team === 'red' ? (CX - R + rad + 10) : Math.max(fx + rad + 13, CX - R + rad + 10);
+    var maxX = team === 'red' ? Math.min(fx - rad - 13, CX + R - rad - 10) : (CX + R - rad - 10);
+    if (maxX < minX) {
+      var midX = (minX + maxX) * 0.5;
+      minX = midX;
+      maxX = midX;
+    }
+    var homeX = (minX + maxX) * 0.5;
+
+    for (var i = 0; i < n; i++) {
+      var p = roster[i];
+      if (!noAnim && !wcPaused) {
+        // Gentle buoyant ocean float + soft pull toward team center
+        p.vx += ((homeX - p.x) * 0.35 + Math.cos(now * 0.0012 + p.bobPhase * 1.3) * 8) * dt;
+        p.vy += ((CY - p.y) * 0.25 + Math.sin(now * 0.0016 + p.bobPhase) * 10) * dt;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
+      if (p.pop > 0) p.pop = Math.max(0, p.pop - dt * 3.5);
+      if (p.dupShakeTime > 0) p.dupShakeTime = Math.max(0, p.dupShakeTime - dt);
+      if (p.chatBubble) {
+        p.chatBubble.age += dt;
+        if (p.chatBubble.age >= p.chatBubble.ttl) p.chatBubble = null;
+      }
+    }
+
+    // 3-iteration elliptical collision separation (extra vertical gap for nickname pill)
+    var minDx = rad * 2 + 10;
+    var minDy = rad * 2 + 20;
+    for (var iter = 0; iter < 3; iter++) {
+      for (var a = 0; a < n; a++) {
+        for (var b = a + 1; b < n; b++) {
+          var pa = roster[a], pb = roster[b];
+          var dx = pb.x - pa.x;
+          var dy = pb.y - pa.y;
+          var nx = dx / minDx;
+          var ny = dy / minDy;
+          var nd2 = nx * nx + ny * ny;
+          if (nd2 < 1.0) {
+            var nd = Math.sqrt(nd2) || 0.001;
+            if (nd < 0.01) {
+              nx = Math.cos(a * 2.1 + b);
+              ny = Math.sin(a * 2.1 + b);
+              nd = 1;
+            }
+            var push = (1.0 - nd) * 0.52;
+            var px = (nx / nd) * push * minDx;
+            var py = (ny / nd) * push * minDy;
+            pa.x -= px;
+            pa.y -= py;
+            pb.x += px;
+            pb.y += py;
+          }
+        }
+      }
+      // Enforce circular water basin + frontier side constraints every iteration
+      for (var c = 0; c < n; c++) {
+        var pc = roster[c];
+        if (pc.x < minX) { pc.x = minX; pc.vx = Math.abs(pc.vx) * 0.4; }
+        if (pc.x > maxX) { pc.x = maxX; pc.vx = -Math.abs(pc.vx) * 0.4; }
+        var rx = pc.x - CX;
+        var maxR = R - rad - 14;
+        var maxDyCircle = Math.sqrt(Math.max(64, maxR * maxR - rx * rx));
+        var topLim = CY - maxDyCircle + 4;
+        var botLim = CY + maxDyCircle - 9; // extra bottom room for nickname tag
+        if (pc.y < topLim) { pc.y = topLim; pc.vy = Math.abs(pc.vy) * 0.4; }
+        if (pc.y > botLim) { pc.y = botLim; pc.vy = -Math.abs(pc.vy) * 0.4; }
+      }
+    }
+  }
+
+  stepTeam(wcTw.redPlayers, 'red');
+  stepTeam(wcTw.bluePlayers, 'blue');
+}
+
+function wcTwSpawnWaterRipple(x, y, maxR, color) {
+  if (wcTw.ripples.length >= 20) wcTw.ripples.shift();
+  wcTw.ripples.push({ x: x, y: y, r: 8, maxR: maxR || 34, color: color || '#e0f2fe', alpha: 0.72 });
+}
+
+function wcTwEnsureBubbles() {
+  if (wcTw.bubbles.length >= 14) return;
+  wcTw.bubbles = [];
+  for (var i = 0; i < 14; i++) {
+    wcTw.bubbles.push({
+      x: 40 + Math.random() * 280,
+      y: 40 + Math.random() * 280,
+      r: 1.8 + Math.random() * 3.2,
+      vy: -(9 + Math.random() * 14),
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.14 + Math.random() * 0.22
+    });
+  }
+}
+
+function wcTwGetCritThreshold(rule) {
+  var r = rule || wcTw.rule;
+  var lm = (r && r.lenMeta) ? r.lenMeta : null;
+  var exactL = lm ? (lm.exactL || 0) : 0;
+  var maxL = lm ? (lm.maxL || 99) : 99;
+  if (exactL > 0 || maxL < 10) return 0;
+  var minL = Math.max(3, (lm && lm.minL) ? lm.minL : ((r && r.minLen) ? r.minLen : 3));
+  var thresh = Math.max(10, minL + 2);
+  if (maxL < 99 && thresh > maxL) return 0;
+  return thresh;
+}
+
+function wcTwCalcWordPower(word, rule) {
+  var len = word.length;
+  var critMin = wcTwGetCritThreshold(rule || wcTw.rule);
+  var isBonus8 = critMin > 0 && len >= critMin;
+  var pwr = isBonus8
+    ? (26 + Math.min(20, (len - critMin) * 3))
+    : (10 + Math.min(10, Math.round(Math.max(0, len - 4) * 1.5)));
+  return { pwr: pwr, isBonus8: isBonus8, critMin: critMin };
+}
+
+function wcTwCalcMlbbRating(player, teamTotalPwr, isWinner, isTopTeam) {
+  var share = teamTotalPwr > 0 ? (player.pwr / teamTotalPwr) : 0.2;
+  var base = isWinner ? 6.4 : 5.6;
+  var score = base
+    + Math.min(2.4, share * 5.2)
+    + Math.min(0.9, (player.bonus8 || 0) * 0.25)
+    + Math.min(0.5, ((player.longest || '').length >= 10 ? 0.45 : 0.15));
+  var clamped = Math.max(5.5, Math.min(isTopTeam && isWinner ? 10.0 : 9.4, score));
+  return clamped.toFixed(1);
+}
+
+function wcTwFitLongestWordPill(pillEl, word) {
+  if (!pillEl) return;
+  var w = String(word || '-').toUpperCase();
+  wcTw.lastLongestWord = w;
+  var txtEl = document.getElementById('wcTwMvpLongestTxt') || pillEl;
+  var lenEl = document.getElementById('wcTwMvpLongestLen');
+  if (lenEl) lenEl.textContent = (w === '-' ? '0' : w.length) + ' HURUF';
+
+  txtEl.textContent = w;
+  txtEl.style.transform = 'scaleX(1)';
+  var fs = w.length >= 26 ? 10.2 : (w.length >= 20 ? 11.4 : (w.length >= 15 ? 12.2 : 13.0));
+  var ls = w.length >= 24 ? 0.12 : (w.length >= 18 ? 0.25 : 0.45);
+  pillEl.style.fontSize = fs + 'px';
+  pillEl.style.letterSpacing = ls + 'px';
+
+  var maxInnerW = Math.max(120, pillEl.clientWidth - 16);
+  while (txtEl.scrollWidth > maxInnerW && fs > 7.8) {
+    fs = Math.max(7.8, +(fs - 0.35).toFixed(2));
+    pillEl.style.fontSize = fs + 'px';
+  }
+  if (txtEl.scrollWidth > maxInnerW && txtEl.scrollWidth > 0) {
+    var ratio = maxInnerW / txtEl.scrollWidth;
+    txtEl.style.transform = 'scaleX(' + ratio.toFixed(3) + ')';
+  }
+}
+
+if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(function() {
+    if (wcIsTeamWarActive() && wcTw.phase === 'victory') {
+      wcTwFitLongestWordPill(document.getElementById('wcTwMvpLongest'), wcTw.lastLongestWord);
+    }
+  });
+}
+
+function wcTwUpdateHud() {
+  var rScoreEl = document.getElementById('wcTwRedScore');
+  var bScoreEl = document.getElementById('wcTwBlueScore');
+  var rCntEl = document.getElementById('wcTwRedCount');
+  var bCntEl = document.getElementById('wcTwBlueCount');
+  var rNumEl = document.getElementById('wcTwRoundNum');
+  var tTextEl = document.getElementById('wcTwTimerText');
+  var fuseEl = document.getElementById('wcRollProgressFill');
+
+  if (rScoreEl) rScoreEl.textContent = wcTw.redRoundScore;
+  if (bScoreEl) bScoreEl.textContent = wcTw.blueRoundScore;
+  if (rCntEl) rCntEl.textContent = wcTw.redPlayers.length;
+  if (bCntEl) bCntEl.textContent = wcTw.bluePlayers.length;
+  if (rNumEl) rNumEl.textContent = wcTw.round;
+  var isRoll = wcTw.phase === 'rolling';
+  var isLag = wcTw.phase === 'lag_grace';
+  var isWaitFirst = wcTw.phase === 'playing' && !wcTw.timerStarted;
+  if (tTextEl) {
+    tTextEl.classList.remove('is-danger', 'is-rolling', 'is-waiting', 'is-lag');
+    if (wcPaused) {
+      tTextEl.textContent = 'JEDA';
+    } else if (isRoll) {
+      tTextEl.textContent = wcTw.rollingLockedBeat ? 'SIAP!' : 'ACAK';
+      tTextEl.classList.add('is-rolling');
+    } else if (isLag) {
+      tTextEl.textContent = '+' + Math.max(1, Math.ceil(wcTw.lagRemain)) + 's';
+      tTextEl.classList.add('is-lag');
+    } else if (isWaitFirst) {
+      tTextEl.textContent = 'SIAP';
+      tTextEl.classList.add('is-waiting');
+    } else {
+      tTextEl.textContent = Math.ceil(wcTw.timeLeft) + 's';
+      tTextEl.classList.toggle('is-danger', wcTw.timeLeft <= 5.0);
+    }
+  }
+  if (fuseEl) {
+    fuseEl.classList.toggle('is-rolling', isRoll);
+    fuseEl.classList.toggle('is-lag', isLag);
+    var pctT = 100;
+    if (isRoll) {
+      pctT = Math.max(0, Math.min(100, (wcTw.rollingElapsed / Math.max(0.1, wcTw.rollingDuration)) * 100));
+    } else if (isLag) {
+      pctT = Math.max(0, Math.min(100, (wcTw.lagRemain / Math.max(0.1, wcTw.lagMax)) * 100));
+    } else {
+      pctT = Math.max(0, Math.min(100, (wcTw.timeLeft / Math.max(1, wcTw.maxTime)) * 100));
+    }
+    fuseEl.style.width = pctT.toFixed(1) + '%';
+  }
+
+  var tot = wcTw.redRoundScore + wcTw.blueRoundScore;
+  var redPct = tot === 0 ? 50 : Math.max(15, Math.min(85, Math.round((wcTw.redRoundScore / tot) * 100)));
+  var bluePct = 100 - redPct;
+  wcTw.targetFrontier = redPct / 100;
+
+  var pRedBar = document.getElementById('wcTwPowerRedBar');
+  var pRedLbl = document.getElementById('wcTwRedPctLabel');
+  var pBlueLbl = document.getElementById('wcTwBluePctLabel');
+  if (pRedBar) pRedBar.style.width = redPct + '%';
+  if (pRedLbl) pRedLbl.textContent = 'MERAH ' + redPct + '%';
+  if (pBlueLbl) pBlueLbl.textContent = bluePct + '% BIRU';
+
+  wcTwRenderShieldIcons();
+
+  var contribMode = wcGetTeamWarContribMode();
+  var scopeEl = document.getElementById('wcRuleScopeTag');
+  if (scopeEl) {
+    if (wcPaused) {
+      scopeEl.textContent = 'DIJEDA · PAUSED';
+    } else if (isRoll) {
+      var remR = Math.max(0.1, wcTw.rollingDuration - wcTw.rollingElapsed);
+      scopeEl.textContent = wcTw.rollingLockedBeat ? ('MULAI ' + remR.toFixed(1) + 's') : ('ACAK ' + remR.toFixed(1) + 's');
+    } else if (isLag) {
+      scopeEl.textContent = 'JEDA LAG LIVE (+' + Math.max(0.1, wcTw.lagRemain).toFixed(1) + 's)';
+    } else if (isWaitFirst) {
+      scopeEl.textContent = 'MENUNGGU KATA PERTAMA';
+    } else {
+      scopeEl.textContent = WC_TW_CONTRIB_LABELS[contribMode] || 'BEBAS (COOLDOWN 2.5D)';
+    }
+  }
+
+  var ctaEl = document.getElementById('wcTwCtaText');
+  if (ctaEl) {
+    if (isRoll) {
+      ctaEl.innerHTML = wcTw.rollingLockedBeat
+        ? '<i class="fa-solid fa-lock"></i> Aturan Ronde ' + wcTw.round + ' terkunci — bersiap ketik kata!'
+        : '<i class="fa-solid fa-shuffle"></i> Mengacak aturan untuk Ronde ' + wcTw.round + '...';
+    } else if (isLag) {
+      ctaEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Jeda lag live (+3d) — jawaban telat masih dihitung!';
+    } else if (isWaitFirst) {
+      var critMinWait = wcTwGetCritThreshold(wcTw.rule);
+      var waitCrit = critMinWait > 0 ? (' · CRIT ' + critMinWait + '+ huruf') : '';
+      ctaEl.innerHTML = '<i class="fa-solid fa-comments"></i> Ketik kata pertama di chat untuk mulai timer!' + waitCrit;
+    } else {
+      var critMinNow = wcTwGetCritThreshold(wcTw.rule);
+      var critSuffix = critMinNow > 0 ? (' · CRIT ' + critMinNow + '+ huruf') : '';
+      var hintMap = {
+        free: 'Ketik kata di chat (jeda 2.5d)' + critSuffix,
+        max3: 'Ketik kata di chat (maks. 3/ronde)' + critSuffix,
+        one: 'Ketik kata di chat (1 kata/pemain)' + critSuffix
+      };
+      ctaEl.innerHTML = '<i class="fa-solid fa-comments"></i> ' + (hintMap[contribMode] || hintMap.free);
+    }
+  }
+
+  var pBtnLbl = document.getElementById('wcQuickPrimaryLabel');
+  var pBtnIcon = document.getElementById('wcQuickPrimaryIcon');
+  if (pBtnLbl && pBtnIcon) {
+    if (wcTw.phase === 'victory') {
+      pBtnLbl.textContent = 'Match Baru';
+      pBtnIcon.className = 'fa-solid fa-play';
+    } else if (isRoll) {
+      pBtnLbl.textContent = 'Kunci Rule';
+      pBtnIcon.className = 'fa-solid fa-lock';
+    } else if (isLag) {
+      pBtnLbl.textContent = 'Lewati Lag';
+      pBtnIcon.className = 'fa-solid fa-forward-step';
+    } else {
+      pBtnLbl.textContent = 'Akhiri Ronde';
+      pBtnIcon.className = 'fa-solid fa-gavel';
+    }
+  }
+}
+
+function wcTwApplyRuleCard(rule) {
+  var isMatchPoint = (wcTw.redHp === 1 || wcTw.blueHp === 1);
+  var isExtreme = !!(rule && rule.isTier3) || isMatchPoint;
+  wcSetRuleCardState('active');
+  var cardEl = document.getElementById('wcRuleCard');
+  if (cardEl) {
+    cardEl.classList.toggle('wc-tier-extreme', isExtreme);
+    cardEl.classList.remove('wc-lock-flash');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('wc-lock-flash');
+  }
+  var tierEl = document.getElementById('wcTierTag');
+  if (tierEl) {
+    tierEl.innerHTML = isMatchPoint
+      ? ('<i class="fa-solid fa-fire"></i> MATCH POINT · RONDE ' + wcTw.round)
+      : ('<i class="fa-solid fa-shield-halved"></i> TEAM WAR · RONDE ' + wcTw.round);
+  }
+  if (rule) {
+    wcApplyRuleLenDisplay(rule);
+  }
+}
+
+function wcTwLockAndStartRound() {
+  var chosen = wcTw.rollingPendingRule || wcTw.rule;
+  if (!chosen) {
+    chosen = {
+      id: 'tw_fallback_min4',
+      title: 'MINIMAL 4 HURUF',
+      sub: 'Ketik kata KBBI minimal 4 huruf untuk dorong batas lawan!',
+      minLen: 4,
+      isTier3: false,
+      check: function(w) { return w.length >= 4; }
+    };
+  }
+  wcTw.rollingPendingRule = null;
+  wcTw.rollingPool = [];
+  wcTw.rollingLockedBeat = false;
+  wcTw.rule = chosen;
+  wcCurrentRule = chosen;
+  wcTw.phase = 'playing';
+  wcTw.roundTransitionLock = false;
+  wcTw.maxTime = wcGetTeamWarDurationSec();
+  wcTw.timeLeft = wcTw.maxTime;
+  wcTw.lagRemain = 0;
+  // Round 1 waits for the first valid viewer word so delayed live viewers never lose time on an empty arena
+  var hasPlayersNow = (wcTw.redPlayers.length > 0 || wcTw.bluePlayers.length > 0);
+  wcTw.timerStarted = (wcTw.round > 1) || hasPlayersNow || !!wcBotDemoActive;
+
+  wcTw.botPoolWords = (typeof wcFindSampleWordsForRule === 'function')
+    ? wcFindSampleWordsForRule(chosen.check, 45)
+    : [];
+
+  var titleEl = document.getElementById('wcRuleTitle');
+  if (titleEl) titleEl.classList.remove('wc-roll-tick');
+  wcTwApplyRuleCard(chosen);
+  wcTwUpdateHud();
+  if (window.sounds && typeof window.sounds.playGreenChime === 'function') {
+    window.sounds.playGreenChime();
+  }
+  if (wcBotDemoActive) wcTwScheduleBots();
+}
+
+function wcTwStartLagGracePhase() {
+  if (wcTw.phase !== 'playing' || wcTw.roundTransitionLock) return;
+  wcTwClearBotTimer();
+  var hasActivity = (wcTw.redPlayers.length > 0 || wcTw.bluePlayers.length > 0 || wcTw.bolts.length > 0);
+  if (wcSettings.lagGraceEnabled === false || !hasActivity) {
+    wcTwResolveRound();
+    return;
+  }
+  wcTw.phase = 'lag_grace';
+  wcTw.lagMax = 3.0;
+  wcTw.lagRemain = 3.0;
+  wcTwUpdateHud();
+  if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+}
+
+function wcTwSetupRound(roundNum, isReroll) {
+  wcTwClearTimers();
+  wcTwClearBotTimer();
+  wcTw.round = roundNum;
+  wcTw.roundTransitionLock = false;
+  wcTw.shieldShatter = null;
+  wcTw.bolts = [];
+  wcTw.lagRemain = 0;
+  wcTw.timerStarted = false;
+  if (!isReroll) {
+    wcTw.redRoundScore = 0;
+    wcTw.blueRoundScore = 0;
+    wcTw.frontier = 0.5;
+    wcTw.targetFrontier = 0.5;
+    if (wcSettings.uniqueScope !== 'match' || roundNum === 1) {
+      wcTw.usedWords.clear();
+    }
+    for (var i = 0; i < wcTw.redPlayers.length; i++) {
+      wcTw.redPlayers[i].roundWords = 0;
+      wcTw.redPlayers[i].dupShakeTime = 0;
+      wcTw.redPlayers[i].chatBubble = null;
+    }
+    for (var j = 0; j < wcTw.bluePlayers.length; j++) {
+      wcTw.bluePlayers[j].roundWords = 0;
+      wcTw.bluePlayers[j].dupShakeTime = 0;
+      wcTw.bluePlayers[j].chatBubble = null;
+    }
+  }
+
+  wcTw.maxTime = wcGetTeamWarDurationSec();
+  wcTw.timeLeft = wcTw.maxTime;
+
+  var isMatchPoint = (wcTw.redHp === 1 || wcTw.blueHp === 1);
+  var stageRound = (isMatchPoint || roundNum >= 4) ? 5 : (roundNum >= 2 ? 3 : 1);
+  var picked = (typeof wcPickRuleForRound === 'function') ? wcPickRuleForRound(stageRound, { openLengthOnly: true }) : null;
+  if (!picked) {
+    picked = {
+      id: 'tw_fallback_min4',
+      title: 'MINIMAL 4 HURUF',
+      sub: 'Ketik kata KBBI minimal 4 huruf untuk dorong batas lawan!',
+      minLen: 4,
+      isTier3: false,
+      check: function(w) { return w.length >= 4; }
+    };
+  }
+  var displayPool = (typeof wcBuildRuleCandidates === 'function')
+    ? wcBuildRuleCandidates(stageRound, false, { openLengthOnly: true }).slice(0, 18)
+    : [];
+
+  wcTw.phase = 'rolling';
+  wcTw.rule = null;
+  wcCurrentRule = null;
+  wcTw.rollingPendingRule = picked;
+  wcTw.rollingPool = displayPool;
+  wcTw.rollingElapsed = 0;
+  wcTw.rollingTickIdx = 0;
+  wcTw.rollingTickAccum = 0;
+  wcTw.rollingLockedBeat = false;
+  wcTw.rollingIsReroll = !!isReroll;
+  wcTw.rollingMaxTicks = isReroll ? 10 : 15;
+  wcTw.rollingTickStep = isReroll ? 0.095 : 0.105;
+  wcTw.rollingDuration = isReroll ? 2.2 : (roundNum === 1 ? 3.5 : 4.5);
+
+  wcSetRuleCardState('rolling');
+  wcApplyRuleLenDisplay(null);
+  var cardEl = document.getElementById('wcRuleCard');
+  if (cardEl) cardEl.classList.remove('wc-tier-extreme');
+  var tierEl = document.getElementById('wcTierTag');
+  if (tierEl) {
+    tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MENGACAK ATURAN RONDE ' + roundNum;
+  }
+  wcTwStepRouletteVisual(true);
+  wcTwUpdateHud();
+}
+
+function wcTwStepRouletteVisual(isInitial) {
+  var titleEl = document.getElementById('wcRuleTitle');
+  var subEl = document.getElementById('wcRuleSub');
+  var pool = wcTw.rollingPool;
+  var finalRule = wcTw.rollingPendingRule;
+  if (pool && pool.length > 0 && titleEl && subEl) {
+    var shown = pool[wcTw.rollingTickIdx % pool.length];
+    if (shown && finalRule && shown.id === finalRule.id && pool.length > 1) {
+      wcTw.rollingTickIdx++;
+      shown = pool[wcTw.rollingTickIdx % pool.length];
+    }
+    wcTw.rollingTickIdx++;
+    if (shown) {
+      titleEl.innerHTML = wcFormatRuleTitleHtml(shown.title);
+      if (shown.subHtml) subEl.innerHTML = shown.subHtml; else subEl.textContent = shown.sub;
+      titleEl.classList.remove('wc-roll-tick');
+      void titleEl.offsetWidth;
+      titleEl.classList.add('wc-roll-tick');
+    }
+  }
+  if (!isInitial) {
+    if (window.sounds && typeof window.sounds.playWordClashRouletteTick === 'function') {
+      window.sounds.playWordClashRouletteTick(wcTw.rollingTickIdx);
+    } else if (window.sounds && typeof window.sounds.playKey === 'function') {
+      window.sounds.playKey();
+    }
+  }
+}
+
+function wcTwOnDictionaryReady() {
+  if (!wcIsTeamWarActive() || currentGameMode !== 'wordclash') return;
+  var activeR = wcTw.rule || wcTw.rollingPendingRule;
+  if ((wcTw.phase === 'playing' || wcTw.phase === 'rolling') && activeR && typeof wcFindSampleWordsForRule === 'function') {
+    wcTw.botPoolWords = wcFindSampleWordsForRule(activeR.check, 45);
+  }
+}
+
+function wcTwStartNewMatch() {
+  wcTwStopAll();
+  wcPaused = false;
+  wcPausedAtTs = 0;
+  wcTw.maxHp = wcGetTeamWarMaxShields();
+  wcTw.redHp = wcTw.maxHp;
+  wcTw.blueHp = wcTw.maxHp;
+  wcTwRenderShieldIcons();
+  wcTw.round = 1;
+  wcTw.redRoundScore = 0;
+  wcTw.blueRoundScore = 0;
+  wcTw.redPlayers = [];
+  wcTw.bluePlayers = [];
+  wcTw.playerTeamMap = {};
+  wcTw.usedWords.clear();
+  wcTw.nextAutoTeam = 'red';
+  wcTw.frontier = 0.5;
+  wcTw.targetFrontier = 0.5;
+  wcTw.shakeAmt = 0;
+  wcCanvasRectFrame = 0;
+  wcTwEnsureBubbles();
+
+  document.querySelectorAll('#wcTwRedHpRow .wc-tw-hp-icon, #wcTwBlueHpRow .wc-tw-hp-icon').forEach(function(ic) {
+    ic.classList.remove('breaking', 'lost');
+  });
+
+  if (wcBotDemoActive) {
+    wcTwSeedDemoBots();
+  }
+  syncWordClashHostDockUI();
+  wcTwSetupRound(1, false);
+}
+
+function wcTwSeedDemoBots() {
+  var rosterNames = (typeof WC_BOT_ROSTER !== 'undefined' && Array.isArray(WC_BOT_ROSTER) && WC_BOT_ROSTER.length >= 12)
+    ? WC_BOT_ROSTER
+    : ['RakaPratama', 'NadiaLive', 'SintaLive', 'Dimas_ID', 'BudiGamer', 'PutriWord', 'Fajar_ID', 'RezaKuy', 'Tika99', 'KikiLive', 'AldiPro', 'Dijah_9'];
+  for (var i = 0; i < 12 && i < rosterNames.length; i++) {
+    var bName = rosterNames[i];
+    var bId = 'bot_tw_' + bName.toLowerCase();
+    var pref = (i % 2 === 0) ? 'red' : 'blue';
+    wcTwGetOrAssignPlayer(bId, bName, '', pref, true);
+  }
+  wcTwUpdateHud();
+}
+
+function wcTwScheduleBots() {
+  wcTwClearBotTimer();
+  if (!wcBotDemoActive || !wcIsTeamWarActive() || currentGameMode !== 'wordclash') return;
+  if (wcTw.phase !== 'playing' || wcTw.roundTransitionLock) return;
+
+  var delay = 550 + Math.floor(Math.random() * 650);
+  wcTw.botTimer = setTimeout(function() {
+    if (!wcBotDemoActive || !wcIsTeamWarActive() || currentGameMode !== 'wordclash') return;
+    if (wcPaused) {
+      wcTwScheduleBots();
+      return;
+    }
+    if (wcTw.phase !== 'playing' || wcTw.roundTransitionLock || !wcTw.rule) return;
+
+    var allBots = wcTw.redPlayers.concat(wcTw.bluePlayers).filter(function(p) { return p.isBot; });
+    if (allBots.length === 0) {
+      wcTwSeedDemoBots();
+      allBots = wcTw.redPlayers.concat(wcTw.bluePlayers).filter(function(p) { return p.isBot; });
+    }
+    var contribMode = wcGetTeamWarContribMode();
+    var maxPerRound = contribMode === 'one' ? 1 : (contribMode === 'max3' ? 3 : 999);
+    var cdMs = contribMode === 'free' ? 2500 : (contribMode === 'max3' ? 1500 : 0);
+    var nowMs = Date.now();
+    var eligible = allBots.filter(function(p) {
+      return p.roundWords < maxPerRound && (nowMs - p.lastWordTs) >= cdMs;
+    });
+
+    if (eligible.length > 0) {
+      var bot = eligible[Math.floor(Math.random() * eligible.length)];
+      var word = '';
+      for (var k = 0; k < wcTw.botPoolWords.length; k++) {
+        var idx = Math.floor(Math.random() * wcTw.botPoolWords.length);
+        var cand = wcTw.botPoolWords[idx];
+        if (cand && !wcTw.usedWords.has(cand) && wcTw.rule.check(cand)) {
+          word = cand;
+          break;
+        }
+      }
+      if (word) {
+        wcTwFireWord(bot, word);
+      }
+    }
+    wcTwScheduleBots();
+  }, delay);
+}
+
+function wcTwSpawnSparks(x, y, color, count) {
+  if (wcTw.sparks.length > 80) return;
+  var n = Math.min(count, 84 - wcTw.sparks.length);
+  for (var i = 0; i < n; i++) {
+    var ang = Math.random() * Math.PI * 2;
+    var spd = 2.0 + Math.random() * 4.6;
+    wcTw.sparks.push({
+      x: x,
+      y: y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      size: 2.8 + Math.random() * 3.2,
+      color: color,
+      alpha: 1
+    });
+  }
+}
+
+function wcTwSpawnFloat(x, y, text, color, bg) {
+  if (wcTw.floatTexts.length >= 16) wcTw.floatTexts.shift();
+  wcTw.floatTexts.push({
+    x: x,
+    y: y,
+    text: text,
+    color: color,
+    bg: bg,
+    life: 0,
+    alpha: 1,
+    vy: -34
+  });
+}
+
+function wcTwFireWord(player, cleanWord) {
+  if (!player || !cleanWord || (wcTw.phase !== 'playing' && wcTw.phase !== 'lag_grace') || wcTw.roundTransitionLock) return;
+  if (wcTw.phase === 'playing' && !wcTw.timerStarted) {
+    wcTw.timerStarted = true;
+    wcTwUpdateHud();
+  }
+  var res = wcTwCalcWordPower(cleanWord);
+  player.pop = 1;
+  player.pwr += res.pwr;
+  player.words += 1;
+  player.roundWords += 1;
+  player.lastWordTs = Date.now();
+  if (res.isBonus8) player.bonus8 += 1;
+  if (cleanWord.length > player.longest.length) player.longest = cleanWord;
+  wcTw.usedWords.add(cleanWord);
+
+  var pos = wcTwGetPlayerPos(player);
+  var CX = 180, CY = 180, R = 160;
+  var fx = CX - R + wcTw.frontier * (R * 2);
+  wcTwSpawnWaterRipple(pos.x, pos.y, res.isBonus8 ? 40 : 28, res.isBonus8 ? '#fde047' : (player.team === 'red' ? '#fda4af' : '#7dd3fc'));
+
+  if (wcTw.bolts.length >= 28) {
+    // Flood protection: apply score instantly without queuing excessive projectiles
+    if (player.team === 'red') wcTw.redRoundScore += res.pwr;
+    else wcTw.blueRoundScore += res.pwr;
+    wcTwUpdateHud();
+    return;
+  }
+
+  wcTw.bolts.push({
+    x: pos.x,
+    y: pos.y,
+    tx: fx,
+    ty: pos.y + (CY - pos.y) * 0.25,
+    t: 0,
+    team: player.team,
+    pwr: res.pwr,
+    word: cleanWord,
+    isBonus8: res.isBonus8,
+    name: player.name
+  });
+}
+
+function wcTwProcessChat(trimmed, userId, displayName, avatarUrl) {
+  if (!trimmed || wcPaused || (wcTw.phase !== 'playing' && wcTw.phase !== 'lag_grace') || wcTw.roundTransitionLock || !wcTw.rule) return;
+
+  // Optional team pick keyword ("MERAH" or "BIRU") before joining if not a valid rule word
+  var upperTrim = trimmed.toUpperCase().replace(/[^A-Z]/g, '');
+  if (!wcTw.playerTeamMap[userId] && (upperTrim === 'MERAH' || upperTrim === 'BIRU')) {
+    if (!wcTw.rule.check(upperTrim)) {
+      var prefT = upperTrim === 'MERAH' ? 'red' : 'blue';
+      var joinedPl = wcTwGetOrAssignPlayer(userId, displayName, avatarUrl, prefT, false);
+      if (joinedPl) {
+        var jPos = wcTwGetPlayerPos(joinedPl);
+        wcTwSpawnSparks(jPos.x, jPos.y, joinedPl.team === 'red' ? '#fe2c55' : '#0ea5e9', 10);
+        if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+        wcTwUpdateHud();
+      }
+      return;
+    }
+  }
+
+  // Extract candidate word identically to Word Clash Survival (supports TikTok spaced letters)
+  var tokens = trimmed.split(/\s+/);
+  var joinedAlpha = trimmed.toUpperCase().replace(/[^A-Z]/g, '');
+  var cleanWord = '';
+  if (tokens.length === 1) {
+    cleanWord = joinedAlpha;
+  } else {
+    var allSingleLetters = tokens.length >= 3 && tokens.length <= 20 && tokens.every(function(tk) {
+      return tk.replace(/[^a-zA-Z]/g, '').length === 1;
+    });
+    if (allSingleLetters) {
+      cleanWord = joinedAlpha;
+    } else if (tokens.length >= 2 && tokens.length <= 3 && joinedAlpha.length >= 3 && joinedAlpha.length <= 35 && wcIsValidDictionaryWord(joinedAlpha)) {
+      cleanWord = joinedAlpha;
+    } else if (tokens.length === 2) {
+      cleanWord = tokens[0].toUpperCase().replace(/[^A-Z]/g, '');
+    } else {
+      return;
+    }
+  }
+  if (!cleanWord || cleanWord.length < 3 || cleanWord.length > 35) return;
+
+  // Respect global Bad Words Filter (STOPWORDS)
+  if (typeof isBadWordsFilterOn !== 'undefined' && isBadWordsFilterOn && typeof STOPWORDS !== 'undefined' && Array.isArray(STOPWORDS)) {
+    for (var bwi = 0; bwi < STOPWORDS.length; bwi++) {
+      var badW = STOPWORDS[bwi];
+      if (cleanWord === badW || (badW.length >= 5 && cleanWord.indexOf(badW) !== -1)) return;
+    }
+  }
+
+  // Must pass dictionary (respecting Global Dict ON/OFF toggle) and active rule
+  if (!wcIsValidDictionaryWord(cleanWord)) return;
+  if (!wcTw.rule.check(cleanWord)) return;
+
+  var player = wcTwGetOrAssignPlayer(userId, displayName, avatarUrl, null, false);
+  if (!player) return;
+
+  // Enforce configured Host contribution rule ('free' | 'max3' | 'one')
+  var contribMode = wcGetTeamWarContribMode();
+  var nowMs = Date.now();
+  if (contribMode === 'one' && player.roundWords >= 1) {
+    var p1 = wcTwGetPlayerPos(player);
+    wcTwSpawnFloat(p1.x, p1.y - 16, '1 KATA/RONDE', '#fde68a', '#1e293b');
+    return;
+  }
+  if (contribMode === 'max3') {
+    if (player.roundWords >= 3) {
+      var p3 = wcTwGetPlayerPos(player);
+      wcTwSpawnFloat(p3.x, p3.y - 16, 'MAKS 3 KATA', '#fde68a', '#1e293b');
+      return;
+    }
+    if ((nowMs - player.lastWordTs) < 1500) return;
+  } else if (contribMode === 'free') {
+    if ((nowMs - player.lastWordTs) < 2500) return;
+  }
+
+  // Unique word check (matches Survival: Amber Gold DUPLIKAT! speech bubble + 0.44s avatar shake)
+  if (wcTw.usedWords.has(cleanWord)) {
+    var dupNowMs = Date.now();
+    if (player.lastRejectTs && (dupNowMs - player.lastRejectTs) < 260) return;
+    player.lastRejectTs = dupNowMs;
+    player.dupShakeTime = 0.44;
+    var allTwPl = wcTw.redPlayers.concat(wcTw.bluePlayers);
+    var activeTwBubbles = [];
+    for (var abi = 0; abi < allTwPl.length; abi++) {
+      if (allTwPl[abi] && allTwPl[abi] !== player && allTwPl[abi].chatBubble) activeTwBubbles.push(allTwPl[abi]);
+    }
+    if (activeTwBubbles.length >= 6) {
+      activeTwBubbles.sort(function(a, b) { return (a.chatBubble.createdAt || 0) - (b.chatBubble.createdAt || 0); });
+      for (var eri = 0; eri <= activeTwBubbles.length - 6; eri++) activeTwBubbles[eri].chatBubble = null;
+    }
+    var dupTxt = cleanWord.length > 14 ? (cleanWord.slice(0, 13) + '…') : cleanWord;
+    player.chatBubble = {
+      text: dupTxt,
+      subTag: 'DUPLIKAT!',
+      isReject: true,
+      reason: 'dup',
+      age: 0,
+      ttl: 1.45,
+      createdAt: (typeof performance !== 'undefined' && performance.now) ? performance.now() : dupNowMs
+    };
+    if (dupNowMs - wcLastInvalidSoundTs > 220) {
+      wcLastInvalidSoundTs = dupNowMs;
+      if (window.sounds && typeof window.sounds.playInvalid === 'function') window.sounds.playInvalid();
+      else if (window.sounds && typeof window.sounds.playShake === 'function') window.sounds.playShake();
+    }
+    return;
+  }
+
+  wcTwFireWord(player, cleanWord);
+}
+
+function wcTwTriggerHeaderShieldBreak(loserTeam, remHp) {
+  var box = document.getElementById(loserTeam === 'red' ? 'wcTwRedBox' : 'wcTwBlueBox');
+  if (box) {
+    box.classList.remove('hit-recoil');
+    void box.offsetWidth;
+    box.classList.add('hit-recoil');
+  }
+  var pop = document.getElementById(loserTeam === 'red' ? 'wcTwRedShieldPop' : 'wcTwBlueShieldPop');
+  if (pop) {
+    pop.textContent = remHp === 0 ? 'HANCUR TOTAL!' : '-1 PERISAI!';
+    pop.classList.remove('show');
+    void pop.offsetWidth;
+    pop.classList.add('show');
+  }
+  var icons = document.querySelectorAll(loserTeam === 'red' ? '#wcTwRedHpRow .wc-tw-hp-icon' : '#wcTwBlueHpRow .wc-tw-hp-icon');
+  var brokenIcon = icons[remHp];
+  if (brokenIcon) {
+    brokenIcon.classList.remove('breaking');
+    void brokenIcon.offsetWidth;
+    brokenIcon.classList.add('breaking');
+  }
+  wcTwUpdateHud();
+}
+
+function wcTwSpawnShieldShards(sh) {
+  var CX = 180, CY = 180;
+  var cols = [sh.color, sh.dark, '#ffffff', '#fbbf24'];
+  for (var i = 0; i < 18; i++) {
+    var ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.30;
+    var spd = 2.2 + Math.random() * 4.3;
+    var s = 10 + Math.random() * 12;
+    sh.shards.push({
+      x: CX + Math.cos(ang) * 15,
+      y: CY + Math.sin(ang) * 15,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 2.7,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.22,
+      tilt: Math.random() * Math.PI,
+      vtilt: 0.10 + Math.random() * 0.12,
+      pts: [[-s * 0.6, -s * 0.4], [s * 0.7, -s * 0.2], [s * 0.2, s * 0.65], [-s * 0.5, s * 0.35]],
+      color: cols[i % cols.length],
+      alpha: 1
+    });
+  }
+}
+
+function wcTwResolveRound() {
+  if ((wcTw.phase !== 'playing' && wcTw.phase !== 'lag_grace') || wcTw.roundTransitionLock) return;
+  wcTwClearBotTimer();
+
+  // Flush any in-flight bolts immediately so no player's valid last-second word is lost!
+  for (var bi = 0; bi < wcTw.bolts.length; bi++) {
+    var b = wcTw.bolts[bi];
+    if (b.team === 'red') wcTw.redRoundScore += b.pwr;
+    else wcTw.blueRoundScore += b.pwr;
+  }
+  wcTw.bolts = [];
+  wcTwUpdateHud();
+
+  // Empty room (0 vs 0): calmly rotate to a fresh rule without breaking shields
+  if (wcTw.redRoundScore === 0 && wcTw.blueRoundScore === 0) {
+    wcTw.shockwaves.push({ x: 180, y: 180, r: 16, maxR: 175, color: '#fbbf24', alpha: 0.75 });
+    wcTwSetupRound(wcTw.round, false);
+    return;
+  }
+
+  // Exact non-zero tie: advance round without losing shields (tie-break safety cap at Round 7)
+  if (wcTw.redRoundScore === wcTw.blueRoundScore) {
+    if (wcTw.round < 7) {
+      wcTw.shockwaves.push({ x: 180, y: 180, r: 16, maxR: 175, color: '#fbbf24', alpha: 0.88 });
+      if (typeof showToast === 'function') showToast('Ronde ' + wcTw.round + ' SERI! Lanjut ronde berikutnya!', 1800);
+      wcTwSetupRound(wcTw.round + 1, false);
+      return;
+    }
+    var rTotTie = wcTw.redPlayers.reduce(function(s, p) { return s + p.pwr; }, 0);
+    var bTotTie = wcTw.bluePlayers.reduce(function(s, p) { return s + p.pwr; }, 0);
+    if (rTotTie >= bTotTie) wcTw.redRoundScore += 1;
+    else wcTw.blueRoundScore += 1;
+  }
+
+  wcTw.roundTransitionLock = true;
+  wcTw.phase = 'shatter';
+  var winner = wcTw.redRoundScore > wcTw.blueRoundScore ? 'red' : 'blue';
+  var loser = winner === 'red' ? 'blue' : 'red';
+  var nextRemHp = Math.max(0, (loser === 'blue' ? wcTw.blueHp : wcTw.redHp) - 1);
+  var isMatchOver = nextRemHp <= 0;
+
+  var mainColor = loser === 'red' ? '#fe2c55' : '#0ea5e9';
+  var darkColor = loser === 'red' ? '#9f1239' : '#0369a1';
+  wcTw.shakeAmt = 6;
+  wcTw.shieldShatter = {
+    team: loser,
+    remHp: nextRemHp,
+    isFinal: isMatchOver,
+    t: 0,
+    stage1Sparked: false,
+    stage2Sparked: false,
+    exploded: false,
+    color: mainColor,
+    dark: darkColor,
+    shards: []
+  };
+
+  var pauseMs = isMatchOver ? 2250 : 2650;
+  wcTw.pendingTimer = setTimeout(function() {
+    if (!wcIsTeamWarActive() || currentGameMode !== 'wordclash') return;
+    wcTw.shieldShatter = null;
+    if (isMatchOver) {
+      wcTwShowVictory(winner);
+    } else {
+      wcTwSetupRound(wcTw.round + 1, false);
+    }
+  }, pauseMs);
+}
+
+function wcTwSpawnWinConfettiWave(accent) {
+  var fxc = document.getElementById('wcTwWinFxCanvas');
+  var fxW = fxc ? (fxc.width / 2) : 390;
+  var palette = ['#ffd54f', '#f59e0b', accent, '#ffffff', '#4ade80'];
+  for (var i = 0; i < 40; i++) {
+    var leftSide = i % 2 === 0;
+    var angle = leftSide
+      ? (-Math.PI * 0.42 + (Math.random() - 0.5) * 0.55)
+      : (-Math.PI * 0.58 + (Math.random() - 0.5) * 0.55);
+    var spd = 4.0 + Math.random() * 5.2;
+    wcTw.winConfetti.push({
+      x: leftSide ? 24 : fxW - 24,
+      y: 110 + Math.random() * 75,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 1.5,
+      w: 5 + Math.random() * 5,
+      h: 3 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.24,
+      tilt: Math.random() * Math.PI,
+      vtilt: 0.12 + Math.random() * 0.14,
+      color: palette[i % palette.length],
+      shape: i % 3,
+      alpha: 1
+    });
+  }
+}
+
+function wcTwInitWinFx(accent) {
+  wcTw.winAccent = accent;
+  wcTw.winFxActive = true;
+  wcTw.winFxTime = 0;
+  wcTw.winFxWave2Done = false;
+  wcTw.winConfetti = [];
+  wcTw.winMotes = [];
+  var fxc = document.getElementById('wcTwWinFxCanvas');
+  var fxW = fxc ? (fxc.width / 2) : 390;
+  var fxH = fxc ? (fxc.height / 2) : 580;
+  for (var i = 0; i < 18; i++) {
+    wcTw.winMotes.push({
+      x: Math.random() * fxW,
+      y: 40 + Math.random() * (fxH - 80),
+      vy: -(16 + Math.random() * 24),
+      size: 2.5 + Math.random() * 3.5,
+      phase: Math.random() * Math.PI * 2,
+      color: i % 3 === 0 ? accent : '#ffd54f'
+    });
+  }
+  wcTwSpawnWinConfettiWave(accent);
+}
+
+function wcTwRenderWinFx(dt) {
+  if (!wcTw.winFxActive) return;
+  var fxc = document.getElementById('wcTwWinFxCanvas');
+  if (!fxc) return;
+  var fctx = fxc.getContext('2d');
+  if (!fctx) return;
+
+  var fxW = fxc.width / 2;
+  var fxH = fxc.height / 2;
+  var noAnim = document.body.classList.contains('no-animations');
+  wcTw.winFxTime += dt;
+  if (!noAnim && !wcTw.winFxWave2Done && wcTw.winFxTime >= 2.4) {
+    wcTw.winFxWave2Done = true;
+    wcTwSpawnWinConfettiWave(wcTw.winAccent);
+  }
+
+  fctx.setTransform(2, 0, 0, 2, 0, 0);
+  fctx.clearRect(0, 0, fxW, fxH);
+  if (noAnim) return;
+
+  var isSepia = document.body.classList.contains('theme-sepia');
+
+  // Subtle rotating geometric rays behind top crest
+  fctx.save();
+  fctx.translate(fxW / 2, 68);
+  fctx.rotate(wcTw.winFxTime * 0.22);
+  for (var r = 0; r < 12; r++) {
+    fctx.rotate((Math.PI * 2) / 12);
+    fctx.beginPath();
+    fctx.moveTo(0, 0);
+    fctx.lineTo(-10, -155);
+    fctx.lineTo(10, -155);
+    fctx.closePath();
+    fctx.fillStyle = isSepia ? 'rgba(180, 83, 9, 0.06)' : 'rgba(255, 213, 79, 0.055)';
+    fctx.fill();
+  }
+  fctx.restore();
+
+  // Rising golden diamond motes
+  for (var mi = 0; mi < wcTw.winMotes.length; mi++) {
+    var m = wcTw.winMotes[mi];
+    m.y += m.vy * dt;
+    m.x += Math.sin(wcTw.winFxTime * 2 + m.phase) * 10 * dt;
+    if (m.y < 14) {
+      m.y = fxH - 16;
+      m.x = Math.random() * fxW;
+    }
+    var a = 0.25 + 0.30 * Math.sin(wcTw.winFxTime * 3 + m.phase);
+    fctx.save();
+    fctx.globalAlpha = Math.max(0.08, a);
+    fctx.translate(m.x, m.y);
+    fctx.rotate(Math.PI / 4);
+    fctx.fillStyle = m.color;
+    fctx.fillRect(-m.size / 2, -m.size / 2, m.size, m.size);
+    fctx.restore();
+  }
+
+  // Crisp geometric confetti shards
+  for (var ci = wcTw.winConfetti.length - 1; ci >= 0; ci--) {
+    var c = wcTw.winConfetti[ci];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.vy += 0.14;
+    c.vx *= 0.992;
+    c.rot += c.vrot;
+    c.tilt += c.vtilt;
+    if (c.y > fxH - 20) c.alpha -= dt * 3.5;
+    if (c.alpha <= 0) { wcTw.winConfetti.splice(ci, 1); continue; }
+    fctx.save();
+    fctx.globalAlpha = Math.max(0, c.alpha);
+    fctx.translate(c.x, c.y);
+    fctx.rotate(c.rot);
+    fctx.scale(1, Math.cos(c.tilt));
+    fctx.fillStyle = c.color;
+    if (c.shape === 1) {
+      fctx.rotate(Math.PI / 4);
+      fctx.fillRect(-c.w / 2, -c.w / 2, c.w, c.w);
+    } else if (c.shape === 2) {
+      fctx.fillRect(-c.w * 0.7, -1.6, c.w * 1.4, 3.2);
+    } else {
+      fctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    }
+    fctx.restore();
+  }
+}
+
+function wcTwRenderTop3Html(rosterSorted, teamTotal, isWinningSide) {
+  var active = rosterSorted.filter(function(p) { return p.pwr > 0 || p.words > 0; }).slice(0, 3);
+  if (active.length === 0) {
+    return '<div class="wc-tw-ml-p-empty">Belum ada skor</div>';
+  }
+  return active.map(function(pl, idx) {
+    var isTop = idx === 0;
+    var rating = wcTwCalcMlbbRating(pl, Math.max(1, teamTotal), isWinningSide, isTop);
+    var rowCls = isTop ? (isWinningSide ? ' is-win-mvp' : ' is-loss-mvp') : '';
+    var rankHtml = isTop
+      ? (isWinningSide
+          ? '<span class="wc-tw-ml-p-rank is-gold"><i class="fa-solid fa-crown"></i></span>'
+          : '<span class="wc-tw-ml-p-rank is-silver"><i class="fa-solid fa-medal"></i></span>')
+      : ('<span class="wc-tw-ml-p-rank">' + (idx + 1) + '</span>');
+    var chipCls = 'chip-silver';
+    var chipSub = '';
+    if (isTop && isWinningSide) {
+      chipCls = 'chip-mvp';
+      chipSub = '<small>MVP</small>';
+    } else if (isTop && !isWinningSide) {
+      chipCls = 'chip-loss-mvp';
+      chipSub = '<small>TERBAIK</small>';
+    } else if (idx === 1 && isWinningSide) {
+      chipCls = 'chip-gold';
+    }
+    return '<div class="wc-tw-ml-p-row' + rowCls + '">'
+      + '<div class="wc-tw-ml-p-left">'
+      + '<div class="wc-tw-ml-p-name-line">' + rankHtml + '<span class="wc-tw-ml-p-name">' + wcEscapeHtml(pl.name) + '</span></div>'
+      + '<div class="wc-tw-ml-p-sub">' + pl.pwr + ' PWR · ' + pl.words + ' Kata</div>'
+      + '</div>'
+      + '<div class="wc-tw-ml-score-chip ' + chipCls + '"><strong>' + rating + '</strong>' + chipSub + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function wcTwShowVictory(winTeam) {
+  wcTwClearTimers();
+  wcTwClearBotTimer();
+  wcTw.phase = 'victory';
+  wcTw.roundTransitionLock = true;
+
+  var isRed = winTeam === 'red';
+  var accent = isRed ? '#fe2c55' : '#0ea5e9';
+  var winGrad = isRed ? 'linear-gradient(135deg,#fe2c55,#9f1239)' : 'linear-gradient(135deg,#38bdf8,#0369a1)';
+
+  var redSorted = wcTw.redPlayers.slice().sort(function(a, b) { return b.pwr - a.pwr || b.words - a.words; });
+  var blueSorted = wcTw.bluePlayers.slice().sort(function(a, b) { return b.pwr - a.pwr || b.words - a.words; });
+  var winRoster = isRed ? redSorted : blueSorted;
+
+  var redTotPwr = wcTw.redPlayers.reduce(function(s, p) { return s + p.pwr; }, 0);
+  var blueTotPwr = wcTw.bluePlayers.reduce(function(s, p) { return s + p.pwr; }, 0);
+  var redTotWords = wcTw.redPlayers.reduce(function(s, p) { return s + p.words; }, 0);
+  var blueTotWords = wcTw.bluePlayers.reduce(function(s, p) { return s + p.words; }, 0);
+  var winTotPwr = Math.max(1, isRed ? redTotPwr : blueTotPwr);
+
+  var mvp = winRoster[0] || {
+    name: isRed ? 'Tim Merah' : 'Tim Biru',
+    init: isRed ? 'M' : 'B',
+    avatarUrl: '',
+    pwr: winTotPwr,
+    words: isRed ? redTotWords : blueTotWords,
+    bonus8: 0,
+    longest: '-'
+  };
+
+  var boardEl = document.getElementById('wcTwMlBoard');
+  if (boardEl) {
+    boardEl.style.setProperty('--tw-win-accent', accent);
+    boardEl.classList.toggle('is-team-red', isRed);
+    boardEl.classList.toggle('is-team-blue', !isRed);
+  }
+
+  var winShields = isRed ? Math.max(1, wcTw.redHp) : Math.max(1, wcTw.blueHp);
+  var titleEl = document.getElementById('wcTwWinTitle');
+  if (titleEl) titleEl.textContent = isRed ? 'TIM MERAH MENANG' : 'TIM BIRU MENANG';
+
+  var metaEl = document.getElementById('wcTwWinMeta');
+  if (metaEl) {
+    metaEl.style.background = accent;
+    metaEl.innerHTML = '<i class="fa-solid fa-shield-heart"></i> PERISAI ' + winShields + ' - 0 · ' + wcTw.round + ' RONDE';
+  }
+
+  var mvpAv = document.getElementById('wcTwMvpAv');
+  if (mvpAv) {
+    mvpAv.style.background = winGrad;
+    mvpAv.textContent = '';
+    if (mvp.avatarUrl) {
+      var avImg = document.createElement('img');
+      avImg.src = mvp.avatarUrl;
+      avImg.alt = '';
+      avImg.onerror = function() { mvpAv.textContent = mvp.init; };
+      mvpAv.appendChild(avImg);
+    } else {
+      mvpAv.textContent = mvp.init;
+    }
+  }
+
+  var mvpNameEl = document.getElementById('wcTwMvpName');
+  if (mvpNameEl) mvpNameEl.textContent = mvp.name;
+  var mvpRatingEl = document.getElementById('wcTwMvpRating');
+  if (mvpRatingEl) mvpRatingEl.textContent = wcTwCalcMlbbRating(mvp, winTotPwr, true, true);
+  var mvpSharePct = Math.round((mvp.pwr / winTotPwr) * 100);
+  var mvpShareEl = document.getElementById('wcTwMvpShare');
+  if (mvpShareEl) mvpShareEl.textContent = mvpSharePct + '% Power Tim';
+  var mvpBonusEl = document.getElementById('wcTwMvpBonus');
+  if (mvpBonusEl) mvpBonusEl.textContent = mvp.bonus8 > 0 ? ('· ' + mvp.bonus8 + ' CRIT') : '';
+
+  var mvpWord = mvp.longest || '-';
+  var longestPillEl = document.getElementById('wcTwMvpLongest');
+  wcTwFitLongestWordPill(longestPillEl, mvpWord);
+
+  var stripRedEl = document.getElementById('wcTwStripRedText');
+  var stripBlueEl = document.getElementById('wcTwStripBlueText');
+  var stripBarEl = document.getElementById('wcTwStripRedBar');
+  if (stripRedEl) stripRedEl.textContent = 'MERAH ' + redTotPwr + ' · ' + redTotWords + ' Kata';
+  if (stripBlueEl) stripBlueEl.textContent = blueTotWords + ' Kata · ' + blueTotPwr + ' BIRU';
+  if (stripBarEl) {
+    var barPct = Math.max(18, Math.min(82, Math.round((redTotPwr / Math.max(1, redTotPwr + blueTotPwr)) * 100)));
+    stripBarEl.style.width = barPct + '%';
+  }
+
+  var redTop3El = document.getElementById('wcTwRedTop3');
+  var blueTop3El = document.getElementById('wcTwBlueTop3');
+  if (redTop3El) redTop3El.innerHTML = wcTwRenderTop3Html(redSorted, redTotPwr, isRed);
+  if (blueTop3El) blueTop3El.innerHTML = wcTwRenderTop3Html(blueSorted, blueTotPwr, !isRed);
+
+  wcTw.winCdSec = 7;
+  var cdNumEl = document.getElementById('wcTwCdNum');
+  var lifeFillEl = document.getElementById('wcTwLifeFill');
+  if (cdNumEl) cdNumEl.textContent = wcTw.winCdSec + 'd';
+  if (lifeFillEl) lifeFillEl.style.width = '100%';
+
+  wcTwInitWinFx(accent);
+  var ov = document.getElementById('wcTwWinOverlay');
+  if (ov) ov.classList.add('show');
+  wcTwUpdateHud();
+
+  if (window.sounds && typeof window.sounds.playWin === 'function') {
+    window.sounds.playWin();
+  }
+
+  requestAnimationFrame(function() {
+    wcTwFitLongestWordPill(document.getElementById('wcTwMvpLongest'), mvpWord);
+  });
+
+  wcTw.winCdTimer = setInterval(function() {
+    if (!wcIsTeamWarActive() || currentGameMode !== 'wordclash') {
+      wcTwStopAll();
+      return;
+    }
+    if (wcPaused) return;
+    wcTw.winCdSec--;
+    if (wcTw.winCdSec <= 0) {
+      clearInterval(wcTw.winCdTimer);
+      wcTw.winCdTimer = null;
+      wcTwStartNewMatch();
+      return;
+    }
+    if (cdNumEl) {
+      cdNumEl.textContent = wcTw.winCdSec + 'd';
+      cdNumEl.classList.remove('tick');
+      void cdNumEl.offsetWidth;
+      cdNumEl.classList.add('tick');
+    }
+    if (lifeFillEl) {
+      lifeFillEl.style.width = ((wcTw.winCdSec / 7) * 100).toFixed(1) + '%';
+    }
+  }, 1000);
+}
+
+function wcTwDrawVectorShield(ctx, cx, cy, scale, color, dark, crackStage) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  ctx.save();
+  ctx.translate(0, 6);
+  ctx.beginPath();
+  ctx.moveTo(0, -34);
+  ctx.lineTo(28, -22);
+  ctx.quadraticCurveTo(28, 12, 0, 36);
+  ctx.quadraticCurveTo(-28, 12, -28, -22);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.moveTo(0, -34);
+  ctx.lineTo(28, -22);
+  ctx.quadraticCurveTo(28, 12, 0, 36);
+  ctx.quadraticCurveTo(-28, 12, -28, -22);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0, -26);
+  ctx.lineTo(20, -17);
+  ctx.quadraticCurveTo(20, 8, 0, 27);
+  ctx.quadraticCurveTo(-20, 8, -20, -17);
+  ctx.closePath();
+  ctx.fillStyle = dark;
+  ctx.fill();
+
+  if (crackStage >= 1) {
+    ctx.beginPath();
+    ctx.moveTo(2, -32);
+    ctx.lineTo(-7, -10);
+    ctx.lineTo(8, 2);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3.8;
+    ctx.lineJoin = 'miter';
+    ctx.stroke();
+  }
+
+  if (crackStage >= 2) {
+    ctx.beginPath();
+    ctx.moveTo(8, 2);
+    ctx.lineTo(-6, 17);
+    ctx.lineTo(1, 33);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 4.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-7, -10);
+    ctx.lineTo(-24, -4);
+    ctx.moveTo(8, 2);
+    ctx.lineTo(24, -3);
+    ctx.moveTo(-6, 17);
+    ctx.lineTo(-18, 12);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function wcTwRenderFrame(canvas, ctx, now, dt) {
+  wcTwRenderWinFx(dt);
+
+  if (!wcPaused && wcTw.phase === 'rolling') {
+    wcTw.rollingElapsed += dt;
+    var remRoll = Math.max(0, wcTw.rollingDuration - wcTw.rollingElapsed);
+    var fuseElR = document.getElementById('wcRollProgressFill');
+    var scopeElR = document.getElementById('wcRuleScopeTag');
+    if (fuseElR) {
+      fuseElR.style.width = Math.min(100, (wcTw.rollingElapsed / Math.max(0.1, wcTw.rollingDuration)) * 100).toFixed(1) + '%';
+    }
+    if (!wcTw.rollingLockedBeat) {
+      wcTw.rollingTickAccum += dt;
+      if (wcTw.rollingTickIdx >= wcTw.rollingMaxTicks || remRoll <= 0.6) {
+        wcTw.rollingLockedBeat = true;
+        if (wcTw.rollingPendingRule) {
+          wcApplyRuleLenDisplay(wcTw.rollingPendingRule);
+          var tElLock = document.getElementById('wcRuleTitle');
+          if (tElLock) {
+            tElLock.classList.remove('wc-roll-tick');
+            void tElLock.offsetWidth;
+            tElLock.classList.add('wc-roll-tick');
+          }
+        }
+        var tierLock = document.getElementById('wcTierTag');
+        if (tierLock) tierLock.innerHTML = '<i class="fa-solid fa-lock"></i> RONDE ' + wcTw.round + ' TERKUNCI · SIAP!';
+        var cardLock = document.getElementById('wcRuleCard');
+        if (cardLock) {
+          cardLock.classList.remove('wc-lock-flash');
+          void cardLock.offsetWidth;
+          cardLock.classList.add('wc-lock-flash');
+        }
+        if (window.sounds && typeof window.sounds.playWordClashRuleLock === 'function') {
+          window.sounds.playWordClashRuleLock();
+        } else if (window.sounds && typeof window.sounds.playFlip === 'function') {
+          window.sounds.playFlip(0);
+        }
+        wcTwUpdateHud();
+      } else if (wcTw.rollingTickAccum >= wcTw.rollingTickStep) {
+        wcTw.rollingTickAccum -= wcTw.rollingTickStep;
+        wcTwStepRouletteVisual(false);
+      }
+    }
+    if (scopeElR) {
+      scopeElR.textContent = wcTw.rollingLockedBeat ? ('MULAI ' + Math.max(0.1, remRoll).toFixed(1) + 's') : ('ACAK ' + Math.max(0.1, remRoll).toFixed(1) + 's');
+    }
+    if (wcTw.rollingElapsed >= wcTw.rollingDuration) {
+      wcTwLockAndStartRound();
+    }
+  } else if (!wcPaused && wcTw.phase === 'playing' && !wcTw.roundTransitionLock) {
+    if (wcTw.timerStarted) {
+      wcTw.timeLeft = Math.max(0, wcTw.timeLeft - dt);
+      var tTextEl = document.getElementById('wcTwTimerText');
+      var fuseEl = document.getElementById('wcRollProgressFill');
+      if (tTextEl) {
+        tTextEl.classList.remove('is-rolling', 'is-waiting', 'is-lag');
+        tTextEl.textContent = Math.ceil(wcTw.timeLeft) + 's';
+        tTextEl.classList.toggle('is-danger', wcTw.timeLeft <= 5.0);
+      }
+      if (fuseEl) {
+        fuseEl.style.width = Math.max(0, (wcTw.timeLeft / Math.max(1, wcTw.maxTime)) * 100).toFixed(1) + '%';
+      }
+      if (wcTw.timeLeft <= 0) {
+        wcTwStartLagGracePhase();
+      }
+    }
+  } else if (!wcPaused && wcTw.phase === 'lag_grace' && !wcTw.roundTransitionLock) {
+    wcTw.lagRemain = Math.max(0, wcTw.lagRemain - dt);
+    var tTextLag = document.getElementById('wcTwTimerText');
+    var fuseLag = document.getElementById('wcRollProgressFill');
+    var scopeLag = document.getElementById('wcRuleScopeTag');
+    if (tTextLag) {
+      tTextLag.textContent = '+' + Math.max(1, Math.ceil(wcTw.lagRemain)) + 's';
+    }
+    if (fuseLag) {
+      fuseLag.style.width = Math.max(0, (wcTw.lagRemain / Math.max(0.1, wcTw.lagMax)) * 100).toFixed(1) + '%';
+    }
+    if (scopeLag) {
+      scopeLag.textContent = 'JEDA LAG LIVE (+' + Math.max(0.1, wcTw.lagRemain).toFixed(1) + 's)';
+    }
+    if (wcTw.lagRemain <= 0) {
+      wcTwResolveRound();
+    }
+  }
+
+  var W = 360, H = 360, CX = 180, CY = 180, R = 160;
+  var noAnim = document.body.classList.contains('no-animations');
+  var isSepia = document.body.classList.contains('theme-sepia');
+  var isLowPowerMode = document.body.classList.contains('low-power-mode');
+
+  // Sync native HiDPI backing-store & clear 100% of canvas (eliminates Survival trails & off-center shift)
+  if ((wcCanvasRectFrame % 30) === 0 || !wcCanvasCssW || !wcCanvasCssH) {
+    var cRect = (typeof canvas.getBoundingClientRect === 'function') ? canvas.getBoundingClientRect() : null;
+    if (cRect && cRect.width >= 100 && cRect.height >= 100) {
+      wcCanvasCssW = cRect.width;
+      wcCanvasCssH = cRect.height;
+    }
+  }
+  wcCanvasRectFrame = (wcCanvasRectFrame + 1) % 30;
+  var rawDpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 2;
+  var dpr = isLowPowerMode ? Math.min(2, Math.max(1.5, rawDpr)) : Math.min(3, Math.max(2, rawDpr));
+  var targetW = Math.round((wcCanvasCssW || 360) * dpr);
+  var targetH = Math.round((wcCanvasCssH || 360) * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+  var uScale = Math.min(targetW / W, targetH / H);
+  var offX = (targetW - W * uScale) * 0.5;
+  var offY = (targetH - H * uScale) * 0.5;
+
+  if (typeof ctx.setTransform === 'function') {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, targetW, targetH);
+    ctx.setTransform(uScale, 0, 0, uScale, offX, offY);
+  } else {
+    ctx.clearRect(0, 0, W, H);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = isLowPowerMode ? 'medium' : 'high';
+
+  wcTw.frontier += (wcTw.targetFrontier - wcTw.frontier) * Math.min(1, dt * 8);
+  if (wcTw.shakeAmt > 0.1) wcTw.shakeAmt *= 0.86;
+  else wcTw.shakeAmt = 0;
+
+  wcTwEnsureBubbles();
+  wcTwStepPlayerPhysics(dt, now, noAnim);
+
+  var sx = (!noAnim && wcTw.shakeAmt) ? (Math.random() - 0.5) * wcTw.shakeAmt : 0;
+  var sy = (!noAnim && wcTw.shakeAmt) ? (Math.random() - 0.5) * wcTw.shakeAmt : 0;
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  var fx = CX - R + wcTw.frontier * (R * 2);
+
+  // Soft basin drop shadow beneath circular water pool
+  ctx.beginPath();
+  ctx.arc(CX, CY + 5, R, 0, Math.PI * 2);
+  ctx.fillStyle = isSepia ? 'rgba(58, 43, 28, 0.18)' : 'rgba(0, 0, 0, 0.42)';
+  ctx.fill();
+
+  // Circular Water Arena Clip
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX, CY, R, 0, Math.PI * 2);
+  ctx.clip();
+
+  // 1. Deep Ocean / Lagoon Water Base Gradient
+  var waterGrad = ctx.createRadialGradient(CX, CY - 30, 16, CX, CY, R);
+  if (isSepia) {
+    waterGrad.addColorStop(0, '#d8e7e7');
+    waterGrad.addColorStop(0.55, '#bed5d6');
+    waterGrad.addColorStop(1, '#9fbec1');
+  } else {
+    waterGrad.addColorStop(0, '#0f3a57');
+    waterGrad.addColorStop(0.58, '#09243a');
+    waterGrad.addColorStop(1, '#051422');
+  }
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Red (Left) & Blue (Right) Sea Current Territory Tints
+  var redGrad = ctx.createLinearGradient(CX - R, 0, fx, 0);
+  redGrad.addColorStop(0, isSepia ? 'rgba(225, 29, 72, 0.22)' : 'rgba(254, 44, 85, 0.28)');
+  redGrad.addColorStop(1, isSepia ? 'rgba(225, 29, 72, 0.10)' : 'rgba(254, 44, 85, 0.12)');
+  ctx.fillStyle = redGrad;
+  ctx.fillRect(0, 0, fx, H);
+
+  var blueGrad = ctx.createLinearGradient(fx, 0, CX + R, 0);
+  blueGrad.addColorStop(0, isSepia ? 'rgba(2, 132, 199, 0.10)' : 'rgba(14, 165, 233, 0.13)');
+  blueGrad.addColorStop(1, isSepia ? 'rgba(2, 132, 199, 0.24)' : 'rgba(14, 165, 233, 0.30)');
+  ctx.fillStyle = blueGrad;
+  ctx.fillRect(fx, 0, W - fx, H);
+
+  // 3. Flowing Horizontal Water Wave Ribbons (Smooth Ocean Motion, Zero Grid Slop)
+  var waveT = noAnim ? 0 : now * 0.0018;
+  for (var wi = 0; wi < 5; wi++) {
+    var wyBase = CY - 115 + wi * 58;
+    ctx.beginPath();
+    for (var wx = CX - R; wx <= CX + R; wx += 14) {
+      var wy = wyBase + Math.sin(wx * 0.036 + waveT + wi * 1.4) * 5.2 + Math.cos(wx * 0.018 - waveT * 0.7 + wi) * 2.5;
+      if (wx === CX - R) ctx.moveTo(wx, wy);
+      else ctx.lineTo(wx, wy);
+    }
+    ctx.strokeStyle = isSepia ? 'rgba(255, 255, 255, 0.26)' : 'rgba(186, 230, 253, 0.085)';
+    ctx.lineWidth = wi % 2 === 0 ? 2.2 : 1.4;
+    ctx.stroke();
+  }
+
+  // 4. Gentle Rising Translucent Air Bubbles inside Water Pool
+  for (var bui = 0; bui < wcTw.bubbles.length; bui++) {
+    var bu = wcTw.bubbles[bui];
+    if (!noAnim && !wcPaused) {
+      bu.y += bu.vy * dt;
+      bu.x += Math.sin(waveT * 1.4 + bu.phase) * 7 * dt;
+      if (bu.y < CY - R - 6) {
+        bu.y = CY + R + 4;
+        bu.x = CX - R + 24 + Math.random() * (R * 2 - 48);
+      }
+    }
+    ctx.save();
+    ctx.globalAlpha = bu.alpha;
+    ctx.beginPath();
+    ctx.arc(bu.x, bu.y, bu.r, 0, Math.PI * 2);
+    ctx.strokeStyle = isSepia ? '#ffffff' : '#bae6fd';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(bu.x - bu.r * 0.32, bu.y - bu.r * 0.32, Math.max(0.7, bu.r * 0.28), 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 5. Expanding Concentric Water Ripples (Player Launches & Frontier Splashes)
+  for (var ri = wcTw.ripples.length - 1; ri >= 0; ri--) {
+    var rp = wcTw.ripples[ri];
+    rp.r += dt * 78;
+    rp.alpha -= dt * 1.35;
+    if (rp.alpha <= 0 || rp.r >= rp.maxR) { wcTw.ripples.splice(ri, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, rp.alpha);
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.strokeStyle = rp.color;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 6. Turbulent Sea-Foam Center Frontier Wave (Double Layer Crest)
+  ctx.beginPath();
+  for (var fy = CY - R; fy <= CY + R; fy += 8) {
+    var fWave = noAnim ? 0 : Math.sin(fy * 0.085 + now * 0.0085) * 3.4;
+    if (fy === CY - R) ctx.moveTo(fx + fWave, fy);
+    else ctx.lineTo(fx + fWave, fy);
+  }
+  ctx.strokeStyle = isSepia ? 'rgba(255, 255, 255, 0.55)' : 'rgba(186, 230, 253, 0.22)';
+  ctx.lineWidth = 7.5;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  ctx.strokeStyle = isSepia ? '#2f4952' : '#f0f9ff';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  // Center Clash Emblem Buoy on Frontier Wave
+  ctx.beginPath();
+  ctx.arc(fx, CY, 11, 0, Math.PI * 2);
+  ctx.fillStyle = isSepia ? '#f3ebdd' : '#0b2133';
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#fbbf24';
+  ctx.stroke();
+
+  // Subtle Upper-Inner Pool Specular Rim Arc
+  ctx.beginPath();
+  ctx.arc(CX, CY, R - 2.5, -Math.PI * 0.82, -Math.PI * 0.18);
+  ctx.strokeStyle = isSepia ? 'rgba(255, 255, 255, 0.50)' : 'rgba(186, 230, 253, 0.20)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Crisp Matte Outer Water Basin Ring
+  ctx.beginPath();
+  ctx.arc(CX, CY, R, 0, Math.PI * 2);
+  ctx.lineWidth = 2.8;
+  ctx.strokeStyle = isSepia ? 'rgba(54, 86, 96, 0.34)' : 'rgba(125, 211, 252, 0.24)';
+  ctx.stroke();
+
+  // Empty arena friendly hint inside circle when 0 players yet
+  if (wcTw.redPlayers.length === 0 && wcTw.bluePlayers.length === 0 && !wcTw.shieldShatter) {
+    ctx.save();
+    ctx.fillStyle = isSepia ? 'rgba(47, 73, 82, 0.65)' : 'rgba(224, 242, 254, 0.62)';
+    ctx.font = '800 11px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TIM MERAH', CX - 76, CY);
+    ctx.fillText('TIM BIRU', CX + 76, CY);
+    ctx.restore();
+  }
+
+  // Shockwaves
+  for (var swi = wcTw.shockwaves.length - 1; swi >= 0; swi--) {
+    var sw = wcTw.shockwaves[swi];
+    sw.r += dt * 360;
+    sw.alpha -= dt * 1.9;
+    if (sw.alpha <= 0) { wcTw.shockwaves.splice(swi, 1); continue; }
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = Math.max(0, sw.alpha);
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Draw Team Avatars (Real TikTok Photo OR Crisp Two-Tone Bold Initial + Short Nickname Pill)
+  function drawRoster(roster, team) {
+    var ringColor = team === 'red' ? '#ff6b8b' : '#38bdf8';
+    var topCol = team === 'red' ? '#fe2c55' : '#0ea5e9';
+    var botCol = team === 'red' ? '#9f1239' : '#0369a1';
+    var baseRad = wcTwGetRosterRadius(roster.length);
+
+    var twBubbleQueue = [];
+    for (var pi = 0; pi < roster.length; pi++) {
+      var p = roster[pi];
+      var pos = wcTwGetPlayerPos(p);
+      var rad = baseRad * (1 + p.pop * 0.24);
+      var shakeOffX = p.dupShakeTime > 0 ? Math.sin(p.dupShakeTime * 58) * 5.5 : 0;
+      var drawX = pos.x + shakeOffX;
+      var dupPal = p.dupShakeTime > 0 ? wcGetRejectPalette('dup', isSepia) : null;
+
+      ctx.save();
+      // Subtle floating water shadow under avatar
+      ctx.beginPath();
+      ctx.ellipse(drawX, pos.y + rad + 2, rad * 0.78, rad * 0.26, 0, 0, Math.PI * 2);
+      ctx.fillStyle = isSepia ? 'rgba(30, 52, 58, 0.22)' : 'rgba(2, 10, 20, 0.42)';
+      ctx.fill();
+
+      // Avatar circle fill
+      ctx.beginPath();
+      ctx.arc(drawX, pos.y, rad, 0, Math.PI * 2);
+      var avGrad = ctx.createLinearGradient(drawX, pos.y - rad, drawX, pos.y + rad);
+      avGrad.addColorStop(0, topCol);
+      avGrad.addColorStop(1, botCol);
+      ctx.fillStyle = avGrad;
+      ctx.fill();
+
+      if (p.photoLoaded && p.photoImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(drawX, pos.y, rad - 1, 0, Math.PI * 2);
+        ctx.clip();
+        try {
+          ctx.drawImage(p.photoImg, drawX - rad, pos.y - rad, rad * 2, rad * 2);
+        } catch (e) {}
+        ctx.restore();
+      } else {
+        // Subtle glossy top crescent sheen + crisp bold initial letter
+        ctx.beginPath();
+        ctx.ellipse(drawX, pos.y - rad * 0.36, rad * 0.56, rad * 0.26, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 ' + Math.round(rad * 0.92) + 'px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.init, drawX, pos.y + 1);
+      }
+
+      if (dupPal) {
+        ctx.beginPath();
+        ctx.arc(drawX, pos.y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + dupPal.flashRgb + ', ' + Math.min(0.42, p.dupShakeTime * 0.9).toFixed(2) + ')';
+        ctx.fill();
+      }
+
+      // Crisp team ring (flashes Amber Gold on duplicate rejection)
+      ctx.beginPath();
+      ctx.arc(drawX, pos.y, rad, 0, Math.PI * 2);
+      ctx.lineWidth = dupPal ? 3.0 : 2.4;
+      ctx.strokeStyle = dupPal ? dupPal.ring : ringColor;
+      ctx.stroke();
+
+      // Compact Team-Harmonized Nickname Tag below Avatar
+      var labelTxt = p.shortName || p.name.slice(0, 9);
+      ctx.font = '800 8.5px Outfit, sans-serif';
+      var lblW = ctx.measureText(labelTxt).width + 9;
+      var lblY = pos.y + rad + 8.5;
+      var pillBg = team === 'red'
+        ? (isSepia ? 'rgba(248, 224, 229, 0.95)' : 'rgba(74, 14, 30, 0.90)')
+        : (isSepia ? 'rgba(218, 238, 248, 0.95)' : 'rgba(8, 36, 58, 0.90)');
+      var pillTxtCol = team === 'red'
+        ? (isSepia ? '#9f1239' : '#fda4af')
+        : (isSepia ? '#0369a1' : '#7dd3fc');
+      ctx.fillStyle = pillBg;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(drawX - lblW * 0.5, lblY - 6, lblW, 12, 6);
+      else ctx.rect(drawX - lblW * 0.5, lblY - 6, lblW, 12);
+      ctx.fill();
+      ctx.fillStyle = pillTxtCol;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(labelTxt, drawX, lblY + 0.5);
+      ctx.restore();
+
+      if (p.chatBubble) {
+        twBubbleQueue.push({ pl: p, x: drawX, y: pos.y, rad: rad, createdAt: p.chatBubble.createdAt || 0 });
+      }
+    }
+    return twBubbleQueue;
+  }
+  var twAllBubbles = drawRoster(wcTw.redPlayers, 'red').concat(drawRoster(wcTw.bluePlayers, 'blue'));
+  if (twAllBubbles.length > 1) {
+    twAllBubbles.sort(function(a, b) { return a.createdAt - b.createdAt; });
+  }
+  for (var tbi = 0; tbi < twAllBubbles.length; tbi++) {
+    var tbo = twAllBubbles[tbi];
+    if (typeof wcDrawPlayerSpeechBubble === 'function') {
+      wcDrawPlayerSpeechBubble(ctx, tbo.pl, tbo.x, tbo.y, tbo.rad, false, isSepia);
+    }
+  }
+
+  // Update & Draw Kinetic Word Bolts (Water Skimming Orbs + Foam Trail)
+  for (var bi = wcTw.bolts.length - 1; bi >= 0; bi--) {
+    var b = wcTw.bolts[bi];
+    b.t += dt * 3.8;
+    var tt = Math.min(1, b.t);
+    var bx = b.x + (b.tx - b.x) * tt;
+    var by = b.y + (b.ty - b.y) * tt;
+    var prevT = Math.max(0, tt - 0.14);
+    var px0 = b.x + (b.tx - b.x) * prevT;
+    var py0 = b.y + (b.ty - b.y) * prevT;
+    var col = b.isBonus8 ? '#fbbf24' : (b.team === 'red' ? '#fe2c55' : '#38bdf8');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(px0, py0);
+    ctx.lineTo(bx, by);
+    ctx.strokeStyle = b.isBonus8 ? 'rgba(251, 191, 36, 0.65)' : 'rgba(224, 242, 254, 0.55)';
+    ctx.lineWidth = b.isBonus8 ? 5 : 3.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(bx, by, b.isBonus8 ? 6.2 : 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.restore();
+
+    if (b.t >= 1) {
+      if (b.team === 'red') wcTw.redRoundScore += b.pwr;
+      else wcTw.blueRoundScore += b.pwr;
+      wcTw.shakeAmt = Math.max(wcTw.shakeAmt, b.isBonus8 ? 5.2 : 2.2);
+      wcTwSpawnWaterRipple(b.tx, b.ty, b.isBonus8 ? 52 : 34, b.isBonus8 ? '#fde047' : '#e0f2fe');
+      wcTwSpawnSparks(b.tx, b.ty, col, b.isBonus8 ? 16 : 9);
+      wcTwSpawnFloat(
+        b.tx,
+        b.ty - 16,
+        (b.isBonus8 ? 'CRIT +' : '+') + b.pwr + ' ' + b.word.slice(0, 10),
+        b.isBonus8 ? '#1c130b' : '#ffffff',
+        b.isBonus8 ? '#f59e0b' : (b.team === 'red' ? '#be123c' : '#0369a1')
+      );
+      if (window.sounds) {
+        if (b.isBonus8 && typeof window.sounds.playGreenChime === 'function') window.sounds.playGreenChime();
+        else if (typeof window.sounds.playWordClashSafe === 'function') window.sounds.playWordClashSafe();
+      }
+      wcTwUpdateHud();
+      wcTw.bolts.splice(bi, 1);
+    }
+  }
+
+  // Impact Sparks & Splash Droplets
+  for (var si = wcTw.sparks.length - 1; si >= 0; si--) {
+    var s = wcTw.sparks[si];
+    s.x += s.vx;
+    s.y += s.vy;
+    s.vx *= 0.92;
+    s.vy *= 0.92;
+    s.alpha -= dt * 2.3;
+    if (s.alpha <= 0) { wcTw.sparks.splice(si, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, s.alpha);
+    ctx.translate(s.x, s.y);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = s.color;
+    ctx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size);
+    ctx.restore();
+  }
+
+  // High-Contrast Floating Matte Word Pills (Stay 100% crisp for 0.6s, then fade cleanly)
+  for (var fi = wcTw.floatTexts.length - 1; fi >= 0; fi--) {
+    var ft = wcTw.floatTexts[fi];
+    ft.life = (ft.life || 0) + dt;
+    ft.y += ft.vy * dt;
+    ft.alpha = ft.life < 0.60 ? 1 : Math.max(0, 1 - (ft.life - 0.60) / 0.45);
+    if (ft.alpha <= 0) { wcTw.floatTexts.splice(fi, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = ft.alpha;
+    ctx.font = '900 10.5px Outfit, sans-serif';
+    var tw = ctx.measureText(ft.text).width + 16;
+    var px = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, ft.x));
+    var py = Math.max(20, ft.y);
+
+    // Subtle elevation shadow for crisp separation over water & avatars
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(px - tw / 2, py - 9, tw, 21, 999);
+    else ctx.rect(px - tw / 2, py - 9, tw, 21);
+    ctx.fill();
+
+    ctx.fillStyle = ft.bg;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(px - tw / 2, py - 11, tw, 21, 999);
+    else ctx.rect(px - tw / 2, py - 11, tw, 21);
+    ctx.fill();
+
+    ctx.fillStyle = ft.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ft.text, px, py);
+    ctx.restore();
+  }
+
+  // Cinematic 2.6-Second Center Shield Shatter Choreography
+  if (wcTw.shieldShatter) {
+    var sh = wcTw.shieldShatter;
+    sh.t += dt;
+    var st = sh.t;
+
+    var dimA = st < 0.20 ? (st / 0.20) * 0.44 : (st > 2.25 ? Math.max(0, (1 - (st - 2.25) / 0.35) * 0.44) : 0.44);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, Math.PI * 2);
+    ctx.fillStyle = isSepia ? ('rgba(66, 52, 40, ' + (dimA * 0.6).toFixed(2) + ')') : ('rgba(6, 10, 18, ' + dimA.toFixed(2) + ')');
+    ctx.fill();
+    ctx.restore();
+
+    if (st < 0.95) {
+      var sc = 1.48;
+      if (st < 0.22) sc = 0.35 + (st / 0.22) * 1.20;
+      else if (st < 0.28) sc = 1.55 - ((st - 0.22) / 0.06) * 0.07;
+      else if (st >= 0.60) sc = 1.48 + ((st - 0.60) / 0.35) * 0.14 + Math.sin(st * 90) * 0.04;
+
+      var crackStage = st >= 0.60 ? 2 : (st >= 0.26 ? 1 : 0);
+      if (crackStage === 1 && !sh.stage1Sparked) {
+        sh.stage1Sparked = true;
+        wcTw.shakeAmt = 5;
+        wcTwSpawnSparks(CX, CY - 10, '#fbbf24', 10);
+        if (window.sounds && typeof window.sounds.playWordClashBump === 'function') window.sounds.playWordClashBump();
+      }
+      if (crackStage === 2 && !sh.stage2Sparked) {
+        sh.stage2Sparked = true;
+        wcTw.shakeAmt = 8;
+        wcTwSpawnSparks(CX, CY + 4, '#ffffff', 14);
+        if (window.sounds && typeof window.sounds.playWordClashBump === 'function') window.sounds.playWordClashBump();
+      }
+
+      var vib = noAnim ? 0 : (crackStage === 2 ? 9 : (crackStage === 1 ? 4 : 0));
+      wcTwDrawVectorShield(ctx, CX + (Math.random() - 0.5) * vib, CY + (Math.random() - 0.5) * vib, sc, sh.color, sh.dark, crackStage);
+    } else {
+      if (!sh.exploded) {
+        sh.exploded = true;
+        if (sh.team === 'blue') wcTw.blueHp = sh.remHp;
+        else wcTw.redHp = sh.remHp;
+        wcTwTriggerHeaderShieldBreak(sh.team, sh.remHp);
+
+        wcTw.shakeAmt = 13;
+        wcTwSpawnShieldShards(sh);
+        wcTwSpawnSparks(CX, CY, '#fbbf24', 28);
+        wcTw.shockwaves.push({ x: CX, y: CY, r: 24, maxR: R + 18, color: sh.color, alpha: 0.95 });
+        wcTw.shockwaves.push({ x: CX, y: CY, r: 10, maxR: R + 8, color: '#fbbf24', alpha: 0.85 });
+        if (window.sounds && typeof window.sounds.playWordClashKo === 'function') {
+          window.sounds.playWordClashKo();
+        }
+      }
+
+      for (var ki = 0; ki < sh.shards.length; ki++) {
+        var sd = sh.shards[ki];
+        sd.x += sd.vx;
+        sd.y += sd.vy;
+        sd.vy += 0.125;
+        sd.vx *= 0.988;
+        sd.rot += sd.vrot;
+        sd.tilt += sd.vtilt;
+        if (st > 1.75) sd.alpha = Math.max(0, sd.alpha - dt * 1.45);
+
+        ctx.save();
+        ctx.globalAlpha = sd.alpha;
+        ctx.translate(sd.x, sd.y);
+        ctx.rotate(sd.rot);
+        ctx.scale(1, Math.cos(sd.tilt));
+        ctx.beginPath();
+        ctx.moveTo(sd.pts[0][0], sd.pts[0][1]);
+        for (var ptIdx = 1; ptIdx < sd.pts.length; ptIdx++) ctx.lineTo(sd.pts[ptIdx][0], sd.pts[ptIdx][1]);
+        ctx.closePath();
+        ctx.fillStyle = sd.color;
+        ctx.fill();
+        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (st >= 1.04) {
+        var banAlpha = st < 1.20 ? (st - 1.04) / 0.16 : (st > 2.28 ? Math.max(0, 1 - (st - 2.28) / 0.30) : 1);
+        var banScale = st < 1.22 ? (0.86 + ((st - 1.04) / 0.18) * 0.14) : 1;
+        var teamLabel = sh.team === 'red' ? 'MERAH' : 'BIRU';
+        var mainTxt = 'PERISAI ' + teamLabel + ' HANCUR!';
+        var subTxt = sh.remHp === 0
+          ? 'SEMUA PERISAI LUDES — KNOCKOUT!'
+          : (sh.remHp === 1 ? 'MATCH POINT! SISA 1 PERISAI!' : ('SISA ' + sh.remHp + ' PERISAI'));
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, banAlpha);
+        ctx.translate(CX, CY);
+        ctx.scale(banScale, banScale);
+        var bw = 270, bh = 58;
+        var bbx = -bw / 2, bby = -bh / 2;
+        ctx.fillStyle = isSepia ? '#f3ebdd' : '#141c2c';
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(bbx, bby, bw, bh, 15);
+        else ctx.rect(bbx, bby, bw, bh);
+        ctx.fill();
+        ctx.fillStyle = sh.color;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(bbx, bby + bh - 4.5, bw, 4.5, [0, 0, 15, 15]);
+        else ctx.rect(bbx, bby + bh - 4.5, bw, 4.5);
+        ctx.fill();
+
+        ctx.fillStyle = sh.color;
+        ctx.font = '900 14.5px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mainTxt, 0, bby + 21);
+
+        ctx.fillStyle = sh.remHp <= 1 ? '#f59e0b' : (isSepia ? '#4a3829' : '#e2e8f0');
+        ctx.font = '800 11px Outfit, sans-serif';
+        ctx.fillText(subTxt, 0, bby + 40);
+        ctx.restore();
+      }
+    }
+
+    if (st >= 2.60) wcTw.shieldShatter = null;
+  }
+
+  ctx.restore();
+}
+
+function setWordClashBattleFormat(fmt, e) {
+  if (e) e.stopPropagation();
+  var target = (fmt === 'teamwar') ? 'teamwar' : 'survival';
+  if (wcSettings.battleFormat === target) {
+    syncWordClashSettingsUI();
+    return;
+  }
+  wcSettings.battleFormat = target;
+  wcSaveSettings();
+  wcClearTimers();
+  wcClearBotTimers();
+  wcTwStopAll();
+  wcCanvasRectFrame = 0;
+  if (wcConfettiRafId) {
+    cancelAnimationFrame(wcConfettiRafId);
+    wcConfettiRafId = null;
+  }
+  var champOv = document.getElementById('wcChampOverlay');
+  if (champOv) champOv.classList.remove('show');
+  var koOv = document.getElementById('wcKoOverlay');
+  if (koOv) koOv.classList.remove('show');
+
+  syncWordClashSettingsUI();
+  if (currentGameMode === 'wordclash') {
+    if (target === 'teamwar') {
+      wcStopMiniW500Timers();
+      wcTwStartNewMatch();
+    } else {
+      var _fmtDictLang = (typeof normalizeDictLang === 'function')
+        ? normalizeDictLang((typeof lastLang !== 'undefined' && lastLang) ? lastLang : (localStorage.getItem('wordle_lang') || 'id'))
+        : 'id';
+      if ((!wordsLoaded || loadedDictLang !== _fmtDictLang || !fullValidDictionary || fullValidDictionary.size < 100) && typeof loadWordLists === 'function') {
+        loadWordLists(_fmtDictLang).catch(function(err) { console.error('[WordClash] Dictionary reload failed:', err); });
+      }
+      wcInitMiniW500Puzzle(false);
+      resetWordClashArena();
+    }
+    if (!wcRafId) {
+      wcLastFrameTs = performance.now();
+      wcRafId = requestAnimationFrame(wcRenderLoop);
+    }
+  }
+  if (typeof showToast === 'function') {
+    showToast(target === 'teamwar' ? 'Format Word Clash: Team War (3 Perisai)' : 'Format Word Clash: Survival', 1700);
+  }
+}
+
+function toggleWordClashBattleFormat(e) {
+  if (e) e.stopPropagation();
+  setWordClashBattleFormat(wcIsTeamWarActive() ? 'survival' : 'teamwar', e);
+}
+
+function setWordClashTeamWarContrib(mode, e) {
+  if (e) e.stopPropagation();
+  var valid = { free: 'Bebas (Cooldown 2.5d)', max3: 'Maks. 3 Kata/Ronde', one: '1 Kata/Ronde' };
+  wcSettings.teamWarContrib = valid[mode] ? mode : 'free';
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcIsTeamWarActive()) wcTwUpdateHud();
+  if (typeof showToast === 'function') {
+    showToast('Batas Kata Team War: ' + valid[wcSettings.teamWarContrib], 1600);
+  }
+}
+
+function setWordClashTeamWarDuration(sec, e) {
+  if (e) e.stopPropagation();
+  var val = Math.max(10, Math.min(60, parseInt(sec, 10) || 25));
+  wcSettings.teamWarDuration = val;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcIsTeamWarActive() && (wcTw.phase === 'playing' || wcTw.phase === 'rolling') && !wcTw.roundTransitionLock) {
+    wcTw.maxTime = val;
+    wcTw.timeLeft = wcTw.timerStarted ? Math.min(wcTw.timeLeft, val) : val;
+    wcTwUpdateHud();
+  }
+  if (typeof showToast === 'function') {
+    showToast('Durasi Ronde Team War: ' + val + ' Detik', 1500);
+  }
+}
+
+function setWordClashTeamWarShields(cnt, e) {
+  if (e) e.stopPropagation();
+  var val = (parseInt(cnt, 10) === 5) ? 5 : 3;
+  wcSettings.teamWarShields = val;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (wcIsTeamWarActive() && currentGameMode === 'wordclash') {
+    wcTwStartNewMatch();
+  }
+  if (typeof showToast === 'function') {
+    showToast('Perisai HP Team War: ' + val + ' Perisai', 1600);
+  }
+}
+
 function stopWordClashEngine() {
   wcClearTimers();
   wcClearBotTimers();
   wcStopMiniW500Timers();
+  wcTwStopAll();
   wcBotDemoActive = false;
   wcUpdateBotButtonsUI();
   if (wcRafId) {
@@ -36255,13 +39248,23 @@ function initWordClashGame(forceReset) {
     loadWordLists(targetDictLang).catch(function(e) { console.error('[WordClash] Dictionary reload failed:', e); });
   }
   syncWordClashSettingsUI();
-  wcInitMiniW500Puzzle(false);
-  if (forceReset || wcPhase === 'idle') {
-    resetWordClashArena();
+  if (wcIsTeamWarActive()) {
+    wcStopMiniW500Timers();
+    if (forceReset || wcTw.phase === 'idle') {
+      wcTwStartNewMatch();
+    } else {
+      wcTwUpdateHud();
+    }
   } else {
-    renderWordClashHof();
-    renderWordClashKoMarquee();
-    wcUpdateHud();
+    wcTwStopAll();
+    wcInitMiniW500Puzzle(false);
+    if (forceReset || wcPhase === 'idle') {
+      resetWordClashArena();
+    } else {
+      renderWordClashHof();
+      renderWordClashKoMarquee();
+      wcUpdateHud();
+    }
   }
   if (!wcRafId) {
     wcLastFrameTs = performance.now();
@@ -36308,6 +39311,11 @@ window.renderWordClashRuleCategoryPanel = renderWordClashRuleCategoryPanel;
 window.toggleWordClashPause = toggleWordClashPause;
 window.rerollWordClashRule = rerollWordClashRule;
 window.extendWordClashTime = extendWordClashTime;
+window.setWordClashBattleFormat = setWordClashBattleFormat;
+window.toggleWordClashBattleFormat = toggleWordClashBattleFormat;
+window.setWordClashTeamWarContrib = setWordClashTeamWarContrib;
+window.setWordClashTeamWarDuration = setWordClashTeamWarDuration;
+window.setWordClashTeamWarShields = setWordClashTeamWarShields;
 
 
 // ============================================================================

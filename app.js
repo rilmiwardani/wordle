@@ -227,6 +227,9 @@ class IndoFinitySocket {
         const payload = JSON.parse(msg.data);
         const event = payload.event;
         const data = payload.data;
+        if (data && typeof data === 'object' && typeof normalizeIncomingUserAvatar === 'function') {
+          normalizeIncomingUserAvatar(data);
+        }
         if (this.listeners[event]) {
           this.listeners[event].forEach(cb => cb(data));
         }
@@ -1184,39 +1187,354 @@ window.saveHostAvatarFromInput = saveHostAvatarFromInput;
 window.resetHostAvatarDefault = resetHostAvatarDefault;
 window.toggleHostAvatarQuickModal = toggleHostAvatarQuickModal;
 
+const DEFAULT_VIEWER_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+  + '<circle cx="50" cy="50" r="50" fill="#273244"/>'
+  + '<circle cx="50" cy="38" r="17" fill="#e2e8f0"/>'
+  + '<path d="M22 84c0-15 12.5-26 28-26s28 11 28 26z" fill="#e2e8f0"/>'
+  + '</svg>'
+);
+
+const VIEWER_AVATAR_PALETTE = [
+  '#d97706', '#0f766e', '#2563eb', '#be123c',
+  '#15803d', '#4338ca', '#b45309', '#0369a1'
+];
+const viewerFallbackSvgCache = {};
+const avatarMirrorsCache = {};
+const failedAvatarUrlSet = new Set();
+
+function isUnsupportedAvatarUrl(url) {
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('bg_nature.png') || lower.includes('default-avatar.png') || lower.includes('default_avatar.png')) {
+    return true;
+  }
+  const base = lower.split('?')[0];
+  if (base.endsWith('.heic') || base.endsWith('.heif') || base.includes('.heic~') || base.includes('.heif~')) {
+    return true;
+  }
+  return false;
+}
+
+function makeViewerInitialsAvatar(name) {
+  const clean = String(name || '').replace(/^@+/, '').trim();
+  if (!clean || /^(sistem|system|fibble|target sblm|kata awal|belum ada|—|-|anon|unknown)$/i.test(clean)) {
+    return DEFAULT_VIEWER_AVATAR;
+  }
+  const cacheKey = clean.toLowerCase();
+  if (viewerFallbackSvgCache[cacheKey]) return viewerFallbackSvgCache[cacheKey];
+
+  const words = clean.split(/\s+/).filter(Boolean);
+  let initials = '';
+  for (let i = 0; i < words.length && initials.length < 2; i++) {
+    const ch = words[i].replace(/[^a-zA-Z0-9\u00C0-\u024F]/g, '').charAt(0);
+    if (ch) initials += ch.toUpperCase();
+  }
+  if (!initials) {
+    initials = clean.charAt(0).toUpperCase() || 'P';
+  }
+
+  let hash = 0;
+  for (let i = 0; i < cacheKey.length; i++) {
+    hash = ((hash << 5) - hash) + cacheKey.charCodeAt(i);
+    hash |= 0;
+  }
+  const bg = VIEWER_AVATAR_PALETTE[Math.abs(hash) % VIEWER_AVATAR_PALETTE.length];
+  const safeText = initials.replace(/[<>&"']/g, '');
+  const fontSize = safeText.length > 1 ? 36 : 42;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+    + '<circle cx="50" cy="50" r="50" fill="' + bg + '"/>'
+    + '<text x="50" y="53" text-anchor="middle" dominant-baseline="central" '
+    + 'font-family="Outfit,Segoe UI,Arial,sans-serif" font-weight="800" font-size="' + fontSize + '" fill="#ffffff">'
+    + safeText + '</text></svg>';
+  const uri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  viewerFallbackSvgCache[cacheKey] = uri;
+  return uri;
+}
+
+function collectAvatarCandidatesClient(data) {
+  if (!data) return [];
+  if (typeof data === 'string') {
+    const u = data.trim();
+    return /^https?:\/\//i.test(u) ? [u] : [];
+  }
+  const userObj = (data.user && typeof data.user === 'object') ? data.user : data;
+  const sources = [
+    data.profilePictureUrls,
+    userObj.profilePictureUrls,
+    userObj.profilePicture,
+    data.profilePicture,
+    userObj.profilePictureMedium,
+    userObj.profilePictureLarge,
+    userObj.avatarThumb,
+    data.avatarThumb,
+    userObj.avatarMedium,
+    userObj.avatarLarge,
+    userObj.avatar_thumb,
+    userObj.avatar_medium,
+    userObj.avatar_large,
+    data.profilePictureUrl,
+    userObj.profilePictureUrl,
+    data.userAvatar,
+    data.avatarUrl,
+    userObj.avatarUrl,
+    data.avatar,
+    data.profilePic
+  ];
+  const seen = new Set();
+  const list = [];
+  const pushVal = (val) => {
+    if (!val) return;
+    if (typeof val === 'string') {
+      const u = val.trim();
+      if (/^https?:\/\//i.test(u) && !seen.has(u)) {
+        seen.add(u);
+        list.push(u);
+      }
+      return;
+    }
+    if (Array.isArray(val)) {
+      for (let i = 0; i < val.length; i++) pushVal(val[i]);
+      return;
+    }
+    if (typeof val === 'object') {
+      if (Array.isArray(val.url)) pushVal(val.url);
+      if (Array.isArray(val.urlList)) pushVal(val.urlList);
+      if (Array.isArray(val.url_list)) pushVal(val.url_list);
+    }
+  };
+  for (let i = 0; i < sources.length; i++) pushVal(sources[i]);
+  return list;
+}
+
+function scoreAvatarUrlClient(url) {
+  if (isUnsupportedAvatarUrl(url)) return -1000;
+  const base = url.toLowerCase().split('?')[0];
+  let score = 0;
+  if (base.endsWith('.jpeg') || base.endsWith('.jpg')) score += 120;
+  else if (base.endsWith('.webp')) score += 115;
+  else if (base.endsWith('.png')) score += 110;
+  else if (base.endsWith('.avif')) score += 80;
+  else score += 60;
+  if (base.includes('100:100') || base.includes('100x100')) score += 15;
+  if (base.includes('cropcenter')) score += 10;
+  if (base.includes('shrink')) score -= 5;
+  if (failedAvatarUrlSet.has(url)) score -= 500;
+  return score;
+}
+
+function extractAvatarInfoFromPayload(data) {
+  const all = collectAvatarCandidatesClient(data);
+  if (!all.length) return { url: null, mirrors: [] };
+  const ordered = all
+    .map((url, idx) => ({ url, idx, score: scoreAvatarUrlClient(url) }))
+    .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+    .map(x => x.url);
+  const decodable = ordered.filter(u => !isUnsupportedAvatarUrl(u));
+  if (!decodable.length) return { url: null, mirrors: [] };
+  return { url: decodable[0], mirrors: decodable.slice(1, 3) };
+}
+
+function extractBestAvatarFromPayload(data) {
+  return extractAvatarInfoFromPayload(data).url;
+}
+
+function normalizeIncomingUserAvatar(data) {
+  if (!data || typeof data !== 'object') return null;
+  const info = extractAvatarInfoFromPayload(data);
+  if (info.url) {
+    data.profilePictureUrl = info.url;
+    data.profilePictureUrls = [info.url].concat(info.mirrors);
+  } else if (isUnsupportedAvatarUrl(data.profilePictureUrl)) {
+    data.profilePictureUrl = null;
+  }
+  return data.profilePictureUrl || null;
+}
+
+function buildAvatarProxyUrl(url) {
+  if (!url || !/^https?:\/\//i.test(url)) return '';
+  if (url.includes('/api/avatar-proxy')) return url;
+  const base = (typeof SOCKET_URL === 'string' && SOCKET_URL && /^https?:\/\//i.test(SOCKET_URL))
+    ? SOCKET_URL.replace(/\/+$/, '')
+    : '';
+  return base + '/api/avatar-proxy?url=' + encodeURIComponent(url);
+}
+
+function resolveViewerAvatar(userDataOrUrl, fallbackName) {
+  let name = fallbackName || '';
+  if (userDataOrUrl && typeof userDataOrUrl === 'object') {
+    name = name || userDataOrUrl.nickname || userDataOrUrl.userName || userDataOrUrl.uniqueId || userDataOrUrl.userId || '';
+    if (userDataOrUrl.uniqueId === 'system' || userDataOrUrl.isStarter) {
+      const direct = extractBestAvatarFromPayload(userDataOrUrl);
+      if (direct) return direct;
+      if (userDataOrUrl.profilePictureUrl && /^data:image\//i.test(userDataOrUrl.profilePictureUrl)) {
+        return userDataOrUrl.profilePictureUrl;
+      }
+      return makeViewerInitialsAvatar(name);
+    }
+    const best = extractBestAvatarFromPayload(userDataOrUrl);
+    if (best) return best;
+    const rawDirect = userDataOrUrl.profilePictureUrl || userDataOrUrl.userAvatar || userDataOrUrl.avatar || userDataOrUrl.profilePic;
+    if (rawDirect && /^data:image\//i.test(rawDirect)) return rawDirect;
+    const nick = userDataOrUrl.nickname || userDataOrUrl.userName;
+    const uid = userDataOrUrl.uniqueId || userDataOrUrl.userId;
+    if (nick) {
+      const c1 = getUserAvatar(nick);
+      if (c1 && !isUnsupportedAvatarUrl(c1) && !/^data:image\/svg/i.test(c1)) return c1;
+    }
+    if (uid) {
+      const c2 = getUserAvatar(uid);
+      if (c2 && !isUnsupportedAvatarUrl(c2) && !/^data:image\/svg/i.test(c2)) return c2;
+    }
+    return makeViewerInitialsAvatar(name);
+  }
+  if (typeof userDataOrUrl === 'string') {
+    const trimmed = userDataOrUrl.trim();
+    if (trimmed && !isUnsupportedAvatarUrl(trimmed)) {
+      return trimmed;
+    }
+  }
+  if (name) {
+    const cached = getUserAvatar(name);
+    if (cached && !isUnsupportedAvatarUrl(cached)) return cached;
+  }
+  return makeViewerInitialsAvatar(name);
+}
+
+function handleViewerAvatarError(imgEl, fallbackName) {
+  if (!imgEl) return;
+  const label = fallbackName || (imgEl.dataset && imgEl.dataset.avatarName) || imgEl.alt || '';
+  const currentSrc = imgEl.getAttribute('src') || imgEl.src || '';
+  const origSrc = (imgEl.dataset && imgEl.dataset.origSrc) || currentSrc;
+
+  // 1. Try alternate CDN mirror URLs if available
+  if (imgEl.dataset && imgEl.dataset.avatarMirrors) {
+    const mirrors = imgEl.dataset.avatarMirrors.split('|').filter(Boolean);
+    if (mirrors.length > 0) {
+      const nextMirror = mirrors.shift();
+      imgEl.dataset.avatarMirrors = mirrors.join('|');
+      imgEl.dataset.origSrc = nextMirror;
+      imgEl.dataset.proxyTried = '';
+      imgEl.referrerPolicy = 'no-referrer';
+      imgEl.src = nextMirror;
+      return;
+    }
+  }
+
+  // 2. Retry once through local /api/avatar-proxy (solves TikTok CDN hotlink/Referer/CORS blocks)
+  if (origSrc && /^https?:\/\//i.test(origSrc) && !origSrc.includes('/api/avatar-proxy') && (!imgEl.dataset || imgEl.dataset.proxyTried !== '1')) {
+    if (imgEl.dataset) imgEl.dataset.proxyTried = '1';
+    const proxied = buildAvatarProxyUrl(origSrc);
+    if (proxied) {
+      imgEl.src = proxied;
+      return;
+    }
+  }
+
+  // 3. Mark URL as failed in session and render crisp initials SVG (never bg_nature.png!)
+  if (origSrc && /^https?:\/\//i.test(origSrc)) {
+    failedAvatarUrlSet.add(origSrc);
+  }
+  imgEl.onerror = null;
+  imgEl.src = makeViewerInitialsAvatar(label);
+}
+window.handleViewerAvatarError = handleViewerAvatarError;
+
+function applyAvatarToImg(imgEl, userDataOrUrl, fallbackName) {
+  if (!imgEl) return;
+  const name = fallbackName
+    || (userDataOrUrl && typeof userDataOrUrl === 'object' ? (userDataOrUrl.nickname || userDataOrUrl.userName || userDataOrUrl.uniqueId || '') : '')
+    || imgEl.alt
+    || '';
+  const resolved = resolveViewerAvatar(userDataOrUrl, name);
+  const mirrors = (userDataOrUrl && typeof userDataOrUrl === 'object')
+    ? extractAvatarInfoFromPayload(userDataOrUrl).mirrors
+    : (name && avatarMirrorsCache[name] ? avatarMirrorsCache[name] : []);
+
+  imgEl.referrerPolicy = 'no-referrer';
+  if (imgEl.dataset) {
+    imgEl.dataset.avatarName = name;
+    imgEl.dataset.origSrc = resolved;
+    imgEl.dataset.proxyTried = '';
+    imgEl.dataset.avatarMirrors = mirrors.length ? mirrors.join('|') : '';
+  }
+  imgEl.onerror = function() { handleViewerAvatarError(this, name); };
+  imgEl.src = resolved;
+}
+window.applyAvatarToImg = applyAvatarToImg;
+window.resolveViewerAvatar = resolveViewerAvatar;
+window.makeViewerInitialsAvatar = makeViewerInitialsAvatar;
+
 function setUserAvatar(username, url) {
-  if (!username || !url) return;
+  if (!username || !url || isUnsupportedAvatarUrl(url)) return;
   if (avatarMemoryCache[username] === url) return;
   avatarMemoryCache[username] = url;
+  if (/^https?:\/\//i.test(url)) {
+    failedAvatarUrlSet.delete(url);
+  }
   queueStorageSave('pts_avatar_' + username, url);
+}
+
+let _lbAvatarRefreshTimer = null;
+function refreshUserAvatarEverywhere(username, uniqueId, url, mirrors) {
+  if (!url || isUnsupportedAvatarUrl(url)) return;
+  if (username) {
+    setUserAvatar(username, url);
+    if (Array.isArray(mirrors) && mirrors.length) avatarMirrorsCache[username] = mirrors;
+  }
+  if (uniqueId && uniqueId !== username) {
+    setUserAvatar(uniqueId, url);
+    if (Array.isArray(mirrors) && mirrors.length) avatarMirrorsCache[uniqueId] = mirrors;
+  }
+  // Live-update Top Rank playerPoints without waiting for the viewer to win!
+  let lbChanged = false;
+  if (typeof playerPoints !== 'undefined' && playerPoints) {
+    const keys = [username, uniqueId].filter(Boolean);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (playerPoints[k] && playerPoints[k].avatar !== url) {
+        playerPoints[k].avatar = url;
+        lbChanged = true;
+      }
+    }
+  }
+  if (lbChanged && typeof renderLeaderboard === 'function') {
+    if (_lbAvatarRefreshTimer) clearTimeout(_lbAvatarRefreshTimer);
+    _lbAvatarRefreshTimer = setTimeout(() => {
+      _lbAvatarRefreshTimer = null;
+      try { renderLeaderboard(); } catch (e) {}
+    }, 120);
+  }
 }
 
 function getUserAvatar(username) {
   if (username === 'Host' || username === 'host_offline' || username === 'host' || username === '@HostOffline') {
     return getHostAvatar();
   }
-  if (typeof playerPoints !== 'undefined' && playerPoints[username] && playerPoints[username].avatar) {
+  if (typeof playerPoints !== 'undefined' && playerPoints[username] && playerPoints[username].avatar && !isUnsupportedAvatarUrl(playerPoints[username].avatar)) {
     return playerPoints[username].avatar;
   }
-  if (avatarMemoryCache[username]) {
+  if (avatarMemoryCache[username] && !isUnsupportedAvatarUrl(avatarMemoryCache[username])) {
     return avatarMemoryCache[username];
   }
   try {
     const saved = localStorage.getItem('pts_avatar_' + username);
-    if (saved) {
+    if (saved && !isUnsupportedAvatarUrl(saved)) {
       avatarMemoryCache[username] = saved;
       return saved;
     }
   } catch(e) {}
-  return DEFAULT_HOST_AVATAR;
+  return makeViewerInitialsAvatar(username);
 }
 
-function recordActivity(username, profilePictureUrl = null) {
+function recordActivity(username, profilePictureUrl = null, uniqueId = null) {
   if (!username) return;
   const now = Date.now();
   
-  if (profilePictureUrl) {
-    setUserAvatar(username, profilePictureUrl);
+  if (profilePictureUrl && !isUnsupportedAvatarUrl(profilePictureUrl)) {
+    refreshUserAvatarEverywhere(username, uniqueId, profilePictureUrl);
   }
 
   if (!playerActivePresence[username]) {
@@ -1294,7 +1612,7 @@ function buildSupporterMarqueeTrackHTML() {
       return `
         <div class="marquee-user-item rank-${rank}" title="@${nameClean} • ${valText}">
           <div class="marquee-avatar-wrap">
-            <img src="${getUserAvatar(u.username)}" class="marquee-avatar" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+            <img src="${getUserAvatar(u.username)}" class="marquee-avatar" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${nameClean}">
             <span class="marquee-rank-badge rank-${rank}">${rankBadgeHTML}</span>
           </div>
           <div class="marquee-user-text">
@@ -1527,7 +1845,7 @@ function buildModernSupporterHTML() {
           <span class="sup-king-header"><i class="${c.iconClass}"></i><span>${c.shortLabel}</span></span>
           <div class="sup-avatar-box">
             ${rippleHTML}
-            <img src="${getUserAvatar(king.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+            <img src="${getUserAvatar(king.username)}" class="sup-avatar-img" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${nameClean}">
             <span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>
           </div>
           <span class="sup-king-name">${shortName}</span>
@@ -1586,7 +1904,7 @@ function buildModernSupporterHTML() {
       return `
         <div class="sup-mvp-runner-row sup-rank-${r} ${rAnim}" title="@${rName} • ${cat.fmt(u.count)}">
           <div class="sup-avatar-box size-sm">
-            <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${rName}">
+            <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${rName}">
           </div>
           <span class="sup-mvp-runner-name">${r}. ${rShort}</span>
           <span class="sup-user-score">${cat.fmt(u.count)}</span>
@@ -1600,7 +1918,7 @@ function buildModernSupporterHTML() {
           ${delta1}
           <div class="sup-avatar-box size-lg">
             ${ripple1}
-            <img src="${getUserAvatar(u1.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${u1Name}">
+            <img src="${getUserAvatar(u1.username)}" class="sup-avatar-img" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${u1Name}">
             <span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>
           </div>
           <div class="sup-user-meta">
@@ -1635,7 +1953,7 @@ function buildModernSupporterHTML() {
           ${deltaHTML}
           <div class="sup-avatar-box">
             ${rippleHTML}
-            <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+            <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${nameClean}">
             ${rank === 1
               ? '<span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>'
               : `<span class="sup-num-badge">${rank}</span>`}
@@ -1679,7 +1997,7 @@ function buildModernSupporterHTML() {
         ${deltaHTML}
         <div class="sup-avatar-box">
           ${rippleHTML}
-          <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="${nameClean}">
+          <img src="${getUserAvatar(u.username)}" class="sup-avatar-img" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${nameClean}">
           ${rank === 1
             ? '<span class="sup-crown-badge"><i class="fa-solid fa-crown"></i></span>'
             : `<span class="sup-num-badge">${rank}</span>`}
@@ -1993,7 +2311,7 @@ function updateLikeCounter(data, addedLikes) {
   const avatar = data.profilePictureUrl || '';
   if (nickname) nameEl.textContent = nickname;
   if (avatar && avatarEl) {
-    avatarEl.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
+    avatarEl.referrerPolicy = 'no-referrer'; avatarEl.onerror = function() { handleViewerAvatarError(this); };
     avatarEl.src = avatar;
     avatarEl.style.display = 'block';
   } else {
@@ -2041,7 +2359,7 @@ window.executeRestartTransition = function() {
   setTimeout(() => {
     const winAvatar = document.getElementById('winAvatar');
     if (winAvatar) {
-      winAvatar.src = 'assets/bg_nature.png';
+      winAvatar.src = DEFAULT_VIEWER_AVATAR;
     }
     const winTitle = document.getElementById('winTitleText');
     if (winTitle) winTitle.textContent = 'WE HAVE A WINNER!';
@@ -2646,7 +2964,8 @@ function initWeeklyLeaderboard() {
         const username = key.substring(dailyPrefix.length);
         const pts = parseInt(localStorage.getItem(key)) || 0;
         if (!playerPoints[username]) {
-          const savedAvatar = localStorage.getItem('pts_avatar_' + username) || 'assets/bg_nature.png';
+          const rawSaved = localStorage.getItem('pts_avatar_' + username);
+          const savedAvatar = (rawSaved && !isUnsupportedAvatarUrl(rawSaved)) ? rawSaved : makeViewerInitialsAvatar(username);
           playerPoints[username] = {
             avatar: savedAvatar,
             sessionPts: pts,
@@ -2660,7 +2979,8 @@ function initWeeklyLeaderboard() {
         const username = key.substring(prefix.length);
         const pts = parseInt(localStorage.getItem(key)) || 0;
         if (!playerPoints[username]) {
-          const savedAvatar = localStorage.getItem('pts_avatar_' + username) || 'assets/bg_nature.png';
+          const rawSaved = localStorage.getItem('pts_avatar_' + username);
+          const savedAvatar = (rawSaved && !isUnsupportedAvatarUrl(rawSaved)) ? rawSaved : makeViewerInitialsAvatar(username);
           playerPoints[username] = {
             avatar: savedAvatar,
             sessionPts: 0,
@@ -2932,7 +3252,7 @@ function recordTourneySessionScore(userData, points) {
   if (!tourneySessionScores[username]) {
     tourneySessionScores[username] = {
       nickname: username,
-      avatar: userData.profilePictureUrl || 'assets/bg_nature.png',
+      avatar: userData.profilePictureUrl || DEFAULT_VIEWER_AVATAR,
       pts: 0
     };
   }
@@ -2991,16 +3311,16 @@ function triggerTourneyPodiumFinale(isManualPreview = false) {
 
   if (isManualPreview && sortedPlayers.length === 0) {
     sortedPlayers = [
-      { nickname: 'Budi_Santoso', avatar: 'assets/bg_nature.png', pts: 55 },
-      { nickname: 'Siti_Gamer', avatar: 'assets/bg_nature.png', pts: 38 },
-      { nickname: 'Rian_Pro', avatar: 'assets/bg_nature.png', pts: 25 },
-      { nickname: 'Dina_Lover', avatar: 'assets/bg_nature.png', pts: 18 },
-      { nickname: 'Arief_99', avatar: 'assets/bg_nature.png', pts: 14 },
-      { nickname: 'Wahyu_ID', avatar: 'assets/bg_nature.png', pts: 11 },
-      { nickname: 'Lina_Chan', avatar: 'assets/bg_nature.png', pts: 9 },
-      { nickname: 'Kurnia_88', avatar: 'assets/bg_nature.png', pts: 7 },
-      { nickname: 'Fajar_G', avatar: 'assets/bg_nature.png', pts: 5 },
-      { nickname: 'Dewi_S', avatar: 'assets/bg_nature.png', pts: 3 }
+      { nickname: 'Budi_Santoso', avatar: DEFAULT_VIEWER_AVATAR, pts: 55 },
+      { nickname: 'Siti_Gamer', avatar: DEFAULT_VIEWER_AVATAR, pts: 38 },
+      { nickname: 'Rian_Pro', avatar: DEFAULT_VIEWER_AVATAR, pts: 25 },
+      { nickname: 'Dina_Lover', avatar: DEFAULT_VIEWER_AVATAR, pts: 18 },
+      { nickname: 'Arief_99', avatar: DEFAULT_VIEWER_AVATAR, pts: 14 },
+      { nickname: 'Wahyu_ID', avatar: DEFAULT_VIEWER_AVATAR, pts: 11 },
+      { nickname: 'Lina_Chan', avatar: DEFAULT_VIEWER_AVATAR, pts: 9 },
+      { nickname: 'Kurnia_88', avatar: DEFAULT_VIEWER_AVATAR, pts: 7 },
+      { nickname: 'Fajar_G', avatar: DEFAULT_VIEWER_AVATAR, pts: 5 },
+      { nickname: 'Dewi_S', avatar: DEFAULT_VIEWER_AVATAR, pts: 3 }
     ];
   }
 
@@ -3032,9 +3352,9 @@ function triggerTourneyPodiumFinale(isManualPreview = false) {
     }
   }
 
-  const p1 = sortedPlayers[0] || { nickname: 'Belum Ada', avatar: 'assets/bg_nature.png', pts: 0 };
-  const p2 = sortedPlayers[1] || { nickname: '—', avatar: 'assets/bg_nature.png', pts: 0 };
-  const p3 = sortedPlayers[2] || { nickname: '—', avatar: 'assets/bg_nature.png', pts: 0 };
+  const p1 = sortedPlayers[0] || { nickname: 'Belum Ada', avatar: DEFAULT_VIEWER_AVATAR, pts: 0 };
+  const p2 = sortedPlayers[1] || { nickname: '—', avatar: DEFAULT_VIEWER_AVATAR, pts: 0 };
+  const p3 = sortedPlayers[2] || { nickname: '—', avatar: DEFAULT_VIEWER_AVATAR, pts: 0 };
 
   function formatPodiumNameHtml(nickname, defaultText) {
     const cleanNick = nickname || defaultText || '—';
@@ -3048,21 +3368,21 @@ function triggerTourneyPodiumFinale(isManualPreview = false) {
   const avatar1 = document.getElementById('podiumAvatar1');
   const name1 = document.getElementById('podiumName1');
   const pts1 = document.getElementById('podiumPts1');
-  if (avatar1) avatar1.src = p1.avatar || 'assets/bg_nature.png';
+  if (avatar1) avatar1.src = p1.avatar || DEFAULT_VIEWER_AVATAR;
   if (name1) name1.innerHTML = formatPodiumNameHtml(p1.nickname, 'Champion');
   if (pts1) pts1.textContent = `${p1.pts} Poin`;
 
   const avatar2 = document.getElementById('podiumAvatar2');
   const name2 = document.getElementById('podiumName2');
   const pts2 = document.getElementById('podiumPts2');
-  if (avatar2) avatar2.src = p2.avatar || 'assets/bg_nature.png';
+  if (avatar2) avatar2.src = p2.avatar || DEFAULT_VIEWER_AVATAR;
   if (name2) name2.innerHTML = formatPodiumNameHtml(p2.nickname, '—');
   if (pts2) pts2.textContent = `${p2.pts} Poin`;
 
   const avatar3 = document.getElementById('podiumAvatar3');
   const name3 = document.getElementById('podiumName3');
   const pts3 = document.getElementById('podiumPts3');
-  if (avatar3) avatar3.src = p3.avatar || 'assets/bg_nature.png';
+  if (avatar3) avatar3.src = p3.avatar || DEFAULT_VIEWER_AVATAR;
   if (name3) name3.innerHTML = formatPodiumNameHtml(p3.nickname, '—');
   if (pts3) pts3.textContent = `${p3.pts} Poin`;
 
@@ -3082,7 +3402,7 @@ function triggerTourneyPodiumFinale(isManualPreview = false) {
           <div class="tourney-standings-row">
             <div class="tourney-row-left">
               <span class="tourney-rank-pill">#${rankNum}</span>
-              <img class="tourney-row-avatar" src="${p.avatar || 'assets/bg_nature.png'}" onerror="this.src='assets/bg_nature.png'" alt="${escapeHTML(p.nickname)}">
+              <img class="tourney-row-avatar" src="${p.avatar || DEFAULT_VIEWER_AVATAR}" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="${escapeHTML(p.nickname)}">
               <span class="tourney-row-name">${escapeHTML(p.nickname)}${trophyHtml}</span>
             </div>
             <span class="tourney-row-pts">${p.pts} Poin</span>
@@ -3234,12 +3554,14 @@ function addPoints(userData, points) {
   if (!userData || !userData.nickname) return;
   if (userData.uniqueId === 'system' || userData.isStarter) return;
   const username = userData.nickname;
-  if (userData.profilePictureUrl) {
-    try { localStorage.setItem('pts_avatar_' + username, userData.profilePictureUrl); } catch(e) {}
+  const freshAvatar = extractBestAvatarFromPayload(userData);
+  if (freshAvatar && !isUnsupportedAvatarUrl(freshAvatar)) {
+    setUserAvatar(username, freshAvatar);
+    try { localStorage.setItem('pts_avatar_' + username, freshAvatar); } catch(e) {}
   }
   if (!playerPoints[username]) {
     playerPoints[username] = {
-      avatar: userData.profilePictureUrl || 'assets/bg_nature.png',
+      avatar: freshAvatar || getUserAvatar(username),
       sessionPts: getDailyPts(username),
       weeklyPts: getWeeklyPts(username),
       allTimePts: getWeeklyPts(username)
@@ -3248,7 +3570,11 @@ function addPoints(userData, points) {
   playerPoints[username].sessionPts += points;
   playerPoints[username].weeklyPts += points;
   playerPoints[username].allTimePts = playerPoints[username].weeklyPts;
-  if (userData.profilePictureUrl) playerPoints[username].avatar = userData.profilePictureUrl;
+  if (freshAvatar && !isUnsupportedAvatarUrl(freshAvatar)) {
+    playerPoints[username].avatar = freshAvatar;
+  } else if (isUnsupportedAvatarUrl(playerPoints[username].avatar)) {
+    playerPoints[username].avatar = getUserAvatar(username);
+  }
   saveDailyPts(username, playerPoints[username].sessionPts);
   saveWeeklyPts(username, playerPoints[username].weeklyPts);
   if (typeof recordTourneySessionScore === 'function') {
@@ -3388,7 +3714,7 @@ function renderLeaderboard() {
       .sort((a, b) => b[1].pts - a[1].pts)
       .slice(0, 3)
       .map(([username, data]) => [username, {
-        avatar: data.avatar || 'assets/bg_nature.png',
+        avatar: data.avatar || DEFAULT_VIEWER_AVATAR,
         sessionPts: data.pts,
         weeklyPts: data.pts,
         allTimePts: data.pts
@@ -3454,10 +3780,11 @@ function renderLeaderboard() {
     lbList.innerHTML = sortedPlayers.map(([username, data], index) => {
       const isChamp = isPlayerStreakChampion(username);
       const avatarTierCls = isChamp ? (' streak-' + getStreakTierInfo(activeChampionStreak.count).tierClass) : '';
+      const lbAv = resolveViewerAvatar(data.avatar, username);
       return `
       <div class="lb-item">
         <div class="lb-avatar-wrapper">
-          <img src="${data.avatar || 'assets/bg_nature.png'}" class="lb-avatar${avatarTierCls}" onerror="this.onerror=null;this.src='assets/bg_nature.png';">
+          <img src="${lbAv}" referrerpolicy="no-referrer" data-orig-src="${escapeHTML(lbAv)}" data-avatar-name="${escapeHTML(username)}" class="lb-avatar${avatarTierCls}" onerror="handleViewerAvatarError(this, this.dataset.avatarName)">
           <div class="lb-rank rank-${index + 1}">${index + 1}</div>
         </div>
         <div class="lb-info">
@@ -3488,10 +3815,13 @@ function renderLeaderboard() {
     if (!item) return;
 
     const avatarImg = item.querySelector('.lb-avatar');
-    const newAvatar = data.avatar || 'assets/bg_nature.png';
+    const newAvatar = resolveViewerAvatar(data.avatar, username);
     if (avatarImg) {
-      if (avatarImg.getAttribute('src') !== newAvatar) {
-        avatarImg.src = newAvatar;
+      const prevOrig = (avatarImg.dataset && avatarImg.dataset.origSrc) || avatarImg.getAttribute('src') || '';
+      if (prevOrig !== newAvatar) {
+        applyAvatarToImg(avatarImg, newAvatar, username);
+      } else if (avatarImg.dataset) {
+        avatarImg.dataset.avatarName = username;
       }
       ['streak-tier-orange', 'streak-tier-cyan', 'streak-tier-violet', 'streak-tier-gold', 'streak-tier-mythic'].forEach(c => avatarImg.classList.remove(c));
       if (isPlayerStreakChampion(username)) {
@@ -5189,7 +5519,7 @@ function getFloatingLbDailyData() {
       .map(([username, data]) => ({
         username,
         pts: data.pts,
-        avatar: data.avatar || (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || 'assets/bg_nature.png'
+        avatar: data.avatar || (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || DEFAULT_VIEWER_AVATAR
       }));
   }
 
@@ -5204,7 +5534,7 @@ function getFloatingLbDailyData() {
         map.set(username, {
           username,
           pts,
-          avatar: data.avatar || (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || 'assets/bg_nature.png'
+          avatar: data.avatar || (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || DEFAULT_VIEWER_AVATAR
         });
       }
     });
@@ -5223,7 +5553,7 @@ function getFloatingLbDailyData() {
     const pts = parseInt(localStorage.getItem(key)) || 0;
     if (pts > 0) {
       if (!map.has(username) || map.get(username).pts < pts) {
-        const avatar = (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || localStorage.getItem('pts_avatar_' + username) || 'assets/bg_nature.png';
+        const avatar = (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || localStorage.getItem('pts_avatar_' + username) || DEFAULT_VIEWER_AVATAR;
         map.set(username, { username, pts, avatar });
       }
     }
@@ -5277,7 +5607,7 @@ function getFloatingLbGlobalData() {
     const pts = parseInt(localStorage.getItem(key)) || 0;
     if (pts > 0) {
       if (!totals[username]) {
-        const avatar = (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || localStorage.getItem('pts_avatar_' + username) || 'assets/bg_nature.png';
+        const avatar = (typeof getUserAvatar === 'function' ? getUserAvatar(username) : null) || localStorage.getItem('pts_avatar_' + username) || DEFAULT_VIEWER_AVATAR;
         totals[username] = { username, pts: 0, avatar };
       }
       totals[username].pts += pts;
@@ -5354,7 +5684,7 @@ function renderFloatingLeaderboard(forceTab) {
     if (rankNum === 1) rankBadge = '<i class="fa-solid fa-crown"></i>';
 
     const safeName = typeof escapeHTML === 'function' ? escapeHTML(player.username) : player.username;
-    const avatarUrl = player.avatar || 'assets/bg_nature.png';
+    const avatarUrl = player.avatar || DEFAULT_VIEWER_AVATAR;
 
     let rowMotionCls = '';
     let deltaBadgeHTML = '';
@@ -5372,7 +5702,7 @@ function renderFloatingLeaderboard(forceTab) {
     return `
       <div class="flb-row rank-${rankNum}${rowMotionCls}">
         <div class="flb-badge-rank">${rankBadge}</div>
-        <img class="flb-avatar" src="${avatarUrl}" onerror="this.onerror=null;this.src='assets/bg_nature.png';">
+        <img class="flb-avatar" src="${avatarUrl}" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)">
         <div class="flb-user" title="@${safeName}">${safeName}</div>
         ${deltaBadgeHTML}
         ${getLeaderboardStreakHTML(player.username, 'flb')}
@@ -7370,8 +7700,7 @@ function createWord500RowEl(guessData, isLatest, revealAllColors = false) {
   }
   const avatar = document.createElement('img');
   avatar.className = 'guesser-avatar' + (isLatest && isGameAnimationsEnabled ? ' spring-in' : '');
-  avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-  avatar.src = (guessData.userData && guessData.userData.profilePictureUrl) ? guessData.userData.profilePictureUrl : 'assets/bg_nature.png';
+  applyAvatarToImg(avatar, guessData.userData);
   avatar.classList.add('show');
   row.appendChild(avatar);
   applyGuesserStreakVisual(row, avatar, guessData.userData);
@@ -7518,8 +7847,7 @@ function createWordFitRowEl(guessData, isLatest, revealAllColors = false) {
   }
   const avatar = document.createElement('img');
   avatar.className = 'guesser-avatar' + (isLatest && isGameAnimationsEnabled ? ' spring-in' : '');
-  avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-  avatar.src = (guessData.userData && guessData.userData.profilePictureUrl) ? guessData.userData.profilePictureUrl : 'assets/bg_nature.png';
+  applyAvatarToImg(avatar, guessData.userData);
   avatar.classList.add('show');
   row.appendChild(avatar);
   applyGuesserStreakVisual(row, avatar, guessData.userData);
@@ -8129,7 +8457,7 @@ function showRankToast(data) {
   toast.style.borderColor = borderHighlight;
   toast.innerHTML = `
     <div class="toast-rank-left">
-      <img src="${data.avatar}" class="toast-rank-avatar" onerror="this.onerror=null;this.src='assets/bg_nature.png'">
+      <img src="${data.avatar}" class="toast-rank-avatar" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)">
       <div class="toast-rank-info">
         <span class="toast-rank-name">${escapeHTML(data.nick)}</span>
         <div class="toast-rank-details">
@@ -8188,7 +8516,7 @@ function handleMyRank(userData) {
     nick = nick.substring(0, 13) + '..';
   }
 
-  const avatar = userData.profilePictureUrl || (sessionObj && sessionObj.avatar) || 'assets/bg_nature.png';
+  const avatar = userData.profilePictureUrl || (sessionObj && sessionObj.avatar) || DEFAULT_VIEWER_AVATAR;
 
   showRankToast({
     nick: nick,
@@ -8203,11 +8531,11 @@ window.showRankToast = showRankToast;
 
 window.testMyRank = function(name = 'Budi Santoso', pts = 45) {
   if (!playerPoints[name]) {
-    playerPoints[name] = { avatar: 'assets/bg_nature.png', sessionPts: pts };
+    playerPoints[name] = { avatar: DEFAULT_VIEWER_AVATAR, sessionPts: pts };
   } else {
     playerPoints[name].sessionPts = pts;
   }
-  handleMyRank({ uniqueId: 'test_' + name.toLowerCase().replace(/\s+/g, '_'), nickname: name, profilePictureUrl: 'assets/bg_nature.png' });
+  handleMyRank({ uniqueId: 'test_' + name.toLowerCase().replace(/\s+/g, '_'), nickname: name, profilePictureUrl: DEFAULT_VIEWER_AVATAR });
 };
 
 if (window.location && window.location.search && window.location.search.includes('testrank=1')) {
@@ -9258,7 +9586,7 @@ function renderWordGridBoard() {
         wordEl.style.letterSpacing = `${lSpace}px`;
         wordEl.textContent = data.word;
         playerEl.innerHTML = `
-          <img class="wg-player-avatar" src="${data.profilePic || 'assets/bg_nature.png'}">
+          <img class="wg-player-avatar" src="${data.profilePic || DEFAULT_VIEWER_AVATAR}">
           <span class="wg-player-name">${data.username}</span>
         `;
         rarityEl.style.display = 'block';
@@ -9975,7 +10303,7 @@ function startNewRound() {
   
   // Hide progress bar and reset win avatar on new round
   const winAvatar = document.getElementById('winAvatar');
-  if (winAvatar) winAvatar.src = 'assets/bg_nature.png';
+  if (winAvatar) winAvatar.src = DEFAULT_VIEWER_AVATAR;
   const likeProgress = document.getElementById('likeProgressContainer');
   if (likeProgress) likeProgress.style.display = 'none';
   
@@ -10137,7 +10465,7 @@ function startNewRound() {
 
     // Helper untuk mengambil avatar pemenang ronde sebelumnya dari berbagai sumber
     const getWinnerEffectiveAvatar = (winner) => {
-      if (!winner) return 'assets/bg_nature.png';
+      if (!winner) return DEFAULT_VIEWER_AVATAR;
       const direct = winner.profilePictureUrl || winner.userAvatar || winner.avatar;
       if (direct && direct !== 'assets/bg_nature.png') return direct;
       const name = (winner.nickname || winner.userName || winner.uniqueId || winner.userId || '').replace(/^@+/, '');
@@ -10145,7 +10473,7 @@ function startNewRound() {
         const cached = getUserAvatar(name);
         if (cached && cached !== 'assets/bg_nature.png') return cached;
       }
-      return direct || 'assets/bg_nature.png';
+      return direct || DEFAULT_VIEWER_AVATAR;
     };
 
     const winnerDispName = (lastRoundWinner && (lastRoundWinner.nickname || lastRoundWinner.userName || lastRoundWinner.uniqueId || 'Juara Sblm')).replace(/^@+/, '');
@@ -10169,7 +10497,7 @@ function startNewRound() {
         starterUserData = {
           nickname: lastRoundWinner ? winnerDispName : 'TARGET SBLM',
           uniqueId: lastRoundWinner ? winnerUid : 'system',
-          profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+          profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
           isStarter: true
         };
         starterToastMsg = lastRoundWinner
@@ -10181,7 +10509,7 @@ function startNewRound() {
         if (wordPool.length > 0) {
           const matchingWords = wordPool.filter(w => w.length === WORD_LENGTH && w !== currentWord);
           starterWord = matchingWords.length > 0 ? matchingWords[Math.floor(Math.random() * matchingWords.length)] : wordPool[0];
-          starterUserData = { nickname: 'SISTEM', uniqueId: 'system', profilePictureUrl: 'assets/bg_nature.png', isStarter: true };
+          starterUserData = { nickname: 'SISTEM', uniqueId: 'system', profilePictureUrl: DEFAULT_VIEWER_AVATAR, isStarter: true };
         }
       }
     } else if (isAutoStarterPreviousTarget) {
@@ -10191,7 +10519,7 @@ function startNewRound() {
         starterUserData = {
           nickname: lastRoundWinner ? winnerDispName : 'TARGET SBLM',
           uniqueId: lastRoundWinner ? winnerUid : 'system',
-          profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+          profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
           isStarter: true
         };
         starterToastMsg = lastRoundWinner
@@ -10209,7 +10537,7 @@ function startNewRound() {
           }
         }
         if (starterWord) {
-          starterUserData = { nickname: 'SISTEM', uniqueId: 'system', profilePictureUrl: 'assets/bg_nature.png', isStarter: true };
+          starterUserData = { nickname: 'SISTEM', uniqueId: 'system', profilePictureUrl: DEFAULT_VIEWER_AVATAR, isStarter: true };
         }
       }
     }
@@ -10227,7 +10555,7 @@ function startNewRound() {
     if (fibStarter) {
       guessQueue.push({
         guessWord: fibStarter,
-        userData: { nickname: 'FIBBLE', uniqueId: 'system', profilePictureUrl: 'assets/bg_nature.png', isStarter: true }
+        userData: { nickname: 'FIBBLE', uniqueId: 'system', profilePictureUrl: DEFAULT_VIEWER_AVATAR, isStarter: true }
       });
       setTimeout(processQueue, 300);
     }
@@ -11537,7 +11865,7 @@ window.addEventListener('DOMContentLoaded', () => {
           comment: guess,
           uniqueId: 'host_offline',
           nickname: 'Host',
-          profilePictureUrl: (typeof getHostAvatar === 'function') ? getHostAvatar() : 'assets/bg_nature.png'
+          profilePictureUrl: (typeof getHostAvatar === 'function') ? getHostAvatar() : DEFAULT_VIEWER_AVATAR
         });
         if (typeof showToast === 'function' && currentGameMode !== 'sambungkata') {
           showToast(`Host Tebak: ${guess}`, 1800);
@@ -12342,8 +12670,9 @@ function setupSocketListeners() {
 
   // --- Game events ---
   socket.on('chat', (data) => {
+    if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     const username = data.nickname || data.uniqueId;
-    if (username) recordActivity(username);
+    if (username) recordActivity(username, data.profilePictureUrl, data.uniqueId);
 
     // Deteksi & sinkronisasi otomatis avatar akun Host/Streamer dari chat
     if (data.profilePictureUrl && (data.isHost || (data.uniqueId && lastUsername && data.uniqueId.toLowerCase() === lastUsername.toLowerCase()))) {
@@ -12429,8 +12758,9 @@ function setupSocketListeners() {
   });
 
   socket.on('member', (data) => {
+    if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     const username = data.nickname || data.uniqueId;
-    if (username) recordActivity(username);
+    if (username) recordActivity(username, data.profilePictureUrl, data.uniqueId);
     if (typeof handleAutoGuessOnJoin === 'function') handleAutoGuessOnJoin(data);
   });
 
@@ -12451,8 +12781,7 @@ function setupSocketListeners() {
 
     if (!container || !userData) return;
 
-    avatar.onerror = function() { this.onerror = null; this.src = 'assets/default-avatar.png'; };
-    avatar.src = userData.profilePictureUrl || 'assets/default-avatar.png';
+    applyAvatarToImg(avatar, userData);
     const rawNick = userData.nickname || userData.uniqueId || 'Penonton';
     const cleanNick = rawNick.replace(/^@+/, '').trim() || 'Penonton';
     if (nameEl) nameEl.textContent = cleanNick;
@@ -12583,7 +12912,7 @@ function setupSocketListeners() {
 
   window.previewFloatingGiftStyle = function(e) {
     if (e) e.stopPropagation();
-    const hostAv = (typeof getHostAvatar === 'function') ? getHostAvatar() : 'assets/default-avatar.png';
+    const hostAv = (typeof getHostAvatar === 'function') ? getHostAvatar() : DEFAULT_VIEWER_AVATAR;
     spawnFloatingGift({
       nickname: 'Host',
       uniqueId: 'host',
@@ -12616,7 +12945,7 @@ function setupSocketListeners() {
     const repeatCount = userData.repeatCount || 1;
     let spawnCount = repeatCount >= 10 ? 3 : (repeatCount >= 3 ? 2 : 1);
     if (isLowPowerMode) spawnCount = 1;
-    const avatarSrc = userData.profilePictureUrl || 'assets/default-avatar.png';
+    const avatarSrc = resolveViewerAvatar(userData);
     const rawName = userData.nickname || userData.uniqueId || 'Seseorang';
     const cleanNick = rawName.replace(/^@+/, '').trim() || 'Seseorang';
     const allStyles = ['float', 'stamp', 'fountain', 'pop', 'meteor', 'rain'];
@@ -12727,8 +13056,7 @@ function setupSocketListeners() {
 
             const heroAvatar = document.createElement('img');
             heroAvatar.className = 'floating-avatar-hero';
-            heroAvatar.src = avatarSrc;
-            heroAvatar.onerror = function() { this.src = 'assets/default-avatar.png'; };
+            applyAvatarToImg(heroAvatar, userData, cleanNick);
             heroWrap.appendChild(heroAvatar);
 
             const cornerBadge = document.createElement('div');
@@ -12753,8 +13081,7 @@ function setupSocketListeners() {
 
             const duoAvatar = document.createElement('img');
             duoAvatar.className = 'floating-avatar-duo';
-            duoAvatar.src = avatarSrc;
-            duoAvatar.onerror = function() { this.src = 'assets/default-avatar.png'; };
+            applyAvatarToImg(duoAvatar, userData, cleanNick);
             duoRow.appendChild(duoAvatar);
             duoRow.appendChild(createGiftNode('32px'));
 
@@ -12779,8 +13106,7 @@ function setupSocketListeners() {
             }
             const senderAvatar = document.createElement('img');
             senderAvatar.className = 'floating-gift-avatar';
-            senderAvatar.src = avatarSrc;
-            senderAvatar.onerror = function() { this.src = 'assets/default-avatar.png'; };
+            applyAvatarToImg(senderAvatar, userData, cleanNick);
             senderPill.appendChild(senderAvatar);
             senderPill.appendChild(senderName);
             content.appendChild(senderPill);
@@ -12826,10 +13152,11 @@ function setupSocketListeners() {
   window.spawnFloatingGift = spawnFloatingGift;
 
   socket.on('share', (data) => {
+    if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     showSocialAlert(data, 'share');
     const username = data.nickname || data.uniqueId;
     if (username) {
-      recordActivity(username, data.profilePictureUrl);
+      recordActivity(username, data.profilePictureUrl, data.uniqueId);
       const prevTopShare = getTop3(playerShares)[0];
       playerShares[username] = (playerShares[username] || 0) + 1;
       queueStorageSave('pts_share_' + username, playerShares[username]);
@@ -12842,16 +13169,18 @@ function setupSocketListeners() {
   });
 
   socket.on('follow', (data) => {
+    if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     if (data.uniqueId) knownFollowers.add(data.uniqueId.toLowerCase());
     if (data.nickname) knownFollowers.add(data.nickname.toLowerCase());
     if (data.userId) knownFollowers.add(data.userId.toString());
     showSocialAlert(data, 'follow');
     const username = data.nickname || data.uniqueId;
-    if (username) recordActivity(username, data.profilePictureUrl);
+    if (username) recordActivity(username, data.profilePictureUrl, data.uniqueId);
   });
 
   const lastGiftAlerts = {};
   socket.on('gift', (data) => {
+    if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     const comboKey = data.groupId ? data.groupId : (data.uniqueId + '_' + data.giftId);
     let shouldAlert = false;
 
@@ -12909,10 +13238,11 @@ function setupSocketListeners() {
   });
 
   socket.on('like', (data) => {
+    if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     const addedLikes = (typeof data.likeCount === 'number') ? data.likeCount : 1;
     const username = data.nickname || data.uniqueId;
     if (username) {
-      recordActivity(username, data.profilePictureUrl);
+      recordActivity(username, data.profilePictureUrl, data.uniqueId);
       const prevTopLike = getTop3(playerLikes)[0];
       playerLikes[username] = (playerLikes[username] || 0) + addedLikes;
       queueStorageSave('pts_like_' + username, playerLikes[username]);
@@ -13006,7 +13336,7 @@ function handleAutoGuessOnJoin(memberData) {
   const simulatedData = {
     nickname: memberData.nickname || memberData.uniqueId || 'Viewer',
     uniqueId: memberData.uniqueId || 'viewer',
-    profilePictureUrl: memberData.profilePictureUrl || 'assets/bg_nature.png',
+    profilePictureUrl: memberData.profilePictureUrl || DEFAULT_VIEWER_AVATAR,
     comment: farWord,
     followRole: memberData.followRole || 0,
     isFollower: memberData.isFollower || false
@@ -13285,9 +13615,7 @@ function addTangoGuessToFeed(word, userData, isCorrect) {
   
   const avatar = document.createElement('img');
   avatar.className = 'tango-guess-avatar';
-  avatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/default_avatar.png';
-  // handle broken image link gracefully
-  avatar.onerror = function() { this.src = 'assets/default_avatar.png'; };
+  applyAvatarToImg(avatar, userData);
   
   const wordSpan = document.createElement('span');
   wordSpan.className = 'tango-guess-word';
@@ -13450,8 +13778,7 @@ function processGuess(guessWord, userData, queueLen = 0) {
       row.classList.add('solved');
       const avatar = row.querySelector('.guesser-avatar');
       if (avatar) {
-        avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-        avatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+        applyAvatarToImg(avatar, userData);
         avatar.style.display = '';
         avatar.classList.add('show');
         applyGuesserStreakVisual(row, avatar, userData);
@@ -13513,13 +13840,13 @@ function processGuess(guessWord, userData, queueLen = 0) {
         if (multiWinList) {
           multiWinList.innerHTML = '';
           wordTangoTargets.forEach((t) => {
-            const solverData = t.solver || { nickname: 'Unknown', profilePictureUrl: 'assets/bg_nature.png' };
+            const solverData = t.solver || { nickname: 'Unknown', profilePictureUrl: DEFAULT_VIEWER_AVATAR };
             const isMvp = (mvpData && solverData.uniqueId === mvpData.uniqueId);
             
             const item = document.createElement('div');
             item.className = `multi-win-item ${isMvp ? 'mvp' : ''}`;
             item.innerHTML = `
-              <img class="multi-win-avatar" src="${solverData.profilePictureUrl || 'assets/bg_nature.png'}" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="Avatar">
+              <img class="multi-win-avatar" src="${solverData.profilePictureUrl || DEFAULT_VIEWER_AVATAR}" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="Avatar">
               <div class="multi-win-info">
                 <div class="multi-win-name">${solverData.nickname || 'Unknown'}</div>
                 <div class="multi-win-word">${t.word}</div>
@@ -13598,8 +13925,7 @@ function processGuess(guessWord, userData, queueLen = 0) {
         if (row) {
           const avatar = row.querySelector('.guesser-avatar');
           if (avatar) {
-            avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-            avatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+            applyAvatarToImg(avatar, userData);
             avatar.classList.add('show');
             applyGuesserStreakVisual(row, avatar, userData);
             showFloatingPoints(pts, avatar.id);
@@ -13648,13 +13974,13 @@ function processGuess(guessWord, userData, queueLen = 0) {
             if (multiWinList) {
               multiWinList.innerHTML = '';
               fillBlanksTargets.forEach((t) => {
-                const solverData = t.solver || { nickname: 'Unknown', profilePictureUrl: 'assets/bg_nature.png' };
+                const solverData = t.solver || { nickname: 'Unknown', profilePictureUrl: DEFAULT_VIEWER_AVATAR };
                 const isMvp = (mvpData && solverData.uniqueId === mvpData.uniqueId);
                 
                 const item = document.createElement('div');
                 item.className = `multi-win-item ${isMvp ? 'mvp' : ''}`;
                 item.innerHTML = `
-                  <img class="multi-win-avatar" src="${solverData.profilePictureUrl || 'assets/bg_nature.png'}" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="Avatar">
+                  <img class="multi-win-avatar" src="${solverData.profilePictureUrl || DEFAULT_VIEWER_AVATAR}" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="Avatar">
                   <div class="multi-win-info">
                     <div class="multi-win-name">${solverData.nickname || 'Unknown'}</div>
                     <div class="multi-win-word">${t.word}</div>
@@ -13680,8 +14006,7 @@ function processGuess(guessWord, userData, queueLen = 0) {
           const originalAvatarShow = avatar ? avatar.classList.contains('show') : false;
           
           if (avatar) {
-            avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-            avatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+            applyAvatarToImg(avatar, userData);
             avatar.classList.add('show');
           }
           
@@ -13911,8 +14236,7 @@ function processGuess(guessWord, userData, queueLen = 0) {
   const avatar = document.createElement('img');
   avatar.className = 'guesser-avatar show' + (isGameAnimationsEnabled ? ' spring-in' : '');
   avatar.id = `avatar-${currentRow}`;
-  avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-  avatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+  applyAvatarToImg(avatar, userData);
   row.appendChild(avatar);
   applyGuesserStreakVisual(row, avatar, userData);
 
@@ -14316,7 +14640,7 @@ function processGuess(guessWord, userData, queueLen = 0) {
       xordleSolved[matchedIdx] = true;
       const solverName = userData ? (userData.nickname || userData.uniqueId || 'Someone') : 'Someone';
       const solverId = userData ? (userData.uniqueId || userData.nickname || solverName) : solverName;
-      const solverAvatar = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+      const solverAvatar = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : DEFAULT_VIEWER_AVATAR;
       const solvedTotal = xordleSolved.filter(Boolean).length;
       const ptsForThisWord = (solvedTotal === 1) ? 15 : 10;
       xordleSolvers[matchedIdx] = { id: solverId, name: solverName, avatar: solverAvatar, word: guessWord, pts: ptsForThisWord, userData };
@@ -14378,7 +14702,7 @@ function processGuess(guessWord, userData, queueLen = 0) {
               const item = document.createElement('div');
               item.className = `multi-win-item ${idx === 0 ? 'mvp' : ''}`;
               item.innerHTML = `
-                <img class="multi-win-avatar" src="${solver.avatar || 'assets/bg_nature.png'}" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="Avatar">
+                <img class="multi-win-avatar" src="${solver.avatar || DEFAULT_VIEWER_AVATAR}" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="Avatar">
                 <div class="multi-win-info">
                   <div class="multi-win-name">${escapeHTML(solver.name || 'Someone')}</div>
                   <div class="multi-win-word">KATA ${idx + 1}: ${escapeHTML(solver.word || '')}</div>
@@ -14446,12 +14770,11 @@ function processGuess(guessWord, userData, queueLen = 0) {
       lastRoundWinner = userData;
       lastRoundTargetWord = currentWord;
       const winnerName = userData ? (userData.nickname || userData.uniqueId || 'Someone') : 'Someone';
-      const avatarUrl = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+      const avatarUrl = resolveViewerAvatar(userData, winnerName);
       const winOverlay = document.getElementById('winOverlay');
       const winAvatar = document.getElementById('winAvatar');
       if (winAvatar) {
-        winAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-        winAvatar.src = avatarUrl;
+        applyAvatarToImg(winAvatar, userData, winnerName);
       }
       document.getElementById('winName').textContent = winnerName;
       const displayWinPts = (currentGameMode === 'xordle') ? 25 : winPts;
@@ -14613,7 +14936,7 @@ if (hostGuessBtn && hostGuessInput && hostGuessInputContainer) {
     if (guess === '/TESTPEAK' || guess === 'TESTPEAK') {
       if (wordPyramidSolvedSteps.length <= 1) {
         wordPyramidSolvedSteps = [
-          { level: 2, word: 'AN', userName: 'KATA AWAL', userAvatar: 'assets/bg_nature.png', addedChar: null, points: 0, isBase: true },
+          { level: 2, word: 'AN', userName: 'KATA AWAL', userAvatar: DEFAULT_VIEWER_AVATAR, addedChar: null, points: 0, isBase: true },
           { level: 3, word: 'INA', userName: 'Budi Santoso', userAvatar: DEFAULT_HOST_AVATAR, addedChar: 'I', points: 3, isBase: false },
           { level: 4, word: 'KINA', userName: 'Siti Rahma', userAvatar: DEFAULT_HOST_AVATAR, addedChar: 'K', points: 5, isBase: false },
           { level: 5, word: 'TIKNA', userName: 'Rian Pratama', userAvatar: DEFAULT_HOST_AVATAR, addedChar: 'T', points: 7, isBase: false },
@@ -14632,7 +14955,7 @@ if (hostGuessBtn && hostGuessInput && hostGuessInputContainer) {
     if (guess === '/TESTSHOWCASE' || guess === 'TESTSHOWCASE') {
       if (wordPyramidSolvedSteps.length <= 1) {
         wordPyramidSolvedSteps = [
-          { level: 2, word: 'AN', userName: 'KATA AWAL', userAvatar: 'assets/bg_nature.png', addedChar: null, points: 0, isBase: true },
+          { level: 2, word: 'AN', userName: 'KATA AWAL', userAvatar: DEFAULT_VIEWER_AVATAR, addedChar: null, points: 0, isBase: true },
           { level: 3, word: 'INA', userName: 'Budi Santoso', userAvatar: DEFAULT_HOST_AVATAR, addedChar: 'I', points: 3, isBase: false },
           { level: 4, word: 'KINA', userName: 'Siti Rahma', userAvatar: DEFAULT_HOST_AVATAR, addedChar: 'K', points: 5, isBase: false },
           { level: 5, word: 'TIKNA', userName: 'Rian Pratama', userAvatar: DEFAULT_HOST_AVATAR, addedChar: 'T', points: 7, isBase: false },
@@ -16568,7 +16891,7 @@ function initSquarewordBoard() {
     leftAvatar.className = 'sq-avatar-container sq-row-avatar';
     leftAvatar.id = 'sqRowAvatar_' + r;
     leftAvatar.title = 'Pemenang Baris ' + (r + 1);
-    leftAvatar.innerHTML = '<img class="sq-avatar-img" id="sqRowAvatarImg_' + r + '" src="assets/bg_nature.png" alt="Solver"><span class="sq-avatar-name" id="sqRowAvatarName_' + r + '"></span>';
+    leftAvatar.innerHTML = '<img class="sq-avatar-img" id="sqRowAvatarImg_' + r + '" referrerpolicy="no-referrer" src="' + DEFAULT_VIEWER_AVATAR + '" alt="Solver"><span class="sq-avatar-name" id="sqRowAvatarName_' + r + '"></span>';
     row.appendChild(leftAvatar);
 
     // Col 2..6: 5 Tiles for this row (Aligned with top input tiles!)
@@ -16594,7 +16917,7 @@ function initSquarewordBoard() {
   const inputAvatar = document.getElementById('sqInputAvatar');
   const inputName = document.getElementById('sqInputName');
   const inputAvatarContainer = document.getElementById('sqInputAvatarContainer');
-  if (inputAvatar) inputAvatar.src = 'assets/bg_nature.png';
+  if (inputAvatar) inputAvatar.src = DEFAULT_VIEWER_AVATAR;
   if (inputName) inputName.textContent = '';
   if (inputAvatarContainer) {
     inputAvatarContainer.classList.remove('show', 'active');
@@ -16618,7 +16941,7 @@ function renderSquarewordLastGuess() {
   const lastAvatarContainer = document.getElementById('sqLastAvatarContainer');
 
   if (!lastSquarewordGuess) {
-    if (lastAvatar) lastAvatar.src = 'assets/bg_nature.png';
+    if (lastAvatar) lastAvatar.src = DEFAULT_VIEWER_AVATAR;
     if (lastName) lastName.textContent = '';
     if (lastAvatarContainer) lastAvatarContainer.classList.remove('show');
     for (let c = 0; c < 5; c++) {
@@ -16632,8 +16955,7 @@ function renderSquarewordLastGuess() {
   }
 
   if (lastAvatar) {
-    lastAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-    lastAvatar.src = (lastSquarewordUser && lastSquarewordUser.profilePictureUrl) ? lastSquarewordUser.profilePictureUrl : 'assets/bg_nature.png';
+    applyAvatarToImg(lastAvatar, lastSquarewordUser);
   }
   if (lastName && lastSquarewordUser) {
     lastName.textContent = (lastSquarewordUser.nickname || lastSquarewordUser.uniqueId || 'GUESSER').slice(0, 8);
@@ -16788,8 +17110,7 @@ async function processSquarewordGuess(guessWord, userData) {
     const inputAvatarContainer = document.getElementById('sqInputAvatarContainer');
     
     if (inputAvatar) {
-      inputAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-      inputAvatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+      applyAvatarToImg(inputAvatar, userData);
     }
     if (inputName) {
       inputName.textContent = (userData.nickname || userData.uniqueId || 'GUESSER').slice(0, 8);
@@ -16882,8 +17203,7 @@ async function processSquarewordGuess(guessWord, userData) {
       const rowAvatarImg = document.getElementById('sqRowAvatarImg_' + r);
       const rowAvatarName = document.getElementById('sqRowAvatarName_' + r);
       if (rowAvatarContainer && rowAvatarImg) {
-        rowAvatarImg.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-        rowAvatarImg.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+        applyAvatarToImg(rowAvatarImg, userData);
         if (rowAvatarName) rowAvatarName.textContent = (userData ? (userData.nickname || userData.uniqueId || '') : '').slice(0, 8);
         rowAvatarContainer.classList.add('show');
       }
@@ -17033,7 +17353,7 @@ async function processSquarewordGuess(guessWord, userData) {
           const rowDiv = document.createElement('div');
           rowDiv.className = 'multi-win-item ' + (isMvp ? 'mvp' : '');
           rowDiv.innerHTML = `
-            <img class="multi-win-avatar" src="${item.data.profilePictureUrl || 'assets/bg_nature.png'}" alt="Avatar">
+            <img class="multi-win-avatar" src="${item.data.profilePictureUrl || DEFAULT_VIEWER_AVATAR}" alt="Avatar">
             <div class="multi-win-info">
               <div class="multi-win-name">${item.data.nickname || item.data.uniqueId || 'Anon'}${isMvp ? ' 👑 (MVP)' : ''}</div>
               <div class="multi-win-word">${item.letters} Huruf • ${item.words} Baris/Kolom</div>
@@ -17251,8 +17571,7 @@ function renderWordLadderBoard() {
     const avatar = document.createElement('img');
     avatar.className = 'guesser-avatar show';
     avatar.id = `ladder-avatar-${s + 1}`;
-    avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-    avatar.src = (item.userData && item.userData.profilePictureUrl) ? item.userData.profilePictureUrl : 'assets/bg_nature.png';
+    applyAvatarToImg(avatar, item.userData);
     avatarWrap.appendChild(avatar);
     applyGuesserStreakVisual(avatarWrap, avatar, item.userData);
 
@@ -17423,7 +17742,7 @@ function processWordLadderGuess(guessWord, userData) {
           const item = document.createElement('div');
           item.className = `multi-win-item ${isMvp ? 'mvp' : ''}`;
           item.innerHTML = `
-            <img class="multi-win-avatar" src="${c.userData.profilePictureUrl || 'assets/bg_nature.png'}" onerror="this.onerror=null;this.src='assets/bg_nature.png';" alt="Avatar">
+            <img class="multi-win-avatar" src="${c.userData.profilePictureUrl || DEFAULT_VIEWER_AVATAR}" referrerpolicy="no-referrer" onerror="handleViewerAvatarError(this)" alt="Avatar">
             <div class="multi-win-info">
               <div class="multi-win-name">${isMvp ? '👑 ' : ''}${c.userData.nickname || 'Unknown'} <span style="font-size: 11px; opacity: 0.8;">(#${idx + 1})</span></div>
               <div class="multi-win-word" style="font-size: 12px; color: #38bdf8;">${c.steps} Langkah: ${c.words.join(' ➔ ')}</div>
@@ -19896,8 +20215,7 @@ function handleWanderWordsWin(userData) {
     wanderWordsTransitionTimer = setTimeout(() => {
       const winAvatar = document.getElementById('winAvatar');
       if (winAvatar) {
-        winAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-        winAvatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+        applyAvatarToImg(winAvatar, userData);
       }
 
       const winTitle = document.getElementById('winTitleText');
@@ -20150,8 +20468,7 @@ function renderWordClusterUI() {
 
       const avatar = document.createElement('img');
       avatar.className = 'wc-guesser-avatar';
-      avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-      avatar.src = item.solver?.profilePic || 'assets/bg_nature.png';
+      applyAvatarToImg(avatar, item.solver?.profilePic, item.solver?.nickname || item.solver?.name);
       avatarBox.appendChild(avatar);
 
       const ptsBadge = document.createElement('span');
@@ -20216,7 +20533,7 @@ function processWordClusterGuess(guessWord, userData) {
   matchedItem.isJustSolved = true;
   matchedItem.solver = {
     username: rawName,
-    profilePic: (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png',
+    profilePic: (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : DEFAULT_VIEWER_AVATAR,
     userId: (userData && userData.uniqueId) ? userData.uniqueId : rawName
   };
 
@@ -21165,8 +21482,7 @@ function createWordMatchGuessElement(guessObj, isNew = false, opts = {}) {
     const avatarImg = document.createElement('img');
     avatarImg.className = 'wm-guess-avatar';
     avatarImg.referrerPolicy = 'no-referrer';
-    avatarImg.src = guessObj.avatar || 'assets/bg_nature.png';
-    avatarImg.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
+    applyAvatarToImg(avatarImg, guessObj.avatar, guessObj.nickname || guessObj.userName);
     userWrap.appendChild(avatarImg);
   }
 
@@ -21229,7 +21545,7 @@ function processWordMatchGuess(rawWord, userData) {
 
   const score = wmCalculateScore(guess, wordMatchCurrentWord);
   const nickname = (userData && (userData.nickname || userData.uniqueId)) || 'Sobat';
-  const avatar = (userData && userData.profilePictureUrl) || 'assets/bg_nature.png';
+  const avatar = (userData && userData.profilePictureUrl) || DEFAULT_VIEWER_AVATAR;
 
   const currentTopScore = (wordMatchGuesses.length > 0) ? wordMatchGuesses[0].score : 0;
   const isNewTop = score > currentTopScore && currentTopScore > 0;
@@ -21293,7 +21609,7 @@ function processWordMatchGuess(rawWord, userData) {
 
 function handleWordMatchWin(userData) {
   const winnerName = userData ? (userData.nickname || userData.uniqueId || 'Someone') : 'Someone';
-  const avatarUrl = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+  const avatarUrl = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : DEFAULT_VIEWER_AVATAR;
   const userId = userData ? (userData.uniqueId || userData.nickname) : null;
   wordMatchLastWinnerName = winnerName;
 
@@ -21323,8 +21639,7 @@ function handleWordMatchWin(userData) {
   const winOverlay = document.getElementById('winOverlay');
   const winAvatar = document.getElementById('winAvatar');
   if (winAvatar) {
-    winAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-    winAvatar.src = avatarUrl;
+    applyAvatarToImg(winAvatar, avatarUrl, document.getElementById('winName')?.textContent || '');
   }
 
   const winNameEl = document.getElementById('winName');
@@ -21529,7 +21844,7 @@ function startWordPyramidGame() {
       level: 2,
       word: wordPyramidBaseWord,
       userName: 'KATA AWAL',
-      userAvatar: 'assets/bg_nature.png',
+      userAvatar: DEFAULT_VIEWER_AVATAR,
       addedChar: null,
       points: 0,
       isBase: true
@@ -23402,8 +23717,7 @@ function handleSambungKataWin(winnerData, reason = 'knockout') {
 
   const winAvatar = document.getElementById('winAvatar');
   if (winAvatar) {
-    winAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-    winAvatar.src = avatarUrl;
+    applyAvatarToImg(winAvatar, avatarUrl, document.getElementById('winName')?.textContent || '');
   }
 
   const winNameEl = document.getElementById('winName');
@@ -24409,7 +24723,7 @@ function startAbsurdleGame() {
 
   currentLikes = 0;
   const winAvatar = document.getElementById('winAvatar');
-  if (winAvatar) winAvatar.src = 'assets/bg_nature.png';
+  if (winAvatar) winAvatar.src = DEFAULT_VIEWER_AVATAR;
   const likeProgress = document.getElementById('likeProgressContainer');
   if (likeProgress) likeProgress.style.display = 'none';
   updateLikeProgressBar();
@@ -24436,7 +24750,7 @@ function startAbsurdleGame() {
     let starterToastMsg = null;
 
     const getWinnerEffectiveAvatar = (winner) => {
-      if (!winner) return 'assets/bg_nature.png';
+      if (!winner) return DEFAULT_VIEWER_AVATAR;
       const direct = winner.profilePictureUrl || winner.userAvatar || winner.avatar;
       if (direct && direct !== 'assets/bg_nature.png') return direct;
       const name = (winner.nickname || winner.userName || winner.uniqueId || winner.userId || '').replace(/^@+/, '');
@@ -24444,7 +24758,7 @@ function startAbsurdleGame() {
         const cached = getUserAvatar(name);
         if (cached && cached !== 'assets/bg_nature.png') return cached;
       }
-      return direct || 'assets/bg_nature.png';
+      return direct || DEFAULT_VIEWER_AVATAR;
     };
 
     const winnerDispName = (lastRoundWinner && (lastRoundWinner.nickname || lastRoundWinner.userName || lastRoundWinner.uniqueId || 'Juara Sblm')).replace(/^@+/, '');
@@ -24472,7 +24786,7 @@ function startAbsurdleGame() {
       starterUserData = {
         nickname: lastRoundWinner ? winnerDispName : 'TARGET SBLM',
         uniqueId: lastRoundWinner ? winnerUid : 'system',
-        profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+        profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
         isStarter: true
       };
       starterToastMsg = lastRoundWinner
@@ -24495,7 +24809,7 @@ function startAbsurdleGame() {
         starterUserData = {
           nickname: 'SISTEM',
           uniqueId: 'system',
-          profilePictureUrl: 'assets/bg_nature.png',
+          profilePictureUrl: DEFAULT_VIEWER_AVATAR,
           isStarter: true
         };
         starterToastMsg = `Starting Word: "${starterWord}" (Kata Pembuka • ${WORD_LENGTH} Huruf)`;
@@ -24707,7 +25021,7 @@ function startXordleGame() {
 
   currentLikes = 0;
   const winAvatar = document.getElementById('winAvatar');
-  if (winAvatar) winAvatar.src = 'assets/bg_nature.png';
+  if (winAvatar) winAvatar.src = DEFAULT_VIEWER_AVATAR;
   const likeProgress = document.getElementById('likeProgressContainer');
   if (likeProgress) likeProgress.style.display = 'none';
   updateLikeProgressBar();
@@ -24731,7 +25045,7 @@ function startXordleGame() {
     let starterToastMsg = null;
 
     const getWinnerEffectiveAvatar = (winner) => {
-      if (!winner) return 'assets/bg_nature.png';
+      if (!winner) return DEFAULT_VIEWER_AVATAR;
       const direct = winner.profilePictureUrl || winner.userAvatar || winner.avatar;
       if (direct && direct !== 'assets/bg_nature.png') return direct;
       const name = (winner.nickname || winner.userName || winner.uniqueId || winner.userId || '').replace(/^@+/, '');
@@ -24739,7 +25053,7 @@ function startXordleGame() {
         const cached = getUserAvatar(name);
         if (cached && cached !== 'assets/bg_nature.png') return cached;
       }
-      return direct || 'assets/bg_nature.png';
+      return direct || DEFAULT_VIEWER_AVATAR;
     };
 
     const winnerDispName = (lastRoundWinner && (lastRoundWinner.nickname || lastRoundWinner.userName || lastRoundWinner.uniqueId || 'Juara Sblm')).replace(/^@+/, '');
@@ -24763,7 +25077,7 @@ function startXordleGame() {
       starterUserData = {
         nickname: lastRoundWinner ? winnerDispName : 'TARGET SBLM',
         uniqueId: lastRoundWinner ? winnerUid : 'system',
-        profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+        profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
         isStarter: true
       };
       starterToastMsg = lastRoundWinner
@@ -24783,7 +25097,7 @@ function startXordleGame() {
         starterUserData = {
           nickname: lastRoundWinner ? winnerDispName : 'SISTEM',
           uniqueId: lastRoundWinner ? winnerUid : 'system',
-          profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+          profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
           isStarter: true
         };
       }
@@ -24954,7 +25268,7 @@ function startShuntleGame() {
 
   currentLikes = 0;
   const winAvatar = document.getElementById('winAvatar');
-  if (winAvatar) winAvatar.src = 'assets/bg_nature.png';
+  if (winAvatar) winAvatar.src = DEFAULT_VIEWER_AVATAR;
   const likeProgress = document.getElementById('likeProgressContainer');
   if (likeProgress) likeProgress.style.display = 'none';
   updateLikeProgressBar();
@@ -24978,7 +25292,7 @@ function startShuntleGame() {
     let starterToastMsg = null;
 
     const getWinnerEffectiveAvatar = (winner) => {
-      if (!winner) return 'assets/bg_nature.png';
+      if (!winner) return DEFAULT_VIEWER_AVATAR;
       const direct = winner.profilePictureUrl || winner.userAvatar || winner.avatar;
       if (direct && direct !== 'assets/bg_nature.png') return direct;
       const name = (winner.nickname || winner.userName || winner.uniqueId || winner.userId || '').replace(/^@+/, '');
@@ -24986,7 +25300,7 @@ function startShuntleGame() {
         const cached = getUserAvatar(name);
         if (cached && cached !== 'assets/bg_nature.png') return cached;
       }
-      return direct || 'assets/bg_nature.png';
+      return direct || DEFAULT_VIEWER_AVATAR;
     };
 
     const winnerDispName = (lastRoundWinner && (lastRoundWinner.nickname || lastRoundWinner.userName || lastRoundWinner.uniqueId || 'Juara Sblm')).replace(/^@+/, '');
@@ -25008,7 +25322,7 @@ function startShuntleGame() {
       starterUserData = {
         nickname: lastRoundWinner ? winnerDispName : 'TARGET SBLM',
         uniqueId: lastRoundWinner ? winnerUid : 'system',
-        profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+        profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
         isStarter: true
       };
       starterToastMsg = lastRoundWinner
@@ -25027,7 +25341,7 @@ function startShuntleGame() {
         starterUserData = {
           nickname: lastRoundWinner ? winnerDispName : 'SISTEM',
           uniqueId: lastRoundWinner ? winnerUid : 'system',
-          profilePictureUrl: lastRoundWinner ? winnerAvatar : 'assets/bg_nature.png',
+          profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
           isStarter: true
         };
       }
@@ -25215,8 +25529,7 @@ function processShuntleGuess(rawWord, userData, queueLen = 0) {
   const avatar = document.createElement('img');
   avatar.className = 'guesser-avatar show' + (isGameAnimationsEnabled ? ' spring-in' : '');
   avatar.id = `avatar-${currentRow}`;
-  avatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-  avatar.src = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+  applyAvatarToImg(avatar, userData);
   row.appendChild(avatar);
   applyGuesserStreakVisual(row, avatar, userData);
 
@@ -25300,12 +25613,11 @@ function processShuntleGuess(rawWord, userData, queueLen = 0) {
     lastRoundWinner = userData;
     lastRoundTargetWord = shuntleSecretWord;
     const winnerName = userData ? (userData.nickname || userData.uniqueId || 'Someone') : 'Someone';
-    const avatarUrl = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : 'assets/bg_nature.png';
+    const avatarUrl = (userData && userData.profilePictureUrl) ? userData.profilePictureUrl : DEFAULT_VIEWER_AVATAR;
 
     const winAvatar = document.getElementById('winAvatar');
     if (winAvatar) {
-      winAvatar.onerror = function() { this.onerror = null; this.src = 'assets/bg_nature.png'; };
-      winAvatar.src = avatarUrl;
+      applyAvatarToImg(winAvatar, avatarUrl, document.getElementById('winName')?.textContent || '');
     }
     const winNameEl = document.getElementById('winName');
     if (winNameEl) winNameEl.textContent = winnerName;
@@ -27145,16 +27457,27 @@ function wcGetAvatarObj(userId, name, avatarUrl, color) {
     loaded: true
   };
 
-  if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+  if (avatarUrl && /^https?:\/\//i.test(avatarUrl) && !isUnsupportedAvatarUrl(avatarUrl)) {
     var realImg = new Image();
+    realImg.referrerPolicy = 'no-referrer';
     realImg.crossOrigin = 'anonymous';
+    var triedProxy = false;
     realImg.onload = function() {
-      entry.img = realImg;
-      entry.src = avatarUrl;
-      entry.loaded = true;
+      if (realImg.naturalWidth > 0 && realImg.naturalHeight > 0) {
+        entry.img = realImg;
+        entry.src = realImg.src;
+        entry.loaded = true;
+      }
     };
     realImg.onerror = function() {
-      // Retry without crossOrigin for display in HTML tags (canvas falls back cleanly if tainted)
+      if (!triedProxy && typeof buildAvatarProxyUrl === 'function') {
+        triedProxy = true;
+        var proxied = buildAvatarProxyUrl(avatarUrl);
+        if (proxied) {
+          realImg.src = proxied;
+          return;
+        }
+      }
       entry.src = fallbackSrc;
     };
     realImg.src = avatarUrl;
@@ -34696,7 +35019,7 @@ function processWordClashChat(rawComment, userData) {
 
   var userId = String(userData.uniqueId || userData.userId || userData.nickname || 'viewer').toLowerCase();
   var displayName = String(userData.nickname || userData.uniqueId || 'Penonton').replace(/^@+/, '').trim() || 'Penonton';
-  var avatarUrl = userData.profilePictureUrl || '';
+  var avatarUrl = extractBestAvatarFromPayload(userData) || '';
 
   if (wcIsTeamWarActive()) {
     wcTwProcessChat(trimmed, userId, displayName, avatarUrl);
@@ -36332,9 +36655,14 @@ function triggerWordClashPrimaryAction(e) {
     } else if (wcTw.phase === 'rolling') {
       wcTwLockAndStartRound();
     } else if (wcTw.phase === 'playing' && !wcTw.roundTransitionLock) {
-      wcTw.timerStarted = true;
-      wcTw.timeLeft = 0;
-      wcTwStartLagGracePhase();
+      if (!wcTw.timerStarted) {
+        wcTw.timerStarted = true;
+        wcTwUpdateHud();
+        if (window.sounds && typeof window.sounds.playGreenChime === 'function') window.sounds.playGreenChime();
+      } else {
+        wcTw.timeLeft = 0;
+        wcTwStartLagGracePhase();
+      }
     } else if (wcTw.phase === 'lag_grace' && !wcTw.roundTransitionLock) {
       wcTwResolveRound();
     }
@@ -37099,10 +37427,13 @@ function wcTwStopAll() {
 function wcTwAttachRealPhoto(pl, url) {
   if (!pl || !url || typeof Image === 'undefined') return;
   var u = String(url).trim();
+  if (isUnsupportedAvatarUrl(u)) return;
   if (!/^https?:/i.test(u) && (!/^data:image/i.test(u) || /svg/i.test(u.slice(0, 24)))) return;
   pl.avatarUrl = u;
   var img = new Image();
+  img.referrerPolicy = 'no-referrer';
   img.crossOrigin = 'anonymous';
+  var triedProxy = false;
   img.onload = function() {
     if (img.naturalWidth > 0 && img.naturalHeight > 0) {
       pl.photoImg = img;
@@ -37110,9 +37441,17 @@ function wcTwAttachRealPhoto(pl, url) {
     }
   };
   img.onerror = function() {
+    if (!triedProxy && /^https?:/i.test(u) && typeof buildAvatarProxyUrl === 'function') {
+      triedProxy = true;
+      var proxied = buildAvatarProxyUrl(u);
+      if (proxied) {
+        img.src = proxied;
+        return;
+      }
+    }
     pl.photoLoaded = false;
   };
-  img.src = url;
+  img.src = u;
 }
 
 function wcTwSpawnPointForTeam(team, idx) {
@@ -37484,7 +37823,9 @@ function wcTwUpdateHud() {
     } else if (isLag) {
       scopeEl.textContent = 'JEDA LAG LIVE (+' + Math.max(0.1, wcTw.lagRemain).toFixed(1) + 's)';
     } else if (isWaitFirst) {
-      scopeEl.textContent = 'MENUNGGU KATA PERTAMA';
+      var rWait = wcTw.redPlayers.some(function(p) { return p.roundWords > 0; });
+      var bWait = wcTw.bluePlayers.some(function(p) { return p.roundWords > 0; });
+      scopeEl.textContent = (rWait && !bWait) ? 'MENUNGGU TIM BIRU' : ((!rWait && bWait) ? 'MENUNGGU TIM MERAH' : 'MENUNGGU MERAH & BIRU');
     } else {
       scopeEl.textContent = WC_TW_CONTRIB_LABELS[contribMode] || 'BEBAS (COOLDOWN 2.5D)';
     }
@@ -37499,9 +37840,16 @@ function wcTwUpdateHud() {
     } else if (isLag) {
       ctaEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Jeda lag live (+3d) — jawaban telat masih dihitung!';
     } else if (isWaitFirst) {
+      var rWaitC = wcTw.redPlayers.some(function(p) { return p.roundWords > 0; });
+      var bWaitC = wcTw.bluePlayers.some(function(p) { return p.roundWords > 0; });
       var critMinWait = wcTwGetCritThreshold(wcTw.rule);
       var waitCrit = critMinWait > 0 ? (' · CRIT ' + critMinWait + '+ huruf') : '';
-      ctaEl.innerHTML = '<i class="fa-solid fa-comments"></i> Ketik kata pertama di chat untuk mulai timer!' + waitCrit;
+      var waitTxt = (rWaitC && !bWaitC)
+        ? 'Tim Merah siap! Ketik 1 kata lagi untuk lawan di Tim Biru!'
+        : ((!rWaitC && bWaitC)
+          ? 'Tim Biru siap! Ketik 1 kata lagi untuk lawan di Tim Merah!'
+          : 'Ketik kata di chat — timer mulai saat Merah & Biru masuk!');
+      ctaEl.innerHTML = '<i class="fa-solid fa-comments"></i> ' + waitTxt + waitCrit;
     } else {
       var critMinNow = wcTwGetCritThreshold(wcTw.rule);
       var critSuffix = critMinNow > 0 ? (' · CRIT ' + critMinNow + '+ huruf') : '';
@@ -37526,6 +37874,9 @@ function wcTwUpdateHud() {
     } else if (isLag) {
       pBtnLbl.textContent = 'Lewati Lag';
       pBtnIcon.className = 'fa-solid fa-forward-step';
+    } else if (isWaitFirst) {
+      pBtnLbl.textContent = 'Mulai Timer';
+      pBtnIcon.className = 'fa-solid fa-play';
     } else {
       pBtnLbl.textContent = 'Akhiri Ronde';
       pBtnIcon.className = 'fa-solid fa-gavel';
@@ -37577,9 +37928,9 @@ function wcTwLockAndStartRound() {
   wcTw.maxTime = wcGetTeamWarDurationSec();
   wcTw.timeLeft = wcTw.maxTime;
   wcTw.lagRemain = 0;
-  // Round 1 waits for the first valid viewer word so delayed live viewers never lose time on an empty arena
-  var hasPlayersNow = (wcTw.redPlayers.length > 0 || wcTw.bluePlayers.length > 0);
-  wcTw.timerStarted = (wcTw.round > 1) || hasPlayersNow || !!wcBotDemoActive;
+  // Round 1 waits until BOTH Red and Blue have at least 1 valid word so neither team wins against an empty side
+  var bothTeamsReady = wcTw.redPlayers.some(function(p) { return p.roundWords > 0; }) && wcTw.bluePlayers.some(function(p) { return p.roundWords > 0; });
+  wcTw.timerStarted = (wcTw.round > 1) || bothTeamsReady || !!wcBotDemoActive;
 
   wcTw.botPoolWords = (typeof wcFindSampleWordsForRule === 'function')
     ? wcFindSampleWordsForRule(chosen.check, 45)
@@ -37671,7 +38022,7 @@ function wcTwSetupRound(roundNum, isReroll) {
   wcTw.rollingIsReroll = !!isReroll;
   wcTw.rollingMaxTicks = isReroll ? 10 : 15;
   wcTw.rollingTickStep = isReroll ? 0.095 : 0.105;
-  wcTw.rollingDuration = isReroll ? 2.2 : (roundNum === 1 ? 3.5 : 4.5);
+  wcTw.rollingDuration = isReroll ? 2.2 : (roundNum === 1 ? 3.5 : 6.0);
 
   wcSetRuleCardState('rolling');
   wcApplyRuleLenDisplay(null);
@@ -37848,15 +38199,19 @@ function wcTwSpawnFloat(x, y, text, color, bg) {
 
 function wcTwFireWord(player, cleanWord) {
   if (!player || !cleanWord || (wcTw.phase !== 'playing' && wcTw.phase !== 'lag_grace') || wcTw.roundTransitionLock) return;
-  if (wcTw.phase === 'playing' && !wcTw.timerStarted) {
-    wcTw.timerStarted = true;
-    wcTwUpdateHud();
-  }
   var res = wcTwCalcWordPower(cleanWord);
   player.pop = 1;
   player.pwr += res.pwr;
   player.words += 1;
   player.roundWords += 1;
+  if (wcTw.phase === 'playing' && !wcTw.timerStarted) {
+    var redReady = wcTw.redPlayers.some(function(p) { return p.roundWords > 0; });
+    var blueReady = wcTw.bluePlayers.some(function(p) { return p.roundWords > 0; });
+    if (redReady && blueReady) {
+      wcTw.timerStarted = true;
+    }
+    wcTwUpdateHud();
+  }
   player.lastWordTs = Date.now();
   if (res.isBonus8) player.bonus8 += 1;
   if (cleanWord.length > player.longest.length) player.longest = cleanWord;

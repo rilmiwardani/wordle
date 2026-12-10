@@ -715,7 +715,7 @@ app.get("/api/lyrics", async (req, res) => {
   }
 });
 
-// Proxy Avatar Gambar Profil untuk Ekspor Poster Bersih CORS (html2canvas)
+// Proxy Avatar Gambar Profil untuk Ekspor Poster Bersih CORS (html2canvas) & Fallback CDN
 app.get("/api/avatar-proxy", async (req, res) => {
   const targetUrl = req.query.url;
   if (!targetUrl || typeof targetUrl !== "string") {
@@ -724,23 +724,44 @@ app.get("/api/avatar-proxy", async (req, res) => {
   if (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://")) {
     return res.status(400).send("Invalid url scheme");
   }
-  try {
-    const resp = await fetch(targetUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-      }
-    });
-    if (!resp.ok) {
-      return res.redirect("/assets/bg_nature.png");
+  const fetchWithTimeout = async (url, extraHeaders = {}) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      return await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+          "Accept": "image/avif,image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8",
+          ...extraHeaders
+        }
+      });
+    } finally {
+      clearTimeout(timer);
     }
-    const contentType = resp.headers.get("content-type") || "image/jpeg";
+  };
+  try {
+    let resp = await fetchWithTimeout(targetUrl);
+    if (resp.status === 403 || resp.status === 401) {
+      resp = await fetchWithTimeout(targetUrl, { "Referer": "https://www.tiktok.com/" });
+    }
+    if (!resp.ok) {
+      return res.status(404).send("Avatar unavailable");
+    }
+    const contentType = (resp.headers.get("content-type") || "image/jpeg").toLowerCase();
+    if (!contentType.startsWith("image/") || contentType.includes("heic") || contentType.includes("heif")) {
+      return res.status(415).send("Unsupported avatar format");
+    }
     const buffer = Buffer.from(await resp.arrayBuffer());
+    if (!buffer.length) {
+      return res.status(404).send("Empty avatar");
+    }
     res.setHeader("Content-Type", contentType);
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("Cache-Control", "public, max-age=3600");
     res.send(buffer);
   } catch (err) {
-    res.redirect("/assets/bg_nature.png");
+    res.status(404).send("Avatar proxy failed");
   }
 });
 
@@ -1581,19 +1602,20 @@ async function connectToTikTok(uniqueId, sessionId = null, isAutoReconnect = fal
       reconnectTimer = null;
     }
 
-    // Ekstrak URL foto profil host dari data roomInfo TikTok
+    // Ekstrak URL foto profil host dari data roomInfo TikTok (hindari .heic yang gagal render di Chromium/OBS)
     const rawOwner = state.roomInfo?.owner || state.roomInfo?.data?.owner || state.roomInfo?.data?.user || state.roomInfo?.data?.room?.owner;
     let hostAvatar = null;
     if (rawOwner) {
-      hostAvatar = 
-        rawOwner.avatar_large?.url_list?.[0] || 
-        rawOwner.avatar_medium?.url_list?.[0] || 
-        rawOwner.avatar_thumb?.url_list?.[0] || 
-        rawOwner.avatarLarge ||
-        rawOwner.avatarMedium ||
-        rawOwner.avatarThumb ||
-        rawOwner.profilePictureUrl ||
-        null;
+      hostAvatar = pickBestAvatarUrl(
+        rawOwner.avatar_large,
+        rawOwner.avatar_medium,
+        rawOwner.avatar_thumb,
+        rawOwner.avatarLarge,
+        rawOwner.avatarMedium,
+        rawOwner.avatarThumb,
+        rawOwner.profilePicture,
+        rawOwner.profilePictureUrl
+      );
     }
 
     connectionState.roomInfo = {
@@ -1991,20 +2013,94 @@ function registerTikTokEvents(connection) {
 // ═══════════════════════════════════════════════════════
 //  USER DATA FORMATTER
 // ═══════════════════════════════════════════════════════
+function isUnsupportedAvatarUrl(url) {
+  if (!url || typeof url !== "string") return true;
+  const clean = url.trim().toLowerCase().split("?")[0];
+  return clean.endsWith(".heic") || clean.endsWith(".heif") || clean.includes(".heic~") || clean.includes(".heif~");
+}
+
+function collectAvatarCandidates(...sources) {
+  const seen = new Set();
+  const list = [];
+  const pushUrl = (val) => {
+    if (!val) return;
+    if (typeof val === "string") {
+      const u = val.trim();
+      if (/^https?:\/\//i.test(u) && !seen.has(u)) {
+        seen.add(u);
+        list.push(u);
+      }
+      return;
+    }
+    if (Array.isArray(val)) {
+      for (const item of val) pushUrl(item);
+      return;
+    }
+    if (typeof val === "object") {
+      if (Array.isArray(val.url)) pushUrl(val.url);
+      if (Array.isArray(val.urlList)) pushUrl(val.urlList);
+      if (Array.isArray(val.url_list)) pushUrl(val.url_list);
+      if (typeof val.uri === "string" && /^https?:\/\//i.test(val.uri)) pushUrl(val.uri);
+    }
+  };
+  for (const src of sources) pushUrl(src);
+  return list;
+}
+
+function scoreAvatarUrl(url) {
+  const base = url.toLowerCase().split("?")[0];
+  if (isUnsupportedAvatarUrl(url)) return -1000;
+  let score = 0;
+  if (base.endsWith(".jpeg") || base.endsWith(".jpg")) score += 120;
+  else if (base.endsWith(".webp")) score += 115;
+  else if (base.endsWith(".png")) score += 110;
+  else if (base.endsWith(".avif")) score += 80;
+  else score += 60;
+  if (base.includes("100:100") || base.includes("100x100")) score += 15;
+  if (base.includes("cropcenter")) score += 10;
+  if (base.includes("shrink")) score -= 5;
+  return score;
+}
+
+function getOrderedAvatarCandidates(...sources) {
+  const all = collectAvatarCandidates(...sources);
+  if (!all.length) return [];
+  return all
+    .map((url, idx) => ({ url, idx, score: scoreAvatarUrl(url) }))
+    .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+    .map((x) => x.url);
+}
+
+function pickBestAvatarUrl(...sources) {
+  const ordered = getOrderedAvatarCandidates(...sources);
+  if (!ordered.length) return null;
+  const decodable = ordered.find((u) => !isUnsupportedAvatarUrl(u));
+  return decodable || ordered[0] || null;
+}
+
 function formatUser(data) {
   const userObj = data.user || data;
   
-  // Extract avatar URL from various possible structures in v1 and v2
-  let avatar = data.profilePictureUrl || userObj.profilePictureUrl;
-  if (!avatar && userObj.profilePicture?.url?.length) {
-    avatar = userObj.profilePicture.url[0] || userObj.profilePicture.url[userObj.profilePicture.url.length - 1];
-  }
-  if (!avatar && userObj.avatarThumb?.urlList?.length) {
-    avatar = userObj.avatarThumb.urlList[0];
-  }
-  if (!avatar && userObj.avatarUrl) {
-    avatar = userObj.avatarUrl;
-  }
+  // Extract browser-decodable avatar URLs (avoid .heic which fails in Chromium/Electron/OBS)
+  const avatarCandidates = getOrderedAvatarCandidates(
+    data.profilePictureUrls,
+    userObj.profilePictureUrls,
+    userObj.profilePicture,
+    userObj.profilePictureMedium,
+    userObj.profilePictureLarge,
+    userObj.avatarThumb,
+    userObj.avatarMedium,
+    userObj.avatarLarge,
+    userObj.avatar_thumb,
+    userObj.avatar_medium,
+    userObj.avatar_large,
+    data.profilePictureUrl,
+    userObj.profilePictureUrl,
+    userObj.avatarUrl,
+    data.avatarUrl
+  );
+  const decodableAvatars = avatarCandidates.filter((u) => !isUnsupportedAvatarUrl(u));
+  const avatar = decodableAvatars[0] || avatarCandidates[0] || null;
 
   const uniqueId = userObj.uniqueId || data.uniqueId || null;
   const uniqueIdLower = (uniqueId || "").toLowerCase();
@@ -2087,6 +2183,7 @@ function formatUser(data) {
     uniqueId: uniqueId,
     nickname: userObj.nickname || uniqueId || "Anonymous",
     profilePictureUrl: avatar || null,
+    profilePictureUrls: decodableAvatars.slice(0, 3),
     followRole: followRole,
     isFollower: isFollower,
     isFollowerOfAnchor: isFollowerOfAnchor,

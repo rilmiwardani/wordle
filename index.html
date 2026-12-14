@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=171">
+  <link rel="stylesheet" href="style.css?v=176">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -823,13 +823,17 @@
 
                             <div class="wc-set-block">
                               <div class="wc-set-row-head">
-                                <span>Latar Arena Angkasa</span>
+                                <span>Latar Arena</span>
                                 <span id="wcArenaThemeLabel" class="wc-set-val">Angkasa Orbit</span>
                               </div>
                               <div class="wc-set-pill-row" style="flex-wrap: wrap;">
                                 <button type="button" class="wc-set-pill active" data-wc-arenatheme="space"
                                   onclick="setWordClashArenaTheme('space', event)">
                                   <i class="fa-solid fa-meteor"></i> Angkasa Orbit
+                                </button>
+                                <button type="button" class="wc-set-pill" data-wc-arenatheme="aquarium"
+                                  onclick="setWordClashArenaTheme('aquarium', event)">
+                                  <i class="fa-solid fa-fish-fins"></i> Akuarium Cupang
                                 </button>
                                 <button type="button" class="wc-set-pill" data-wc-arenatheme="constellation"
                                   onclick="setWordClashArenaTheme('constellation', event)">
@@ -1792,12 +1796,28 @@
                               onclick="event.stopPropagation()"
                               style="width: 100%; padding: 6px 8px; margin-top: 2px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 6px; font-size: 12px; cursor: pointer;">
                               <option value="off">Mati (Tanpa Efek Ambient)</option>
-                              <option value="rain">1. Hujan Rintik Halus</option>
-                              <option value="letters">2. Huruf Melayang (Di Belakang Papan)</option>
-                              <option value="motes">3. Debu Hangat / Kunang-Kunang</option>
-                              <option value="waves">4. Ombak Kontur (Di Belakang Papan)</option>
-                              <option value="snow">5. Bintang &amp; Salju Pelan</option>
+                              <optgroup label="Suasana Relaksasi v2 (Adem &amp; Atmosferik)">
+                                <option value="misty_peaks">1. Kabut Pegunungan Fajar</option>
+                                <option value="komorebi">2. Sinar Pagi Komorebi (Daun &amp; Cahaya)</option>
+                                <option value="moonlit_lake">3. Danau Tenang &amp; Pantulan Bulan</option>
+                                <option value="hearth_rain">4. Kabin Hangat &amp; Embun Kaca</option>
+                              </optgroup>
+                              <optgroup label="Latar Klasik (Overlay Transparan)">
+                                <option value="rain">5. Hujan Rintik Halus</option>
+                                <option value="letters">6. Huruf Melayang (Di Belakang Papan)</option>
+                                <option value="motes">7. Debu Hangat / Kunang-Kunang</option>
+                                <option value="waves">8. Ombak Kontur (Di Belakang Papan)</option>
+                                <option value="snow">9. Bintang &amp; Salju Pelan</option>
+                              </optgroup>
                             </select>
+                            <label class="settings-toggle-row" onclick="event.stopPropagation()" style="margin-top: 8px; padding: 4px 0 0; border-top: 1px solid rgba(255,255,255,0.08);">
+                              <span class="settings-toggle-label" style="font-size: 11.5px;"><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b; margin-right: 6px;"></i>Reaksi Latar Juicy (Halus)</span>
+                              <div class="toggle-switch">
+                                <input type="checkbox" id="ambientBgJuicyToggle" checked
+                                  onchange="toggleAmbientBgJuicy(this.checked)">
+                                <div class="toggle-track"></div>
+                              </div>
+                            </label>
                           </div>
                           <label class="settings-toggle" style="margin-top: 8px;">
                             <span class="settings-toggle-label">Auto Fullscreen (Klik Layar)</span>
@@ -4937,14 +4957,14 @@
     </div>
   </div>
 
-  <script src="audio.js?v=3"></script>
+  <script src="audio.js?v=6"></script>
   <script src="squareword_puzzles.js"></script>
   <script src="squareword_puzzles_en.js"></script>
   <script src="wordladder_puzzles.js"></script>
   <script src="wordladder_puzzles_en.js"></script>
   <script src="wanderwords_puzzles.js"></script>
   <script src="wordcluster_puzzles.js?v=8"></script>
-  <script src="app.js?v=289"></script>
+  <script src="app.js?v=305"></script>
 </body>
 
 </html>

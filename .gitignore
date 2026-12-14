@@ -6,6 +6,7 @@ scratch/
 src-tauri/
 target/
 dist/
+_unused/
 game_settings.json
 obs_config.json
 wordlist/kbbi.json

@@ -1749,6 +1749,38 @@
                 <button type="button" class="theme-pill-btn" id="dashThemeSepia" onclick="setDashTheme('sepia')"><i class="fa-solid fa-sun" style="margin-right: 4px;"></i> Sepia Cream</button>
               </div>
             </div>
+
+            <div style="margin-top: 14px;">
+              <div class="settings-box-title" style="margin-bottom: 6px;">
+                <span><i class="fa-solid fa-wind" style="color: #38bdf8; margin-right: 6px;"></i> Latar Ambient Bergerak</span>
+              </div>
+              <select id="dashAmbientBgSelect" class="dash-select" style="width: 100%; margin-bottom: 8px;" onchange="autoSaveSettings()">
+                <option value="off">Mati (Tanpa Efek Ambient)</option>
+                <optgroup label="Suasana Relaksasi v2 (Adem &amp; Atmosferik)">
+                  <option value="misty_peaks">1. Kabut Pegunungan Fajar</option>
+                  <option value="komorebi">2. Sinar Pagi Komorebi (Daun &amp; Cahaya)</option>
+                  <option value="moonlit_lake">3. Danau Tenang &amp; Pantulan Bulan</option>
+                  <option value="hearth_rain">4. Kabin Hangat &amp; Embun Kaca</option>
+                </optgroup>
+                <optgroup label="Latar Klasik (Overlay Transparan)">
+                  <option value="rain">5. Hujan Rintik Halus</option>
+                  <option value="letters">6. Huruf Melayang</option>
+                  <option value="motes">7. Debu Hangat / Kunang-Kunang</option>
+                  <option value="waves">8. Ombak Kontur</option>
+                  <option value="snow">9. Bintang &amp; Salju Pelan</option>
+                </optgroup>
+              </select>
+              <div class="dash-toggle-row" style="padding: 6px 10px;">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b; margin-right: 6px;"></i> Reaksi Latar Juicy</div>
+                  <div class="dash-toggle-sub">Latar ikut bernapas halus saat tebakan/menang (tidak menimpa papan)</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashAmbientBgJuicyToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -2882,6 +2914,8 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       displayRows: 6,
       boardScale: 100,
       theme: "dark",
+      ambientBgStyle: "off",
+      ambientBgJuicy: true,
       followerOnlyGuess: false,
       followerOnlyMusic: false,
       wordClusterCustomList: []
@@ -2916,6 +2950,12 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
         if (cfg.theme === "dark") document.getElementById("dashThemeDark")?.classList.add("active");
         else if (cfg.theme === "sepia") document.getElementById("dashThemeSepia")?.classList.add("active");
       }
+
+      // 3.5 Ambient Background v2 & Juicy
+      const ambSel = document.getElementById("dashAmbientBgSelect");
+      if (ambSel && cfg.ambientBgStyle) ambSel.value = cfg.ambientBgStyle;
+      const ambJuicy = document.getElementById("dashAmbientBgJuicyToggle");
+      if (ambJuicy && cfg.ambientBgJuicy !== undefined) ambJuicy.checked = cfg.ambientBgJuicy !== false;
 
       // 4. Hard Mode
       const hm = document.getElementById("dashHardModeSelect");
@@ -3138,6 +3178,8 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
 
       // Hard mode
       currentGameSettings.hardMode = document.getElementById("dashHardModeSelect")?.value || "off";
+      currentGameSettings.ambientBgStyle = document.getElementById("dashAmbientBgSelect")?.value || "off";
+      currentGameSettings.ambientBgJuicy = document.getElementById("dashAmbientBgJuicyToggle")?.checked ?? true;
 
       // Toggles
       currentGameSettings.dictValidation = document.getElementById("dashDictValidationToggle")?.checked ?? true;

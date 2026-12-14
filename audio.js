@@ -48,6 +48,9 @@ class SoundEngine {
 
     // Suara ubin flip dan mengevaluasi tebakan berdasarkan tema aktif
     playFlip(index = 0, offsetTime = 0) {
+        if (index === 0 && typeof window !== 'undefined' && typeof window.pulseAmbientBg === 'function') {
+            window.pulseAmbientBg('guess');
+        }
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
@@ -268,6 +271,9 @@ class SoundEngine {
 
     // Suara ketika huruf hijau ditemukan
     playGreenChime() {
+        if (typeof window !== 'undefined' && typeof window.pulseAmbientBg === 'function') {
+            window.pulseAmbientBg('green');
+        }
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
@@ -378,6 +384,9 @@ class SoundEngine {
 
     // Suara perayaan saat memenangkan game
     playWin() {
+        if (typeof window !== 'undefined' && typeof window.pulseAmbientBg === 'function') {
+            window.pulseAmbientBg('win');
+        }
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
@@ -1267,6 +1276,174 @@ class SoundEngine {
             gain.connect(this.ctx.destination);
             osc.start(now);
             osc.stop(now + 0.065);
+        } catch(e) {}
+    }
+
+    // Word Clash Akuarium Cupang: bunyi gelembung pop + chime lembut saat cupang jawab benar
+    playWordClashAquariumSafe(safeCount = 1) {
+        if (!this.enabled) return;
+        const ts = Date.now();
+        if (this._lastWcAqSafeTs && (ts - this._lastWcAqSafeTs) < 110) return;
+        this._lastWcAqSafeTs = ts;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const pitchBoost = Math.min(180, (Math.max(1, safeCount) - 1) * 20);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340 + pitchBoost * 0.4, now);
+            osc.frequency.exponentialRampToValueAtTime(840 + pitchBoost, now + 0.085);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14, now + 0.014);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.135);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.145);
+
+            const osc2 = this.ctx.createOscillator();
+            const g2 = this.ctx.createGain();
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(988 + pitchBoost, now + 0.055);
+            g2.gain.setValueAtTime(0.001, now + 0.055);
+            g2.gain.linearRampToValueAtTime(0.075, now + 0.075);
+            g2.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+            osc2.connect(g2);
+            g2.connect(this.ctx.destination);
+            osc2.start(now + 0.055);
+            osc2.stop(now + 0.24);
+        } catch(e) {}
+    }
+
+    // Word Clash Akuarium Cupang: deru air & tirai gelembung saat sekat kaca terangkat masuk fase Clash
+    playWordClashAquariumDivider() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.30);
+            const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+                ch[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const filt = this.ctx.createBiquadFilter();
+            filt.type = 'bandpass';
+            filt.frequency.setValueAtTime(380, now);
+            filt.frequency.exponentialRampToValueAtTime(1650, now + 0.25);
+            filt.Q.value = 2.2;
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+            src.connect(filt);
+            filt.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now);
+
+            // Subtle rising water-bell alert
+            [440, 587].forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+                g.gain.setValueAtTime(0.001, now + idx * 0.06);
+                g.gain.linearRampToValueAtTime(0.08, now + idx * 0.06 + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.20);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(now + idx * 0.06);
+                osc.stop(now + idx * 0.06 + 0.22);
+            });
+        } catch(e) {}
+    }
+
+    // Word Clash Akuarium Cupang: benturan air + cipratan KO (throttle 90ms)
+    playWordClashAquariumKo() {
+        if (!this.enabled) return;
+        const ts = Date.now();
+        if (this._lastWcAqKoTs && (ts - this._lastWcAqKoTs) < 90) return;
+        this._lastWcAqKoTs = ts;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const bass = this.ctx.createOscillator();
+            const bGain = this.ctx.createGain();
+            bass.type = 'sine';
+            bass.frequency.setValueAtTime(195, now);
+            bass.frequency.exponentialRampToValueAtTime(50, now + 0.14);
+            bGain.gain.setValueAtTime(0.22, now);
+            bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            bass.connect(bGain);
+            bGain.connect(this.ctx.destination);
+            bass.start(now);
+            bass.stop(now + 0.17);
+
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.19);
+            const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+                ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.5);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const filt = this.ctx.createBiquadFilter();
+            filt.type = 'bandpass';
+            filt.frequency.setValueAtTime(1350, now);
+            filt.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+            filt.Q.value = 1.6;
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.16, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            src.connect(filt);
+            filt.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            src.start(now);
+        } catch(e) {}
+    }
+
+    // Word Clash Akuarium Cupang: bunyi patukan / gelut 1-hit yang renyah (throttle 85ms)
+    playWordClashAquariumBite() {
+        if (!this.enabled) return;
+        const ts = Date.now();
+        if (this._lastWcAqBiteTs && (ts - this._lastWcAqBiteTs) < 85) return;
+        this._lastWcAqBiteTs = ts;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            // Snappy water chomp pitch bend
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520 + Math.random() * 90, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.065);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.17, now + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+
+            // Tiny crisp bubble snap
+            const osc2 = this.ctx.createOscillator();
+            const g2 = this.ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(640, now + 0.03);
+            osc2.frequency.exponentialRampToValueAtTime(1180, now + 0.075);
+            g2.gain.setValueAtTime(0.001, now + 0.03);
+            g2.gain.linearRampToValueAtTime(0.08, now + 0.04);
+            g2.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc2.connect(g2);
+            g2.connect(this.ctx.destination);
+            osc2.start(now + 0.03);
+            osc2.stop(now + 0.09);
         } catch(e) {}
     }
 }

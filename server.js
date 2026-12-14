@@ -118,6 +118,8 @@ let gameSettings = {
   showHints: true,
   displayRows: 6,
   boardScale: 100,
+  ambientBgStyle: "off",
+  ambientBgJuicy: true,
   autoStarterWinner: true,
   autoStarterPreviousTarget: false,
   winStreakCooldown: true,

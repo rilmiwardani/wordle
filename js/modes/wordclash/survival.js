@@ -25,9 +25,13 @@ function wcSpawnPlayerObj(userId, name, avatarUrl, isBot) {
       : (WC_AQ_WATER_TOP + 30 + Math.random() * Math.max(30, WC_AQ_SAND_Y - WC_AQ_WATER_TOP - 60));
   }
 
+  var safeDisplayName = (typeof sanitizeDisplayNickname === 'function')
+    ? sanitizeDisplayNickname(name, userId, { maxLen: 14, maxEmojis: 2 })
+    : String(name || userId || 'Pemain').slice(0, 14);
+
   return {
     id: String(userId),
-    name: String(name || userId || 'Pemain').slice(0, 14),
+    name: safeDisplayName,
     avatarUrl: avatarUrl || '',
     color: color,
     av: avObj,

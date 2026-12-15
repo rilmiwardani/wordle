@@ -92,21 +92,25 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
      - Ekor bawaan  : Plakat | Tampilan: Merah gelap dengan kilau armor tembaga-oranye
 
 --------------------------------------------------------------------------------
-3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2 WARNA
+3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2–3 WARNA
 --------------------------------------------------------------------------------
 Format 1 warna : !cupang <warna>
 Format 2 warna : !cupang <warna_badan> <warna_sirip>
+Format 3 warna : !cupang <warna_badan> <warna_tengah_sirip> <warna_ujung_sirip>
+                 (contoh: !cupang hitam biru emas, !cupang putih merah biru)
 Format HEX     : #RRGGBB, #RGB, atau 6 digit HEX mengandung angka tanpa '#'
-                 (contoh: !cupang #ff0055, !cupang #111 #0ff, !cupang ff0055)
+                 (contoh: !cupang #ff0055, !cupang #111 #0ff #ff0, !cupang ff0055)
 
 Catatan khusus kombinasi warna:
-  - Maksimal 2 warna dalam satu perintah.
-  - Jika badan = Hitam & sirip = Putih (contoh: !cupang hitam putih), efek sisik
-    armor otomatis aktif.
+  - Maksimal 3 warna dalam satu perintah (4 warna atau lebih ditolak).
+  - Jika badan = Hitam & sirip/ujung = Putih (contoh: !cupang hitam putih), efek
+    sisik armor otomatis aktif.
   - Jika 1 warna + rim (contoh: !cupang merah rim), badan otomatis Putih dan
     tepi sirip berwarna merah.
   - Jika 2 warna + rim (contoh: !cupang hitam emas rim), badan warna pertama dan
     tepi sirip warna kedua.
+  - Jika 3 warna + rim (contoh: !cupang putih merah biru rim), badan warna pertama,
+    tengah sirip warna kedua, dan tepi/rim sirip warna ketiga.
 
 Daftar lengkap kata kunci warna:
 

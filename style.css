@@ -1,3 +1,21 @@
+@font-face {
+  font-family: 'Twemoji Country Flags';
+  src: url('assets/fonts/TwemojiCountryFlags.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('assets/fonts/TwemojiCountryFlags.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F;
+}
+
 :root {
   --primary: #fe2c55;
   --primary-glow: rgba(254, 44, 85, 0.4);
@@ -20,7 +38,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Outfit', 'Twemoji Country Flags', sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 

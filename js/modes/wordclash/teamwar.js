@@ -229,9 +229,15 @@ function wcTwSpawnPointForTeam(team, idx) {
 function wcTwMakePlayer(userId, displayName, avatarUrl, team, isBot) {
   var roster = team === 'red' ? wcTw.redPlayers : wcTw.bluePlayers;
   var idx = roster.length;
-  var cleanName = String(displayName || 'Penonton').trim() || 'Penonton';
-  var shortName = cleanName.length > 9 ? (cleanName.slice(0, 8) + '…') : cleanName;
-  var initChar = cleanName.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase() || cleanName.charAt(0).toUpperCase() || 'P';
+  var cleanName = (typeof sanitizeDisplayNickname === 'function')
+    ? sanitizeDisplayNickname(displayName, userId, { maxLen: 14, maxEmojis: 2 })
+    : (String(displayName || 'Penonton').trim() || 'Penonton');
+  var shortName = (typeof truncateGraphemes === 'function')
+    ? truncateGraphemes(cleanName, 9, '…')
+    : (cleanName.length > 9 ? (cleanName.slice(0, 8) + '…') : cleanName);
+  var initChar = (typeof getSafeNameInitials === 'function')
+    ? getSafeNameInitials(cleanName, userId, 1)
+    : (cleanName.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase() || 'P');
   var pt = wcTwSpawnPointForTeam(team, idx);
   var pl = {
     id: userId,
@@ -2035,7 +2041,7 @@ function wcTwRenderFrame(canvas, ctx, now, dt) {
 
       // Compact Team-Harmonized Nickname Tag below Avatar
       var labelTxt = p.shortName || p.name.slice(0, 9);
-      ctx.font = '800 8.5px Outfit, sans-serif';
+      ctx.font = '800 8.5px Outfit, "Twemoji Country Flags", sans-serif';
       var lblW = ctx.measureText(labelTxt).width + 9;
       var lblY = pos.y + rad + 8.5;
       var pillBg = team === 'red'

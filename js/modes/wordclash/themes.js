@@ -8,6 +8,10 @@ var WC_AQ_DIVIDER_Y = WC_AQ_WATER_TOP + (WC_AQ_SAND_Y - WC_AQ_WATER_TOP) * 0.42;
 var WC_AQ_AIRSTONE_X = WC_AQ_TANK.x + 26;
 var WC_AQ_AIRSTONE_Y = WC_AQ_SAND_Y + 3;
 
+var wcAqShowAvatar = (function() {
+  try { return localStorage.getItem('wc_aq_show_avatar') !== 'false'; } catch (e) { return true; }
+})();
+
 var WC_AQ_BETTA_PALETTES = [
   { name: 'Koi Galaxy',     tailType: 'plakat',     dumbo: false, bodyDark: '#991b1b', bodyMid: '#ea580c', bodyHi: '#f8fafc', finBase: '#dc2626', finMid: '#f97316', finTip: '#fef2f2', spot: '#38bdf8', spot2: '#0f172a', ray: 'rgba(125,211,252,0.50)', ring: '#f97316', border: '#38bdf8', champRay: 'rgba(249, 115, 22, 0.18)' },
   { name: 'Blue Rim',       tailType: 'halfmoon',   dumbo: false, bodyDark: '#cbd5e1', bodyMid: '#f8fafc', bodyHi: '#ffffff', finBase: '#ffffff', finMid: '#e0f2fe', finTip: '#1d4ed8', finRim: true, spot: null, ray: 'rgba(29,78,216,0.36)', ring: '#2563eb', border: '#60a5fa', champRay: 'rgba(56, 189, 248, 0.18)' },
@@ -190,6 +194,7 @@ function wcAqApplyShapeAndPattern(pal, tailType, dumboFlag, patternMod, baseName
     out.isSolidFlat = true;
     if (out.bodyDarkSolid) out.bodyDark = out.bodyDarkSolid;
     if (out.finBaseSolid) out.finBase = out.finBaseSolid;
+    if (out.isTriTone && out.finBlend) out.finMid = out.finBlend;
     out.bodyMidTail = null;
     out.finBlend = null;
     out.finEdgeRgba = null;
@@ -327,11 +332,13 @@ function wcAqResolveSingleColorToken(tok) {
   return WC_AQ_COLOR_MAP[key] || null;
 }
 
-function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim) {
+function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim, tipSpec) {
   var b = bodySpec;
   var f = finSpec || bodySpec;
-  var same = (b.hex === f.hex && !isRim);
-  var isTwoTone = (!same && !isRim);
+  var t = (tipSpec && tipSpec.hex !== f.hex) ? tipSpec : null;
+  var isTriTone = !!t;
+  var same = (!isTriTone && b.hex === f.hex && !isRim);
+  var isTwoTone = (!isTriTone && !same && !isRim);
 
   var bodyDarkSolid = b.isWhite ? '#cbd5e1' : (b.isBlack ? '#020617' : (b.isGold ? '#78350f' : wcAqMixHex(b.hex, '#090d16', 0.44)));
   var bodyMid       = b.isWhite ? '#f8fafc' : (b.isBlack ? '#111827' : b.hex);
@@ -341,13 +348,30 @@ function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim) {
   var finCore  = f.isWhite ? '#f8fafc' : (f.isBlack ? '#0f172a' : (f.isGold ? '#f59e0b' : f.hex));
   var finLight = f.isWhite ? '#ffffff' : (f.isBlack ? '#334155' : (f.isGold ? '#fef9c3' : wcAqMixHex(f.hex, '#ffffff', 0.50)));
 
-  // For 2-color combos, gently blend rear torso & fin base from body color into fin color (natural Betta ombre)
+  var tipCore  = t ? (t.isWhite ? '#f8fafc' : (t.isBlack ? '#0f172a' : (t.isGold ? '#f59e0b' : t.hex))) : finLight;
+  var tipLight = t ? (t.isWhite ? '#ffffff' : (t.isBlack ? '#334155' : (t.isGold ? '#fef9c3' : wcAqMixHex(t.hex, '#ffffff', 0.30)))) : finLight;
+
+  // For 2-color & 3-color combos, gently blend rear torso & fin base from body color into mid-fin color (natural Betta ombre)
   var hasNeutralEnd = !!(b.isWhite || b.isBlack || f.isWhite || f.isBlack);
-  var bodyDark    = isTwoTone ? wcAqMixOmbreHex(bodyDarkSolid, finCore, hasNeutralEnd ? 0.22 : 0.28, hasNeutralEnd) : bodyDarkSolid;
-  var bodyMidTail = isTwoTone ? wcAqMixOmbreHex(bodyMid, finCore, 0.20, hasNeutralEnd) : wcAqMixHex(bodyMid, bodyDarkSolid, 0.42);
+  var hasNeutralFT  = !!(t && (f.isWhite || f.isBlack || t.isWhite || t.isBlack));
+  var blendTorso    = isTwoTone || (isTriTone && !isRim);
+  var bodyDark    = blendTorso ? wcAqMixOmbreHex(bodyDarkSolid, finCore, hasNeutralEnd ? 0.22 : 0.28, hasNeutralEnd) : bodyDarkSolid;
+  var bodyMidTail = blendTorso ? wcAqMixOmbreHex(bodyMid, finCore, 0.20, hasNeutralEnd) : wcAqMixHex(bodyMid, bodyDarkSolid, 0.42);
 
   var finBase, finBlend, finMid, finTip, finEdgeRgba;
-  if (isRim) {
+  if (isTriTone && isRim) {
+    finBase     = bodyMid;
+    finBlend    = wcAqMixOmbreHex(bodyMid, finCore, 0.48, hasNeutralEnd);
+    finMid      = finCore;
+    finTip      = tipCore;
+    finEdgeRgba = null;
+  } else if (isTriTone) {
+    finBase     = wcAqMixOmbreHex(bodyMid, finCore, 0.22, hasNeutralEnd);
+    finBlend    = finCore;
+    finMid      = wcAqMixOmbreHex(finCore, tipCore, 0.42, hasNeutralFT);
+    finTip      = tipCore;
+    finEdgeRgba = wcAqRgba(tipLight, 0.88);
+  } else if (isRim) {
     finBase     = bodyMid;
     finBlend    = wcAqMixHex(bodyMid, finCore, 0.14);
     finMid      = wcAqMixHex(bodyMid, finCore, 0.28);
@@ -367,12 +391,15 @@ function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim) {
     finEdgeRgba = wcAqRgba(finLight, 0.82);
   }
 
-  var accentHex = f.isBlack ? (b.isBlack ? '#94a3b8' : b.hex) : (f.isWhite ? (b.isWhite ? '#38bdf8' : b.hex) : f.hex);
+  var accentSrc = isTriTone ? t : f;
+  var accentHex = accentSrc.isBlack
+    ? (f.isBlack ? (b.isBlack ? '#94a3b8' : b.hex) : f.hex)
+    : (accentSrc.isWhite ? (f.isWhite ? (b.isWhite ? '#38bdf8' : b.hex) : f.hex) : accentSrc.hex);
   var accRgb = wcAqHexToRgb(accentHex);
   var tipRgb = wcAqHexToRgb(finTip);
-  var labelName = isRim
-    ? (b.label + ' ' + f.label + ' Rim')
-    : (same ? b.label : (b.label + ' · ' + f.label));
+  var labelName = isTriTone
+    ? (isRim ? (b.label + ' · ' + f.label + ' ' + t.label + ' Rim') : (b.label + ' · ' + f.label + ' · ' + t.label))
+    : (isRim ? (b.label + ' ' + f.label + ' Rim') : (same ? b.label : (b.label + ' · ' + f.label)));
 
   return {
     name: labelName,
@@ -389,8 +416,9 @@ function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim) {
     finEdgeRgba: finEdgeRgba,
     finRim: !!isRim,
     isTwoTone: isTwoTone,
-    armor: !!(b.isBlack && f.isWhite),
-    spot: same ? null : (isRim ? null : wcAqMixHex(f.hex, '#ffffff', 0.25)),
+    isTriTone: isTriTone,
+    armor: !!(b.isBlack && (f.isWhite || (t && t.isWhite))),
+    spot: same ? null : (isRim ? null : wcAqMixHex(isTriTone ? tipCore : f.hex, '#ffffff', 0.25)),
     ray: 'rgba(' + tipRgb.r + ',' + tipRgb.g + ',' + tipRgb.b + ',0.44)',
     ring: accentHex,
     border: wcAqMixHex(accentHex, '#ffffff', 0.35),
@@ -493,7 +521,7 @@ function wcAqParseBettaSpec(rawArgs, fallbackPal) {
     .replace(/\bkuping\s+gajah\b/g, 'dumboear');
 
   var tokens = norm.split(/\s+/).filter(Boolean);
-  if (tokens.length === 0 || tokens.length > 7) return null;
+  if (tokens.length === 0 || tokens.length > 8) return null;
 
   var tailType = null;
   var dumboFlag = null;
@@ -542,7 +570,7 @@ function wcAqParseBettaSpec(rawArgs, fallbackPal) {
     return null;
   }
 
-  if (colorTokens.length > 2) return null;
+  if (colorTokens.length > 3) return null;
   var hasShapeOrPattern = !!(tailType || dumboFlag === true || patternMod);
   if (strainIdx < 0 && !specialStrainId && colorTokens.length === 0 && !hasShapeOrPattern) return null;
 
@@ -561,10 +589,11 @@ function wcAqParseBettaSpec(rawArgs, fallbackPal) {
   } else if (colorTokens.length > 0) {
     var isRim = (patternMod === 'rim');
     var c1 = colorTokens[0].spec;
-    var c2 = colorTokens.length === 2 ? colorTokens[1].spec : null;
+    var c2 = colorTokens.length >= 2 ? colorTokens[1].spec : null;
+    var c3 = colorTokens.length === 3 ? colorTokens[2].spec : null;
     var bodySpec = (isRim && !c2) ? WC_AQ_COLOR_MAP.putih : c1;
     var finSpec = (isRim && !c2) ? c1 : (c2 || c1);
-    basePal = wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim);
+    basePal = wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim, c3);
     baseName = basePal.name;
     for (var ci = 0; ci < colorTokens.length; ci++) specParts.push(colorTokens[ci].raw);
     if (isRim) specParts.push('rim');
@@ -669,7 +698,10 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName) {
       wcAqSpawnSplash(fxX, fxY, '#bae6fd', 10, false);
       wcAqSpawnFloatTag(fxX, fxY - (targetPlayer.r || 15) - 10, 'WARNA ACAK!', '#0284c7', '#ffffff');
     } else {
-      wcAqSpawnFloatTag(fxX, fxY, displayName.slice(0, 10) + ' · ACAK', '#0284c7', '#ffffff');
+      var safeTagDisp = (typeof sanitizeDisplayNickname === 'function')
+        ? sanitizeDisplayNickname(displayName, key, { maxLen: 10, maxEmojis: 1 })
+        : displayName.slice(0, 10);
+      wcAqSpawnFloatTag(fxX, fxY, safeTagDisp + ' · ACAK', '#0284c7', '#ffffff');
     }
     if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
     return true;
@@ -691,7 +723,10 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName) {
     wcAqState.rings.push({ x: fxX, y: fxY, r: 6, maxR: 34, alpha: 0.9, color: pal.finTip, lw: 2.0 });
     wcAqSpawnFloatTag(fxX, fxY - (targetPlayer.r || 15) - 10, pal.name.toUpperCase() + '!', tagBg, tagFg);
   } else {
-    wcAqSpawnFloatTag(fxX, fxY, displayName.slice(0, 9) + ': ' + pal.name.toUpperCase(), tagBg, tagFg);
+    var safeTagDisp2 = (typeof sanitizeDisplayNickname === 'function')
+      ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
+      : displayName.slice(0, 9);
+    wcAqSpawnFloatTag(fxX, fxY, safeTagDisp2 + ': ' + pal.name.toUpperCase(), tagBg, tagFg);
   }
   if (window.sounds && typeof window.sounds.playWordClashAquariumSafe === 'function') {
     window.sounds.playWordClashAquariumSafe();
@@ -1210,6 +1245,12 @@ function wcAqApplyFinGradientStops(g, pal, isEmperorInner) {
     return g;
   }
   if (pal.isSolidFlat) {
+    if (pal.isTriTone) {
+      g.addColorStop(0, pal.finBase);
+      g.addColorStop(0.50, pal.finBlend || pal.finMid);
+      g.addColorStop(1, pal.finTip);
+      return g;
+    }
     g.addColorStop(0, pal.finBase);
     g.addColorStop(0.55, pal.finMid);
     g.addColorStop(1, pal.finTip);
@@ -1217,6 +1258,14 @@ function wcAqApplyFinGradientStops(g, pal, isEmperorInner) {
   }
   var blendCol = pal.finBlend || wcAqMixHex(pal.finBase || '#1d4ed8', pal.finMid || '#38bdf8', 0.52);
   var edgeCol = pal.finEdgeRgba || (pal.finTip ? wcAqRgba(pal.finTip, 0.88) : '#ffffff');
+  if (pal.isTriTone) {
+    g.addColorStop(0, pal.finBase);
+    g.addColorStop(0.30, blendCol);
+    g.addColorStop(0.58, pal.finMid);
+    g.addColorStop(0.82, pal.finTip);
+    g.addColorStop(1, edgeCol);
+    return g;
+  }
   g.addColorStop(0, pal.finBase);
   g.addColorStop(0.26, blendCol);
   g.addColorStop(0.62, pal.finMid);
@@ -1467,6 +1516,7 @@ function wcAqDrawTailLayer(ctx, r, tier, wag, phaseLag, pal, flareScale, layer) 
 }
 
 function wcAqDrawPortraitCircle(ctx, pl, pal, px, py, photoR, drawSign, totalPitch, isGhost, rimCol) {
+  if (!wcAqShowAvatar) return;
   ctx.save();
   ctx.translate(px, py);
   ctx.scale(drawSign, 1);
@@ -1481,7 +1531,10 @@ function wcAqDrawPortraitCircle(ctx, pl, pal, px, py, photoR, drawSign, totalPit
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 ' + Math.max(7, Math.round(photoR * 0.9)) + 'px Outfit, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String((pl && pl.name) || 'P').slice(0, 2).toUpperCase(), 0, 1);
+    var safeInit1 = (typeof getSafeNameInitials === 'function')
+      ? getSafeNameInitials(pl && pl.name, pl && pl.id, 2)
+      : String((pl && pl.name) || 'P').slice(0, 2).toUpperCase();
+    ctx.fillText(safeInit1, 0, 1);
   }
   var dome = ctx.createLinearGradient(0, -photoR, 0, 0);
   dome.addColorStop(0, 'rgba(255,255,255,0.28)'); dome.addColorStop(1, 'rgba(255,255,255,0)');
@@ -1617,8 +1670,12 @@ function wcAqDrawNextGenSilkTail(ctx, anchor, spanAng, maxLen, strips, phase, pa
   var isHighlight = (depthPass === 2);
   var isRim = !!(pal && pal.finRim);
   var finRoot = (pal && pal.finBase) || '#881337';
-  var finMid = (pal && pal.finMid) || '#e11d48';
-  var finOuter = (pal && pal.finBlend) || wcAqMixHex(finMid, (pal && pal.finTip) || '#fef08a', 0.45);
+  var finMid = (pal && pal.isTriTone)
+    ? ((pal.finBlend || pal.finMid) || '#e11d48')
+    : ((pal && pal.finMid) || '#e11d48');
+  var finOuter = (pal && pal.isTriTone)
+    ? (pal.finMid || wcAqMixHex(finMid, (pal && pal.finTip) || '#fef08a', 0.5))
+    : ((pal && pal.finBlend) || wcAqMixHex(finMid, (pal && pal.finTip) || '#fef08a', 0.45));
   var finEdge = (pal && pal.finTip) || '#fef08a';
   var rayCol = (pal && pal.ray) || 'rgba(255, 240, 200, 0.58)';
   var sheenCol = wcAqRgba(finEdge, 0.42);
@@ -1878,7 +1935,10 @@ function wcAqDrawCrystalAvatarBubble(ctx, pl, pal, ax, ay, ar, drawSign, totalPi
     ctx.font = '900 ' + Math.max(7, Math.round(ar * 0.88)) + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String((pl && pl.name) || 'P').slice(0, 2).toUpperCase(), 0, 1);
+    var safeInit2 = (typeof getSafeNameInitials === 'function')
+      ? getSafeNameInitials(pl && pl.name, pl && pl.id, 2)
+      : String((pl && pl.name) || 'P').slice(0, 2).toUpperCase();
+    ctx.fillText(safeInit2, 0, 1);
   }
 
   // Glass bubble curved specular dome & aquatic inner caustic rim
@@ -2158,11 +2218,13 @@ function wcAqDrawNextGenBettaTier(ctx, pl, pal, tier, r, wag, tWave, drawSign, t
   }
 
   // 9. Floating Crystal Glass Bubble Avatar right above the Betta's mid-back (100% unobstructed 3D body!)
-  var bubBob = noAnim ? 0 : Math.sin(phase * 0.65 + 1.1) * 1.8;
-  var bubX = 0;
-  var bubY = -r * 1.12 + bubBob;
-  var bubR = r * 0.66;
-  wcAqDrawCrystalAvatarBubble(ctx, pl, pal, bubX, bubY, bubR, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower);
+  if (wcAqShowAvatar) {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.65 + 1.1) * 1.8;
+    var bubX = 0;
+    var bubY = -r * 1.12 + bubBob;
+    var bubR = r * 0.66;
+    wcAqDrawCrystalAvatarBubble(ctx, pl, pal, bubX, bubY, bubR, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower);
+  }
 }
 
 function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStreak, isSafeState, isDangerState, isUrgentWindow, isPanicWindow, isAnticipation, now, isLightTheme, isLowPower, noAnim, isGhost) {
@@ -2605,49 +2667,54 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
 
   // Unflipped Viewer Profile Photo — Inlaid Crystal Glass Bubble Lens (compact inside body, cohesive with 3D Champion bubble!)
   var photoX = -r * 0.10;
-  var photoR = r * 0.80;
-  // Subtle recessed bezel shadow so lens sits organically inside 3D body
-  ctx.beginPath();
-  ctx.arc(photoX, r * 0.04, photoR * 1.06, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(3, 8, 18, 0.34)';
-  ctx.fill();
+  if (wcAqShowAvatar) {
+    var photoR = r * 0.80;
+    // Subtle recessed bezel shadow so lens sits organically inside 3D body
+    ctx.beginPath();
+    ctx.arc(photoX, r * 0.04, photoR * 1.06, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(3, 8, 18, 0.34)';
+    ctx.fill();
 
-  ctx.save();
-  ctx.translate(photoX, 0);
-  ctx.scale(drawSign, 1);
-  if (!isGhost) ctx.rotate(-drawSign * totalPitch);
-  ctx.beginPath(); ctx.arc(0, 0, photoR, 0, Math.PI * 2); ctx.clip();
-  var avImg = (pl.av && pl.av.img && pl.av.img.complete && pl.av.img.naturalWidth > 0) ? pl.av.img : null;
-  if (avImg) {
-    ctx.drawImage(avImg, -photoR, -photoR, photoR * 2, photoR * 2);
-  } else {
-    ctx.fillStyle = pl.color || pal.bodyMid;
+    ctx.save();
+    ctx.translate(photoX, 0);
+    ctx.scale(drawSign, 1);
+    if (!isGhost) ctx.rotate(-drawSign * totalPitch);
+    ctx.beginPath(); ctx.arc(0, 0, photoR, 0, Math.PI * 2); ctx.clip();
+    var avImg = (pl.av && pl.av.img && pl.av.img.complete && pl.av.img.naturalWidth > 0) ? pl.av.img : null;
+    if (avImg) {
+      ctx.drawImage(avImg, -photoR, -photoR, photoR * 2, photoR * 2);
+    } else {
+      ctx.fillStyle = pl.color || pal.bodyMid;
+      ctx.fillRect(-photoR, -photoR, photoR * 2, photoR * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 ' + Math.round(photoR * 0.9) + 'px Outfit, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var safeInit3 = (typeof getSafeNameInitials === 'function')
+        ? getSafeNameInitials(pl.name, pl.id, 2)
+        : String(pl.name || 'P').slice(0, 2).toUpperCase();
+      ctx.fillText(safeInit3, 0, 1);
+    }
+    // Curved radial glass bubble dome & aquatic inner caustic rim
+    var dome = ctx.createRadialGradient(-photoR * 0.34, -photoR * 0.40, photoR * 0.08, 0, 0, photoR);
+    dome.addColorStop(0, 'rgba(255, 255, 255, 0.50)');
+    dome.addColorStop(0.38, 'rgba(255, 255, 255, 0.12)');
+    dome.addColorStop(0.80, 'rgba(186, 230, 253, 0.05)');
+    dome.addColorStop(1, 'rgba(186, 230, 253, 0.30)');
+    ctx.fillStyle = dome;
     ctx.fillRect(-photoR, -photoR, photoR * 2, photoR * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 ' + Math.round(photoR * 0.9) + 'px Outfit, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(pl.name || 'P').slice(0, 2).toUpperCase(), 0, 1);
+
+    // Crisp upper-left crescent glass specular gleam
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
+    ctx.beginPath();
+    ctx.ellipse(-photoR * 0.42, -photoR * 0.44, photoR * 0.22, photoR * 0.10, -0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(photoX, 0, photoR, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(1.25, r * 0.09);
+    ctx.strokeStyle = isSafeState ? '#4ade80' : ((isKingPlayer || tier >= 3) ? '#ffd54f' : 'rgba(224, 242, 254, 0.86)');
+    ctx.stroke();
   }
-  // Curved radial glass bubble dome & aquatic inner caustic rim
-  var dome = ctx.createRadialGradient(-photoR * 0.34, -photoR * 0.40, photoR * 0.08, 0, 0, photoR);
-  dome.addColorStop(0, 'rgba(255, 255, 255, 0.50)');
-  dome.addColorStop(0.38, 'rgba(255, 255, 255, 0.12)');
-  dome.addColorStop(0.80, 'rgba(186, 230, 253, 0.05)');
-  dome.addColorStop(1, 'rgba(186, 230, 253, 0.30)');
-  ctx.fillStyle = dome;
-  ctx.fillRect(-photoR, -photoR, photoR * 2, photoR * 2);
-
-  // Crisp upper-left crescent glass specular gleam
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
-  ctx.beginPath();
-  ctx.ellipse(-photoR * 0.42, -photoR * 0.44, photoR * 0.22, photoR * 0.10, -0.65, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.beginPath(); ctx.arc(photoX, 0, photoR, 0, Math.PI * 2);
-  ctx.lineWidth = Math.max(1.25, r * 0.09);
-  ctx.strokeStyle = isSafeState ? '#4ade80' : ((isKingPlayer || tier >= 3) ? '#ffd54f' : 'rgba(224, 242, 254, 0.86)');
-  ctx.stroke();
 
   // Pectoral Fin below bezel — Giant ruffled pearlescent fan for DUMBO EAR, compact translucent fin for standard!
   var pecPhase = (typeof pl.aqPecPhase === 'number') ? pl.aqPecPhase : (tWave * 1.4);
@@ -2757,8 +2824,10 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   // Crisp Nameplate Pill underneath fish — with Integrated 2-Tone Streak Cap ([🔥3× | Name]) so it NEVER overlaps fins!
   var aliveCount = wcPlayers.length;
   var maxChars = aliveCount > 14 ? 8 : 10;
-  var dispName = pl.name.length > maxChars ? (pl.name.slice(0, maxChars - 1) + '…') : pl.name;
-  ctx.font = '800 8.5px Outfit, sans-serif';
+  var dispName = (typeof truncateGraphemes === 'function')
+    ? truncateGraphemes(pl.name, maxChars, '…')
+    : (pl.name.length > maxChars ? (pl.name.slice(0, maxChars - 1) + '…') : pl.name);
+  ctx.font = '800 8.5px Outfit, "Twemoji Country Flags", sans-serif';
   var tw = ctx.measureText(dispName).width;
   var hasStreakCap = (plStreak >= 1);
   var sbTxt = hasStreakCap ? (plStreak + '×') : '';
@@ -2831,7 +2900,7 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   ctx.stroke();
 
   // Player name centered in remaining right section
-  ctx.font = '800 8.5px Outfit, sans-serif';
+  ctx.font = '800 8.5px Outfit, "Twemoji Country Flags", sans-serif';
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

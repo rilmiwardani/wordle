@@ -1673,8 +1673,10 @@ function wcRenderLoop(now) {
 
     // 6. Compact Rim-Mounted Nameplate Pill (sits snugly on avatar's lower edge so it never covers neighboring avatars)
     var maxChars = alive.length > 14 ? 8 : 10;
-    var dispName = pl.name.length > maxChars ? (pl.name.slice(0, maxChars - 1) + '…') : pl.name;
-    ctx.font = '800 8.5px Outfit, sans-serif';
+    var dispName = (typeof truncateGraphemes === 'function')
+      ? truncateGraphemes(pl.name, maxChars, '…')
+      : (pl.name.length > maxChars ? (pl.name.slice(0, maxChars - 1) + '…') : pl.name);
+    ctx.font = '800 8.5px Outfit, "Twemoji Country Flags", sans-serif';
     var tw = ctx.measureText(dispName).width;
     var maxPillW = Math.max(36, rad * 2 + 12);
     var pw = Math.min(maxPillW, tw + 8);
@@ -2544,6 +2546,13 @@ function syncWordClashSettingsUI() {
   document.querySelectorAll('[data-wc-samplesfx]').forEach(function(btn) {
     btn.classList.toggle('active', btn.getAttribute('data-wc-samplesfx') === (sfxSampleOn ? 'on' : 'off'));
   });
+
+  var aqAvOn = (typeof wcAqShowAvatar === 'undefined') ? true : !!wcAqShowAvatar;
+  var aqAvLbl = document.getElementById('wcAqAvatarLabel');
+  if (aqAvLbl) aqAvLbl.textContent = aqAvOn ? 'Tampil' : 'Ikan Polos';
+  document.querySelectorAll('[data-wc-aqavatar]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-aqavatar') === (aqAvOn ? 'on' : 'off'));
+  });
 }
 
 function wcDetectActiveRulePreset() {
@@ -2864,6 +2873,18 @@ function setWordClashSampleSfx(enabled, e) {
   }
 }
 window.setWordClashSampleSfx = setWordClashSampleSfx;
+
+function setWordClashAqAvatar(enabled, e) {
+  if (e) e.stopPropagation();
+  var on = !!enabled;
+  wcAqShowAvatar = on;
+  try { localStorage.setItem('wc_aq_show_avatar', on ? 'true' : 'false'); } catch (err) {}
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast(on ? 'Foto di Ikan Akuarium: Tampil (ON)' : 'Foto di Ikan Akuarium: Ikan Polos (OFF)', 1700);
+  }
+}
+window.setWordClashAqAvatar = setWordClashAqAvatar;
 
 function testWordClashSampleSfx(e) {
   if (e) e.stopPropagation();

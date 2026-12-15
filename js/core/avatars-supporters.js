@@ -193,6 +193,145 @@ function isUnsupportedAvatarUrl(url) {
   return false;
 }
 
+// ─── Grapheme-Aware Nickname Sanitizer (Opsi B: izinkan emoji umum + bendera utuh, filter link/nomor panjang/emoji sensitif/STOPWORDS) ───
+const _NICK_GRAPHEME_SEGMENTER = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+  ? new Intl.Segmenter('id', { granularity: 'grapheme' })
+  : null;
+
+const _SENSITIVE_EMOJI_BASES = new Set([
+  '🔫', '🔪', '🗡', '⚔', '💣', '🧨', '🩸', '💉', '💊', '🚬',
+  '🔞', '🖕', '🍆', '🍑', '🎰', '☠', '💀', '⚰', '🪦', '💩'
+]);
+
+const _NICK_URL_RE = /(?:https?:\/\/|www\.|[a-z0-9-]{2,}\.(?:com|net|org|id|co|xyz|site|vip|win|bet|gg|me|link|ly|ee|to|io|shop|store|online|live|tv|cc|top|pro|info|biz|club|fun)(?:\b|\/|$))/i;
+const _NICK_PROMO_RE = /\b(?:wa\.?me|t\.?me|bit\.?ly|linktr\.?ee|chat\s*wa|hub\s*wa|dm\s*ig|link\s*bio|slot\s*\d{2,}|(?:gacor|maxwin|judol|togel)\d*)\b/i;
+const _NICK_LONG_DIGITS_RE = /(?:\+?\d[\s.\-_()]*){7,}/;
+const _NICK_EMOJI_CLUSTER_RE = /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}/u;
+
+function splitGraphemes(str) {
+  const s = String(str || '');
+  if (!s) return [];
+  if (_NICK_GRAPHEME_SEGMENTER) {
+    const out = [];
+    for (const seg of _NICK_GRAPHEME_SEGMENTER.segment(s)) {
+      out.push(seg.segment);
+    }
+    return out;
+  }
+  // Fallback: keep Regional Indicator flag pairs intact
+  const matched = s.match(/[\u{1F1E6}-\u{1F1FF}]{2}|./gu);
+  return matched || Array.from(s);
+}
+
+function truncateGraphemes(str, maxGraphemes, ellipsis = '…') {
+  const s = String(str || '');
+  const limit = Math.max(1, parseInt(maxGraphemes, 10) || 10);
+  const clusters = splitGraphemes(s);
+  if (clusters.length <= limit) return s;
+  const keep = ellipsis ? Math.max(1, limit - 1) : limit;
+  return clusters.slice(0, keep).join('') + (ellipsis || '');
+}
+
+function getSafeNameInitials(name, fallbackId, maxChars = 2) {
+  const cap = Math.max(1, parseInt(maxChars, 10) || 2);
+  const pick = (raw) => String(raw || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9]/g, '');
+  const primary = pick(name);
+  if (primary) return primary.slice(0, cap).toUpperCase();
+  const secondary = pick(fallbackId);
+  if (secondary) return secondary.slice(0, cap).toUpperCase();
+  return 'P';
+}
+
+function _isUnsafeNicknameText(text) {
+  if (!text) return false;
+  if (_NICK_URL_RE.test(text) || _NICK_PROMO_RE.test(text) || _NICK_LONG_DIGITS_RE.test(text)) {
+    return true;
+  }
+  if ((typeof isBadWordsFilterOn === 'undefined' || isBadWordsFilterOn)
+      && typeof STOPWORDS !== 'undefined' && Array.isArray(STOPWORDS) && STOPWORDS.length > 0) {
+    const tokens = text.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3);
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      const baseTok = tok.replace(/\d+$/, '');
+      if (STOPWORDS.includes(tok) || (baseTok.length >= 3 && STOPWORDS.includes(baseTok))) return true;
+    }
+  }
+  return false;
+}
+
+function _filterNicknameEmojis(text, maxEmojis) {
+  const clusters = splitGraphemes(text);
+  let emojiKept = 0;
+  const out = [];
+  for (let i = 0; i < clusters.length; i++) {
+    const cl = clusters[i];
+    const base = cl.replace(/\uFE0F/g, '');
+    let isSensitive = false;
+    for (const bad of _SENSITIVE_EMOJI_BASES) {
+      if (base.indexOf(bad) !== -1) { isSensitive = true; break; }
+    }
+    if (isSensitive) continue;
+
+    if (_NICK_EMOJI_CLUSTER_RE.test(cl)) {
+      if (emojiKept < maxEmojis) {
+        out.push(cl);
+        emojiKept++;
+      }
+      continue;
+    }
+    out.push(cl);
+  }
+  return out.join('').replace(/\s+/g, ' ').trim();
+}
+
+function _makeSafePlayerTag(seedStr) {
+  const s = String(seedStr || 'viewer');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h) + s.charCodeAt(i);
+    h |= 0;
+  }
+  return 'Pemain #' + ((Math.abs(h) % 90) + 10);
+}
+
+function sanitizeDisplayNickname(rawName, fallbackId, opts) {
+  const cfg = opts || {};
+  const maxLen = Math.max(4, parseInt(cfg.maxLen, 10) || 14);
+  const maxEmojis = Number.isFinite(cfg.maxEmojis) ? cfg.maxEmojis : 2;
+  const cleanCtrl = (v) => String(v || '')
+    .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const candidate = cleanCtrl(rawName);
+  const fallbackClean = cleanCtrl(String(fallbackId || '').replace(/^@+/, ''));
+
+  let chosen = '';
+  if (candidate && !_isUnsafeNicknameText(candidate)) {
+    chosen = _filterNicknameEmojis(candidate, maxEmojis);
+  }
+  if (!chosen && fallbackClean && !_isUnsafeNicknameText(fallbackClean)) {
+    chosen = _filterNicknameEmojis(fallbackClean, maxEmojis);
+  }
+  if (!chosen) {
+    chosen = _makeSafePlayerTag(fallbackId || rawName);
+  }
+  return truncateGraphemes(chosen, maxLen, '');
+}
+
+window.splitGraphemes = splitGraphemes;
+window.truncateGraphemes = truncateGraphemes;
+window.getSafeNameInitials = getSafeNameInitials;
+window.sanitizeDisplayNickname = sanitizeDisplayNickname;
+
+// Preload local Twemoji Country Flags font early so first Canvas frame renders colored flags immediately on Windows
+if (typeof document !== 'undefined' && document.fonts && typeof document.fonts.load === 'function') {
+  try {
+    document.fonts.load('800 12px "Twemoji Country Flags"', '🇮🇩').catch(function() {});
+    document.fonts.load('800 12px Outfit', '🇮🇩').catch(function() {});
+  } catch (e) {}
+}
+
 function makeViewerInitialsAvatar(name) {
   const clean = String(name || '').replace(/^@+/, '').replace(/[\uD800-\uDFFF]/g, '').trim();
   if (!clean || /^(sistem|system|fibble|target sblm|kata awal|belum ada|—|-|anon|unknown)$/i.test(clean)) {
@@ -1396,6 +1535,35 @@ function resetWinOverlayPhases() {
   if (winPtsEl) {
     winPtsEl.classList.remove('win-pts-counting', 'win-pts-pop', 'win-pts-slot-out', 'win-pts-slot-in', 'win-pts-rank-mode', 'is-rank-king');
   }
+
+  // Reset fase Multi-Winner Overlay (#multiWinOverlay)
+  const multiCard = document.querySelector('#multiWinOverlay .win-card');
+  if (multiCard) multiCard.classList.remove('is-showing-top10');
+
+  const mpWin = document.getElementById('multiWinPhaseWinners');
+  const mpT10 = document.getElementById('multiWinPhaseTop10');
+  if (mpWin) {
+    mpWin.classList.add('win-phase-active');
+    mpWin.classList.remove('win-phase-hidden');
+  }
+  if (mpT10) {
+    mpT10.classList.add('win-phase-hidden');
+    mpT10.classList.remove('win-phase-active');
+    mpT10.setAttribute('aria-hidden', 'true');
+  }
+
+  const mDots = document.getElementById('multiWinPhaseDots');
+  const mDot1 = document.getElementById('multiWinPhaseDot1');
+  const mDot2 = document.getElementById('multiWinPhaseDot2');
+  const mDot3 = document.getElementById('multiWinPhaseDot3');
+  if (mDots) mDots.style.display = 'none';
+  if (mDot1) mDot1.classList.add('active');
+  if (mDot2) mDot2.classList.remove('active');
+  if (mDot3) { mDot3.classList.remove('active'); mDot3.style.display = 'none'; }
+  const mPageBadge = document.getElementById('multiWinTop10PageBadge');
+  if (mPageBadge) mPageBadge.style.display = 'none';
+  const mPill = document.getElementById('multiWinTop10WinnerPill');
+  if (mPill) mPill.style.display = 'none';
 }
 
 window.executeRestartTransition = function() {
@@ -1705,11 +1873,12 @@ function buildTopRankedListMarkup(rankedList, opts) {
 }
 window.buildTopRankedListMarkup = buildTopRankedListMarkup;
 
-function renderWinOverlayTop10(rankedList, winnerSnap, pageOverride) {
-  const listEl = document.getElementById('winTop10List');
-  const headingEl = document.getElementById('winTop10Heading');
-  const pillEl = document.getElementById('winTop10WinnerPill');
-  const pageBadgeEl = document.getElementById('winTop10PageBadge');
+function renderWinOverlayTop10(rankedList, winnerSnap, pageOverride, targetIds) {
+  const ids = targetIds || {};
+  const listEl = document.getElementById(ids.listId || 'winTop10List');
+  const headingEl = document.getElementById(ids.headingId || 'winTop10Heading');
+  const pillEl = document.getElementById(ids.pillId || 'winTop10WinnerPill');
+  const pageBadgeEl = document.getElementById(ids.pageBadgeId || 'winTop10PageBadge');
   if (!listEl) return { ok: false, hasPage2: false };
 
   const limit = (typeof topRankListLimit === 'number' && topRankListLimit === 20) ? 20 : 10;
@@ -1726,7 +1895,7 @@ function renderWinOverlayTop10(rankedList, winnerSnap, pageOverride) {
     layout,
     page,
     winnerSnap,
-    ptsElId: 'winTop10WinnerPts'
+    ptsElId: ids.ptsElId || 'winTop10WinnerPts'
   });
 
   if (!rankedList || rankedList.length === 0) {
@@ -1901,6 +2070,8 @@ function triggerWinTransition(winDuration, isMultiWinner = false) {
         multiWinTitle.textContent = 'LEADERBOARD WORD GRID';
       } else if (currentGameMode === 'wordcluster') {
         multiWinTitle.textContent = `TOPIK SELESAI: ${wordClusterCurrentTopic || 'WORD CLUSTER'}`;
+      } else if (currentGameMode === 'xordle') {
+        multiWinTitle.textContent = 'XORDLE 2/2 SELESAI!';
       } else {
         multiWinTitle.textContent = 'ROUND COMPLETED!';
       }
@@ -1918,8 +2089,8 @@ function triggerWinTransition(winDuration, isMultiWinner = false) {
   if (_winRevealPending || (activeOverlay && activeOverlay.classList.contains('show'))) return;
   _winRevealPending = true;
   cancelWinOverlayAnimations();
+  resetWinOverlayPhases();
   if (!isMultiWinner) {
-    resetWinOverlayPhases();
     restoreWinOverlayDefaultLabels();
   }
   const revealToken = _winRevealToken;
@@ -1940,17 +2111,19 @@ function triggerWinTransition(winDuration, isMultiWinner = false) {
     if (!parsedEarnedPts && winnerRankSnap && winnerRankSnap.earnedPts) {
       parsedEarnedPts = winnerRankSnap.earnedPts;
     }
+  } else {
+    winnerRankSnap = resolveWinnerRankSnapshot(0);
+  }
 
-    const modePref = (typeof topRankDisplayMode === 'string') ? topRankDisplayMode : 'top3';
-    const overlayOn = (modePref === 'top10_overlay' || modePref === 'both');
-    const parsedInt = parseInt(typeof top10EveryNRounds !== 'undefined' ? top10EveryNRounds : 1, 10);
-    const intervalN = (Number.isFinite(parsedInt) && parsedInt >= 1) ? parsedInt : 1;
-    if (overlayOn) {
-      _winTop10RoundCounter++;
-      if (_winTop10RoundCounter % intervalN === 0) {
-        rankedListForTop10 = typeof getRankedSessionPlayers === 'function' ? getRankedSessionPlayers() : [];
-        shouldShowTop10 = rankedListForTop10.length > 0;
-      }
+  const modePref = (typeof topRankDisplayMode === 'string') ? topRankDisplayMode : 'top3';
+  const overlayOn = (modePref === 'top10_overlay' || modePref === 'both');
+  const parsedInt = parseInt(typeof top10EveryNRounds !== 'undefined' ? top10EveryNRounds : 1, 10);
+  const intervalN = (Number.isFinite(parsedInt) && parsedInt >= 1) ? parsedInt : 1;
+  if (overlayOn) {
+    _winTop10RoundCounter++;
+    if (_winTop10RoundCounter % intervalN === 0) {
+      rankedListForTop10 = typeof getRankedSessionPlayers === 'function' ? getRankedSessionPlayers() : [];
+      shouldShowTop10 = rankedListForTop10.length > 0;
     }
   }
 
@@ -1959,9 +2132,9 @@ function triggerWinTransition(winDuration, isMultiWinner = false) {
     && (typeof top20Layout === 'string' && top20Layout === '2page')
     && rankedListForTop10.length > 10;
 
-  const dots = document.getElementById('winPhaseDots');
-  const dot3 = document.getElementById('winPhaseDot3');
-  if (!isMultiWinner && dots) {
+  const dots = document.getElementById(isMultiWinner ? 'multiWinPhaseDots' : 'winPhaseDots');
+  const dot3 = document.getElementById(isMultiWinner ? 'multiWinPhaseDot3' : 'winPhaseDot3');
+  if (dots) {
     dots.style.display = shouldShowTop10 ? 'flex' : 'none';
     if (dot3) dot3.style.display = useTop20TwoPage ? 'inline-block' : 'none';
   }
@@ -1974,6 +2147,50 @@ function triggerWinTransition(winDuration, isMultiWinner = false) {
       if (activeOverlay) activeOverlay.classList.add('show');
       if (isMultiWinner) {
         startMultiWinAutoScroll();
+
+        // Transisi halus Fase 1 (Daftar Pemenang) -> Fase 2 (Overlay Top 10 / Top 20)
+        if (shouldShowTop10) {
+          const multiTargetIds = {
+            listId: 'multiWinTop10List',
+            headingId: 'multiWinTop10Heading',
+            pillId: 'multiWinTop10WinnerPill',
+            pageBadgeId: 'multiWinTop10PageBadge',
+            ptsElId: 'multiWinTop10WinnerPts'
+          };
+          _winTop10SwitchTimer = setTimeout(() => {
+            if (revealToken !== _winRevealToken) return;
+            if (typeof stopMultiWinAutoScroll === 'function') stopMultiWinAutoScroll();
+            const multiCard = document.querySelector('#multiWinOverlay .win-card');
+            const pWin = document.getElementById('multiWinPhaseWinners');
+            const pT10 = document.getElementById('multiWinPhaseTop10');
+            const dot1 = document.getElementById('multiWinPhaseDot1');
+            const dot2 = document.getElementById('multiWinPhaseDot2');
+            const dot3El = document.getElementById('multiWinPhaseDot3');
+            const res = renderWinOverlayTop10(rankedListForTop10, winnerRankSnap, 1, multiTargetIds);
+            if (res && res.ok) {
+              if (multiCard) multiCard.classList.add('is-showing-top10');
+              if (pWin) { pWin.classList.remove('win-phase-active'); pWin.classList.add('win-phase-hidden'); }
+              if (pT10) {
+                pT10.classList.remove('win-phase-hidden');
+                pT10.classList.add('win-phase-active');
+                pT10.setAttribute('aria-hidden', 'false');
+              }
+              if (dot1) dot1.classList.remove('active');
+              if (dot2) dot2.classList.add('active');
+              if (dot3El) dot3El.classList.remove('active');
+
+              // Jika Top 20 layout 1 Kolom x 2 Halaman, lanjut otomatis ke Hal 2 (Rank 11-20)
+              if (useTop20TwoPage && res.hasPage2) {
+                _winTop10Page2Timer = setTimeout(() => {
+                  if (revealToken !== _winRevealToken) return;
+                  renderWinOverlayTop10(rankedListForTop10, winnerRankSnap, 2, multiTargetIds);
+                  if (dot2) dot2.classList.remove('active');
+                  if (dot3El) dot3El.classList.add('active');
+                }, 4000);
+              }
+            }
+          }, 4200);
+        }
       } else {
         // Jalankan animasi counter +0 -> +N Pts lalu morph ke peringkat di baris yang sama
         runWinPointsCounterAndRankMorph(parsedEarnedPts, winnerRankSnap, revealToken);

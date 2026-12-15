@@ -1,0 +1,2141 @@
+/* ==========================================================================
+   THEME SYSTEM: 🌅 SEPIA PASTEL SORE HARI (CREAM SUNSET WARMTH) & THEME SWITCHER
+   "Agak terang namun tidak silau, nuansa sepia pastel sore hari agak cream"
+   ========================================================================== */
+
+/* Theme Toggle & Choice Buttons */
+.theme-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+  font-family: inherit;
+}
+
+.theme-choice-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.theme-choice-btn.active {
+  background: rgba(196, 93, 60, 0.18);
+  border-color: #c45d3c;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(196, 93, 60, 0.25);
+}
+
+.theme-choice-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.theme-choice-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.theme-choice-desc {
+  font-size: 9.5px;
+  opacity: 0.7;
+  line-height: 1.2;
+}
+
+/* Front Menu Theme Toggle Pill */
+.front-theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.front-theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BODY.THEME-SEPIA OVERRIDES (TOASTED MATTE KRAFT - TEDUH & ANTI-SILAU)
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia {
+  --primary: #a94a2d;
+  --primary-glow: rgba(169, 74, 45, 0.2);
+  --success: #2f6b3a;
+  --warning: #a66c1f;
+  --dark: #8f7e6a;
+  --text: #1c140d;
+  --text-muted: #3f3023;
+
+  /* Wordle Tile Colors (Warm, muted, low-glare earthy tones) */
+  --correct: #2f6b3a;
+  --present: #a8701e;
+  --absent: #5c4f44;
+  --empty: #b1a08b;
+
+  background-color: #8f7e6a !important;
+  color: #1c140d !important;
+}
+
+/* ❌ HAPUS SEMUA GLASSMORPHISM DI MODE SEPIA (SOLID SURFACES ONLY) */
+body.theme-sepia,
+body.theme-sepia * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-sepia .glass-overlay {
+  display: none !important;
+}
+
+/* Background Atmosphere (Toasted Matte Kraft - Jauh Lebih Redup & Nyaman di Mata) */
+body.theme-sepia .bg-layer:not([style*="data:image"]):not([style*="blob:"]) {
+  background: linear-gradient(155deg, #9d8c78 0%, #8f7e6a 48%, #82715e 100%) !important;
+}
+
+/* Header & Navigation */
+body.theme-sepia header {
+  position: relative;
+  z-index: 5000;
+  border-bottom: 1px solid rgba(66, 48, 32, 0.28) !important;
+}
+
+body.theme-sepia .header-title {
+  color: #1c140d !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .room-info {
+  background: #a5947f !important;
+  border: 1px solid #756450 !important;
+  color: #1c140d !important;
+  box-shadow: 0 2px 8px rgba(45, 32, 18, 0.14) !important;
+}
+
+body.theme-sepia .switch-btn {
+  color: #36281c !important;
+}
+
+body.theme-sepia .switch-btn:hover {
+  background: #988773 !important;
+  color: #1c140d !important;
+}
+
+body.theme-sepia .round-badge {
+  background: #a5947f !important;
+  border: 1px solid #756450 !important;
+  color: #1c140d !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .lang-badge {
+  background: #ad9a84 !important;
+  border: 1px solid #7d6b56 !important;
+  color: #7c2e14 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .lang-badge.follower-badge,
+body.theme-sepia #followerOnlyBadge {
+  background: #c0d3e0 !important;
+  border: 1px solid #9dbcd1 !important;
+  color: #0c5a85 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .lang-badge.isogram-badge,
+body.theme-sepia #noRepeatBadge {
+  background: #cfc2dc !important;
+  border: 1px solid #b5a0ca !important;
+  color: #5c1896 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .settings-btn {
+  background: #c8b7a2 !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .settings-btn:hover {
+  background: #dcd0bf !important;
+  color: #b85233 !important;
+}
+
+body.theme-sepia .front-theme-toggle-btn {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .front-theme-toggle-btn:hover {
+  background: #dcd0bf !important;
+  border-color: #b85233 !important;
+  color: #b85233 !important;
+}
+
+/* Front Selection Modal & Cards */
+body.theme-sepia .game-select-overlay {
+  background: #baa793 !important;
+}
+
+body.theme-sepia .game-select-container {
+  background: #c8b7a2 !important;
+  border: 2px solid #a08a72 !important;
+  box-shadow: 0 16px 48px rgba(70, 50, 30, 0.2) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .game-select-title {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .game-select-subtitle {
+  color: #544132 !important;
+}
+
+body.theme-sepia .game-select-badge {
+  background: #d4bfab !important;
+  border: 1px solid #b39982 !important;
+  color: #8c3a1d !important;
+}
+
+body.theme-sepia .game-card {
+  background: #d4c4af !important;
+  border: 1.5px solid #ab9780 !important;
+  box-shadow: 0 4px 12px rgba(70, 50, 30, 0.08) !important;
+}
+
+body.theme-sepia .game-card:hover {
+  background: #dfd2be !important;
+  border-color: #b85233 !important;
+  box-shadow: 0 6px 20px rgba(184, 82, 51, 0.18) !important;
+}
+
+body.theme-sepia .card-title,
+body.theme-sepia .game-card-title {
+  color: #1a120a !important;
+  font-weight: 800 !important;
+}
+
+body.theme-sepia .card-desc,
+body.theme-sepia .game-card-desc {
+  color: #544132 !important;
+}
+
+body.theme-sepia .game-card:hover .card-title,
+body.theme-sepia .game-card:hover .game-card-title {
+  color: #b85233 !important;
+}
+
+body.theme-sepia .game-card.active {
+  background: #d9c2b0 !important;
+  border-color: #b85233 !important;
+  box-shadow: 0 4px 16px rgba(184, 82, 51, 0.2) !important;
+}
+
+body.theme-sepia .game-card.active .card-title,
+body.theme-sepia .game-card.active .game-card-title {
+  color: #b85233 !important;
+}
+
+body.theme-sepia .game-select-connected-banner {
+  background: #c2d6c6 !important;
+  border: 1px solid #9ebfa4 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .connected-username {
+  color: #26592d !important;
+}
+
+/* Game Board & Tiles (Wordle, Word500, Wordfit, Fillblanks, Wordtango, Squareword) */
+body.theme-sepia .tile:not(.correct):not(.present):not(.absent):not(.symble-tile):not(.fibble-lie-revealed):not([class*="color-"]) {
+  background: #ae9d88 !important;
+  border: 2px solid #756450 !important;
+  color: #1c140d !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 2px 5px rgba(45, 32, 18, 0.14) !important;
+}
+
+body.theme-sepia .tile.filled {
+  border-color: #544232 !important;
+  color: #1c140d !important;
+}
+
+body.theme-sepia .tile.correct {
+  background: #2f6b3a !important;
+  border-color: #2f6b3a !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(47, 107, 58, 0.35) !important;
+}
+
+body.theme-sepia .tile.present {
+  background: #a8701e !important;
+  border-color: #a8701e !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(168, 112, 30, 0.35) !important;
+}
+
+body.theme-sepia .tile.absent {
+  background: #5c4f44 !important;
+  border-color: transparent !important;
+  color: #f0e8de !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .tile.prefilled {
+  background: #9db0be !important;
+  border-color: #6b8497 !important;
+  color: #162a38 !important;
+}
+
+/* Leaderboard Bar */
+body.theme-sepia .leaderboard-container {
+  background: #9f8e79 !important;
+  border: 1.5px solid #756450 !important;
+  box-shadow: 0 4px 14px rgba(45, 32, 18, 0.14) !important;
+  padding: 6px 10px !important;
+  border-radius: 12px !important;
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+}
+
+body.theme-sepia .lb-title {
+  color: #5c2e0e !important;
+}
+
+body.theme-sepia .lb-daily-badge {
+  background: rgba(169, 74, 45, 0.16) !important;
+  border-color: rgba(169, 74, 45, 0.4) !important;
+  color: #7c2e14 !important;
+}
+
+body.theme-sepia .lb-pulse-dot {
+  background: #a94a2d !important;
+  box-shadow: 0 0 6px #a94a2d !important;
+}
+
+body.theme-sepia .lb-tabs {
+  background: #8f7e6a !important;
+}
+
+body.theme-sepia .lb-tab {
+  color: #36281c !important;
+}
+
+body.theme-sepia .lb-tab.active {
+  background: #a94a2d !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(169, 74, 45, 0.3) !important;
+}
+
+body.theme-sepia .lb-item {
+  background: #ad9c87 !important;
+  border: 1px solid #7d6b56 !important;
+}
+
+body.theme-sepia .lb-item:nth-child(1) {
+  background: linear-gradient(135deg, #bfa680, #b09670) !important;
+  border: 1.5px solid #966418 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.35) !important;
+}
+
+body.theme-sepia .lb-name {
+  color: #1c140d !important;
+}
+
+body.theme-sepia .lb-score,
+body.theme-sepia .lb-pts {
+  color: #6b350f !important;
+}
+
+body.theme-sepia .lb-avatar {
+  border-color: #756450 !important;
+  background: #92816d !important;
+}
+
+body.theme-sepia .lb-item:nth-child(1) .lb-avatar {
+  border-color: #d97706 !important;
+}
+
+body.theme-sepia .lb-item:nth-child(2) .lb-avatar {
+  border-color: #64748b !important;
+}
+
+body.theme-sepia .lb-item:nth-child(3) .lb-avatar {
+  border-color: #a16207 !important;
+}
+
+body.theme-sepia .lb-rank {
+  background: #4a3727 !important;
+  color: #ffffff !important;
+  border-color: #a08a72 !important;
+}
+
+body.theme-sepia .lb-item:nth-child(1) .lb-rank {
+  background: #f59e0b !important;
+  color: #1c1208 !important;
+  border-color: #b45309 !important;
+}
+
+body.theme-sepia .lb-item:nth-child(2) .lb-rank {
+  background: #cbd5e1 !important;
+  color: #0f172a !important;
+  border-color: #64748b !important;
+}
+
+body.theme-sepia .lb-item:nth-child(3) .lb-rank {
+  background: #c26d2d !important;
+  color: #ffffff !important;
+  border-color: #8c4a17 !important;
+}
+
+body.theme-sepia .instruction {
+  color: #4a3829 !important;
+}
+
+body.theme-sepia #bestGuessBoard>div {
+  color: #4a3829 !important;
+}
+
+/* Social Alerts Sepia Theme */
+body.theme-sepia .social-alert-container {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  box-shadow: 0 8px 24px rgba(70, 50, 30, 0.2) !important;
+}
+
+body.theme-sepia .social-alert-name {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .social-alert-action {
+  color: #544132 !important;
+}
+
+body.theme-sepia .social-alert-badge-icon {
+  border-color: #c8b7a2 !important;
+}
+
+body.theme-sepia .social-alert-gift-wrap {
+  border-left-color: #a08a72 !important;
+}
+
+body.theme-sepia .floating-gift-sender-pill {
+  background: rgba(45, 36, 28, 0.95);
+  border-color: #ffd54f;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 213, 79, 0.4);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🏆 TOP SUPPORTER TICKER (FULL SEPIA OVERHAUL - SOLID MATTE - TIDAK SILAU)
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .supporter-spotlight-container {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  box-shadow: 0 4px 16px rgba(70, 50, 30, 0.1) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .supporter-spotlight-container.supporter-modern {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .sup-theme-gift {
+  --sup-accent: #9a4e12;
+  --sup-badge-bg: rgba(180, 83, 9, 0.14);
+  --sup-badge-border: rgba(180, 83, 9, 0.42);
+}
+
+body.theme-sepia .sup-theme-like {
+  --sup-accent: #b91c1c;
+  --sup-badge-bg: rgba(185, 28, 28, 0.13);
+  --sup-badge-border: rgba(185, 28, 28, 0.4);
+}
+
+body.theme-sepia .sup-theme-share {
+  --sup-accent: #0369a1;
+  --sup-badge-bg: rgba(3, 105, 161, 0.13);
+  --sup-badge-border: rgba(3, 105, 161, 0.4);
+}
+
+body.theme-sepia .sup-theme-active {
+  --sup-accent: #6b21a8;
+  --sup-badge-bg: rgba(107, 33, 168, 0.13);
+  --sup-badge-border: rgba(107, 33, 168, 0.4);
+}
+
+body.theme-sepia .sup-carousel-card,
+body.theme-sepia .sup-mvp-card,
+body.theme-sepia .sup-king-card,
+body.theme-sepia .sup-pod-item {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  box-shadow: 0 4px 12px rgba(70, 50, 30, 0.14) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .sup-carousel-slot.sup-rank-1 {
+  background: rgba(110, 85, 60, 0.12) !important;
+}
+
+body.theme-sepia .sup-user-name,
+body.theme-sepia .sup-mvp-name,
+body.theme-sepia .sup-king-name,
+body.theme-sepia .sup-mvp-runner-name,
+body.theme-sepia .sup-empty-prompt {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .sup-mvp-tag {
+  background: rgba(66, 52, 40, 0.14) !important;
+}
+
+body.theme-sepia .sup-progress-track {
+  background: rgba(66, 52, 40, 0.16) !important;
+}
+
+body.theme-sepia .sup-delta-badge {
+  color: #ffffff !important;
+}
+
+body.theme-sepia .sup-delta-badge.is-overtake {
+  background: #d97706 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .marquee-category-group {
+  background: #d4c4af !important;
+  border: 1px solid #b39f88 !important;
+  color: #1a120a !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .marquee-group-label {
+  background: rgba(110, 85, 60, 0.15) !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .cat-gift .group-title {
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .cat-gift .marquee-user-val {
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .cat-gift .group-icon {
+  color: #b45309 !important;
+}
+
+body.theme-sepia .cat-like .group-title {
+  color: #9c3412 !important;
+}
+
+body.theme-sepia .cat-like .marquee-user-val {
+  color: #9c3412 !important;
+}
+
+body.theme-sepia .cat-like .group-icon {
+  color: #c2410c !important;
+}
+
+body.theme-sepia .cat-share .group-title {
+  color: #075985 !important;
+}
+
+body.theme-sepia .cat-share .marquee-user-val {
+  color: #075985 !important;
+}
+
+body.theme-sepia .cat-share .group-icon {
+  color: #0284c7 !important;
+}
+
+body.theme-sepia .cat-active .group-title {
+  color: #6b21a8 !important;
+}
+
+body.theme-sepia .cat-active .marquee-user-val {
+  color: #6b21a8 !important;
+}
+
+body.theme-sepia .cat-active .group-icon {
+  color: #7e22ce !important;
+}
+
+body.theme-sepia .marquee-cat-divider {
+  color: #8c7762 !important;
+}
+
+body.theme-sepia .marquee-user-sep {
+  color: #a3907c !important;
+}
+
+body.theme-sepia .marquee-user-name {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .marquee-avatar {
+  border-color: #a08a72 !important;
+  background: #baa793 !important;
+}
+
+body.theme-sepia .is-top1 .marquee-avatar {
+  border-color: #f59e0b !important;
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.25) !important;
+}
+
+body.theme-sepia .rank-2 .marquee-avatar {
+  border-color: #94a3b8 !important;
+  box-shadow: 0 1px 4px rgba(148, 163, 184, 0.25) !important;
+}
+
+body.theme-sepia .rank-3 .marquee-avatar {
+  border-color: #d97706 !important;
+  box-shadow: 0 1px 4px rgba(217, 119, 6, 0.25) !important;
+}
+
+body.theme-sepia .marquee-rank-badge {
+  background: #ede4d4 !important;
+  color: #2d2016 !important;
+  border-color: #d8cab8 !important;
+  box-shadow: 0 1px 2px rgba(90, 65, 40, 0.15) !important;
+}
+
+body.theme-sepia .is-top1 .marquee-rank-badge {
+  background: #f59e0b !important;
+  color: #ffffff !important;
+  border-color: #fde68a !important;
+}
+
+body.theme-sepia .rank-2 .marquee-rank-badge {
+  background: #cbd5e1 !important;
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
+}
+
+body.theme-sepia .rank-3 .marquee-rank-badge {
+  background: #d97706 !important;
+  color: #ffffff !important;
+  border-color: #fed7aa !important;
+}
+
+body.theme-sepia .marquee-separator {
+  color: rgba(140, 110, 80, 0.4) !important;
+}
+
+/* Category Pills in Sepia Warm Pastels */
+body.theme-sepia .pill-gift {
+  background: #fff8ee !important;
+  border-color: #f3bc65 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .pill-gift .marquee-cat-label {
+  color: #b06520 !important;
+}
+
+body.theme-sepia .pill-gift .marquee-user-val {
+  color: #8c4e0b !important;
+}
+
+body.theme-sepia .pill-like {
+  background: #fff3f3 !important;
+  border-color: #f7a8a8 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .pill-like .marquee-cat-label {
+  color: #c44040 !important;
+}
+
+body.theme-sepia .pill-like .marquee-user-val {
+  color: #9c2424 !important;
+}
+
+body.theme-sepia .pill-share {
+  background: #f0f8ff !important;
+  border-color: #93c5fd !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .pill-share .marquee-cat-label {
+  color: #1d4ed8 !important;
+}
+
+body.theme-sepia .pill-share .marquee-user-val {
+  color: #1e3a8a !important;
+}
+
+body.theme-sepia .pill-active {
+  background: #faf5ff !important;
+  border-color: #d8b4fe !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .pill-active .marquee-cat-label {
+  color: #7e22ce !important;
+}
+
+body.theme-sepia .pill-active .marquee-user-val {
+  color: #581c87 !important;
+}
+
+body.theme-sepia .marquee-welcome-pill {
+  background: #f5ede1 !important;
+  border: 1px solid #d8cab8 !important;
+  color: #2d2016 !important;
+}
+
+body.theme-sepia .marquee-welcome-pill.alt {
+  background: #eef6fb !important;
+  border-color: #b9d8ee !important;
+  color: #1e4767 !important;
+}
+
+body.theme-sepia .welcome-text {
+  color: #2d2016 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🎉 LAYAR KEMENANGAN (WIN OVERLAY & MULTI-WIN - SOLID CREAM - NO GLASS)
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .win-overlay {
+  background: rgba(237, 228, 212, 0.96) !important;
+}
+
+body.theme-sepia .win-card {
+  background: #faf5ed !important;
+  border: 2px solid #d4c4b0 !important;
+  border-radius: 32px !important;
+  box-shadow: 0 16px 48px rgba(90, 65, 40, 0.18) !important;
+  color: #2d2016 !important;
+}
+
+body.theme-sepia .win-title {
+  color: #b06520 !important;
+}
+
+body.theme-sepia .win-name {
+  color: #2d2016 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .win-streak-container.tier-orange .win-streak-num,
+body.theme-sepia .lb-streak-flame.tier-orange b,
+body.theme-sepia .flb-streak-flame.tier-orange b {
+  color: #c2410c !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .win-streak-container.tier-cyan .win-streak-num,
+body.theme-sepia .lb-streak-flame.tier-cyan b,
+body.theme-sepia .flb-streak-flame.tier-cyan b {
+  color: #0369a1 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .win-streak-container.tier-violet .win-streak-num,
+body.theme-sepia .lb-streak-flame.tier-violet b,
+body.theme-sepia .flb-streak-flame.tier-violet b {
+  color: #7e22ce !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .win-streak-container.tier-gold .win-streak-num,
+body.theme-sepia .lb-streak-flame.tier-gold b,
+body.theme-sepia .flb-streak-flame.tier-gold b {
+  color: #a16207 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .win-streak-container.tier-mythic .win-streak-num,
+body.theme-sepia .lb-streak-flame.tier-mythic b,
+body.theme-sepia .flb-streak-flame.tier-mythic b {
+  color: #be123c !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .streak-broken-label {
+  color: #b45309 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .streak-strike-bar {
+  background: #b45309 !important;
+}
+
+body.theme-sepia .win-pts {
+  background: #edf5ee !important;
+  border: 1px solid #c2dec6 !important;
+  color: #407545 !important;
+}
+
+body.theme-sepia .win-divider {
+  background: #e2d4c3 !important;
+}
+
+body.theme-sepia .win-subtitle {
+  color: #735f4f !important;
+}
+
+body.theme-sepia .win-word {
+  color: #407545 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .win-footer {
+  color: #735f4f !important;
+}
+
+body.theme-sepia #winAvatar {
+  border-color: #558b5a !important;
+  box-shadow: 0 4px 16px rgba(85, 139, 90, 0.25) !important;
+}
+
+body.theme-sepia .win-overlay.show #winAvatar {
+  animation: none !important;
+  box-shadow: 0 4px 20px rgba(85, 139, 90, 0.3) !important;
+}
+
+body.theme-sepia .win-overlay.show .win-word {
+  animation: none !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .crown-icon {
+  filter: drop-shadow(0 2px 6px rgba(180, 110, 40, 0.35)) !important;
+}
+
+/* Multi-Winner Screen */
+body.theme-sepia .multi-win-card {
+  background: #c8b7a2 !important;
+  border: 2px solid #a08a72 !important;
+  box-shadow: 0 16px 48px rgba(70, 50, 30, 0.2) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .multi-win-list {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+body.theme-sepia .multi-win-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+body.theme-sepia .multi-win-item {
+  background: #d4c4af !important;
+  border: 1px solid #b39f88 !important;
+  box-shadow: 0 2px 6px rgba(70, 50, 30, 0.08) !important;
+}
+
+body.theme-sepia .multi-win-item:hover {
+  background: #dfd2be !important;
+}
+
+body.theme-sepia .multi-win-item.mvp {
+  background: #dfcbb5 !important;
+  border: 1.5px solid #b87b28 !important;
+  box-shadow: 0 2px 10px rgba(184, 123, 40, 0.2) !important;
+}
+
+body.theme-sepia .multi-win-name {
+  color: #1a120a !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .multi-win-word {
+  color: #26592d !important;
+}
+
+body.theme-sepia .multi-win-points,
+body.theme-sepia .multi-win-pts {
+  background: #dfc8af !important;
+  border: 1px solid #c29f79 !important;
+  color: #8c4a17 !important;
+  text-shadow: none !important;
+  padding: 4px 10px !important;
+  border-radius: 12px !important;
+}
+
+body.theme-sepia .multi-win-avatar {
+  border-color: #3b6f42 !important;
+  background: #baa793 !important;
+}
+
+body.theme-sepia .multi-win-letter {
+  background: #baa793 !important;
+  color: #1a120a !important;
+  border: 1px solid #a08a72 !important;
+}
+
+body.theme-sepia .multi-win-item>div:first-child[style*="color:#ffffff"],
+body.theme-sepia .multi-win-item>div:first-child[style*="color: #ffffff"],
+body.theme-sepia .multi-win-item>div:first-child[style*="color: rgb(255, 255, 255)"] {
+  color: #735f4f !important;
+}
+
+body.theme-sepia .multi-win-item>div:first-child[style*="color:#ffd700"],
+body.theme-sepia .multi-win-item>div:first-child[style*="color: #ffd700"] {
+  color: #b45309 !important;
+}
+
+body.theme-sepia .multi-win-item>div:first-child[style*="color:#c0c0c0"],
+body.theme-sepia .multi-win-item>div:first-child[style*="color: #c0c0c0"] {
+  color: #64748b !important;
+}
+
+body.theme-sepia .multi-win-item>div:first-child[style*="color:#cd7f32"],
+body.theme-sepia .multi-win-item>div:first-child[style*="color: #cd7f32"] {
+  color: #9a3412 !important;
+}
+
+body.theme-sepia #multiWinList>div:first-child {
+  color: #b06520 !important;
+}
+
+/* Like Progress Bar (In-Game & In Win Overlay) */
+body.theme-sepia #likeProgressContainer,
+body.theme-sepia #multiLikeProgressContainer,
+body.theme-sepia .like-progress-container {
+  background: #baa793 !important;
+  border: 1.5px solid #a08a72 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(70, 50, 30, 0.1) !important;
+}
+
+body.theme-sepia .like-progress-title {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .like-progress-text,
+body.theme-sepia #likeProgressText,
+body.theme-sepia #multiLikeProgressText {
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .like-progress-bar-bg {
+  background: #c8b7a2 !important;
+}
+
+body.theme-sepia .like-progress-bar-fill {
+  background: #a84826 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .like-progress-container button {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+  box-shadow: 0 1px 3px rgba(70, 50, 30, 0.1) !important;
+}
+
+body.theme-sepia .like-progress-container button:hover {
+  background: #dfd2be !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🏆 CASCADLE VICTORY SHOWCASE
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .cascadle-showcase-box {
+  background: #c8b7a2 !important;
+  border: 2px solid #a08a72 !important;
+  box-shadow: 0 16px 40px rgba(70, 50, 30, 0.18) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .cascadle-showcase-badge {
+  background: #dfc8af !important;
+  border: 1px solid #c29f79 !important;
+  color: #8c4a17 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .cascadle-showcase-sub {
+  color: #544132 !important;
+}
+
+body.theme-sepia .cascadle-showcase-row {
+  background: #d4c4af !important;
+  border: 1px solid #b39f88 !important;
+}
+
+body.theme-sepia .cascadle-showcase-name {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .cascadle-showcase-footer {
+  border-top: 1px solid #a08a72 !important;
+}
+
+body.theme-sepia .cascadle-showcase-countdown {
+  color: #544132 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SETTINGS DROPDOWN & MODALS (SOLID SURFACES ONLY - MATTE ANTI-GLARE)
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .settings-dropdown,
+body.theme-sepia .login-container {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  box-shadow: 0 16px 40px rgba(70, 50, 30, 0.22) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .settings-group-header {
+  background: #baa793 !important;
+  border-bottom: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .settings-group-content {
+  background: #c8b7a2 !important;
+}
+
+body.theme-sepia .settings-toggle-label {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .settings-subtext {
+  color: #544132 !important;
+}
+
+body.theme-sepia .settings-card-box,
+body.theme-sepia .slider-row,
+body.theme-sepia #rgbPickerContainer,
+body.theme-sepia #likeThresholdContainer {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+}
+
+body.theme-sepia .settings-section-heading {
+  color: #6a5240 !important;
+}
+
+body.theme-sepia .settings-item-title,
+body.theme-sepia .settings-control-title,
+body.theme-sepia .slider-row-header,
+body.theme-sepia .settings-checkboxes,
+body.theme-sepia .rows-label,
+body.theme-sepia .rows-label strong {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .settings-apply-btn {
+  background: #dfc8af !important;
+  border: 1px solid #a84826 !important;
+  color: #8c3e1b !important;
+}
+
+body.theme-sepia .rows-btn {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .rows-btn:hover {
+  background: #dfd2be !important;
+}
+
+body.theme-sepia .settings-toggle-row:hover {
+  background: rgba(110, 85, 60, 0.12) !important;
+}
+
+body.theme-sepia .lang-option {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .lang-option:hover {
+  background: #dfd2be !important;
+  border-color: #8c3e1b !important;
+}
+
+body.theme-sepia .custom-input,
+body.theme-sepia input[type="text"],
+body.theme-sepia input[type="number"],
+body.theme-sepia select {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+/* Fallback menyeluruh untuk elemen di dalam settings modal agar tidak ada teks putih di background cream */
+body.theme-sepia .settings-dropdown [style*="color: #aaa"],
+body.theme-sepia .settings-dropdown [style*="color: #888"],
+body.theme-sepia .settings-dropdown [style*="color: #94a3b8"],
+body.theme-sepia .settings-dropdown [style*="color: #ddd"],
+body.theme-sepia .settings-dropdown [style*="color: #ccc"],
+body.theme-sepia .settings-dropdown [style*="rgba(255,255,255"],
+body.theme-sepia .settings-dropdown [style*="rgba(255, 255, 255"] {
+  color: #735f4f !important;
+}
+
+body.theme-sepia .settings-dropdown [style*="color: #fff"],
+body.theme-sepia .settings-dropdown [style*="color: white"],
+body.theme-sepia .settings-dropdown [style*="color:#fff"],
+body.theme-sepia .settings-dropdown [style*="color:#ffffff"] {
+  color: #2d2016 !important;
+}
+
+/* Confirm & Dialog Overlays */
+body.theme-sepia .confirm-modal-overlay {
+  background: rgba(160, 142, 122, 0.88) !important;
+}
+
+body.theme-sepia .confirm-modal-box {
+  background: #c8b7a2 !important;
+  border: 2px solid #a08a72 !important;
+  box-shadow: 0 16px 40px rgba(70, 50, 30, 0.22) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .confirm-modal-title {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .confirm-modal-message {
+  color: #544132 !important;
+}
+
+body.theme-sepia .confirm-btn-cancel {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+/* Login Overlay & Card (Settings Submodals) */
+body.theme-sepia .login-overlay {
+  background: rgba(160, 142, 122, 0.92) !important;
+}
+
+body.theme-sepia .login-card {
+  background: #c8b7a2 !important;
+  border: 2px solid #a08a72 !important;
+  box-shadow: 0 16px 40px rgba(70, 50, 30, 0.22) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .login-card h2,
+body.theme-sepia .login-card h3,
+body.theme-sepia .login-card label,
+body.theme-sepia .login-card span {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .login-card button {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .login-card button:hover {
+  background: #dfd2be !important;
+}
+
+body.theme-sepia .modal-card-header {
+  border-bottom-color: rgba(70, 50, 30, 0.2) !important;
+}
+
+body.theme-sepia .modal-card-close-btn {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .modal-card-close-btn:hover {
+  background: #dfd2be !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .modal-card-footer {
+  border-top-color: rgba(70, 50, 30, 0.2) !important;
+}
+
+body.theme-sepia .modal-section-card {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-color: rgba(70, 50, 30, 0.18) !important;
+}
+
+body.theme-sepia .modal-field-input,
+body.theme-sepia .modal-card-scrollable select,
+body.theme-sepia .modal-card-scrollable textarea {
+  background: #e2d7c5 !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .modal-btn-cancel {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .modal-btn-cancel:hover {
+  background: #dfd2be !important;
+}
+
+body.theme-sepia .modal-scroll-body::-webkit-scrollbar-track {
+  background: rgba(70, 50, 30, 0.08) !important;
+}
+
+body.theme-sepia .modal-scroll-body::-webkit-scrollbar-thumb {
+  background: rgba(70, 50, 30, 0.3) !important;
+}
+
+/* Recap Overlay */
+body.theme-sepia #recapOverlay {
+  background: rgba(186, 167, 147, 0.96) !important;
+}
+
+/* Host Music Control Bar (Bottom Floating - Minimalist Collapsible) */
+body.theme-sepia .host-toolbar-inner {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  box-shadow: 0 4px 10px rgba(70, 50, 30, 0.16) !important;
+}
+
+body.theme-sepia .host-toolbar-toggle-btn {
+  background: #c8b7a2 !important;
+  border: 1px solid #a08a72 !important;
+  color: #423428 !important;
+}
+
+body.theme-sepia .host-toolbar-toggle-btn:hover {
+  background: #dfd2be !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .host-toolbar-divider {
+  background: #a08a72 !important;
+}
+
+body.theme-sepia .host-avatar-btn-wrap {
+  background: #c8b7a2 !important;
+  border-color: #a84826 !important;
+  box-shadow: 0 1px 4px rgba(70, 50, 30, 0.16) !important;
+}
+
+body.theme-sepia .host-music-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #423428 !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .host-music-btn:hover {
+  background: rgba(160, 138, 114, 0.3) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia #hostSkipBtn {
+  color: #b91c1c !important;
+}
+
+body.theme-sepia #hostSkipBtn:hover {
+  background: rgba(185, 28, 28, 0.15) !important;
+  color: #991b1b !important;
+}
+
+body.theme-sepia .host-music-input {
+  background: #e2d7c5 !important;
+  border: 1px solid #a08a72 !important;
+}
+
+body.theme-sepia .host-music-input input {
+  color: #1a120a !important;
+  background: transparent !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOASTS, TOOLTIPS, HINTS & SYSTEM BANNERS
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .toast {
+  background: #c8b7a2 !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+  box-shadow: 0 3px 10px rgba(70, 50, 30, 0.15) !important;
+  border-radius: 9999px !important;
+}
+
+/* Toast Rank Trigger (!myrank - Sepia Anti-Silau) */
+body.theme-sepia .toast.toast-rank {
+  background: #c8b7a2 !important;
+  border: 1px solid #a08a72 !important;
+  box-shadow: 0 3px 12px rgba(70, 50, 30, 0.2) !important;
+  color: #1a120a !important;
+  border-radius: 9999px !important;
+}
+
+body.theme-sepia .toast-rank-avatar {
+  border-color: #a08a72 !important;
+  box-shadow: 0 2px 6px rgba(70, 50, 30, 0.2) !important;
+}
+
+body.theme-sepia .toast-rank-name {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .toast-rank-badge {
+  background: #baa793 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .toast-rank-badge.rank-1 {
+  background: #dfc89d !important;
+  border-color: #b87b28 !important;
+  color: #784408 !important;
+}
+
+body.theme-sepia .toast-rank-badge.rank-2 {
+  background: #baa793 !important;
+  border-color: #8c7762 !important;
+  color: #3d3024 !important;
+}
+
+body.theme-sepia .toast-rank-badge.rank-3 {
+  background: #d0ad8c !important;
+  border-color: #a85c28 !important;
+  color: #6e350b !important;
+}
+
+body.theme-sepia .toast-rank-badge.rank-n {
+  background: #b2c0cd !important;
+  border-color: #6385a5 !important;
+  color: #1e3a5f !important;
+}
+
+body.theme-sepia .toast-rank-pts {
+  background: #dfc8af !important;
+  border: 1px solid #c29f79 !important;
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .hint-container {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  box-shadow: 0 4px 14px rgba(70, 50, 30, 0.1) !important;
+}
+
+body.theme-sepia .hint-label {
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .hint-tile {
+  background: #d4c4af !important;
+  border: 1.5px dashed #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .hint-tile.discovered {
+  background: #3b6f42 !important;
+  border: 1.5px solid #3b6f42 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .row-tooltip {
+  background: #b91c1c !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25) !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .row-tooltip.clue-conflict-tooltip {
+  background: #d97706 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25) !important;
+}
+
+body.theme-sepia .disconnect-banner {
+  background: #dfc4c4 !important;
+  border-color: #b91c1c !important;
+  color: #7f1d1d !important;
+}
+
+body.theme-sepia .disconnect-banner.banner-warning {
+  background: #dfd4b8 !important;
+  border-color: #b87b28 !important;
+  color: #784408 !important;
+}
+
+body.theme-sepia .disconnect-banner.banner-reconnecting {
+  background: #cbd7df !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}
+
+body.theme-sepia .w500-count.empty-clue {
+  border-color: #a08a72 !important;
+  color: #544132 !important;
+}
+
+body.theme-sepia .guesser-avatar {
+  border-color: #a08a72 !important;
+  box-shadow: 0 2px 6px rgba(70, 50, 30, 0.14) !important;
+}
+
+
+body.theme-sepia .tile.invalid {
+  background: #dfc4c4 !important;
+  border-color: #dc2626 !important;
+  color: #7f1d1d !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .tile.clue-conflict {
+  background: #dfd4b8 !important;
+  border-color: #d97706 !important;
+  color: #784408 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .tile.blind {
+  background: #78685b !important;
+  border-color: #5c4d41 !important;
+  color: #f5ede1 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MODE SPECIFIC: BETWEENLE & LIVE GUESS FEED
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .betweenle-container {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .betweenle-bound-row .betweenle-tile {
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .betweenle-middle-row .betweenle-tile {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .betweenle-middle-row .betweenle-tile.filled-tile {
+  background: #b87b28 !important;
+  border-color: #b87b28 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .betweenle-track-line {
+  background: rgba(110, 85, 60, 0.4) !important;
+}
+
+body.theme-sepia .betweenle-alphabet-tracker {
+  background: #c8b7a2 !important;
+  border: 1px solid #a08a72 !important;
+}
+
+body.theme-sepia .alphabet-letter {
+  color: #544132 !important;
+}
+
+body.theme-sepia .betweenle-feed-container {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  color: #1a120a !important;
+  box-shadow: 0 4px 14px rgba(70, 50, 30, 0.1) !important;
+}
+
+body.theme-sepia .betweenle-feed-title {
+  color: #544132 !important;
+}
+
+body.theme-sepia .betweenle-feed-empty {
+  color: #7a6654 !important;
+}
+
+body.theme-sepia .betweenle-feed-item {
+  background: #d4c4af !important;
+  border: 1px solid #b39f88 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .betweenle-feed-word {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .betweenle-feed-user {
+  color: #544132 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MODE SPECIFIC: WORD LADDER & WORD TANGO
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .ladder-row .ladder-tile {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .ladder-step.active .ladder-tile {
+  border-color: #a84826 !important;
+}
+
+body.theme-sepia .ladder-step.completed .ladder-tile {
+  background: #3b6f42 !important;
+  border-color: #3b6f42 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .tango-guess-item {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .tango-guess-item.correct {
+  background: #c5dfc5 !important;
+  border-color: #3b6f42 !important;
+  color: #1b4d21 !important;
+}
+
+body.theme-sepia .tango-guess-item.wrong {
+  background: #dfc4c4 !important;
+  border-color: #dc2626 !important;
+  color: #7f1d1d !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MODE SPECIFIC: CASCADLE
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .cascadle-tile {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .cascadle-tile.tile-correct {
+  background: #3b6f42 !important;
+  border-color: #3b6f42 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .cascadle-tile.tile-present {
+  background: #b87b28 !important;
+  border-color: #b87b28 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .cascadle-tile.tile-absent {
+  background: #78685b !important;
+  border-color: transparent !important;
+  color: #f5ede1 !important;
+}
+
+body.theme-sepia .cascadle-stage-chip {
+  background: #c8b7a2 !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MODE SPECIFIC: SQUAREWORD
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .sq-avatar-container {
+  background: #baa793 !important;
+  border-color: #a84826 !important;
+}
+
+body.theme-sepia .sq-tile {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .sq-puzzle-tile {
+  background: #baa793 !important;
+  border-color: #a08a72 !important;
+}
+
+body.theme-sepia .sq-puzzle-tile.correct {
+  background: #3b6f42 !important;
+  border-color: #2b5531 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .sq-input-tile {
+  background: #dfcbb5 !important;
+  border-color: #c29f79 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .sq-input-tile.typed {
+  background: #dfc8af !important;
+  border-color: #a84826 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .sq-last-guess-tile {
+  background: #baa793 !important;
+  border-color: #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .sq-last-guess-tile.correct {
+  background: #3b6f42 !important;
+  border-color: #3b6f42 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .sq-last-guess-tile.present {
+  background: #b87b28 !important;
+  border-color: #b87b28 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .sq-last-guess-tile.absent {
+  background: #78685b !important;
+  border-color: #78685b !important;
+  color: #ffffff !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MODE SPECIFIC: WANDER WORDS (ANTI-SILAU MATTE SEPIA)
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .wanderwords-clue-card {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  box-shadow: 0 4px 16px rgba(70, 50, 30, 0.15) !important;
+}
+
+body.theme-sepia .wanderwords-clue-label {
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .wanderwords-clue-text {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .wanderwords-length-pill {
+  background: rgba(37, 99, 235, 0.12) !important;
+  border: 1px solid rgba(37, 99, 235, 0.35) !important;
+  color: #1d4ed8 !important;
+}
+
+body.theme-sepia .wanderwords-board-area {
+  background: #baa793 !important;
+  border: 1.5px solid #a08a72 !important;
+  box-shadow: 0 8px 24px rgba(70, 50, 30, 0.18) !important;
+}
+
+body.theme-sepia .wanderwords-tile {
+  background: #d7c8b4 !important;
+  border: 1.5px solid #a08a72 !important;
+  color: #1a120a !important;
+  box-shadow: 0 3px 0 #93816c, 0 4px 8px rgba(70, 50, 30, 0.15) !important;
+}
+
+body.theme-sepia .wanderwords-tile:hover:not(.empty):not(.solved-path):not(.host-path-tile) {
+  background: #dfd2be !important;
+  border-color: #8c4a17 !important;
+}
+
+body.theme-sepia .wanderwords-tile.host-path-tile {
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 4px 0 #1e40af, 0 0 16px rgba(37, 99, 235, 0.6) !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .wanderwords-tile.hint-start {
+  background: #d99035 !important;
+  border-color: #b46914 !important;
+  box-shadow: 0 4px 0 #8c4a17, 0 0 14px rgba(180, 105, 20, 0.5) !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .wanderwords-tile.solved-path {
+  background: #2e6336 !important;
+  border-color: #224c28 !important;
+  box-shadow: 0 4px 0 #1b3d20, 0 0 16px rgba(46, 99, 54, 0.55) !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia .wanderwords-tile.path-error {
+  background: #b91c1c !important;
+  border-color: #991b1b !important;
+  box-shadow: 0 4px 0 #7f1d1d, 0 0 14px rgba(185, 28, 28, 0.5) !important;
+  color: #ffffff !important;
+}
+
+
+body.theme-sepia .wanderwords-ctrl-btn {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  color: #1a120a !important;
+  box-shadow: 0 2px 6px rgba(70, 50, 30, 0.15) !important;
+}
+
+body.theme-sepia .wanderwords-ctrl-btn:hover {
+  background: #dfd2be !important;
+  border-color: #8c4a17 !important;
+}
+
+body.theme-sepia .wanderwords-ctrl-btn.hint-btn {
+  border-color: #b87b28 !important;
+  color: #8c4a17 !important;
+}
+
+body.theme-sepia .wanderwords-ctrl-btn.hint-btn:hover {
+  background: #dfcbb5 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MUSIC WIDGET & THEME CHOICES (SOLID MATTE - ANTI-SILAU)
+   ══════════════════════════════════════════════════════════════ */
+body.theme-sepia .music-widget,
+body.theme-sepia .music-widget.music-style-playlist,
+body.theme-sepia .music-widget.music-style-compact,
+body.theme-sepia .music-widget.music-style-lyrics,
+body.theme-sepia .radio-compact-bar {
+  background: #c8b7a2 !important;
+  border: 1.5px solid #a08a72 !important;
+  color: #1a120a !important;
+  box-shadow: 0 8px 24px rgba(70, 50, 30, 0.16) !important;
+}
+
+body.theme-sepia .music-widget .music-title {
+  color: #1a120a !important;
+}
+
+body.theme-sepia .music-widget .music-requester {
+  color: #544132 !important;
+}
+
+body.theme-sepia .music-widget #musicRequester {
+  color: #26592d !important;
+}
+
+body.theme-sepia .music-widget #musicTimeProgress,
+body.theme-sepia .music-widget .music-dot {
+  color: #544132 !important;
+  opacity: 0.85 !important;
+}
+
+body.theme-sepia .music-widget .music-progress-bar {
+  background: #baa793 !important;
+}
+
+body.theme-sepia .music-widget .music-progress-fill {
+  background: #a84826 !important;
+  box-shadow: 0 0 5px rgba(168, 72, 38, 0.4) !important;
+}
+
+/* 🎵 Tulisan Lagu Berikutnya di Tema Sepia (Next: [Judul Lagu]) */
+body.theme-sepia .music-next {
+  color: #544132 !important;
+}
+
+body.theme-sepia .music-next span,
+body.theme-sepia #musicNextSongName {
+  color: #1a120a !important;
+  font-weight: 600 !important;
+  font-style: italic !important;
+}
+
+/* 📋 Daftar Antrian Lagu (Playlist Queue) di Tema Sepia */
+body.theme-sepia .music-widget.music-style-playlist {
+  --playlist-accent: #c02648 !important;
+  --playlist-accent-subtle: rgba(192, 38, 72, 0.15) !important;
+  --playlist-accent-border: rgba(192, 38, 72, 0.35) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .music-widget.music-style-playlist.accent-green {
+  --playlist-accent: #15803d !important;
+  --playlist-accent-subtle: rgba(21, 128, 61, 0.15) !important;
+  --playlist-accent-border: rgba(21, 128, 61, 0.35) !important;
+}
+
+body.theme-sepia .music-widget.music-style-playlist .music-queue-container {
+  background: #e2d7c5 !important;
+  border: 1px solid #a08a72 !important;
+  box-shadow: 0 8px 24px rgba(66, 52, 40, 0.3) !important;
+}
+
+body.theme-sepia .music-queue-header {
+  border-bottom: 1px solid rgba(160, 138, 114, 0.5) !important;
+}
+
+body.theme-sepia .spotify-queue-label {
+  color: #2b1f17 !important;
+}
+
+body.theme-sepia .spotify-queue-icon {
+  color: var(--playlist-accent) !important;
+}
+
+body.theme-sepia .music-queue-count {
+  background: var(--playlist-accent-subtle) !important;
+  color: var(--playlist-accent) !important;
+  border-color: var(--playlist-accent-border) !important;
+}
+
+body.theme-sepia .spotify-quick-btn {
+  background: #d4c4af !important;
+  border-color: #a08a72 !important;
+  color: #423428 !important;
+}
+
+body.theme-sepia .spotify-quick-btn:hover {
+  background: #c5b39c !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .spotify-track-row:hover,
+body.theme-sepia .spotify-track-row.active-playing {
+  background: rgba(160, 138, 114, 0.25) !important;
+}
+
+body.theme-sepia .spotify-track-row.active-playing .spotify-track-title {
+  color: var(--playlist-accent) !important;
+}
+
+body.theme-sepia .spotify-track-row.active-playing .spotify-track-duration {
+  color: var(--playlist-accent) !important;
+}
+
+body.theme-sepia .spotify-eq-bars span {
+  background: var(--playlist-accent) !important;
+}
+
+body.theme-sepia .spotify-row-progress-fill {
+  background: var(--playlist-accent) !important;
+}
+
+body.theme-sepia .spotify-row-progress {
+  background: rgba(66, 52, 40, 0.15) !important;
+}
+
+body.theme-sepia .spotify-track-row.is-queued .spotify-track-title {
+  color: #2b1f17 !important;
+}
+
+body.theme-sepia .spotify-track-row .spotify-track-sub,
+body.theme-sepia .spotify-track-row.is-queued .spotify-track-num,
+body.theme-sepia .spotify-track-row.is-queued .spotify-track-duration {
+  color: #6c5847 !important;
+}
+
+body.theme-sepia .spotify-queue-empty {
+  color: #6c5847 !important;
+}
+
+body.theme-sepia .spotify-queue-empty i {
+  color: var(--playlist-accent) !important;
+}
+
+body.theme-sepia .music-live-pulse {
+  background: #3b6f42 !important;
+  box-shadow: 0 0 6px rgba(59, 111, 66, 0.6) !important;
+}
+
+body.theme-sepia .music-live-text {
+  color: #26592d !important;
+}
+
+body.theme-sepia .music-notif {
+  background: #f4ecdf !important;
+  border-color: var(--playlist-accent-border, rgba(160, 138, 114, 0.6)) !important;
+  color: #2b1f17 !important;
+  box-shadow: 0 6px 18px rgba(66, 52, 40, 0.25) !important;
+}
+
+body.theme-sepia .music-notif-action,
+body.theme-sepia .music-notif-desc {
+  color: #6c5847 !important;
+}
+
+body.theme-sepia .music-notif-title {
+  color: #2b1f17 !important;
+}
+
+body.theme-sepia .spotify-track-row.just-added {
+  animation: trackJustAddedPulseSepia 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+}
+
+@keyframes trackJustAddedPulseSepia {
+  0% {
+    background: rgba(160, 138, 114, 0.4) !important;
+    border-color: var(--playlist-accent, #2b1f17) !important;
+    transform: scale(1.02);
+  }
+
+  20% {
+    background: rgba(160, 138, 114, 0.5) !important;
+    border-color: var(--playlist-accent, #2b1f17) !important;
+    transform: scale(1.03);
+  }
+
+  60% {
+    background: rgba(160, 138, 114, 0.25) !important;
+    border-color: var(--playlist-accent-border, rgba(160, 138, 114, 0.5)) !important;
+    transform: scale(1);
+  }
+
+  100% {
+    background: transparent !important;
+    border-color: transparent !important;
+    transform: scale(1);
+  }
+}
+
+/* 🎤 Lirik Karaoke (Synced Lyrics) di Tema Sepia */
+body.theme-sepia .music-widget.music-style-lyrics {
+  border-color: #a08a72 !important;
+}
+
+body.theme-sepia .music-lyrics-container {
+  border-top: 1px solid #a08a72 !important;
+}
+
+body.theme-sepia .music-lyrics-badge {
+  background: rgba(168, 72, 38, 0.15) !important;
+  border-color: rgba(168, 72, 38, 0.35) !important;
+  color: #8c3e1b !important;
+}
+
+body.theme-sepia .music-lyrics-status {
+  color: #544132 !important;
+}
+
+body.theme-sepia .music-lyric-line {
+  color: rgba(66, 52, 40, 0.45) !important;
+}
+
+body.theme-sepia .music-lyric-line:hover {
+  color: #1a120a !important;
+  background: rgba(66, 52, 40, 0.08) !important;
+}
+
+body.theme-sepia .music-lyric-line.active {
+  color: #1a120a !important;
+  font-weight: 800 !important;
+  background: transparent !important;
+  border: none !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia .music-lyric-line.passed {
+  color: rgba(66, 52, 40, 0.25) !important;
+}
+
+body.theme-sepia .music-lyrics-empty {
+  color: #544132 !important;
+}
+
+body.theme-sepia .music-lyrics-quick-btn {
+  background: rgba(66, 52, 40, 0.08) !important;
+  border-color: rgba(66, 52, 40, 0.25) !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .music-lyrics-quick-btn:hover {
+  background: rgba(168, 72, 38, 0.18) !important;
+  border-color: #a84826 !important;
+  color: #8c3e1b !important;
+}
+
+body.theme-sepia .theme-choice-btn {
+  background: #d4c4af !important;
+  border: 1px solid #a08a72 !important;
+  color: #1a120a !important;
+}
+
+body.theme-sepia .theme-choice-btn:hover {
+  background: #dfd2be !important;
+  border-color: #8c3e1b !important;
+}
+
+body.theme-sepia .theme-choice-btn.active {
+  background: #dfc8af !important;
+  border: 2px solid #a84826 !important;
+  color: #1a120a !important;
+  box-shadow: 0 2px 8px rgba(168, 72, 38, 0.2) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   📺 OBS BROWSER SOURCE & OVERLAY SHARE LINK STYLES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Share Link Banner (Pill / Ticker Bar) */
+.obs-share-link-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto 12px;
+  padding: 0 16px;
+  z-index: 90;
+  animation: fadeInDown 0.3s ease;
+}
+
+.obs-share-link-banner.position-bottom {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: 100;
+}
+
+.obs-share-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(18, 18, 26, 0.88);
+  border: 1px solid rgba(254, 44, 85, 0.4);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(254, 44, 85, 0.15);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  letter-spacing: 0.2px;
+}
+
+.obs-share-link-icon {
+  color: #fe2c55;
+  font-size: 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  animation: pulseIcon 2s infinite ease-in-out;
+}
+
+@keyframes pulseIcon {
+
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 2px rgba(254, 44, 85, 0.4));
+  }
+
+  50% {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 6px rgba(254, 44, 85, 0.8));
+  }
+}
+
+.obs-share-link-marquee {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 440px;
+}
+
+.obs-share-link-text {
+  color: #f1f1f5;
+  font-weight: 600;
+}
+
+/* Sepia Theme adaptation for Share Link Banner */
+body.theme-sepia .obs-share-link-pill {
+  background: rgba(200, 183, 162, 0.96);
+  border: 1.5px solid #a84826;
+  color: #1a120a;
+  box-shadow: 0 4px 16px rgba(70, 50, 30, 0.15);
+}
+
+body.theme-sepia .obs-share-link-icon {
+  color: #8c3e1b;
+}
+
+body.theme-sepia .obs-share-link-text {
+  color: #1a120a;
+}
+
+/* ─── OBS Browser Source Clean Mode (body.obs-mode) ─── */
+body.obs-mode {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.obs-mode .settings-wrapper {
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+
+body.obs-mode .settings-wrapper:hover {
+  opacity: 1;
+}
+
+body.obs-mode .host-music-control {
+  display: none !important;
+}
+
+body.obs-mode.show-host-controls .host-music-control {
+  display: flex !important;
+}
+
+/* ─── OBS Transparent Mode (body.obs-transparent) ─── */
+html.obs-transparent,
+body.obs-transparent {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.obs-transparent .bg-layer,
+body.obs-transparent .glass-overlay {
+  display: none !important;
+  background: transparent !important;
+}
+
+/* ─── OBS Compact Mode (Hanya Bagian Tengah / Papan Game) ─── */
+body.obs-compact header,
+body.obs-compact .leaderboard-container,
+body.obs-compact .instruction,
+body.obs-compact .supporter-spotlight-container,
+body.obs-compact .music-widget {
+  display: none !important;
+}
+
+body.obs-compact .game-container {
+  justify-content: center !important;
+  align-items: center !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  min-height: 100vh;
+}
+

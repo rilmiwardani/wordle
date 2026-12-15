@@ -1,0 +1,3067 @@
+/* ============================================================================
+   COLLAPSIBLE SLIDE-DOWN HEADER (OPSI 1 — FULL HEADER DROPDOWN DRAWER)
+   ============================================================================ */
+
+.header-pull-tab {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 18px;
+  padding: 0;
+  border-radius: 0 0 11px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: none;
+  background: rgba(15, 20, 30, 0.84);
+  color: rgba(241, 245, 249, 0.85);
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0.48;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.18s ease, background 0.18s ease, color 0.18s ease, height 0.15s ease;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+header:has(.settings-dropdown.open) .header-pull-tab {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.header-pull-tab:hover,
+.header-pull-tab:focus-visible {
+  opacity: 1;
+  height: 21px;
+  background: rgba(20, 26, 38, 0.96);
+  color: #ffffff;
+}
+
+.header-pull-tab i {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active Collapsed Mode: Header tucks off-screen above top edge (0px flow height) */
+body.header-collapsed .game-container {
+  padding-top: 16px !important;
+}
+
+body.header-collapsed header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 50% !important;
+  width: min(100%, 540px) !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 10px 14px 10px !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 16px 16px;
+  background: rgba(14, 18, 26, 0.96);
+  box-shadow: none;
+  transform: translate(-50%, -100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  overflow: visible !important;
+  z-index: 5050 !important;
+}
+
+body.header-collapsed .header-pull-tab {
+  display: inline-flex;
+}
+
+/* Open Dropdown State: Header slides cleanly down over the top of the screen */
+body.header-collapsed.header-dropdown-open header {
+  transform: translate(-50%, 0);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+}
+
+body.header-collapsed.header-dropdown-open .header-pull-tab {
+  opacity: 0.95;
+  background: rgba(14, 18, 26, 0.96);
+}
+
+body.header-collapsed.header-dropdown-open .header-pull-tab i {
+  transform: rotate(180deg);
+}
+
+/* Pin button visual highlight when in collapsed dropdown mode */
+body.header-collapsed #headerCollapseBtn {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+/* ── THEME OVERRIDES FOR SLIDE-DOWN HEADER & PULL TAB (ALL 6 THEMES) ── */
+body.theme-espresso.header-collapsed header,
+body.theme-espresso.header-collapsed .header-pull-tab {
+  background: rgba(28, 19, 14, 0.96);
+  border-color: rgba(217, 152, 48, 0.32);
+}
+
+body.theme-forest.header-collapsed header,
+body.theme-forest.header-collapsed .header-pull-tab {
+  background: rgba(12, 26, 21, 0.96);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+body.theme-nord.header-collapsed header,
+body.theme-nord.header-collapsed .header-pull-tab {
+  background: rgba(30, 36, 46, 0.96);
+  border-color: rgba(136, 192, 208, 0.3);
+}
+
+body.theme-sepia.header-collapsed header,
+body.theme-sepia.header-collapsed .header-pull-tab {
+  background: #9f8e79;
+  border-color: #756450;
+  color: #1c140d;
+}
+
+body.theme-sepia.header-collapsed #headerCollapseBtn {
+  color: #7c2e14;
+  border-color: rgba(124, 46, 20, 0.45);
+}
+
+body.theme-sepia.theme-sage.header-collapsed header,
+body.theme-sepia.theme-sage.header-collapsed .header-pull-tab {
+  background: #9ead9f;
+  border-color: #637365;
+  color: #184a2b;
+}
+
+body.theme-sepia.theme-sage.header-collapsed #headerCollapseBtn {
+  color: #184a2b;
+  border-color: rgba(36, 104, 59, 0.45);
+}
+
+/* Inline High-Contrast Key Highlight inside Word Clash Rule Title (Zero Extra Width) */
+.wc-rule-hl {
+  color: #fde047;
+  font-weight: 900;
+}
+
+.wc-rule-card.wc-state-rolling .wc-rule-hl {
+  color: #ffffff;
+}
+
+.wc-rule-card.wc-state-lag .wc-rule-hl {
+  color: #fef08a;
+}
+
+body.theme-sepia .wc-rule-hl {
+  color: #5c1e07;
+  background: rgba(254, 240, 138, 0.56);
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-rule-hl {
+  color: #1c0e02;
+  background: rgba(255, 251, 235, 0.65);
+}
+
+/* Dictionary Validation Status Row inside Settings Dropdown (Dark & Sepia) */
+.dict-status-row {
+  margin-top: 6px;
+  padding: 5px 7px 5px 9px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Outfit', sans-serif;
+}
+
+.dict-status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dict-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #f59e0b;
+}
+
+.dict-status-row.is-ok .dict-status-dot {
+  background: #16a34a;
+}
+
+.dict-status-row.is-loading .dict-status-dot {
+  background: #f59e0b;
+}
+
+.dict-status-row.is-error .dict-status-dot {
+  background: #fe2c55;
+}
+
+.dict-status-text {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dict-status-row.is-ok .dict-status-text {
+  color: #86efac;
+}
+
+.dict-status-row.is-loading .dict-status-text {
+  color: #fde68a;
+}
+
+.dict-status-row.is-error .dict-status-text {
+  color: #fda4af;
+}
+
+.dict-reload-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dict-reload-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.dict-reload-btn:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+body.theme-sepia .dict-status-row {
+  background: rgba(66, 52, 40, 0.08);
+  border-color: rgba(66, 52, 40, 0.22);
+}
+
+body.theme-sepia .dict-status-text {
+  color: #423428;
+}
+
+body.theme-sepia .dict-status-row.is-ok .dict-status-text {
+  color: #166534;
+}
+
+body.theme-sepia .dict-status-row.is-loading .dict-status-text {
+  color: #92400e;
+}
+
+body.theme-sepia .dict-status-row.is-error .dict-status-text {
+  color: #be123c;
+}
+
+body.theme-sepia .dict-reload-btn {
+  background: rgba(255, 253, 248, 0.72);
+  border-color: rgba(66, 52, 40, 0.28);
+  color: #2c2117;
+}
+
+body.theme-sepia .dict-reload-btn:hover:not(:disabled) {
+  background: #fffdf8;
+  border-color: rgba(66, 52, 40, 0.48);
+}
+
+
+/* ============================================================================
+   WORD CLASH HYBRID UI — TACTILE SOLID RULE CARD (B) + SEAMLESS 0-OUTLINE (A)
+   Zero nested borders, zero AI-style left stripes / corner brackets / neon glow.
+   ============================================================================ */
+
+/* 1. HOF Strip — Seamless Borderless Pill (Opsi A) */
+.wc-hof-bar,
+body.theme-espresso .wc-hof-bar,
+body.theme-forest .wc-hof-bar,
+body.theme-nord .wc-hof-bar {
+  border: none !important;
+  border-radius: 999px;
+  padding: 4px 6px;
+  background: rgba(12, 17, 28, 0.56);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.wc-hof-label {
+  border: none !important;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.wc-hof-item,
+body.theme-sepia.theme-sage .wc-hof-item {
+  border: none !important;
+  background: transparent;
+  padding: 2px 6px 2px 3px;
+}
+
+.wc-hof-item.rank-1 {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.wc-hof-av {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-sepia .wc-hof-bar,
+body.theme-sepia.theme-sage .wc-hof-bar {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.10);
+  box-shadow: none;
+}
+
+body.theme-sepia .wc-hof-label {
+  border: none !important;
+  background: rgba(146, 64, 14, 0.16);
+  color: #78350f;
+}
+
+body.theme-sepia .wc-hof-item {
+  background: transparent;
+}
+
+body.theme-sepia .wc-hof-item.rank-1 {
+  background: rgba(255, 255, 255, 0.44);
+}
+
+/* 2. Escalating Rule Card — Tactile Game Matte (Opsi B: Solid Warm Fill + Soft Bottom Depth, 0 Border) */
+.wc-rule-card,
+body.theme-espresso .wc-rule-card,
+body.theme-forest .wc-rule-card,
+body.theme-nord .wc-rule-card,
+body.theme-sepia .wc-rule-card,
+body.theme-sepia.theme-sage .wc-rule-card {
+  border: none !important;
+  border-radius: 18px;
+  padding: 10px 12px 11px 13px;
+}
+
+.wc-rule-card.has-len-badge {
+  padding: 10px 12px 11px 13px;
+}
+
+.wc-rule-card.has-len-badge .wc-rule-meta {
+  border-bottom: none !important;
+  padding-bottom: 0;
+  margin-bottom: 6px;
+}
+
+.wc-rule-card .wc-norepeat-tag {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.24);
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.wc-rule-card .wc-rule-title {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.26);
+}
+
+.wc-rule-card .wc-rule-sub {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+/* Tactile State Palettes (Dark & Eye-Comfort Themes) */
+.wc-rule-card.wc-state-lobby {
+  background: #164463 !important;
+  box-shadow: 0 4px 0 #0c2b40, 0 10px 22px rgba(0, 0, 0, 0.34) !important;
+}
+.wc-rule-card.wc-state-lobby .wc-tier-tag { color: #e0f2fe !important; }
+
+.wc-rule-card.wc-state-rolling {
+  background: #7c4a0d !important;
+  box-shadow: 0 4px 0 #523007, 0 10px 22px rgba(0, 0, 0, 0.34) !important;
+}
+.wc-rule-card.wc-state-rolling .wc-tier-tag { color: #fef3c7 !important; }
+
+.wc-rule-card.wc-state-active {
+  background: #164e34 !important;
+  box-shadow: 0 4px 0 #0d3221, 0 10px 22px rgba(0, 0, 0, 0.34) !important;
+}
+.wc-rule-card.wc-state-active .wc-tier-tag { color: #dcfce7 !important; }
+
+.wc-rule-card.wc-state-active.wc-tier-extreme {
+  background: #881337 !important;
+  box-shadow: 0 4px 0 #520a21, 0 10px 24px rgba(0, 0, 0, 0.38) !important;
+}
+.wc-rule-card.wc-state-active.wc-tier-extreme .wc-tier-tag { color: #fde68a !important; }
+
+.wc-rule-card.wc-state-lag {
+  background: #9a3412 !important;
+  box-shadow: 0 4px 0 #662009, 0 10px 22px rgba(0, 0, 0, 0.36) !important;
+}
+.wc-rule-card.wc-state-lag .wc-tier-tag { color: #ffedd5 !important; }
+
+.wc-rule-card.wc-state-clash {
+  background: #9f1239 !important;
+  box-shadow: 0 4px 0 #630820, 0 10px 24px rgba(0, 0, 0, 0.40) !important;
+}
+.wc-rule-card.wc-state-clash .wc-tier-tag { color: #ffe4e6 !important; }
+
+/* Tactile State Palettes (Daylight Sepia & Sage — Warm Rich Matte for Punchy Readability) */
+body.theme-sepia .wc-rule-card.wc-state-lobby {
+  background: #2b5d7a !important;
+  box-shadow: 0 4px 0 #1b3d52, 0 8px 18px rgba(66, 52, 40, 0.20) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-lobby .wc-tier-tag { color: #e0f2fe !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-rolling {
+  background: #9c6216 !important;
+  box-shadow: 0 4px 0 #6b410b, 0 8px 18px rgba(66, 52, 40, 0.20) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-rolling .wc-tier-tag { color: #fef3c7 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-active {
+  background: #2d6a4f !important;
+  box-shadow: 0 4px 0 #1b4332, 0 8px 18px rgba(66, 52, 40, 0.20) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-active .wc-tier-tag { color: #dcfce7 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-active.wc-tier-extreme {
+  background: #9f1239 !important;
+  box-shadow: 0 4px 0 #6b0822, 0 8px 18px rgba(66, 52, 40, 0.22) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-active.wc-tier-extreme .wc-tier-tag { color: #fde68a !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-lag {
+  background: #b45309 !important;
+  box-shadow: 0 4px 0 #78350f, 0 8px 18px rgba(66, 52, 40, 0.22) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-lag .wc-tier-tag { color: #ffedd5 !important; }
+
+body.theme-sepia .wc-rule-card.wc-state-clash {
+  background: #9f1239 !important;
+  box-shadow: 0 4px 0 #630820, 0 8px 18px rgba(66, 52, 40, 0.24) !important;
+}
+body.theme-sepia .wc-rule-card.wc-state-clash .wc-tier-tag { color: #ffe4e6 !important; }
+
+/* Keep white high-contrast text & inline letters crisp inside dark-matte Sepia Rule Card */
+body.theme-sepia .wc-rule-card .wc-rule-title { color: #ffffff !important; }
+body.theme-sepia .wc-rule-card .wc-rule-sub { color: rgba(255, 255, 255, 0.88) !important; }
+body.theme-sepia .wc-rule-card .wc-norepeat-tag { color: rgba(255, 255, 255, 0.86) !important; }
+body.theme-sepia .wc-rule-card .wc-inline-letters { color: #ffffff !important; }
+body.theme-sepia .wc-rule-card .wc-inline-letters.forbid { color: #fecdd3 !important; }
+body.theme-sepia .wc-rule-card .wc-inline-letters.pick { color: #fde68a !important; }
+body.theme-sepia .wc-rule-card .wc-inline-sep { color: rgba(255, 255, 255, 0.52) !important; }
+
+/* Tactile Length Chip inside Rule Card (Solid Matte + Bottom Depth, Zero Border) */
+.wc-rule-len-block,
+body.theme-sepia .wc-rule-len-block {
+  border: none !important;
+  border-radius: 12px;
+  min-height: 46px;
+}
+
+.wc-rule-len-block.is-min,
+body.theme-sepia .wc-rule-len-block.is-min {
+  background: #fbbf24;
+  color: #1c1305;
+  box-shadow: 0 3px 0 #b45309;
+}
+
+.wc-rule-len-block.is-exact,
+body.theme-sepia .wc-rule-len-block.is-exact {
+  background: #4ade80;
+  color: #052e16;
+  box-shadow: 0 3px 0 #15803d;
+}
+
+.wc-rule-len-block.is-range,
+body.theme-sepia .wc-rule-len-block.is-range {
+  background: #7dd3fc;
+  color: #0c4a6e;
+  box-shadow: 0 3px 0 #0284c7;
+}
+
+.wc-rule-len-block.is-parity,
+body.theme-sepia .wc-rule-len-block.is-parity {
+  background: #fda4af;
+  color: #4c0519;
+  box-shadow: 0 3px 0 #be123c;
+}
+
+.wc-rule-len-block.is-free,
+body.theme-sepia .wc-rule-len-block.is-free {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.26);
+}
+
+.wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-min,
+.wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-parity,
+.wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-exact,
+body.theme-sepia .wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-min,
+body.theme-sepia .wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-parity,
+body.theme-sepia .wc-rule-card.wc-tier-extreme .wc-rule-len-block.is-exact {
+  background: #fff1f2;
+  color: #881337;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.30);
+}
+
+/* 3. Fuse Timer — Seamless Recessed Groove (Opsi A) */
+.wc-fuse-track {
+  height: 8px;
+  border: none !important;
+  background: rgba(12, 17, 28, 0.56);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+body.theme-sepia .wc-fuse-track {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.18);
+  box-shadow: inset 0 1px 2px rgba(66, 52, 40, 0.25);
+}
+
+.wc-fuse-spark {
+  width: 11px;
+  height: 11px;
+  border: none !important;
+  background: #fef9c3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* 4. Frameless Circular Battle Arena & Borderless HUD Pills (Opsi A) */
+.wc-arena-box,
+body.theme-espresso .wc-arena-box,
+body.theme-forest .wc-arena-box,
+body.theme-nord .wc-arena-box,
+body.theme-sepia .wc-arena-box,
+body.theme-sepia.theme-sage .wc-arena-box {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 20px;
+}
+
+.wc-arena-box.is-space-arena {
+  background: radial-gradient(circle at 50% 50%, rgba(11, 17, 32, 0.72) 0%, rgba(7, 11, 22, 0.34) 66%, transparent 98%) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .wc-arena-box.is-space-arena {
+  background: radial-gradient(circle at 50% 50%, rgba(126, 108, 86, 0.34) 0%, rgba(126, 108, 86, 0.14) 66%, transparent 98%) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Warning / Lag / Battle pulse lives cleanly on the circular canvas ring, never a square outer box */
+.wc-arena-box.is-warning,
+.wc-arena-box.is-lag,
+.wc-arena-box.is-battle,
+body.theme-sepia .wc-arena-box.is-warning,
+body.theme-sepia .wc-arena-box.is-lag,
+body.theme-sepia .wc-arena-box.is-battle {
+  animation: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.wc-hud-pill {
+  border: none !important;
+  padding: 4px 10px;
+  background: rgba(11, 15, 24, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.26);
+}
+
+.wc-hud-pill.safe { color: #86efac; }
+.wc-hud-pill.lang { color: rgba(226, 232, 240, 0.76); }
+.wc-hud-pill.danger { color: #fda4af; }
+
+body.theme-sepia .wc-hud-pill {
+  border: none !important;
+  background: rgba(242, 234, 220, 0.86);
+  box-shadow: 0 2px 8px rgba(66, 52, 40, 0.14);
+}
+body.theme-sepia .wc-hud-pill.safe { color: #166534; }
+body.theme-sepia .wc-hud-pill.lang { color: #5c4938; }
+body.theme-sepia .wc-hud-pill.danger { color: #9f1239; }
+
+.wc-lobby-hint {
+  border: none !important;
+  background: rgba(11, 15, 24, 0.78);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+}
+
+/* 5. KO Marquee Strip & Host Dock — Seamless Borderless (Opsi A) */
+.wc-ko-marquee-bar,
+body.theme-espresso .wc-ko-marquee-bar,
+body.theme-forest .wc-ko-marquee-bar,
+body.theme-nord .wc-ko-marquee-bar {
+  border: none !important;
+  border-radius: 999px;
+  height: 28px;
+  padding: 0 10px 0 4px;
+  background: rgba(12, 17, 28, 0.56);
+}
+
+.wc-ko-marquee-badge {
+  border: none !important;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: rgba(254, 44, 85, 0.22);
+  color: #fda4af;
+}
+
+body.theme-sepia .wc-ko-marquee-bar,
+body.theme-sepia.theme-sage .wc-ko-marquee-bar {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.10);
+}
+
+body.theme-sepia .wc-ko-marquee-badge {
+  border: none !important;
+  background: rgba(190, 18, 60, 0.16);
+  color: #9f1239;
+}
+
+.wc-host-dock-toggle {
+  border: none !important;
+  background: rgba(12, 18, 28, 0.58);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+}
+
+.wc-host-dock-body {
+  border: none !important;
+  background: rgba(10, 16, 26, 0.72);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.40);
+}
+
+body.theme-sepia .wc-host-dock-toggle {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.12);
+  box-shadow: none;
+}
+
+body.theme-sepia .wc-host-dock-body {
+  border: none !important;
+  background: rgba(244, 235, 220, 0.88);
+  box-shadow: 0 8px 20px rgba(66, 52, 40, 0.18);
+}
+
+
+/* 6. In Memoriam (KO Summary Overlay) — Seamless Borderless Soft Cards */
+.wc-ko-overlay {
+  border-radius: 20px;
+  border: none !important;
+  background: rgba(9, 13, 22, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wc-ko-card,
+body.theme-sepia .wc-ko-card {
+  border: none !important;
+  border-radius: 14px;
+  background: rgba(254, 44, 85, 0.14);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+.wc-ko-card img,
+.wc-ko-grid.cols-1 .wc-ko-card img {
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+.wc-ko-card-skull {
+  border: none !important;
+  background: #e11d48;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.wc-ko-chip {
+  border: none !important;
+  background: rgba(254, 44, 85, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+body.theme-sepia .wc-ko-overlay {
+  background: rgba(44, 33, 23, 0.88);
+}
+
+body.theme-sepia .wc-ko-card {
+  background: rgba(190, 18, 60, 0.24);
+}
+
+/* 7. Last Survivor (Victory / Champion Overlay) — Tactile Matte Pills & 0-Outline */
+.wc-champ-overlay {
+  border-radius: 20px;
+  border: none !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.wc-champ-eyebrow,
+body.theme-sepia .wc-champ-eyebrow {
+  border: none !important;
+  padding: 4px 13px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+body.theme-sepia .wc-champ-eyebrow {
+  background: rgba(124, 46, 20, 0.18);
+  color: #5c280d;
+}
+
+.wc-champ-av-img {
+  border: none !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+}
+
+.wc-champ-ring-ripple {
+  border-width: 2.5px;
+  opacity: 0.55;
+}
+
+.wc-champ-win-pill {
+  border: none !important;
+  background: #16a34a;
+  box-shadow: 0 3px 0 #14532d, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-streak-pill.s2 {
+  border: none !important;
+  background: #c2410c;
+  box-shadow: 0 3px 0 #7c2d12, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-streak-pill.s3 {
+  border: none !important;
+  background: #be123c;
+  box-shadow: 0 3px 0 #881337, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-streak-pill.s5 {
+  border: none !important;
+  background: #0e7490;
+  box-shadow: 0 3px 0 #164e63, 0 6px 14px rgba(0, 0, 0, 0.30);
+}
+
+.wc-champ-breaker-pill,
+body.theme-sepia .wc-champ-breaker-pill {
+  border: none !important;
+  border-radius: 999px;
+  background: rgba(254, 44, 85, 0.22);
+  color: #fecdd3;
+}
+
+body.theme-sepia .wc-champ-breaker-pill {
+  background: rgba(159, 18, 57, 0.18);
+  color: #5c1026;
+}
+
+.wc-champ-word-box,
+body.theme-sepia .wc-champ-word-box {
+  border: none !important;
+  border-radius: 14px;
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+body.theme-sepia .wc-champ-word-box {
+  background: rgba(28, 20, 13, 0.12);
+  box-shadow: none;
+}
+
+/* 8. Floating Answer Pills & Host Dock Buttons — Consistent Borderless Tactile */
+.wc-answer-float {
+  border: none !important;
+  background: rgba(16, 22, 34, 0.94);
+  box-shadow: 0 3px 0 #b45309, 0 8px 18px rgba(0, 0, 0, 0.44);
+}
+
+.wc-answer-float.is-dup {
+  border: none !important;
+  background: rgba(48, 12, 22, 0.95);
+  box-shadow: 0 3px 0 #881337, 0 8px 18px rgba(0, 0, 0, 0.44);
+}
+
+.wc-answer-av {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.wc-qbtn,
+body.theme-sepia .wc-qbtn {
+  border: none !important;
+}
+
+
+/* 9. Side-Game Panel (Mini Word 500, Susun Kata, Kata Bolong, Mini Wordle) — Hybrid 0-Outline */
+.wc-m500-card {
+  border: none !important;
+  border-radius: 16px;
+  background: rgba(14, 20, 32, 0.78);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.30);
+}
+
+body.theme-sepia .wc-m500-card {
+  border: none !important;
+  background: #ebe1cf;
+  box-shadow: 0 5px 14px rgba(66, 52, 40, 0.14);
+}
+
+.wc-m500-card.is-wrong {
+  border: none !important;
+  background: rgba(64, 16, 28, 0.90) !important;
+  box-shadow: 0 3px 0 #9f1239, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-wrong {
+  border: none !important;
+  background: #f5d5dc !important;
+  box-shadow: 0 3px 0 #be123c, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wc-m500-card.is-dup {
+  border: none !important;
+  box-shadow: 0 3px 0 #b45309, 0 8px 20px rgba(0, 0, 0, 0.32) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-dup {
+  border: none !important;
+  box-shadow: 0 3px 0 #b45309, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wc-m500-card.is-win,
+.wc-m500-card.is-win-reveal {
+  border: none !important;
+  background: #164e34 !important;
+  box-shadow: 0 3px 0 #0d3221, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-win,
+body.theme-sepia .wc-m500-card.is-win-reveal {
+  border: none !important;
+  background: #dcfce7 !important;
+  box-shadow: 0 3px 0 #15803d, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wc-m500-card.is-host-reveal {
+  border: none !important;
+  background: #5c3709 !important;
+  box-shadow: 0 3px 0 #3b2205, 0 8px 20px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .wc-m500-card.is-host-reveal {
+  border: none !important;
+  background: #fef3c7 !important;
+  box-shadow: 0 3px 0 #b45309, 0 5px 14px rgba(66, 52, 40, 0.16) !important;
+}
+
+/* Inner Top Player Card, Pills, History Chips & Layout B Columns — Borderless */
+.wc-m500-top-card,
+body.theme-sepia .wc-m500-top-card {
+  border: none !important;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.15);
+}
+
+body.theme-sepia .wc-m500-top-card {
+  background: rgba(180, 83, 9, 0.14);
+}
+
+.wc-m500-top-card.is-empty,
+body.theme-sepia .wc-m500-top-card.is-empty {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.theme-sepia .wc-m500-top-card.is-empty {
+  background: rgba(66, 52, 40, 0.07);
+}
+
+.wc-m500-top-av,
+.wc-m500-top-av-empty,
+.wc-m500-top-mini,
+.wc-m500-top-mini img,
+.wc-m500-lock-timer,
+.wc-m500-pts-pill,
+.wc-m500-tried-chip,
+.wc-m500-tried-more,
+.wc-m500-hcol,
+.wc-m500-win-av,
+.wc-m500-win-cnt,
+body.theme-sepia .wc-m500-top-av,
+body.theme-sepia .wc-m500-top-av-empty,
+body.theme-sepia .wc-m500-top-mini,
+body.theme-sepia .wc-m500-top-mini img,
+body.theme-sepia .wc-m500-lock-timer,
+body.theme-sepia .wc-m500-pts-pill,
+body.theme-sepia .wc-m500-tried-chip,
+body.theme-sepia .wc-m500-tried-more,
+body.theme-sepia .wc-m500-hcol,
+body.theme-sepia .wc-m500-win-cnt {
+  border: none !important;
+}
+
+.wc-m500-top-av,
+.wc-m500-win-av {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.34);
+}
+
+.wc-m500-tried-strip,
+body.theme-sepia .wc-m500-tried-strip {
+  border-top: none !important;
+  padding-top: 3px;
+}
+
+.wc-m500-tried-chip {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-sepia .wc-m500-tried-chip {
+  background: rgba(66, 52, 40, 0.10);
+}
+
+.wc-m500-hcol {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-sepia .wc-m500-hcol {
+  background: rgba(255, 253, 248, 0.72);
+}
+
+/* Tactile Borderless Side-Game Letter Tiles & Score Chips */
+.wc-m500-tile,
+.wc-sg-tile,
+.wc-mw-tile,
+body.theme-sepia .wc-m500-tile,
+body.theme-sepia .wc-sg-tile,
+body.theme-sepia .wc-mw-tile {
+  border: none !important;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+body.theme-sepia .wc-m500-tile,
+body.theme-sepia .wc-sg-tile,
+body.theme-sepia .wc-mw-tile {
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.18);
+}
+
+.wc-m500-tile.absent,
+.wc-mw-tile.absent,
+.wc-sg-tile.blank,
+.wc-mw-tile.empty,
+.wc-m500-sc.blind,
+body.theme-sepia .wc-m500-tile.absent,
+body.theme-sepia .wc-mw-tile.absent,
+body.theme-sepia .wc-sg-tile.blank,
+body.theme-sepia .wc-mw-tile.empty,
+body.theme-sepia .wc-m500-sc.blind {
+  border: none !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+body.theme-sepia .wc-sg-tile.blank,
+body.theme-sepia .wc-mw-tile.empty,
+body.theme-sepia .wc-m500-sc.blind {
+  background: rgba(66, 52, 40, 0.11);
+  box-shadow: inset 0 1px 2px rgba(66, 52, 40, 0.16);
+}
+
+
+/* ============================================================================
+   WORD MATCH HYBRID UI — TACTILE TILES & BANNERS + SEAMLESS 0-OUTLINE CARDS
+   Matches Word Clash Hybrid system: zero wireframe borders, zero AI-slop glow.
+   ============================================================================ */
+
+/* 1. Unified Board Card — Seamless Matte Surface */
+.wordmatch-board-card {
+  border: none !important;
+  border-radius: 18px;
+  background: rgba(13, 19, 30, 0.78);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+}
+
+body.theme-sepia .wordmatch-board-card {
+  border: none !important;
+  background: #ebe1cf !important;
+  box-shadow: 0 8px 20px rgba(66, 52, 40, 0.14) !important;
+}
+
+.wordmatch-board-card.is-record-flash,
+body.theme-sepia .wordmatch-board-card.is-record-flash {
+  border: none !important;
+  box-shadow: 0 4px 0 #b45309, 0 12px 28px rgba(0, 0, 0, 0.34) !important;
+}
+
+.wordmatch-board-card.is-win-state,
+body.theme-sepia .wordmatch-board-card.is-win-state {
+  border: none !important;
+  box-shadow: 0 4px 0 #15803d, 0 12px 28px rgba(0, 0, 0, 0.34) !important;
+}
+
+/* 2. Floating Record / Win Banner — Tactile Solid Pill */
+.wm-record-banner {
+  border: none !important;
+  background: #f59e0b;
+  color: #1c1305;
+  box-shadow: 0 3px 0 #b45309, 0 8px 18px rgba(0, 0, 0, 0.36);
+}
+
+.wm-record-banner.is-win-banner {
+  border: none !important;
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #14532d, 0 8px 18px rgba(0, 0, 0, 0.36);
+}
+
+/* 3. Secret Word Tiles — Tactile Solid Revealed + Soft Recessed Empty */
+.wm-tile {
+  border: none !important;
+  border-radius: 11px;
+}
+
+.wm-tile.revealed {
+  border: none !important;
+  background: var(--correct, #16a34a);
+  box-shadow: 0 3px 0 #14532d, 0 5px 12px rgba(0, 0, 0, 0.28);
+}
+
+.wm-tile.win-celebrate {
+  border: none !important;
+  box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(0, 0, 0, 0.32) !important;
+}
+
+.wm-tile.empty {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.34);
+}
+
+body.theme-sepia .wm-tile.empty {
+  border: none !important;
+  background: #ddd0ba !important;
+  box-shadow: inset 0 2px 4px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wm-tile.empty.is-focus-cursor {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+  box-shadow: 0 3px 0 rgba(245, 158, 11, 0.58);
+  transform: translateY(-2px);
+}
+
+body.theme-sepia .wm-tile.empty.is-focus-cursor {
+  border: none !important;
+  background: #e9d2a2 !important;
+  color: #78350f !important;
+  box-shadow: 0 3px 0 #b45309 !important;
+}
+
+/* 4. Guess Progress Bars & Inner Badges — Clean Borderless */
+.wm-guess-divider {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+body.theme-sepia .wm-guess-divider {
+  background: rgba(66, 52, 40, 0.12) !important;
+}
+
+.wm-guess-item {
+  border: none !important;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-sepia .wm-guess-item {
+  border: none !important;
+  background: #dfd2be !important;
+}
+
+.wm-guess-item.is-rank1 {
+  border: none !important;
+  box-shadow: 0 2.5px 0 rgba(245, 158, 11, 0.72), 0 4px 10px rgba(0, 0, 0, 0.24);
+}
+
+body.theme-sepia .wm-guess-item.is-rank1 {
+  border: none !important;
+  box-shadow: 0 2.5px 0 #b45309 !important;
+}
+
+.wm-guess-item.new-record {
+  border: none !important;
+  box-shadow: 0 3px 0 #f59e0b, 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.wm-guess-fill,
+body.theme-sepia .wm-guess-fill {
+  border-right: none !important;
+  border-radius: 10px 0 0 10px;
+}
+
+.wm-guess-avatar,
+.wm-guess-avatar-badge,
+body.theme-sepia .wm-guess-avatar {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
+}
+
+.wm-guess-score {
+  border: none !important;
+  border-radius: 7px;
+  background: rgba(8, 12, 20, 0.58);
+}
+
+body.theme-sepia .wm-guess-score {
+  border: none !important;
+  background: #423428 !important;
+}
+
+.wm-demo-chip,
+body.theme-sepia .wm-demo-chip {
+  border: none !important;
+}
+
+/* 5. Idle Placeholder & Broadcast Ticker — Seamless 0-Outline */
+.wm-empty-placeholder {
+  border: none !important;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+body.theme-sepia .wm-empty-placeholder {
+  border: none !important;
+  background: rgba(66, 52, 40, 0.07) !important;
+}
+
+.wm-idle-demo-box,
+body.theme-sepia .wm-idle-demo-box {
+  border-top: none !important;
+  padding-top: 4px;
+}
+
+.wm-radar-core,
+body.theme-sepia .wm-radar-core {
+  border: none !important;
+}
+
+.wm-ticker-bar {
+  border: none !important;
+  border-radius: 999px;
+  background: rgba(12, 17, 28, 0.62);
+  padding-right: 10px;
+}
+
+body.theme-sepia .wm-ticker-bar {
+  border: none !important;
+  border-radius: 999px;
+  background: rgba(66, 52, 40, 0.11) !important;
+}
+
+.wm-ticker-badge {
+  border-radius: 999px;
+  height: 20px;
+  margin-left: 3px;
+  padding: 0 9px;
+}
+
+
+/* ============================================================================
+   OPTION 1 — SOFT FLOATING APPRECIATION PILL (OCR-SAFE, 0-OUTLINE, SILKY MOTION)
+   Replaces bouncy glowing bordered social alerts & hard-bordered game toasts.
+   ============================================================================ */
+
+.social-alert-container {
+  --sa-accent: #f59e0b;
+  --sa-soft: rgba(245, 158, 11, 0.18);
+  bottom: 175px;
+  right: 16px;
+  max-width: 300px;
+  padding: 6px 14px 7px 7px;
+  gap: 9px;
+  border-radius: 999px;
+  border: none !important;
+  background: rgba(15, 21, 33, 0.90) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.34), 0 12px 26px rgba(0, 0, 0, 0.44) !important;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(18px, 6px, 0) scale(0.96);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.30s ease !important;
+  animation: none !important;
+}
+
+.social-alert-container.alert-type-gift {
+  --sa-accent: #f59e0b;
+  --sa-soft: rgba(245, 158, 11, 0.18);
+  animation: none !important;
+}
+
+.social-alert-container.alert-type-follow {
+  --sa-accent: #38bdf8;
+  --sa-soft: rgba(56, 189, 248, 0.18);
+  animation: none !important;
+}
+
+.social-alert-container.alert-type-share {
+  --sa-accent: #22c55e;
+  --sa-soft: rgba(34, 197, 94, 0.18);
+  animation: none !important;
+}
+
+.social-alert-container.show {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: none !important;
+}
+
+.social-alert-container.is-exit {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0) scale(0.98);
+  transition: transform 0.28s ease-in, opacity 0.26s ease-in !important;
+  animation: none !important;
+}
+
+/* Single calm sheen sweep on entrance (non-looping) */
+.social-alert-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -65%;
+  width: 42%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.social-alert-container.show::after {
+  animation: saCalmSheen 0.95s 0.18s ease-out forwards;
+}
+
+@keyframes saCalmSheen {
+  from { left: -65%; }
+  to { left: 135%; }
+}
+
+.social-alert-avatar-wrap {
+  width: 34px;
+  height: 34px;
+}
+
+.social-alert-avatar {
+  width: 34px;
+  height: 34px;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+}
+
+.social-alert-badge-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 7.5px;
+  border: none !important;
+  background: var(--sa-accent) !important;
+  color: #111827 !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
+}
+
+.social-alert-container.alert-type-follow .social-alert-badge-icon,
+.social-alert-container.alert-type-share .social-alert-badge-icon {
+  color: #ffffff !important;
+}
+
+.social-alert-text {
+  min-width: 0;
+  line-height: 1.18;
+}
+
+.social-alert-top-row {
+  gap: 0;
+}
+
+.social-alert-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  max-width: 145px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: none;
+}
+
+.social-alert-action {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.80);
+  max-width: 175px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.social-alert-gift-wrap {
+  padding-left: 0;
+  margin-left: 2px;
+  border-left: none !important;
+}
+
+.social-alert-gift-count {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #1c1305 !important;
+  background: var(--sa-accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-shadow: none !important;
+  letter-spacing: 0.2px;
+}
+
+/* Subtle 2.5px bottom lifetime progress bar */
+.social-alert-life {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.social-alert-life-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--sa-accent);
+  transform-origin: left center;
+}
+
+.social-alert-container.show .social-alert-life-fill {
+  animation: saLifeDrain 3.8s linear forwards;
+}
+
+@keyframes saLifeDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Daylight Sepia Override for Soft Floating Appreciation Pill */
+body.theme-sepia .social-alert-container {
+  background: #ede4d3 !important;
+  box-shadow: 0 3px 0 rgba(66, 52, 40, 0.22), 0 10px 22px rgba(66, 52, 40, 0.18) !important;
+}
+
+body.theme-sepia .social-alert-name {
+  color: #1c130b !important;
+}
+
+body.theme-sepia .social-alert-action {
+  color: #5c4938 !important;
+}
+
+body.theme-sepia .social-alert-life {
+  background: rgba(66, 52, 40, 0.12);
+}
+
+/* Harmonize regular bottom-right game .toast pills to 0-outline matte too */
+.toast {
+  border: none !important;
+  background: rgba(15, 21, 33, 0.90);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.30), 0 8px 18px rgba(0, 0, 0, 0.36);
+  padding: 5px 12px;
+}
+
+body.theme-sepia .toast {
+  border: none !important;
+  background: #ede4d3 !important;
+  color: #1c130b !important;
+  box-shadow: 0 3px 0 rgba(66, 52, 40, 0.20), 0 8px 18px rgba(66, 52, 40, 0.16);
+}
+
+body.no-animations .social-alert-container::after,
+body.low-power-mode .social-alert-container::after {
+  animation: none !important;
+}
+
+
+/* ============================================================================
+   HYBRID 0-OUTLINE MATTE — TOP RANK, FLOATING TOP 5, SUPPORTER BAR & WIN OVERLAYS
+   Eliminates legacy 1px-1.5px wireframe borders & centered neon glow while
+   preserving multi-theme palettes (Dark, Sepia, Espresso, Forest, Nord, Sage).
+   ============================================================================ */
+
+/* ---------- 1. COMPACT TOP RANK LEADERBOARD ---------- */
+.leaderboard-container {
+  border: none !important;
+  border-radius: 16px !important;
+  background: rgba(15, 21, 33, 0.88);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32), 0 10px 22px rgba(0, 0, 0, 0.38) !important;
+  padding: 7px 10px;
+}
+
+.lb-daily-badge {
+  border: none !important;
+  background: rgba(254, 44, 85, 0.18);
+  color: #ff6b8b;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-weight: 800;
+}
+
+.lb-pulse-dot {
+  box-shadow: none !important;
+}
+
+.lb-item {
+  border: none !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.24) !important;
+  padding: 3px 8px 3px 4px;
+}
+
+.lb-item:nth-child(1) {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.17);
+  box-shadow: 0 2px 0 rgba(180, 83, 9, 0.35) !important;
+}
+
+.lb-avatar {
+  border: none !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.lb-item:nth-child(1) .lb-avatar {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+}
+
+.lb-rank {
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 1px 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.lb-item:nth-child(1) .lb-rank {
+  background: #f59e0b !important;
+  color: #111827 !important;
+}
+
+.lb-item:nth-child(2) .lb-rank {
+  background: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.lb-item:nth-child(3) .lb-rank {
+  background: #d97706 !important;
+  color: #ffffff !important;
+}
+
+body.theme-sepia:not(.theme-sage) .leaderboard-container {
+  background: #ede4d3 !important;
+  box-shadow: 0 3px 0 rgba(66, 52, 40, 0.20), 0 8px 18px rgba(66, 52, 40, 0.14) !important;
+}
+
+body.theme-sepia:not(.theme-sage) .lb-daily-badge {
+  background: rgba(220, 38, 38, 0.13) !important;
+  color: #b91c1c !important;
+}
+
+body.theme-sepia:not(.theme-sage) .lb-item {
+  background: #e3d7c3 !important;
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.14) !important;
+}
+
+body.theme-sepia:not(.theme-sage) .lb-item:nth-child(1) {
+  background: #e9d2a6 !important;
+  box-shadow: 0 2px 0 rgba(146, 64, 14, 0.22) !important;
+}
+
+body.theme-sepia.theme-sage .leaderboard-container {
+  box-shadow: 0 3px 0 rgba(25, 45, 30, 0.20), 0 8px 18px rgba(25, 45, 30, 0.14) !important;
+}
+
+body.theme-sepia.theme-sage .lb-item {
+  box-shadow: 0 2px 0 rgba(25, 45, 30, 0.15) !important;
+}
+
+/* ---------- 2. FLOATING LEADERBOARD WIDGET (TOP 5) ---------- */
+.floating-lb-widget {
+  border: none !important;
+  border-radius: 16px !important;
+  background: rgba(15, 21, 33, 0.94);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.36), 0 14px 30px rgba(0, 0, 0, 0.48) !important;
+}
+
+.flb-header {
+  border-bottom: none !important;
+  background: rgba(255, 255, 255, 0.055);
+  padding: 7px 10px;
+}
+
+.flb-ctrl-btn,
+.flb-ctrl-btn.active {
+  border: none !important;
+  border-radius: 6px;
+}
+
+.flb-tab {
+  border: none !important;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.055);
+  font-weight: 800;
+}
+
+.flb-tab.active {
+  border: none !important;
+  background: #f59e0b !important;
+  color: #111827 !important;
+  box-shadow: 0 2px 0 rgba(146, 64, 14, 0.45);
+}
+
+.flb-mode-badge,
+.flb-mode-badge.flb-global-badge {
+  border: none !important;
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.flb-row {
+  border: none !important;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  padding: 4px 7px;
+}
+
+.flb-row.rank-1 {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.16);
+  box-shadow: 0 2px 0 rgba(180, 83, 9, 0.28);
+}
+
+.flb-avatar,
+.flb-row.rank-1 .flb-avatar {
+  border: none !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-sepia .floating-lb-widget {
+  border: none !important;
+  background: #ede4d3 !important;
+  box-shadow: 0 4px 0 rgba(66, 52, 40, 0.22), 0 12px 24px rgba(66, 52, 40, 0.16) !important;
+}
+
+body.theme-sepia .flb-header {
+  border-bottom: none !important;
+  background: #e3d7c3 !important;
+}
+
+body.theme-sepia .flb-tab {
+  border: none !important;
+  background: #e3d7c3 !important;
+  color: #5c4938 !important;
+}
+
+body.theme-sepia .flb-tab.active {
+  border: none !important;
+  background: #b45309 !important;
+  color: #fffbeb !important;
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.28) !important;
+}
+
+body.theme-sepia .flb-mode-badge,
+body.theme-sepia .flb-mode-badge.flb-global-badge {
+  border: none !important;
+}
+
+body.theme-sepia .flb-row {
+  border: none !important;
+  background: #e5dac7 !important;
+}
+
+body.theme-sepia .flb-row.rank-1 {
+  border: none !important;
+  background: #ead4a8 !important;
+  box-shadow: 0 2px 0 rgba(146, 64, 14, 0.20) !important;
+}
+
+/* ---------- 3. TOP SUPPORTER MARQUEE & ALTERNATE SUPPORTER CARDS ---------- */
+.supporter-spotlight-container,
+.supporter-spotlight-container.supporter-modern {
+  border: none !important;
+  border-radius: 999px;
+  background: rgba(15, 21, 33, 0.90);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.30), 0 8px 18px rgba(0, 0, 0, 0.36) !important;
+}
+
+.marquee-category-group,
+.marquee-category-group.cat-gift,
+.marquee-category-group.cat-like,
+.marquee-category-group.cat-share,
+.marquee-category-group.cat-active,
+.marquee-welcome-pill {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 999px;
+}
+
+.sup-carousel-card,
+.sup-mvp-card,
+.sup-king-card,
+.sup-pod-item {
+  border: none !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.30), 0 8px 18px rgba(0, 0, 0, 0.34) !important;
+}
+
+body.theme-sepia .supporter-spotlight-container,
+body.theme-sepia .supporter-spotlight-container.supporter-modern {
+  border: none !important;
+  background: #ede4d3 !important;
+  box-shadow: 0 3px 0 rgba(66, 52, 40, 0.20), 0 6px 14px rgba(66, 52, 40, 0.12) !important;
+}
+
+body.theme-sepia .marquee-category-group,
+body.theme-sepia .marquee-welcome-pill {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .sup-carousel-card,
+body.theme-sepia .sup-mvp-card,
+body.theme-sepia .sup-king-card,
+body.theme-sepia .sup-pod-item {
+  border: none !important;
+  box-shadow: 0 3px 0 rgba(66, 52, 40, 0.18), 0 6px 14px rgba(66, 52, 40, 0.12) !important;
+}
+
+/* ---------- 4. SINGLE WINNER OVERLAY (#winOverlay) ---------- */
+.win-card {
+  border: none !important;
+  background: #141c2b;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.38), 0 26px 50px rgba(0, 0, 0, 0.65) !important;
+}
+
+.win-pts {
+  border: none !important;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.20);
+  color: #86efac;
+  font-weight: 900;
+  padding: 5px 14px;
+}
+
+.win-divider {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#likeProgressContainer {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.win-like-skip-btn {
+  margin-top: 12px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: 'Outfit', sans-serif;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 999px;
+  color: #f8fafc;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, background 0.18s ease;
+}
+
+.win-like-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.20);
+}
+
+.win-like-skip-btn:active {
+  transform: translateY(1px);
+}
+
+body.theme-sepia .win-card {
+  border: none !important;
+  background: #f2eadc !important;
+  box-shadow: 0 5px 0 rgba(66, 52, 40, 0.22), 0 20px 38px rgba(66, 52, 40, 0.20) !important;
+}
+
+body.theme-sepia .win-pts {
+  border: none !important;
+  background: rgba(22, 163, 74, 0.16) !important;
+  color: #166534 !important;
+}
+
+body.theme-sepia #likeProgressContainer {
+  background: #e5dac7 !important;
+}
+
+body.theme-sepia #likeProgressContainer .like-progress-title {
+  color: #2c2118 !important;
+}
+
+body.theme-sepia #likeProgressContainer .like-progress-text {
+  color: #9a5b13 !important;
+}
+
+body.theme-sepia .win-like-skip-btn {
+  background: #d5c5ac !important;
+  color: #2c2118 !important;
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.20) !important;
+}
+
+/* ---------- 5. MULTI-WINNER OVERLAY (#multiWinOverlay) ---------- */
+.multi-win-card {
+  border: none !important;
+  background: #141c2b;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.36), 0 20px 40px rgba(0, 0, 0, 0.58) !important;
+}
+
+.multi-win-item {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.multi-win-item.mvp {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.18);
+  box-shadow: 0 2px 0 rgba(180, 83, 9, 0.36);
+}
+
+.multi-like-box {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.055);
+  border-radius: 14px;
+}
+
+.multi-like-skip-btn {
+  border: none !important;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+body.theme-sepia .multi-win-card {
+  border: none !important;
+  background: #f2eadc !important;
+  box-shadow: 0 4px 0 rgba(66, 52, 40, 0.22), 0 16px 32px rgba(66, 52, 40, 0.18) !important;
+}
+
+body.theme-sepia .multi-win-item {
+  border: none !important;
+  background: #e5dac7 !important;
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.14) !important;
+}
+
+body.theme-sepia .multi-win-item.mvp {
+  border: none !important;
+  background: #ead4a8 !important;
+  box-shadow: 0 2px 0 rgba(146, 64, 14, 0.22) !important;
+}
+
+body.theme-sepia .multi-like-box {
+  border: none !important;
+  background: #e5dac7 !important;
+}
+
+body.theme-sepia .multi-like-skip-btn {
+  border: none !important;
+  background: #d5c5ac !important;
+  color: #2c2118 !important;
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.20) !important;
+}
+
+/* ---------- 6. TOURNAMENT PODIUM OVERLAY (#tourneyPodiumOverlay) ---------- */
+.tourney-podium-card {
+  border: none !important;
+  border-radius: 24px;
+  background: #141c2b;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.38), 0 24px 46px rgba(0, 0, 0, 0.65) !important;
+}
+
+.tourney-trophy-badge {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.20);
+  box-shadow: 0 2px 0 rgba(180, 83, 9, 0.35) !important;
+}
+
+.tourney-standings-section,
+.tourney-standings-row,
+.tourney-standings-mode-chip {
+  border: none !important;
+}
+
+.tourney-standings-section {
+  background: rgba(255, 255, 255, 0.045);
+  border-radius: 14px;
+}
+
+.tourney-standings-row {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+body.theme-sepia .tourney-podium-card {
+  border: none !important;
+  background: #f2eadc !important;
+  box-shadow: 0 5px 0 rgba(66, 52, 40, 0.22), 0 18px 34px rgba(66, 52, 40, 0.18) !important;
+}
+
+body.theme-sepia .tourney-trophy-badge {
+  border: none !important;
+  background: #e8cfa0 !important;
+  box-shadow: 0 2px 0 rgba(146, 64, 14, 0.22) !important;
+}
+
+body.theme-sepia .tourney-standings-section {
+  border: none !important;
+  background: #e5dac7 !important;
+}
+
+body.theme-sepia .tourney-standings-row {
+  border: none !important;
+  background: #ede4d3 !important;
+}
+
+
+/* ============================================================================
+   VISUAL POLISH 5-IN-1 — WORD MATCH, TOP RANK, INSTRUCTION & MUSIC WIDGET
+   1) Remove harsh orange bottom-lip arcs on dark cards (use soft natural shadow)
+   2) Crisp readable .instruction contrast across Dark/Nord/Sepia/Sage
+   3) Smooth left/right edge fade on Word Match bottom ticker (no badge clipping)
+   4) Hybrid 0-Outline Matte Music Player Widget (Dark & Sepia)
+   5) Clear visual separation between Tebakan Terbaru (.is-latest) & #1 Terbaik
+   ============================================================================ */
+
+/* 1 & 5. Remove loud orange bottom shadows; distinguish Latest vs #1 Best */
+.wordmatch-board-card.is-record-flash,
+body.theme-sepia .wordmatch-board-card.is-record-flash,
+.wordmatch-board-card.is-win-state,
+body.theme-sepia .wordmatch-board-card.is-win-state {
+  border: none !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42) !important;
+}
+
+body.theme-sepia .wordmatch-board-card.is-record-flash,
+body.theme-sepia .wordmatch-board-card.is-win-state {
+  box-shadow: 0 8px 22px rgba(66, 52, 40, 0.16) !important;
+}
+
+.wm-guess-item.is-latest {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  box-shadow: none !important;
+}
+
+body.theme-sepia .wm-guess-item.is-latest {
+  border: none !important;
+  background: #e2d5c1 !important;
+  box-shadow: none !important;
+}
+
+.wm-guess-item.is-rank1,
+.wm-guess-item.new-record {
+  border: none !important;
+  background: rgba(245, 158, 11, 0.14) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24) !important;
+}
+
+body.theme-sepia .wm-guess-item.is-rank1,
+body.theme-sepia .wm-guess-item.new-record {
+  border: none !important;
+  background: #ead5ad !important;
+  box-shadow: 0 3px 8px rgba(66, 52, 40, 0.14) !important;
+}
+
+.lb-item:nth-child(1),
+.flb-row.rank-1,
+.multi-win-item.mvp {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.26) !important;
+}
+
+body.theme-sepia:not(.theme-sage) .lb-item:nth-child(1),
+body.theme-sepia .flb-row.rank-1,
+body.theme-sepia .multi-win-item.mvp {
+  box-shadow: 0 2px 0 rgba(66, 52, 40, 0.16) !important;
+}
+
+/* 2. Crisp Instruction Contrast Below Top Rank */
+.instruction {
+  color: rgba(226, 232, 240, 0.88) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+body.theme-sepia:not(.theme-sage) .instruction {
+  color: #3f3023 !important;
+  text-shadow: none !important;
+}
+
+body.theme-sepia.theme-sage .instruction {
+  color: #131e15 !important;
+  text-shadow: none !important;
+}
+
+/* 3. Word Match Bottom Ticker — Clean Badge Gap & Smooth Edge Fade */
+.wm-ticker-bar {
+  padding: 0 8px 0 4px !important;
+  gap: 6px;
+}
+
+.wm-ticker-badge {
+  margin-left: 0 !important;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.wm-ticker-viewport {
+  padding: 0 6px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+
+/* 4. Music Player Widget — Hybrid 0-Outline Matte */
+.music-widget,
+.music-widget.music-style-lyrics,
+.music-widget.music-style-compact,
+.music-widget.music-style-playlist .music-queue-container {
+  border: none !important;
+  border-radius: 16px !important;
+  background: rgba(15, 21, 33, 0.92);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.34), 0 12px 26px rgba(0, 0, 0, 0.46) !important;
+}
+
+.music-widget.music-style-playlist {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.music-lyrics-quick-btn,
+.spotify-quick-btn {
+  border: none !important;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #f1f5f9;
+}
+
+.music-widget.music-style-lyrics .music-lyrics-quick-btn {
+  border: none !important;
+  background: #fe2c55 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 0 rgba(159, 18, 57, 0.55);
+}
+
+.music-lyrics-container {
+  border-top: none !important;
+  background: rgba(255, 255, 255, 0.045);
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-top: 4px;
+}
+
+.music-widget.music-style-playlist .music-queue-header,
+.music-widget.music-style-playlist .music-active-slot,
+.music-widget.music-style-playlist .music-queue-item {
+  border: none !important;
+}
+
+body.theme-sepia .music-widget,
+body.theme-sepia .music-widget.music-style-lyrics,
+body.theme-sepia .music-widget.music-style-compact,
+body.theme-sepia .music-widget.music-style-playlist .music-queue-container {
+  border: none !important;
+  background: #ede4d3 !important;
+  box-shadow: 0 4px 0 rgba(66, 52, 40, 0.20), 0 10px 22px rgba(66, 52, 40, 0.16) !important;
+}
+
+body.theme-sepia .music-lyrics-container {
+  border-top: none !important;
+  background: #e3d7c3 !important;
+}
+
+body.theme-sepia .music-lyrics-quick-btn,
+body.theme-sepia .spotify-quick-btn {
+  border: none !important;
+  background: #dfd2be !important;
+  color: #3f3023 !important;
+}
+
+body.theme-sepia .music-widget.music-style-lyrics .music-lyrics-quick-btn {
+  background: #fe2c55 !important;
+  color: #ffffff !important;
+}
+
+
+/* Seamless 2-Copy Ticker Track (eliminates half-gap seam stutter) */
+.wm-ticker-track {
+  gap: 0 !important;
+}
+
+.wm-ticker-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding-right: 20px;
+  flex-shrink: 0;
+}
+
+
+/* ============================================================================
+   WORD CLASH 5-SECOND ANTI-STATIC CHAMPION OVERLAY (0-OUTLINE MATTE)
+   Continuous 60fps motion: card sheen, rotating rays, double ripple rings,
+   rocking crown, adaptive word tiles/long-pill, and smooth 5s drain bar.
+   ============================================================================ */
+
+.wc-champ-card {
+  position: relative;
+  border: none !important;
+  background: #141c2c !important;
+  border-radius: 26px !important;
+  padding: 20px 18px 18px !important;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.40), 0 24px 48px rgba(0, 0, 0, 0.65) !important;
+  overflow: hidden;
+  transform: translate3d(0, 24px, 0) scale(0.90);
+  opacity: 0;
+  transition: transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease !important;
+}
+
+.wc-champ-overlay.show .wc-champ-card {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+body.theme-sepia .wc-champ-card {
+  background: #f3ebdd !important;
+  box-shadow: 0 5px 0 rgba(66, 52, 40, 0.22), 0 20px 38px rgba(66, 52, 40, 0.22) !important;
+}
+
+.wc-champ-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -65%;
+  width: 38%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.wc-champ-overlay.show .wc-champ-card::after {
+  animation: wcChampCardSheen 2.4s ease-in-out infinite;
+}
+
+@keyframes wcChampCardSheen {
+  0% { left: -65%; }
+  55%, 100% { left: 135%; }
+}
+
+.wc-champ-ring-ripple.r2 {
+  animation-delay: 0.95s;
+}
+
+.wc-champ-overlay.show .wc-champ-av-img {
+  animation: wcChampAvBreath 2.2s ease-in-out infinite;
+}
+
+@keyframes wcChampAvBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+.wc-champ-overlay.show .wc-champ-crown {
+  transform-origin: center bottom;
+  animation: wcChampCrownRock 1.8s ease-in-out infinite;
+}
+
+@keyframes wcChampCrownRock {
+  0%, 100% { transform: rotate(14deg) translateY(0); }
+  50% { transform: rotate(22deg) translateY(-4px); }
+}
+
+.wc-champ-overlay.show .wc-champ-streak-pill {
+  animation: wcChampPillPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes wcChampPillPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.wc-champ-word-box {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-radius: 14px !important;
+  padding: 9px 10px 11px !important;
+  margin: 8px 0 12px !important;
+}
+
+body.theme-sepia .wc-champ-word-box {
+  background: #e5dac7 !important;
+}
+
+.wc-champ-word-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.65);
+  margin-bottom: 7px;
+}
+
+body.theme-sepia .wc-champ-word-label {
+  color: #5c4938;
+}
+
+.wc-word-tiles {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.wc-mini-tile {
+  width: 26px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--correct, #16a34a);
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 #14532d;
+  opacity: 0;
+  transform: translateY(10px) scale(0.8);
+}
+
+.wc-mini-tile.compact {
+  width: 21px;
+  height: 26px;
+  font-size: 12px;
+}
+
+.wc-champ-overlay.show .wc-mini-tile {
+  animation: wcChampTilePop 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(0.12s + var(--ti, 0) * 0.045s);
+}
+
+@keyframes wcChampTilePop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  65% { opacity: 1; transform: translateY(-3px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wc-word-long-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--correct, #16a34a);
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.45px;
+  line-height: 1.18;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 0 #14532d;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.92);
+}
+
+.wc-champ-overlay.show .wc-word-long-pill {
+  animation: wcChampTilePop 0.42s 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wc-word-long-pill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 36%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.wc-champ-overlay.show .wc-word-long-pill::after {
+  animation: wcChampPillSheen 1.6s 0.45s ease-in-out infinite;
+}
+
+@keyframes wcChampPillSheen {
+  0% { left: -60%; }
+  60%, 100% { left: 135%; }
+}
+
+.wc-champ-countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.wc-cd-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+  font-weight: 900;
+}
+
+body.theme-sepia .wc-cd-num {
+  background: #e8cfa0;
+  color: #92400e;
+}
+
+.wc-cd-num.tick {
+  animation: wcChampCdTick 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes wcChampCdTick {
+  0% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.wc-champ-life {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+body.theme-sepia .wc-champ-life {
+  background: rgba(66, 52, 40, 0.14);
+}
+
+.wc-champ-life-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #16a34a, #f59e0b);
+  transform-origin: left center;
+}
+
+.wc-champ-overlay.show .wc-champ-life-fill {
+  animation: wcChampLifeDrain 5s linear forwards;
+}
+
+@keyframes wcChampLifeDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+body.no-animations .wc-champ-card::after,
+body.no-animations .wc-champ-av-img,
+body.no-animations .wc-champ-crown,
+body.no-animations .wc-champ-streak-pill,
+body.no-animations .wc-word-long-pill::after {
+  animation: none !important;
+}
+
+body.no-animations .wc-mini-tile,
+body.no-animations .wc-word-long-pill {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* ============================================================================
+   TOP RANK DISPLAY MODE + #winOverlay COUNTER->RANK MORPH & SLIM TOP 10
+   Hybrid 0-Outline Matte · Full Dark & Daylight Sepia · Mobile-First 9:16
+   ============================================================================ */
+
+body.hide-top-rank-bar #leaderboardContainer,
+body.hide-top-rank-bar #wcHofBar {
+  display: none !important;
+}
+
+/* Styled Settings Selects & Preview Button for Top Rank / Top 10 */
+.toprank-settings-select {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  background-color: rgba(15, 20, 31, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.toprank-settings-select:hover,
+.toprank-settings-select:focus {
+  border-color: rgba(245, 158, 11, 0.7);
+  background-color: rgba(22, 28, 42, 0.95);
+}
+
+.toprank-settings-select option {
+  background-color: #141923;
+  color: #f8fafc;
+}
+
+.toprank-preview-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.14);
+  color: #ffd54f;
+  font-family: 'Outfit', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.toprank-preview-btn:hover {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.toprank-preview-btn:active {
+  transform: scale(0.98);
+}
+
+body.theme-sepia .toprank-settings-select {
+  color: #423428;
+  background-color: #ebe0ce;
+  border-color: rgba(66, 52, 40, 0.24);
+}
+
+body.theme-sepia .toprank-settings-select option {
+  background-color: #f2eadc;
+  color: #423428;
+}
+
+body.theme-sepia .toprank-preview-btn {
+  background: #eed9ae;
+  border-color: rgba(146, 64, 14, 0.35);
+  color: #78350f;
+}
+
+body.theme-sepia .toprank-preview-btn:hover {
+  background: #e6cb95;
+}
+
+/* Phase indicator dots inside #winOverlay */
+.win-phase-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.win-phase-dot {
+  height: 5px;
+  width: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: width 0.26s ease, background-color 0.26s ease;
+}
+
+.win-phase-dot.active {
+  width: 24px;
+  background: #f59e0b;
+}
+
+/* Phase container inside #winOverlay */
+.win-phase-stage {
+  position: relative;
+  width: 100%;
+}
+
+.win-phase-panel {
+  width: 100%;
+  transition: opacity 0.42s ease, transform 0.42s ease;
+}
+
+.win-phase-panel.win-phase-active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  position: relative;
+}
+
+.win-phase-panel.win-phase-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+}
+
+/* Same-row slot-roll wrapper for #winPts -> Live Rank transition */
+.win-pts-slot-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  overflow: hidden;
+  margin: 4px auto 6px;
+}
+
+#winPts.win-pts-counting {
+  font-variant-numeric: tabular-nums;
+}
+
+#winPts.win-pts-pop {
+  animation: winPtsFinishPop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+#winPts.win-pts-slot-out {
+  animation: winPtsSlotOut 0.28s ease forwards;
+}
+
+#winPts.win-pts-slot-in {
+  animation: winPtsSlotIn 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+}
+
+#winPts.win-pts-rank-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+#winPts.win-pts-rank-mode.is-rank-king {
+  background: rgba(245, 158, 11, 0.22);
+  color: #ffd54f;
+}
+
+#winPts.win-pts-rank-mode .win-rank-num {
+  color: #ffd54f;
+  font-weight: 900;
+}
+
+#winPts.win-pts-rank-mode .win-rank-sep {
+  opacity: 0.45;
+  font-weight: 700;
+}
+
+#winPts.win-pts-rank-mode .win-rank-up-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+}
+
+@keyframes winPtsFinishPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.13); }
+  100% { transform: scale(1); }
+}
+
+@keyframes winPtsSlotOut {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+}
+
+@keyframes winPtsSlotIn {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Slim 1-Column Top 10 Panel inside #winOverlay */
+#winOverlay .win-card.is-showing-top10 {
+  padding: 14px 14px 12px;
+  max-width: 348px;
+  margin-bottom: 10vh;
+}
+
+.win-top10-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.win-top10-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+
+.win-top10-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+  font-size: 11px;
+}
+
+.win-top10-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.win-top10-page-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-family: 'Outfit', sans-serif;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.win-top10-winner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.22);
+  color: #4ade80;
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  max-width: 132px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-top10-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+/* 2 Kolom x 10 Baris (Top 20 Sekaligus) */
+.win-top10-list.is-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.5px 5px;
+}
+
+.win-top10-list.is-two-col .win-top10-row {
+  padding: 3px 5.5px;
+  gap: 4.5px;
+  border-radius: 7px;
+}
+
+.win-top10-list.is-two-col .win-top10-rank {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  font-size: 9px;
+}
+
+.win-top10-list.is-two-col .win-top10-avatar {
+  width: 17px;
+  height: 17px;
+}
+
+.win-top10-list.is-two-col .win-top10-name {
+  font-size: 10px;
+}
+
+.win-top10-list.is-two-col .win-top10-pts {
+  font-size: 10px;
+  min-width: 22px;
+}
+
+.win-top10-list.is-two-col .win-top10-delta {
+  display: none;
+}
+
+/* Word Clash Champion Card Rank Pill & Phase 2 HOF Top 10/20 */
+.wc-champ-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #ffd54f;
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.wc-champ-card.is-showing-top {
+  padding: 12px 12px 10px !important;
+  max-width: 348px !important;
+}
+
+#wcChampPhaseWinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.wc-champ-top-wrap {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+body.theme-sepia .win-top10-page-badge {
+  background: #e2d6c3;
+  color: #423428;
+}
+
+body.theme-sepia .wc-champ-rank-pill {
+  background: #eed9ae;
+  color: #78350f;
+}
+
+.win-top10-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  min-width: 0;
+  font-family: 'Outfit', sans-serif;
+  animation: winTop10RowIn 0.34s ease both;
+}
+
+.win-top10-row.rank-1 {
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.win-top10-row.rank-2 {
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.win-top10-row.rank-3 {
+  background: rgba(180, 83, 9, 0.18);
+}
+
+.win-top10-row.is-round-winner {
+  background: rgba(22, 163, 74, 0.24);
+  box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.72);
+}
+
+.win-top10-rank {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.win-top10-row.rank-1 .win-top10-rank {
+  background: #f59e0b;
+  color: #111827;
+}
+
+.win-top10-row.rank-2 .win-top10-rank {
+  background: #94a3b8;
+  color: #0f172a;
+}
+
+.win-top10-row.rank-3 .win-top10-rank {
+  background: #b45309;
+  color: #ffffff;
+}
+
+.win-top10-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #1e293b;
+}
+
+.win-top10-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.win-top10-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.win-top10-pts {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 34px;
+  text-align: right;
+}
+
+.win-top10-row.rank-1 .win-top10-pts,
+.win-top10-row.rank-2 .win-top10-pts,
+.win-top10-row.rank-3 .win-top10-pts {
+  color: #ffd54f;
+}
+
+.win-top10-row.is-round-winner .win-top10-pts {
+  color: #4ade80;
+}
+
+.win-top10-empty {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  padding: 16px 8px;
+}
+
+@keyframes winTop10RowIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Compact vertical screens */
+@media (max-height: 700px) {
+  .win-top10-row {
+    padding: 3px 7px;
+    gap: 6px;
+  }
+  .win-top10-rank,
+  .win-top10-avatar {
+    width: 18px;
+    height: 18px;
+  }
+  .win-top10-name,
+  .win-top10-pts {
+    font-size: 11px;
+  }
+}
+
+/* Daylight Sepia Matte Kraft Paper Overrides (AGENTS.md) */
+body.theme-sepia .win-phase-dot {
+  background: rgba(66, 52, 40, 0.22);
+}
+
+body.theme-sepia .win-phase-dot.active {
+  background: #b45309;
+}
+
+body.theme-sepia #winPts.win-pts-rank-mode {
+  background: #e5d8c3;
+  color: #423428;
+  box-shadow: 0 3px 10px rgba(66, 52, 40, 0.16);
+}
+
+body.theme-sepia #winPts.win-pts-rank-mode.is-rank-king {
+  background: #eed9ae;
+  color: #78350f;
+}
+
+body.theme-sepia #winPts.win-pts-rank-mode .win-rank-num {
+  color: #92400e;
+}
+
+body.theme-sepia .win-top10-title {
+  color: #423428;
+}
+
+body.theme-sepia .win-top10-icon {
+  background: rgba(180, 83, 9, 0.16);
+  color: #92400e;
+}
+
+body.theme-sepia .win-top10-winner-pill {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+body.theme-sepia .win-top10-row {
+  background: #e7dcc8;
+}
+
+body.theme-sepia .win-top10-row.rank-1 {
+  background: #eed9ae;
+}
+
+body.theme-sepia .win-top10-row.rank-2 {
+  background: #dfd8cc;
+}
+
+body.theme-sepia .win-top10-row.rank-3 {
+  background: #e9d1bd;
+}
+
+body.theme-sepia .win-top10-row.is-round-winner {
+  background: #d5e8d6;
+  box-shadow: inset 0 0 0 1.5px #16a34a;
+}
+
+body.theme-sepia .win-top10-rank {
+  background: rgba(66, 52, 40, 0.14);
+  color: #423428;
+}
+
+body.theme-sepia .win-top10-name {
+  color: #423428;
+}
+
+body.theme-sepia .win-top10-pts {
+  color: #5c4938;
+}
+
+body.theme-sepia .win-top10-row.rank-1 .win-top10-pts,
+body.theme-sepia .win-top10-row.rank-2 .win-top10-pts,
+body.theme-sepia .win-top10-row.rank-3 .win-top10-pts {
+  color: #92400e;
+}
+
+body.theme-sepia .win-top10-row.is-round-winner .win-top10-pts {
+  color: #15803d;
+}
+
+body.theme-sepia .win-top10-empty {
+  color: #75604d;
+}
+
+body.no-animations #winPts.win-pts-pop,
+body.no-animations #winPts.win-pts-slot-out,
+body.no-animations #winPts.win-pts-slot-in,
+body.no-animations .win-top10-row {
+  animation: none !important;
+}
+
+/* ============================================================================
+   READ-ONLY VIRTUAL KEYBOARD LETTER INDICATOR (ULTRA-SLIM MATTE QWERTY)
+   Dark Matte & Daylight Sepia · Zero Neon Slop · Safe Above TikTok Danger Zone
+   ============================================================================ */
+
+.vk-indicator-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: min(var(--board-max-width, 420px), 390px);
+  margin: 8px auto 2px;
+  padding: 6px 6px;
+  border-radius: 10px;
+  background: rgba(15, 20, 31, 0.72);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.vk-row {
+  display: flex;
+  justify-content: center;
+  gap: 3.5px;
+  width: 100%;
+}
+
+.vk-key {
+  flex: 1 1 0;
+  max-width: 34px;
+  height: calc(27px * var(--board-scale, 1));
+  min-height: 22px;
+  max-height: 32px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: calc(12px * var(--board-scale, 1));
+  font-weight: 800;
+  line-height: 1;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
+}
+
+.vk-key.vk-correct {
+  background: var(--correct, #16a34a);
+  color: #ffffff;
+}
+
+.vk-key.vk-present {
+  background: var(--present, #c6aa24);
+  color: #ffffff;
+}
+
+.vk-key.vk-absent {
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.26);
+  text-shadow: none;
+}
+
+@media (max-height: 750px) {
+  .vk-indicator-container {
+    margin-top: 6px;
+    padding: 5px;
+    gap: 3px;
+    max-width: min(var(--board-max-width, 420px), 340px);
+  }
+  .vk-key {
+    height: 23px;
+    min-height: 20px;
+    font-size: 11px;
+    border-radius: 5px;
+  }
+}
+
+/* Daylight Sepia Matte Kraft Paper Overrides (AGENTS.md) */
+body.theme-sepia .vk-indicator-container {
+  background: #eae0cf;
+  box-shadow: 0 4px 12px rgba(66, 52, 40, 0.14);
+}
+
+body.theme-sepia .vk-key {
+  background: #f5eee1;
+  color: #423428;
+  text-shadow: none;
+  box-shadow: 0 1px 0 rgba(66, 52, 40, 0.18);
+}
+
+body.theme-sepia .vk-key.vk-correct {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+body.theme-sepia .vk-key.vk-present {
+  background: #c6aa24;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+body.theme-sepia .vk-key.vk-absent {
+  background: #d8ccb8;
+  color: rgba(66, 52, 40, 0.34);
+  box-shadow: none;
+}
+
+
+

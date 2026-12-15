@@ -1234,7 +1234,7 @@
       </div>
     </div>
     <div style="display: flex; align-items: center; gap: 12px;">
-      <a href="/wordlist_manager.html" target="_blank" class="btn" style="background: rgba(37,244,238,0.1); color: var(--accent2); border: 1px solid rgba(37,244,238,0.25); text-decoration: none; padding: 8px 16px; font-size: 13px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;">
+      <a href="/pages/wordlist_manager.html" target="_blank" class="btn" style="background: rgba(37,244,238,0.1); color: var(--accent2); border: 1px solid rgba(37,244,238,0.25); text-decoration: none; padding: 8px 16px; font-size: 13px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;">
         <i class="fa-solid fa-book-bookmark"></i> Kelola Kosakata &amp; KBBI
       </a>
       <span class="status-badge disconnected" id="statusBadge">DISCONNECTED</span>
@@ -1735,7 +1735,7 @@
             </div>
 
             <div style="margin-top: 10px;">
-              <a href="/wordlist_manager.html" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 8px 12px; background: rgba(37,244,238,0.08); border: 1px dashed rgba(37,244,238,0.3); border-radius: 8px; color: var(--accent2); font-size: 11.5px; font-weight: 700; text-decoration: none; transition: all 0.2s;">
+              <a href="/pages/wordlist_manager.html" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 8px 12px; background: rgba(37,244,238,0.08); border: 1px dashed rgba(37,244,238,0.3); border-radius: 8px; color: var(--accent2); font-size: 11.5px; font-weight: 700; text-decoration: none; transition: all 0.2s;">
                 <i class="fa-solid fa-book-bookmark"></i> Kelola Kosakata &amp; Kamus KBBI
               </a>
             </div>
@@ -1857,6 +1857,18 @@
                 </label>
               </div>
 
+              <!-- Keyboard Indikator Huruf -->
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-keyboard" style="color: #38bdf8; margin-right: 6px;"></i> Keyboard Indikator Huruf</div>
+                  <div class="dash-toggle-sub">Indikator warna huruf QWERTY di bawah papan (Wordle, Absurdle, Xordle, Shuntle)</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashVirtualKeyboardToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
               <!-- Starting Word Nickname Pemenang -->
               <div class="dash-toggle-row">
                 <div>
@@ -1903,6 +1915,36 @@
                   <input type="checkbox" id="dashFloatingLeaderboardToggle" checked onchange="autoSaveSettings()">
                   <span class="slider round"></span>
                 </label>
+              </div>
+
+              <!-- Tampilan Top Rank & Overlay Top 10/20 -->
+              <div class="dash-toggle-row" style="flex-wrap: wrap; gap: 8px;">
+                <div style="flex: 1; min-width: 180px;">
+                  <div class="dash-toggle-title"><i class="fa-solid fa-trophy" style="color: #f59e0b; margin-right: 6px;"></i> Tampilan Top Rank &amp; Overlay Top 10/20</div>
+                  <div class="dash-toggle-sub">Pilih bar Top 3/HOF, overlay Top 10/20 (Wordle &amp; Word Clash), atau nonaktif (OFF)</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <select id="dashTopRankDisplayModeSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()">
+                    <option value="top3">Bar Top 3 / HOF</option>
+                    <option value="top10_overlay">Overlay Top 10/20</option>
+                    <option value="both">Keduanya</option>
+                    <option value="off">Nonaktif (OFF)</option>
+                  </select>
+                  <select id="dashTopRankListLimitSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()" title="Jumlah Peringkat">
+                    <option value="10">Top 10</option>
+                    <option value="20">Top 20</option>
+                  </select>
+                  <select id="dashTop20LayoutSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()" title="Layout Top 20">
+                    <option value="2col">2 Kolom × 10 Baris</option>
+                    <option value="2page">1 Kolom × 2 Halaman</option>
+                  </select>
+                  <select id="dashTop10EveryNRoundsSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()" title="Interval kemunculan Overlay">
+                    <option value="1">Tiap 1 Ronde</option>
+                    <option value="2">Tiap 2 Ronde</option>
+                    <option value="3">Tiap 3 Ronde</option>
+                    <option value="5">Tiap 5 Ronde</option>
+                  </select>
+                </div>
               </div>
 
               <!-- Gift Peek Clue (Word500/Fit) -->
@@ -2907,10 +2949,15 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       noYellow: false,
       dictValidation: true,
       showHints: true,
+      virtualKeyboard: false,
       autoStarterWinner: true,
       autoStarterPreviousTarget: false,
       winStreakCooldown: true,
       floatingLeaderboard: true,
+      topRankDisplayMode: "top3",
+      topRankListLimit: 10,
+      top20Layout: "2col",
+      top10EveryNRounds: 1,
       displayRows: 6,
       boardScale: 100,
       theme: "dark",
@@ -2921,8 +2968,10 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       wordClusterCustomList: []
     };
 
+    let _dashSettingsHydrated = false;
     socket.on("game-settings-update", (settings) => {
       if (!settings) return;
+      _dashSettingsHydrated = true;
       currentGameSettings = { ...currentGameSettings, ...settings };
       applySettingsToDashboardUI(currentGameSettings);
     });
@@ -2989,6 +3038,22 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
 
       const flb = document.getElementById("dashFloatingLeaderboardToggle");
       if (flb && cfg.floatingLeaderboard !== undefined) flb.checked = !!cfg.floatingLeaderboard;
+
+      const vkb = document.getElementById("dashVirtualKeyboardToggle");
+      if (vkb && cfg.virtualKeyboard !== undefined) vkb.checked = !!cfg.virtualKeyboard;
+
+      const trm = document.getElementById("dashTopRankDisplayModeSelect");
+      if (trm && cfg.topRankDisplayMode) trm.value = cfg.topRankDisplayMode;
+      const trLim = document.getElementById("dashTopRankListLimitSelect");
+      if (trLim && cfg.topRankListLimit) trLim.value = String(cfg.topRankListLimit);
+      const trLay = document.getElementById("dashTop20LayoutSelect");
+      if (trLay && cfg.top20Layout) trLay.value = cfg.top20Layout;
+      const trInt = document.getElementById("dashTop10EveryNRoundsSelect");
+      if (trInt && cfg.top10EveryNRounds) trInt.value = String(cfg.top10EveryNRounds);
+      const dashOvOn = trm && (trm.value === "top10_overlay" || trm.value === "both");
+      if (trLim) trLim.style.display = dashOvOn ? "inline-block" : "none";
+      if (trLay) trLay.style.display = (dashOvOn && trLim && trLim.value === "20") ? "inline-block" : "none";
+      if (trInt) trInt.style.display = dashOvOn ? "inline-block" : "none";
 
       const gpk = document.getElementById("dashW500GiftPeekToggle");
       if (gpk && cfg.w500GiftPeek !== undefined) gpk.checked = !!cfg.w500GiftPeek;
@@ -3186,10 +3251,31 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       currentGameSettings.noRepeat = document.getElementById("dashNoRepeatToggle")?.checked ?? false;
       currentGameSettings.noYellow = document.getElementById("dashNoYellowToggle")?.checked ?? false;
       currentGameSettings.showHints = document.getElementById("dashShowHintsToggle")?.checked ?? true;
+      currentGameSettings.virtualKeyboard = document.getElementById("dashVirtualKeyboardToggle")?.checked ?? false;
       currentGameSettings.autoStarterWinner = document.getElementById("dashAutoStarterWinnerToggle")?.checked ?? true;
       currentGameSettings.autoStarterPreviousTarget = document.getElementById("dashAutoStarterToggle")?.checked ?? false;
       currentGameSettings.winStreakCooldown = document.getElementById("dashWinStreakCooldownToggle")?.checked ?? true;
       currentGameSettings.floatingLeaderboard = document.getElementById("dashFloatingLeaderboardToggle")?.checked ?? true;
+      const dashTrmEl = document.getElementById("dashTopRankDisplayModeSelect");
+      const dashTrLimEl = document.getElementById("dashTopRankListLimitSelect");
+      const dashTrLayEl = document.getElementById("dashTop20LayoutSelect");
+      const dashTrIntEl = document.getElementById("dashTop10EveryNRoundsSelect");
+      if (_dashSettingsHydrated && dashTrmEl) {
+        currentGameSettings.topRankDisplayMode = dashTrmEl.value || "top3";
+      }
+      if (_dashSettingsHydrated && dashTrLimEl) {
+        currentGameSettings.topRankListLimit = parseInt(dashTrLimEl.value, 10) === 20 ? 20 : 10;
+      }
+      if (_dashSettingsHydrated && dashTrLayEl) {
+        currentGameSettings.top20Layout = dashTrLayEl.value === "2page" ? "2page" : "2col";
+      }
+      if (_dashSettingsHydrated && dashTrIntEl) {
+        currentGameSettings.top10EveryNRounds = parseInt(dashTrIntEl.value, 10) || 1;
+      }
+      const dashOvOnSave = (currentGameSettings.topRankDisplayMode === "top10_overlay" || currentGameSettings.topRankDisplayMode === "both");
+      if (dashTrLimEl) dashTrLimEl.style.display = dashOvOnSave ? "inline-block" : "none";
+      if (dashTrLayEl) dashTrLayEl.style.display = (dashOvOnSave && currentGameSettings.topRankListLimit === 20) ? "inline-block" : "none";
+      if (dashTrIntEl) dashTrIntEl.style.display = dashOvOnSave ? "inline-block" : "none";
       currentGameSettings.w500GiftPeek = document.getElementById("dashW500GiftPeekToggle")?.checked ?? true;
       currentGameSettings.followerOnlyGuess = document.getElementById("dashFollowerOnlyGuessToggle")?.checked ?? false;
       currentGameSettings.followerOnlyMusic = document.getElementById("dashFollowerOnlyMusicToggle")?.checked ?? false;

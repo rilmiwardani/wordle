@@ -209,7 +209,7 @@
       background-color: var(--card-bg);
       background-image: 
         linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 15, 29, 0.98) 100%),
-        url('assets/bg_nature.png');
+        url('/assets/bg_nature.png');
       background-size: cover;
       background-position: center;
       border: 1px solid var(--border-strong);
@@ -227,7 +227,7 @@
     body.theme-sepia .recap-card {
       background-image: 
         linear-gradient(180deg, rgba(226, 215, 197, 0.96) 0%, rgba(205, 193, 175, 0.98) 100%),
-        url('assets/bg_nature.png');
+        url('/assets/bg_nature.png');
     }
 
     /* Decorative Edge Accent */
@@ -752,7 +752,7 @@
         <!-- Rank 2 (Silver) -->
         <div class="podium-column podium-col-2">
           <div class="podium-avatar-wrap">
-            <img id="podiumAvatar2" class="podium-avatar" src="assets/bg_nature.png" alt="Rank 2" crossorigin="anonymous" onerror="this.onerror=null; this.src='assets/bg_nature.png';">
+            <img id="podiumAvatar2" class="podium-avatar" src="/assets/bg_nature.png" alt="Rank 2" crossorigin="anonymous" onerror="this.onerror=null; this.src='/assets/bg_nature.png';">
           </div>
           <div class="podium-name" id="podiumName2">—</div>
           <div class="podium-pts" id="podiumPts2">0 Pts</div>
@@ -765,7 +765,7 @@
         <div class="podium-column podium-col-1">
           <i class="fa-solid fa-crown crown-icon"></i>
           <div class="podium-avatar-wrap">
-            <img id="podiumAvatar1" class="podium-avatar" src="assets/bg_nature.png" alt="Rank 1" crossorigin="anonymous" onerror="this.onerror=null; this.src='assets/bg_nature.png';">
+            <img id="podiumAvatar1" class="podium-avatar" src="/assets/bg_nature.png" alt="Rank 1" crossorigin="anonymous" onerror="this.onerror=null; this.src='/assets/bg_nature.png';">
           </div>
           <div class="podium-name" id="podiumName1">—</div>
           <div class="podium-pts" id="podiumPts1">0 Pts</div>
@@ -777,7 +777,7 @@
         <!-- Rank 3 (Bronze) -->
         <div class="podium-column podium-col-3">
           <div class="podium-avatar-wrap">
-            <img id="podiumAvatar3" class="podium-avatar" src="assets/bg_nature.png" alt="Rank 3" crossorigin="anonymous" onerror="this.onerror=null; this.src='assets/bg_nature.png';">
+            <img id="podiumAvatar3" class="podium-avatar" src="/assets/bg_nature.png" alt="Rank 3" crossorigin="anonymous" onerror="this.onerror=null; this.src='/assets/bg_nature.png';">
           </div>
           <div class="podium-name" id="podiumName3">—</div>
           <div class="podium-pts" id="podiumPts3">0 Pts</div>
@@ -956,7 +956,7 @@
       const list = Object.entries(scores).map(([username, pts]) => ({
         username,
         pts,
-        avatar: avatars[username] || 'assets/bg_nature.png',
+        avatar: avatars[username] || '/assets/bg_nature.png',
         trophies: parseInt(localStorage.getItem('pts_trophy_' + username)) || 0
       })).sort((a, b) => b.pts - a.pts);
 
@@ -967,8 +967,8 @@
     // RENDER RECAP CARD FOR SELECTED GAME
     // ══════════════════════════════════════════════════════════
     function getSafeAvatarUrl(rawUrl) {
-      if (!rawUrl || rawUrl === 'assets/bg_nature.png' || rawUrl.startsWith('data:')) {
-        return rawUrl || 'assets/bg_nature.png';
+      if (!rawUrl || rawUrl === '/assets/bg_nature.png' || rawUrl.startsWith('data:')) {
+        return rawUrl || '/assets/bg_nature.png';
       }
       if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
         return `/api/avatar-proxy?url=${encodeURIComponent(rawUrl)}`;
@@ -998,9 +998,9 @@
       document.getElementById('statTotalScore').textContent = totalScore;
 
       // Podium Top 3
-      const p1 = players[0] || { username: 'Belum Ada', pts: 0, avatar: 'assets/bg_nature.png', trophies: 0 };
-      const p2 = players[1] || { username: '—', pts: 0, avatar: 'assets/bg_nature.png', trophies: 0 };
-      const p3 = players[2] || { username: '—', pts: 0, avatar: 'assets/bg_nature.png', trophies: 0 };
+      const p1 = players[0] || { username: 'Belum Ada', pts: 0, avatar: '/assets/bg_nature.png', trophies: 0 };
+      const p2 = players[1] || { username: '—', pts: 0, avatar: '/assets/bg_nature.png', trophies: 0 };
+      const p3 = players[2] || { username: '—', pts: 0, avatar: '/assets/bg_nature.png', trophies: 0 };
 
       function renderPodiumName(elementId, player) {
         const el = document.getElementById(elementId);
@@ -1041,7 +1041,7 @@
           row.innerHTML = `
             <div class="runner-left">
               <span class="runner-rank">#${rank}</span>
-              <img class="runner-avatar" src="${getSafeAvatarUrl(p.avatar)}" crossorigin="anonymous" onerror="this.onerror=null; this.src='assets/bg_nature.png'" alt="${p.username}">
+              <img class="runner-avatar" src="${getSafeAvatarUrl(p.avatar)}" crossorigin="anonymous" onerror="this.onerror=null; this.src='/assets/bg_nature.png'" alt="${p.username}">
               <span class="runner-name">${escapeText(p.username)}</span>
               ${trophyHtml}
             </div>

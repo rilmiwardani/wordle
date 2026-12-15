@@ -17,6 +17,128 @@ class SoundEngine {
         this.isRadioAmbiancePlaying = false;
         this.radioAmbianceEnabled = localStorage.getItem('wordle_radio_ambiance') === 'true';
         this.radioAmbianceVolume = parseInt(localStorage.getItem('wordle_radio_ambiance_vol')) || 20;
+
+        // Word Clash HTML5 Audio Sample Pool (realistis tanpa Web Audio API runtime; bisa di-switch OFF)
+        this.wcSampleSfxEnabled = true;
+        try {
+            const savedWcSfx = localStorage.getItem('wordclash_sample_sfx');
+            if (savedWcSfx === 'false') this.wcSampleSfxEnabled = false;
+        } catch (e) {}
+        this.wcSamplePools = {};
+        this.wcSamplePreloaded = false;
+        this.WC_SAMPLE_MAP = {
+            roulette_tick: { url: 'assets/audio/sfx/wordclash/wc_roulette_tick.wav', pool: 5, baseVol: 0.44 },
+            rule_lock:     { url: 'assets/audio/sfx/wordclash/wc_rule_lock.wav',     pool: 2, baseVol: 0.64 },
+            tick:          { url: 'assets/audio/sfx/wordclash/wc_tick.wav',          pool: 3, baseVol: 0.56 },
+            tick_lag:      { url: 'assets/audio/sfx/wordclash/wc_tick_lag.wav',      pool: 3, baseVol: 0.48 },
+            safe:          { url: 'assets/audio/sfx/wordclash/wc_safe.wav',          pool: 5, baseVol: 0.54 },
+            battle_start:  { url: 'assets/audio/sfx/wordclash/wc_battle_start.wav',  pool: 2, baseVol: 0.72 },
+            ko:            { url: 'assets/audio/sfx/wordclash/wc_ko.wav',            pool: 4, baseVol: 0.68 },
+            bump:          { url: 'assets/audio/sfx/wordclash/wc_bump.wav',          pool: 4, baseVol: 0.30 },
+            aq_safe:       { url: 'assets/audio/sfx/wordclash/wc_aq_safe.wav',       pool: 5, baseVol: 0.60 },
+            aq_divider:    { url: 'assets/audio/sfx/wordclash/wc_aq_divider.wav',    pool: 2, baseVol: 0.70 },
+            aq_ko:         { url: 'assets/audio/sfx/wordclash/wc_aq_ko.wav',         pool: 4, baseVol: 0.72 },
+            aq_bite:       { url: 'assets/audio/sfx/wordclash/wc_aq_bite.wav',       pool: 5, baseVol: 0.58 }
+        };
+    }
+
+    preloadWordClashSamples() {
+        if (!this.wcSampleSfxEnabled || typeof Audio === 'undefined') return;
+        if (this.wcSamplePreloaded) return;
+        this.wcSamplePreloaded = true;
+        for (const key in this.WC_SAMPLE_MAP) {
+            if (!Object.prototype.hasOwnProperty.call(this.WC_SAMPLE_MAP, key)) continue;
+            const cfg = this.WC_SAMPLE_MAP[key];
+            const entry = { slots: [], cursor: 0, broken: false, cfg };
+            for (let i = 0; i < cfg.pool; i++) {
+                try {
+                    const el = new Audio(cfg.url);
+                    el.preload = 'auto';
+                    el.addEventListener('error', () => { entry.broken = true; }, { once: true });
+                    entry.slots.push(el);
+                } catch (e) {
+                    entry.broken = true;
+                    break;
+                }
+            }
+            this.wcSamplePools[key] = entry;
+        }
+    }
+
+    releaseWordClashSamples() {
+        for (const key in this.wcSamplePools) {
+            const entry = this.wcSamplePools[key];
+            if (entry && Array.isArray(entry.slots)) {
+                for (let i = 0; i < entry.slots.length; i++) {
+                    try {
+                        entry.slots[i].pause();
+                        entry.slots[i].src = '';
+                    } catch (e) {}
+                }
+            }
+        }
+        this.wcSamplePools = {};
+        this.wcSamplePreloaded = false;
+    }
+
+    setWordClashSampleSfx(enabled) {
+        this.wcSampleSfxEnabled = !!enabled;
+        try {
+            localStorage.setItem('wordclash_sample_sfx', this.wcSampleSfxEnabled ? 'true' : 'false');
+        } catch (e) {}
+        if (this.wcSampleSfxEnabled) {
+            this.preloadWordClashSamples();
+        } else {
+            this.releaseWordClashSamples();
+        }
+    }
+
+    isWordClashSampleSfxEnabled() {
+        return !!this.wcSampleSfxEnabled;
+    }
+
+    // Putar sample Word Clash lewat HTML5 Audio Pool; return false jika OFF / belum siap agar fallback ke synth tanpa delay
+    playWcSample(key, opts) {
+        if (!this.wcSampleSfxEnabled || typeof Audio === 'undefined') return false;
+        if (!this.wcSamplePreloaded) this.preloadWordClashSamples();
+        const entry = this.wcSamplePools[key];
+        if (!entry || entry.broken || !entry.slots.length) return false;
+
+        let slot = null;
+        for (let i = 0; i < entry.slots.length; i++) {
+            const idx = (entry.cursor + i) % entry.slots.length;
+            const cand = entry.slots[idx];
+            if (cand.paused || cand.ended) {
+                slot = cand;
+                entry.cursor = (idx + 1) % entry.slots.length;
+                break;
+            }
+        }
+        if (!slot) {
+            slot = entry.slots[entry.cursor];
+            entry.cursor = (entry.cursor + 1) % entry.slots.length;
+        }
+        // Jika buffer belum siap (misal klik pertama saat baru preload), biarkan WebAudio fallback instan tanpa jeda
+        if (typeof slot.readyState === 'number' && slot.readyState < 2) {
+            try { slot.load(); } catch (e) {}
+            return false;
+        }
+        try {
+            const o = opts || {};
+            const vol = Math.max(0.02, Math.min(1, entry.cfg.baseVol * (typeof o.volScale === 'number' ? o.volScale : 1)));
+            const rate = Math.max(0.72, Math.min(1.45, typeof o.rate === 'number' ? o.rate : 1));
+            slot.volume = vol;
+            slot.playbackRate = rate;
+            if ('preservesPitch' in slot) slot.preservesPitch = false;
+            else if ('webkitPreservesPitch' in slot) slot.webkitPreservesPitch = false;
+            else if ('mozPreservesPitch' in slot) slot.mozPreservesPitch = false;
+            slot.currentTime = 0;
+            const pr = slot.play();
+            if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
     init() {
@@ -28,6 +150,9 @@ class SoundEngine {
         }
         if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume();
+        }
+        if (this.wcSampleSfxEnabled && !this.wcSamplePreloaded) {
+            this.preloadWordClashSamples();
         }
     }
 
@@ -1048,6 +1173,7 @@ class SoundEngine {
     // Tick roulette halus (seperti roda putar mekanis saat mengacak rule)
     playWordClashRouletteTick(step = 0) {
         if (!this.enabled) return;
+        if (this.playWcSample('roulette_tick', { rate: 0.90 + ((step % 6) * 0.045) })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1070,6 +1196,7 @@ class SoundEngine {
     // Bunyi kunci rule ronde baru (2 nada tajam G5 -> C6)
     playWordClashRuleLock() {
         if (!this.enabled) return;
+        if (this.playWcSample('rule_lock', { rate: 1.0 })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1094,6 +1221,13 @@ class SoundEngine {
     // Tick countdown naik pitch (5..1 makin tegang; isLag = nada hangat berbeda untuk jeda lag live)
     playWordClashTick(secLeft = 3, isLag = false) {
         if (!this.enabled) return;
+        const sSample = Math.max(1, Math.min(5, Math.round(secLeft)));
+        const tickRates = { 5: 0.84, 4: 0.92, 3: 1.00, 2: 1.12, 1: 1.28 };
+        const lagRate = 0.94 + (3 - Math.min(3, sSample)) * 0.09;
+        if (this.playWcSample(isLag ? 'tick_lag' : 'tick', {
+            rate: isLag ? lagRate : (tickRates[sSample] || 1.0),
+            volScale: (!isLag && sSample === 1) ? 1.18 : 1.0
+        })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1127,6 +1261,8 @@ class SoundEngine {
     // Chime pemain aman dengan sedikit kenaikan pitch saat beruntun
     playWordClashSafe(comboCount = 1) {
         if (!this.enabled) return;
+        const cStep = Math.max(0, Math.min(8, (comboCount | 0) - 1));
+        if (this.playWcSample('safe', { rate: Math.min(1.32, Math.pow(1.035, cStep)) })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1153,6 +1289,7 @@ class SoundEngine {
     // Intro fase CLASH! (whoosh naik + sub-bass impact + sting tajam)
     playWordClashBattleStart() {
         if (!this.enabled) return;
+        if (this.playWcSample('battle_start', { rate: 1.0 })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1214,6 +1351,7 @@ class SoundEngine {
         const ts = Date.now();
         if (this._lastWcKoTs && (ts - this._lastWcKoTs) < 90) return;
         this._lastWcKoTs = ts;
+        if (this.playWcSample('ko', { rate: 0.94 + Math.random() * 0.12 })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1259,6 +1397,8 @@ class SoundEngine {
         const ts = Date.now();
         if (this._lastWcBumpTs && (ts - this._lastWcBumpTs) < 180) return;
         this._lastWcBumpTs = ts;
+        const amtSample = Math.max(0.2, Math.min(1, Number(intensity) || 0.5));
+        if (this.playWcSample('bump', { volScale: 0.55 + amtSample * 0.75, rate: 0.90 + Math.random() * 0.22 })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1285,6 +1425,8 @@ class SoundEngine {
         const ts = Date.now();
         if (this._lastWcAqSafeTs && (ts - this._lastWcAqSafeTs) < 110) return;
         this._lastWcAqSafeTs = ts;
+        const aqRate = Math.min(1.30, 0.96 + (Math.max(1, safeCount) - 1) * 0.04);
+        if (this.playWcSample('aq_safe', { rate: aqRate })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1320,6 +1462,7 @@ class SoundEngine {
     // Word Clash Akuarium Cupang: deru air & tirai gelembung saat sekat kaca terangkat masuk fase Clash
     playWordClashAquariumDivider() {
         if (!this.enabled) return;
+        if (this.playWcSample('aq_divider', { rate: 1.0 })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1368,6 +1511,7 @@ class SoundEngine {
         const ts = Date.now();
         if (this._lastWcAqKoTs && (ts - this._lastWcAqKoTs) < 90) return;
         this._lastWcAqKoTs = ts;
+        if (this.playWcSample('aq_ko', { rate: 0.93 + Math.random() * 0.14 })) return;
         this.init();
         if (!this.ctx) return;
         try {
@@ -1413,6 +1557,7 @@ class SoundEngine {
         const ts = Date.now();
         if (this._lastWcAqBiteTs && (ts - this._lastWcAqBiteTs) < 85) return;
         this._lastWcAqBiteTs = ts;
+        if (this.playWcSample('aq_bite', { rate: 0.92 + Math.random() * 0.18 })) return;
         this.init();
         if (!this.ctx) return;
         try {

@@ -1,0 +1,279 @@
+================================================================================
+PANDUAN LENGKAP KUSTOMISASI IKAN CUPANG (WORD CLASH — AKUARIUM CUPANG)
+================================================================================
+Sumber kode : js/modes/wordclash/themes.js
+Berlaku di  : Mode Word Clash reguler (bukan Team War), Tema Arena "Akuarium Cupang"
+Fase aktif  : Semua fase (lobby, rolling, playing, lag_grace, clash, ko_overlay, champion)
+
+--------------------------------------------------------------------------------
+1. PREFIX PERINTAH & RESET
+--------------------------------------------------------------------------------
+Prefix yang dikenali (bebas huruf besar/kecil):
+  !cupang <opsi>
+  !warna <opsi>
+  !ikan <opsi>
+  !betta <opsi>
+
+Bantuan cepat di layar:
+  Ketik prefix saja tanpa argumen (contoh: !cupang)
+  -> Menampilkan contoh perintah di layar akuarium (cooldown bantuan: 5 detik).
+
+Reset ke warna bawaan/acak (menghapus kustomisasi tersimpan):
+  !cupang reset
+  Alias reset: reset | acak | random | default | hapus | clear | normal
+
+--------------------------------------------------------------------------------
+2. DAFTAR 8 STRAIN / PRESET BAWAAN
+--------------------------------------------------------------------------------
+Strain membawa paket warna, ekor bawaan, dan efek bawaan sekaligus.
+Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
+(contoh: !cupang koi halfmoon dumbo).
+
+  1) Koi Galaxy
+     - Alias        : koi, koigalaxy, koi galaxy, galaxy, galaksi
+     - Ekor bawaan  : Plakat | Dumbo: Tidak
+     - Tampilan     : Badan merah-oranye-putih dengan totol biru muda (#38bdf8)
+                      & gelap (#0f172a)
+
+  2) Blue Rim
+     - Alias        : bluerim, blue rim, br
+     - Ekor bawaan  : Halfmoon | Dumbo: Tidak
+     - Tampilan     : Badan & sirip putih dengan garis tepi/rim biru tua (#1d4ed8)
+
+  3) Mustard Gas
+     - Alias        : mustard, mustardgas, mustard gas, mg
+     - Ekor bawaan  : Crowntail (Serit) | Dumbo: Tidak
+     - Tampilan     : Badan biru tua/navy, sirip gradasi biru ke kuning emas
+
+  4) Nemo Copper
+     - Alias        : nemo, nemocopper, nemo copper, badut
+     - Ekor bawaan  : Plakat | Dumbo: Tidak
+     - Tampilan     : Badan & sirip tembaga-oranye-kuning dengan totol abu & gelap
+
+  5) Green Metallic
+     - Alias        : greenmetallic, green metallic, jade
+     - Ekor bawaan  : Doubletail | Dumbo: Tidak
+     - Tampilan     : Hijau emerald/teal metalik dengan aksen mint (#5eead4)
+
+  6) Black Samurai
+     - Alias        : samurai, blacksamurai, black samurai
+     - Ekor bawaan  : Plakat | Dumbo: Tidak
+     - Tampilan     : Hitam pekat dengan efek sisik armor putih/perak
+
+  7) Super Gold
+     - Alias        : supergold, super gold, 24k, emas24k
+     - Ekor bawaan  : Halfmoon | Dumbo: YA (sirip kuping gajah aktif)
+     - Tampilan     : Emas mengkilap dengan kilau kuning terang
+
+  8) Super Red
+     - Alias        : superred, super red, sr
+     - Ekor bawaan  : Veiltail (Slayer) | Dumbo: Tidak
+     - Tampilan     : Merah menyala penuh
+
+  [5 Strain / Preset Spesial Tambahan]
+  9) Pelangi (Multicolor)
+     - Alias        : pelangi, rainbow, warna warni, warnawarni, multicolor, bianglala
+     - Ekor bawaan  : Halfmoon | Tampilan: Badan biru-pink-emas dengan sirip ungu-hijau-kuning & totol cerah
+
+ 10) Koi Candy
+     - Alias        : candy, koicandy, koi candy, permen
+     - Ekor bawaan  : Plakat | Tampilan: Merah-pink-kuning dengan sirip biru muda & kuning cerah
+
+ 11) Avatar
+     - Alias        : avatar, avatargordon, avatar gordon
+     - Ekor bawaan  : Plakat | Tampilan: Hitam pekat dengan sisik armor & rim biru elektrik
+
+ 12) Panda
+     - Alias        : panda
+     - Ekor bawaan  : Plakat | Tampilan: Badan putih bersih dengan sirip & totol hitam kontras
+
+ 13) Hellboy
+     - Alias        : hellboy
+     - Ekor bawaan  : Plakat | Tampilan: Merah gelap dengan kilau armor tembaga-oranye
+
+--------------------------------------------------------------------------------
+3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2 WARNA
+--------------------------------------------------------------------------------
+Format 1 warna : !cupang <warna>
+Format 2 warna : !cupang <warna_badan> <warna_sirip>
+Format HEX     : #RRGGBB, #RGB, atau 6 digit HEX mengandung angka tanpa '#'
+                 (contoh: !cupang #ff0055, !cupang #111 #0ff, !cupang ff0055)
+
+Catatan khusus kombinasi warna:
+  - Maksimal 2 warna dalam satu perintah.
+  - Jika badan = Hitam & sirip = Putih (contoh: !cupang hitam putih), efek sisik
+    armor otomatis aktif.
+  - Jika 1 warna + rim (contoh: !cupang merah rim), badan otomatis Putih dan
+    tepi sirip berwarna merah.
+  - Jika 2 warna + rim (contoh: !cupang hitam emas rim), badan warna pertama dan
+    tepi sirip warna kedua.
+
+Daftar lengkap kata kunci warna:
+
+  [Merah & Pink]
+  - Merah        (#dc2626) : merah, red, crimson, ruby, scarlet, merah cabe, merah menyala, cherry, ceri, strawberry, stroberi
+  - Marun        (#881337) : marun, maroon, merah tua, merah marun, merah darah, darah, blood, burgundy, wine
+  - Pink         (#ec4899) : pink, merah muda, rose, magenta, fuchsia, fusia
+  - Pink Muda    (#f9a8d4) : pink muda, baby pink, soft pink, pastel pink, sakura, blush
+  - Pink Tua     (#db2777) : pink tua, hot pink, shocking pink
+
+  [Oranye, Coral, Kuning & Emas]
+  - Oranye       (#ea580c) : oranye, orange, oren, jingga, tangerine
+  - Terakota     (#c2410c) : terakota, terracotta, bata, merah bata
+  - Coral/Salem  (#fb7185) : peach, salem, salmon, coral, koral, apricot, aprikot
+  - Kuning       (#eab308) : kuning, yellow, lemon
+  - Kuning Muda  (#fef08a) : kuning muda, kuning pastel, butter, mentega
+  - Kuning Tua   (#ca8a04) : kuning tua, kunyit, amber, madu, honey, oker, ochre
+  - Emas         (#d97706) : emas, gold, golden, kuning emas (palet metalik emas khusus)
+
+  [Hijau, Sage, Olive & Tosca]
+  - Hijau        (#10b981) : hijau, ijo, green, emerald, zamrud
+  - Hijau Tua    (#166534) : hijau tua, ijo tua, dark green, forest, hutan, pinus, pine, lumut, hijau lumut, moss, army, hijau army, botol, hijau botol
+  - Sage         (#6b8e78) : sage, hijau sage, hijau pastel, matcha, macha, teh hijau, green tea
+  - Olive        (#4d7c0f) : olive, zaitun, alpukat, avocado
+  - Lime/Neon    (#65a30d) : lime, hijau muda, ijo muda, stabilo, neon, hijau neon, ijo neon, neon green, pistachio
+  - Tosca/Mint   (#0d9488) : tosca, toska, hijau tosca, biru tosca, teal, mint, turquoise, turkis
+
+  [Biru, Indigo & Ungu]
+  - Biru Muda    (#38bdf8) : cyan, sian, biru muda, biru langit, langit, sky, baby blue, biru pastel, ice, biru es, ice blue, aqua
+  - Biru Laut    (#0369a1) : biru laut, laut, ocean, samudra, azure, denim
+  - Biru         (#2563eb) : biru, blue, cobalt, royal, sapphire, safir
+  - Navy         (#1e3a8a) : navy, biru navy, dongker, biru dongker, biru tua, midnight
+  - Indigo/Nila  (#4338ca) : indigo, nila
+  - Ungu         (#7c3aed) : ungu, purple, violet, lavender, lilac, lila
+  - Ungu Muda    (#c084fc) : ungu muda, ungu pastel, taro, talas, orchid, anggrek, mauve
+  - Ungu Tua     (#581c87) : ungu tua, terong, plum, anggur, grape, amethyst
+
+  [Cokelat, Tembaga & Earth Tone]
+  - Cokelat      (#9a3412) : coklat, cokelat, brown, copper, tembaga, perunggu, bronze
+  - Coksu        (#b08968) : coksu, coklat susu, cokelat susu, coklat muda, milo, latte, karamel, caramel, tan, camel
+  - Moka         (#6b3f23) : moka, mocha, espresso, kopi, coffee, coklat tua, cokelat tua, dark brown, mahoni, kayu
+  - Beige        (#d6c3a5) : beige, khaki, pasir, sand, nude, champagne
+
+  [Netral: Putih, Krem, Silver, Abu & Hitam]
+  - Putih        (#f8fafc) : putih, white, platinum, salju, snow, putih tulang, broken white, off white, pearl, mutiara
+  - Krem         (#fef3c7) : krem, cream, ivory, gading, vanila, vanilla
+  - Silver       (#94a3b8) : perak, silver, abu muda, light gray, light grey
+  - Abu          (#64748b) : abu, abu-abu, gray, grey, ash
+  - Abu Tua      (#334155) : abu tua, dark gray, dark grey, charcoal, arang, slate, titanium, baja, steel
+  - Hitam        (#111827) : hitam, item, black, gelap, dark, onyx, obsidian, jet black, hitam pekat
+
+--------------------------------------------------------------------------------
+4. BENTUK EKOR (5 TIPE)
+--------------------------------------------------------------------------------
+Bisa diketik bersama warna/strain, atau sendirian untuk mengganti bentuk ekor
+saja tanpa mengubah warna ikan saat ini.
+
+  1) Plakat (label: Plakat)
+     - Karakter : Ekor pendek, padat, gaya cupang petarung/adu.
+     - Alias    : plakat, pk, hmpk, adu, petarung, pendek
+
+  2) Halfmoon (label: Halfmoon)
+     - Karakter : Ekor lebar mengembang berbentuk kipas setengah bulan.
+     - Alias    : halfmoon, half moon, hm, bulan, kipas, lebar
+
+  3) Crowntail / Serit (label: Serit)
+     - Karakter : Ekor bergerigi/runcing menyerupai mahkota duri.
+     - Alias    : crowntail, crown tail, ct, serit, mahkota, duri
+
+  4) Doubletail (label: Doubletail)
+     - Karakter : Ekor terbelah dua (ganda/kembar).
+     - Alias    : doubletail, double tail, dt, double, ganda, kembar, belah,
+                  ekor ganda, ekor belah
+
+  5) Veiltail / Slayer (label: Slayer)
+     - Karakter : Ekor panjang menjuntai lembut seperti tirai/slayer.
+     - Alias    : veiltail, veil tail, vt, veil, slayer, panjang, tirai
+
+--------------------------------------------------------------------------------
+5. AKSESORIS SIRIP SAMPING — DUMBO EAR
+--------------------------------------------------------------------------------
+Mengaktifkan sirip dada lebar (telinga gajah / Dumbo Ear).
+Bisa digabungkan dengan warna, strain, bentuk ekor, dan pola apa pun.
+
+  - Alias : dumbo, dumboear, dumbo ear, kuping, bigear, big ear, gajah,
+            kuping gajah
+
+--------------------------------------------------------------------------------
+6. POLA / MOTIF TAMBAHAN (4 TIPE)
+--------------------------------------------------------------------------------
+  1) Polos / Solid (label: Polos)
+     - Efek  : Menghapus rim, sisik armor, dan totol koi sehingga warna bersih.
+     - Alias : polos, solid
+
+  2) Rim / Garis Tepi
+     - Efek  : Memberi garis tepi kontras di pinggiran sirip & ekor.
+     - Alias : rim, tepi, pinggir
+
+  3) Belang / Koi (label: Belang)
+     - Efek  : Menambahkan corak totol/belang ala koi atau marble pada badan.
+     - Alias : belang, marble, marmer, totol
+
+  4) Dragon / Sisik Armor (label: Dragon)
+     - Efek  : Menambahkan tekstur sisik metalik/armor di badan ikan
+               (tampil saat mode bukan Low Power).
+     - Alias : dragon, sisik, armor, naga, metalik
+
+--------------------------------------------------------------------------------
+7. KATA PENGISI YANG BOLEH DISELIPKAN & ATURAN PARSER
+--------------------------------------------------------------------------------
+Kata pengisi (diabaikan otomatis oleh parser agar bahasa natural tetap diterima):
+  ekor, sirip, ikan, cupang, warna, motif, corak, badan, buntut, tipe, model, bentuk
+
+Tanda baca yang otomatis dianggap spasi:
+  . , ! ? ; : / \ +
+
+Aturan penting parser:
+  - Urutan argumen BEBAS (misal: "!cupang serit merah dumbo" = "!cupang merah dumbo serit").
+  - Maksimal 7 token (setelah frasa 2 kata seperti "biru muda" digabung).
+  - Maksimal 2 warna per perintah.
+  - Jika ada kata asing/typo di luar daftar di atas, perintah diabaikan.
+  - Update parsial:
+      * Hanya ganti bentuk/pola (contoh: !cupang serit) -> warna lama dipertahankan.
+      * Hanya ganti warna (contoh: !cupang ungu)        -> bentuk ekor & dumbo
+        kustom sebelumnya tetap dipertahankan.
+      * Pilih strain (contoh: !cupang samurai)          -> memakai ekor & dumbo
+        bawaan strain kecuali ikut ditimpa di perintah yang sama.
+
+--------------------------------------------------------------------------------
+8. COOLDOWN, PENYIMPANAN, HOST INPUT & EVOLUSI WIN STREAK
+--------------------------------------------------------------------------------
+  - Cooldown ganti ikan : 60 detik per akun/user.
+  - Penyimpanan         : Otomatis tersimpan di browser (localStorage key:
+                          wordclash_aq_custom_betta_v1), kapasitas 600 user terakhir.
+  - Belum join arena    : Perintah tetap diterima & disimpan; langsung dipakai saat
+                          user join ke akuarium.
+  - Pemakaian oleh Host :
+      * Bisa lewat Host Input di overlay (klik tombol Host Input dulu sebelum
+        ketik "!", karena shortcut ketik langsung di layar hanya menangkap A-Z).
+      * Bisa lewat kolom Tebakan Host di Dashboard Host.
+      * Mengubah tampilan ikan milik akun Host (host_offline), bukan ikan penonton.
+  - Evolusi Win Streak (5 Wujud Cupang 3D Next-Gen dengan foto profil di
+    Gelembung Kaca Kristal; warna custom !cupang otomatis ikut mewarnai setiap
+    wujud evolusi & kartu juara):
+      * Streak 0  : Cupang Standar (custom ekor/dumbo penuh)     | 1.00x
+      * Streak 1  : VELVET HALFMOON 3D (Pemenang Terakhir)       | 1.06x
+      * Streak 2  : KOI GALAXY 3D (Bintang Akuarium)             | 1.12x
+      * Streak 3  : IMPERIAL DRAGON 3D (Sultan Akuarium)         | 1.18x
+      * Streak 4  : PHOENIX SERIT 3D (Apex Petarung)             | 1.25x
+      * Streak 5+ : GLASS BUTTERFLY 3D (Emperor Mythic)          | 1.33x
+
+--------------------------------------------------------------------------------
+9. CONTOH KOMBINASI PERINTAH SIAP PAKAI
+--------------------------------------------------------------------------------
+  !cupang merah
+  !cupang merah serit
+  !cupang hitam emas halfmoon dumbo
+  !cupang putih biru rim slayer
+  !cupang merah rim plakat
+  !cupang ungu pink doubletail belang
+  !cupang hitam dragon plakat
+  !cupang koi halfmoon dumbo
+  !cupang bluerim serit
+  !cupang samurai dragon dumbo
+  !cupang #ff0055 #00e5ff halfmoon
+  !cupang serit                       (ganti ekor saja, warna tetap)
+  !cupang dumbo                       (tambah sirip dumbo saja, warna tetap)
+  !cupang polos                       (hapus motif/rim/sisik)
+  !cupang reset                       (kembali ke warna acak)
+================================================================================

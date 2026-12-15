@@ -859,11 +859,11 @@
       try {
         let text = '';
         if (lang === 'id' || lang === 'mixed') {
-          const resId = await fetch('wordlist/kamus.txt');
+          const resId = await fetch('/wordlist/kamus.txt');
           if (resId.ok) text += await resId.text() + '\n';
         }
         if (lang === 'en' || lang === 'mixed') {
-          const resEn = await fetch('wordlist/dictionary.txt');
+          const resEn = await fetch('/wordlist/dictionary.txt');
           if (resEn.ok) text += await resEn.text() + '\n';
         }
 

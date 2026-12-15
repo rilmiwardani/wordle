@@ -116,6 +116,7 @@ let gameSettings = {
   noYellow: false,
   dictValidation: true, // true: wajib kamus baku | false: boleh kata bebas/gaul (Wordle, Word Match, Word500, dll)
   showHints: true,
+  virtualKeyboard: false,
   displayRows: 6,
   boardScale: 100,
   ambientBgStyle: "off",
@@ -124,6 +125,10 @@ let gameSettings = {
   autoStarterPreviousTarget: false,
   winStreakCooldown: true,
   floatingLeaderboard: true,
+  topRankDisplayMode: "top3",
+  topRankListLimit: 10,
+  top20Layout: "2col",
+  top10EveryNRounds: 1,
   w500GiftPeek: true,
   followerOnlyMusic: false,
   musicRequestsEnabled: true,
@@ -872,12 +877,23 @@ initKbbiService();
 
 // Web route: serve wordlist manager page
 app.get(["/wordlist", "/kosakata", "/wordlist-manager", "/wordlist_manager.html"], (req, res) => {
-  res.sendFile(path.join(__dirname, "wordlist_manager.html"));
+  res.sendFile(path.join(__dirname, "pages", "wordlist_manager.html"));
 });
 
 // Web route: serve standalone Word Clash rule & dictionary availability checker
 app.get(["/rules", "/rule-checker", "/cek-rule", "/rule_checker.html"], (req, res) => {
-  res.sendFile(path.join(__dirname, "rule_checker.html"));
+  res.sendFile(path.join(__dirname, "pages", "rule_checker.html"));
+});
+
+// Legacy root-URL aliases for moved utility HTML pages (keeps bookmarks & OBS sources working)
+app.get("/recap.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "pages", "recap.html"));
+});
+app.get("/single_recap.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "pages", "single_recap.html"));
+});
+app.get("/wordgrid_solver.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "pages", "wordgrid_solver.html"));
 });
 
 // 1. Status KBBI

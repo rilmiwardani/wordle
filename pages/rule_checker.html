@@ -536,10 +536,10 @@
         <button type="button" class="btn" id="btnTheme" onclick="toggleCheckerTheme()">
           <i class="fa-solid fa-circle-half-stroke"></i> <span id="lblTheme">Dark</span>
         </button>
-        <a href="index.html" class="btn">
+        <a href="/" class="btn">
           <i class="fa-solid fa-gamepad"></i> Buka Game
         </a>
-        <a href="wordlist_manager.html" class="btn">
+        <a href="/pages/wordlist_manager.html" class="btn">
           <i class="fa-solid fa-book"></i> Kamus
         </a>
       </div>
@@ -696,20 +696,27 @@
 
     async function loadEngineFromAppJs() {
       if (engineApi) return engineApi;
-      setProgress(12, 'Mengambil katalog & evaluator langsung dari app.js...');
-      var resp = await fetch('app.js?ts=' + Date.now());
-      if (!resp.ok) throw new Error('Gagal memuat app.js (' + resp.status + ')');
-      var src = await resp.text();
+      setProgress(12, 'Mengambil katalog & evaluator langsung dari modul Word Grid & Word Clash...');
+      var ts = Date.now();
+      var [wgResp, stateResp, rulesResp] = await Promise.all([
+        fetch('/js/modes/wordgrid.js?ts=' + ts),
+        fetch('/js/modes/wordclash/state.js?ts=' + ts),
+        fetch('/js/modes/wordclash/rules.js?ts=' + ts)
+      ]);
+      if (!wgResp.ok) throw new Error('Gagal memuat js/modes/wordgrid.js (' + wgResp.status + ')');
+      if (!stateResp.ok) throw new Error('Gagal memuat js/modes/wordclash/state.js (' + stateResp.status + ')');
+      if (!rulesResp.ok) throw new Error('Gagal memuat js/modes/wordclash/rules.js (' + rulesResp.status + ')');
+      var wgFullSrc = await wgResp.text();
+      var wcStateSrc = await stateResp.text();
+      var wcRulesSrc = await rulesResp.text();
 
-      var wgS = src.indexOf('const WG_CLUE_EASY = [');
-      var wgE = src.indexOf('// Memastikan papan Word Grid 3x3 100% solvable');
-      var wcS = src.indexOf('// WORD CLASH ENGINE (ARENA SURVIVAL BATTLE)');
-      var wcE = src.indexOf('// Smooth 2D Physics & Render Loop');
-      if (wgS === -1 || wgE === -1 || wcS === -1 || wcE === -1) {
-        throw new Error('Penanda blok rule Word Clash tidak ditemukan di app.js');
+      var wgS = wgFullSrc.indexOf('const WG_CLUE_EASY = [');
+      var wgE = wgFullSrc.indexOf('// Memastikan papan Word Grid 3x3 100% solvable');
+      if (wgS === -1 || wgE === -1) {
+        throw new Error('Penanda blok Word Grid tidak ditemukan di js/modes/wordgrid.js');
       }
 
-      var sandboxCode = src.slice(wgS, wgE) + '\n' + src.slice(wcS, wcE)
+      var sandboxCode = wgFullSrc.slice(wgS, wgE) + '\n' + wcStateSrc + '\n' + wcRulesSrc
         + '\nreturn {'
         + '  setState: function(lang, dictSet) { lastLang = lang; fullValidDictionary = dictSet; },'
         + '  wcBuildRuleCandidates: wcBuildRuleCandidates,'
@@ -752,34 +759,34 @@
 
       var files = lang === 'id'
         ? [
-            { path: 'wordlist/kamus.txt', common: false },
-            { path: 'wordlist/valid_words_id.txt', common: false },
-            { path: 'wordlist/valid_words_id_3.txt', common: false },
-            { path: 'wordlist/valid_words_id_4.txt', common: false },
-            { path: 'wordlist/valid_words_id_6.txt', common: false },
-            { path: 'wordlist/valid_words_id_7.txt', common: false },
-            { path: 'wordlist/valid_words_id_8.txt', common: false },
-            { path: 'wordlist/target_words_id.txt', common: true },
-            { path: 'wordlist/target_words_id_3.txt', common: true },
-            { path: 'wordlist/target_words_id_4.txt', common: true },
-            { path: 'wordlist/target_words_id_6.txt', common: true },
-            { path: 'wordlist/target_words_id_7.txt', common: true },
-            { path: 'wordlist/target_words_id_8.txt', common: true }
+            { path: '/wordlist/kamus.txt', common: false },
+            { path: '/wordlist/valid_words_id.txt', common: false },
+            { path: '/wordlist/valid_words_id_3.txt', common: false },
+            { path: '/wordlist/valid_words_id_4.txt', common: false },
+            { path: '/wordlist/valid_words_id_6.txt', common: false },
+            { path: '/wordlist/valid_words_id_7.txt', common: false },
+            { path: '/wordlist/valid_words_id_8.txt', common: false },
+            { path: '/wordlist/target_words_id.txt', common: true },
+            { path: '/wordlist/target_words_id_3.txt', common: true },
+            { path: '/wordlist/target_words_id_4.txt', common: true },
+            { path: '/wordlist/target_words_id_6.txt', common: true },
+            { path: '/wordlist/target_words_id_7.txt', common: true },
+            { path: '/wordlist/target_words_id_8.txt', common: true }
           ]
         : [
-            { path: 'wordlist/dictionary.txt', common: false },
-            { path: 'wordlist/valid_words.txt', common: false },
-            { path: 'wordlist/valid_words_3.txt', common: false },
-            { path: 'wordlist/valid_words_4.txt', common: false },
-            { path: 'wordlist/valid_words_6.txt', common: false },
-            { path: 'wordlist/valid_words_7.txt', common: false },
-            { path: 'wordlist/valid_words_8.txt', common: false },
-            { path: 'wordlist/target_words.txt', common: true },
-            { path: 'wordlist/target_words_3.txt', common: true },
-            { path: 'wordlist/target_words_4.txt', common: true },
-            { path: 'wordlist/target_words_6.txt', common: true },
-            { path: 'wordlist/target_words_7.txt', common: true },
-            { path: 'wordlist/target_words_8.txt', common: true }
+            { path: '/wordlist/dictionary.txt', common: false },
+            { path: '/wordlist/valid_words.txt', common: false },
+            { path: '/wordlist/valid_words_3.txt', common: false },
+            { path: '/wordlist/valid_words_4.txt', common: false },
+            { path: '/wordlist/valid_words_6.txt', common: false },
+            { path: '/wordlist/valid_words_7.txt', common: false },
+            { path: '/wordlist/valid_words_8.txt', common: false },
+            { path: '/wordlist/target_words.txt', common: true },
+            { path: '/wordlist/target_words_3.txt', common: true },
+            { path: '/wordlist/target_words_4.txt', common: true },
+            { path: '/wordlist/target_words_6.txt', common: true },
+            { path: '/wordlist/target_words_7.txt', common: true },
+            { path: '/wordlist/target_words_8.txt', common: true }
           ];
 
       var dictSet = new Set();

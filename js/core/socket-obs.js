@@ -1830,6 +1830,9 @@ function setupSocketListeners() {
 
       const coins = data.totalDiamonds || ((data.diamondCount || 0) * (data.repeatCount || 1));
       if (coins > 0) {
+        if (typeof window.wcAqHandleGiftEvent === 'function') {
+          window.wcAqHandleGiftEvent(data, coins);
+        }
         const prevTopGift = getTop3(playerGifts)[0];
         playerGifts[username] = (playerGifts[username] || 0) + coins;
         queueStorageSave('pts_gift_' + username, playerGifts[username]);

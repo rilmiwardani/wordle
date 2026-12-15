@@ -2034,22 +2034,44 @@ function wcLockAndStartRound(roundNum, chosenRule) {
   wcTimerStarted = (wcPlayers.filter(function(p) { return p.alive; }).length > 0);
 
   wcRescaleAliveRadii();
-  for (var i = 0; i < wcPlayers.length; i++) {
-    if (!wcPlayers[i].alive) continue;
-    var pPlay = wcPlayers[i];
+  if (typeof wcAqSyncTankBounds === 'function') wcAqSyncTankBounds();
+  var alivePlay = wcPlayers.filter(function(p) { return p && p.alive; });
+  var playOrder = alivePlay.map(function(_, idx) { return idx; });
+  for (var ps = playOrder.length - 1; ps > 0; ps--) {
+    var pj = Math.floor(Math.random() * (ps + 1));
+    var pt = playOrder[ps]; playOrder[ps] = playOrder[pj]; playOrder[pj] = pt;
+  }
+  var playCols = Math.max(1, alivePlay.length);
+  var playMinX = WC_AQ_TANK.x + 34;
+  var playSpanX = Math.max(40, WC_AQ_TANK.w - 68);
+  for (var i = 0; i < alivePlay.length; i++) {
+    var pPlay = alivePlay[i];
     var frPlay = (typeof wcAqGetFishRadius === 'function') ? wcAqGetFishRadius(pPlay.r || 15) : (pPlay.r || 15);
-    var lowLimPlay = WC_AQ_DIVIDER_Y + frPlay + 9;
-    var lowSpanPlay = Math.max(24, (WC_AQ_SAND_Y - frPlay - 16) - (lowLimPlay + 14));
+    var lowLimPlay = WC_AQ_DIVIDER_Y + frPlay + 10;
+    var lowMaxPlay = Math.max(lowLimPlay + 20, WC_AQ_SAND_Y - frPlay - 15);
+    var lowSpanPlay = Math.max(18, lowMaxPlay - (lowLimPlay + 8));
+    var slotFracX = (playOrder[i] + 0.5) / playCols;
+    var jitterX = (Math.random() - 0.5) * (playSpanX / Math.max(3, playCols)) * 0.55;
+    var targetXPlay = Math.max(playMinX, Math.min(playMinX + playSpanX, playMinX + slotFracX * playSpanX + jitterX));
+    var targetYPlay = lowLimPlay + 8 + ((i % 3) / 3 + Math.random() * 0.30) * lowSpanPlay;
+    targetYPlay = Math.max(lowLimPlay + 6, Math.min(lowMaxPlay, targetYPlay));
+
     pPlay.safe = false;
     pPlay.aqInSafeZone = false;
     pPlay.aqInLowerZone = (pPlay.y >= lowLimPlay);
-    if (!pPlay.aqDiveTargetY || pPlay.aqDiveTargetY < lowLimPlay + 10) {
-      pPlay.aqDiveTargetY = lowLimPlay + 14 + Math.random() * lowSpanPlay;
+    if (!pPlay.aqDiveTargetY || pPlay.aqDiveTargetY < lowLimPlay + 6 || pPlay.aqDiveTargetY > lowMaxPlay) {
+      pPlay.aqDiveTargetY = targetYPlay;
     }
+    pPlay.aqTargetY = pPlay.aqDiveTargetY;
+    if (typeof pPlay.aqSpreadTargetX !== 'number') {
+      pPlay.aqSpreadTargetX = targetXPlay;
+    }
+    pPlay.aqSpreadTimer = Math.max(pPlay.aqSpreadTimer || 0, 1.8);
+    pPlay.aqCruiseDir = (pPlay.aqSpreadTargetX >= pPlay.x) ? 1 : -1;
+    pPlay.aqBehavior = (Math.random() < 0.55) ? 'patrol' : 'slow_cruise';
+    pPlay.aqBehaviorTimer = 1.6 + Math.random() * 2.0;
     pPlay.aqDiveDelay = 0;
-    if (typeof pPlay.aqDiveDriftX !== 'number') {
-      pPlay.aqDiveDriftX = (Math.random() - 0.5) * 0.55;
-    }
+    pPlay.aqDiveDriftX = (pPlay.aqSpreadTargetX >= pPlay.x ? 1 : -1) * (0.22 + Math.random() * 0.30);
     pPlay.word = '';
     pPlay.popScale = 1;
     pPlay.dupShakeTime = 0;
@@ -2126,18 +2148,40 @@ function wcSetupRound(roundNum) {
   // Reset alive player states visually for upcoming round
   wcAqResetTransientFx(true);
   wcRescaleAliveRadii();
-  for (var i = 0; i < wcPlayers.length; i++) {
-    if (!wcPlayers[i].alive) continue;
-    var pRoll = wcPlayers[i];
+  if (typeof wcAqSyncTankBounds === 'function') wcAqSyncTankBounds();
+  var aliveRoll = wcPlayers.filter(function(p) { return p && p.alive; });
+  var rollOrder = aliveRoll.map(function(_, idx) { return idx; });
+  for (var rs = rollOrder.length - 1; rs > 0; rs--) {
+    var rj = Math.floor(Math.random() * (rs + 1));
+    var rt = rollOrder[rs]; rollOrder[rs] = rollOrder[rj]; rollOrder[rj] = rt;
+  }
+  var rollCols = Math.max(1, aliveRoll.length);
+  var rollMinX = WC_AQ_TANK.x + 34;
+  var rollSpanX = Math.max(40, WC_AQ_TANK.w - 68);
+  for (var i = 0; i < aliveRoll.length; i++) {
+    var pRoll = aliveRoll[i];
     var frRoll = (typeof wcAqGetFishRadius === 'function') ? wcAqGetFishRadius(pRoll.r || 15) : (pRoll.r || 15);
-    var lowLimRoll = WC_AQ_DIVIDER_Y + frRoll + 9;
-    var lowSpanRoll = Math.max(24, (WC_AQ_SAND_Y - frRoll - 16) - (lowLimRoll + 14));
+    var lowLimRoll = WC_AQ_DIVIDER_Y + frRoll + 10;
+    var lowMaxRoll = Math.max(lowLimRoll + 20, WC_AQ_SAND_Y - frRoll - 15);
+    var lowSpanRoll = Math.max(18, lowMaxRoll - (lowLimRoll + 8));
+    var rSlotFracX = (rollOrder[i] + 0.5) / rollCols;
+    var rJitterX = (Math.random() - 0.5) * (rollSpanX / Math.max(3, rollCols)) * 0.55;
+    var targetXRoll = Math.max(rollMinX, Math.min(rollMinX + rollSpanX, rollMinX + rSlotFracX * rollSpanX + rJitterX));
+    var targetYRoll = lowLimRoll + 8 + ((i % 3) / 3 + Math.random() * 0.30) * lowSpanRoll;
+    targetYRoll = Math.max(lowLimRoll + 6, Math.min(lowMaxRoll, targetYRoll));
+
     pRoll.safe = false;
     pRoll.aqInSafeZone = false;
     pRoll.aqInLowerZone = (pRoll.y >= lowLimRoll);
-    pRoll.aqDiveTargetY = lowLimRoll + 14 + Math.random() * lowSpanRoll;
-    pRoll.aqDiveDelay = (pRoll.y < lowLimRoll) ? (Math.random() * 0.55) : 0;
-    pRoll.aqDiveDriftX = (Math.random() - 0.5) * 0.55;
+    pRoll.aqDiveTargetY = targetYRoll;
+    pRoll.aqTargetY = targetYRoll;
+    pRoll.aqSpreadTargetX = targetXRoll;
+    pRoll.aqSpreadTimer = (roundNum === 1) ? 2.4 : 3.6;
+    pRoll.aqCruiseDir = (targetXRoll >= pRoll.x) ? 1 : -1;
+    pRoll.aqBehavior = (Math.random() < 0.55) ? 'patrol' : 'slow_cruise';
+    pRoll.aqBehaviorTimer = 1.8 + Math.random() * 2.2;
+    pRoll.aqDiveDelay = (pRoll.y < lowLimRoll) ? (Math.random() * 0.45) : 0;
+    pRoll.aqDiveDriftX = (targetXRoll >= pRoll.x ? 1 : -1) * (0.24 + Math.random() * 0.32);
     pRoll.word = '';
     pRoll.popScale = 1;
     pRoll.dupShakeTime = 0;

@@ -17,7 +17,7 @@ function processWordClashChat(rawComment, userData) {
   }
 
   // Betta Aquarium viewer custom color command (!cupang / !warna / !ikan / !betta) — works in ANY phase!
-  if (wcIsAquariumTheme() && wcAqHandleCustomColorCommand(trimmed, userId, displayName)) {
+  if (wcIsAquariumTheme() && wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData)) {
     return;
   }
 
@@ -413,6 +413,11 @@ function wcRenderLoop(now) {
         if (useAqDivider) {
           if (p.safe && p.aqInSafeZone) softB = Math.max(softT + 10, WC_AQ_DIVIDER_Y - frSoft - 12);
           else if (!p.safe && p.aqInLowerZone) softT = Math.min(softB - 10, WC_AQ_DIVIDER_Y + frSoft + 12);
+          if (typeof p.aqTargetY === 'number' && (p.aqTargetY < softT || p.aqTargetY > softB)) {
+            if ((p.safe && p.aqInSafeZone) || (!p.safe && p.aqInLowerZone)) {
+              p.aqTargetY = softT + Math.random() * Math.max(12, softB - softT);
+            }
+          }
         }
 
         // Lazy-init rich natural aquarium swimming behavior (hover / slow_cruise / vertical_glide / patrol)
@@ -535,32 +540,28 @@ function wcRenderLoop(now) {
         p.vx += (aqTargVx - p.vx) * Math.min(1, aqEase * aqDtScale);
         p.vy += (aqTargVy - p.vy) * Math.min(1, aqEase * aqDtScale);
 
-        // Natural glass-edge awareness: instead of robotic ping-pong bounce, pause or glide up/down along the glass!
+        // Natural glass-edge awareness: gently turn back across the tank instead of camping along the side glass
         if (!isNervousUnsafe) {
           if (p.x < softL && p.vx < 0) {
             p.vx *= 0.84;
-            if (p.x < softL - 8 && p.aqBehavior !== 'hover' && p.aqBehavior !== 'vertical_glide') {
-              if (Math.random() < 0.55) {
-                p.aqBehavior = Math.random() < 0.5 ? 'hover' : 'vertical_glide';
-                p.aqVertStage = 0;
-                p.aqVertDir = (p.y > (softT + softB) * 0.5) ? -1 : 1;
-                p.aqTargetY = p.aqVertDir < 0 ? (softT + 10) : (softB - 10);
-                p.aqBehaviorTimer = 1.8 + Math.random() * 2.2;
-              } else {
-                p.aqCruiseDir = 1;
+            if (p.x < softL - 6) {
+              p.aqCruiseDir = 1;
+              if (p.aqBehavior !== 'hover' && p.aqBehavior !== 'vertical_glide' && Math.random() < 0.16) {
+                p.aqBehavior = 'hover';
+                p.aqBehaviorTimer = 0.8 + Math.random() * 0.7;
+              } else if (p.aqBehavior === 'hover' && p.aqBehaviorTimer > 0.6) {
+                p.aqBehaviorTimer = 0.6;
               }
             }
           } else if (p.x > softR && p.vx > 0) {
             p.vx *= 0.84;
-            if (p.x > softR + 8 && p.aqBehavior !== 'hover' && p.aqBehavior !== 'vertical_glide') {
-              if (Math.random() < 0.55) {
-                p.aqBehavior = Math.random() < 0.5 ? 'hover' : 'vertical_glide';
-                p.aqVertStage = 0;
-                p.aqVertDir = (p.y > (softT + softB) * 0.5) ? -1 : 1;
-                p.aqTargetY = p.aqVertDir < 0 ? (softT + 10) : (softB - 10);
-                p.aqBehaviorTimer = 1.8 + Math.random() * 2.2;
-              } else {
-                p.aqCruiseDir = -1;
+            if (p.x > softR + 6) {
+              p.aqCruiseDir = -1;
+              if (p.aqBehavior !== 'hover' && p.aqBehavior !== 'vertical_glide' && Math.random() < 0.16) {
+                p.aqBehavior = 'hover';
+                p.aqBehaviorTimer = 0.8 + Math.random() * 0.7;
+              } else if (p.aqBehavior === 'hover' && p.aqBehaviorTimer > 0.6) {
+                p.aqBehaviorTimer = 0.6;
               }
             }
           }
@@ -575,19 +576,31 @@ function wcRenderLoop(now) {
           p.wanderAngle = Math.atan2(p.vy, p.vx);
         }
 
+        // Smooth horizontal dispersion at round start (breaks up post-Clash clumps cleanly across the tank)
+        if (!p.safe && p.aqSpreadTimer > 0 && typeof p.aqSpreadTargetX === 'number') {
+          p.aqSpreadTimer = Math.max(0, p.aqSpreadTimer - dt);
+          var spreadDx = p.aqSpreadTargetX - p.x;
+          if (Math.abs(spreadDx) > 16) {
+            var desiredSpreadVx = Math.max(-1.15, Math.min(1.15, spreadDx * 0.018));
+            p.vx += (desiredSpreadVx - p.vx) * Math.min(1, 0.075 * aqDtScale);
+            p.aqCruiseDir = spreadDx >= 0 ? 1 : -1;
+          } else {
+            p.aqSpreadTimer = 0;
+          }
+        }
+
         // Opsi 1 Aquarium Sekat Kaca: safe fish leap cleanly into upper zone;
         // unanswered fish glide gracefully down to staggered lower-tank depths (pre-diving during rolling, zero teleport!)
-        var lowerLimSoft = WC_AQ_DIVIDER_Y + frSoft + 9;
-        if (wcPhase === 'rolling' && !p.safe && p.y < lowerLimSoft + 10) {
+        var lowerLimSoft = WC_AQ_DIVIDER_Y + frSoft + 10;
+        if (wcPhase === 'rolling' && !p.safe) {
           if (p.aqDiveDelay && p.aqDiveDelay > 0) {
             p.aqDiveDelay = Math.max(0, p.aqDiveDelay - dt);
           } else {
             var rollTargetY = (typeof p.aqDiveTargetY === 'number') ? p.aqDiveTargetY : (lowerLimSoft + 30);
             var rollDy = rollTargetY - p.y;
-            if (rollDy > 4) {
+            if (rollDy > 5) {
               p.isResting = false;
-              p.vy += Math.min(0.11, 0.045 + rollDy * 0.0007) * aqDtScale;
-              p.vx += (p.aqDiveDriftX || 0) * 0.022 * aqDtScale;
+              p.vy += Math.min(0.12, 0.045 + rollDy * 0.0008) * aqDtScale;
               if (p.vy > 1.35) p.vy = 1.35;
               p.wanderAngle = Math.atan2(p.vy, p.vx);
             }
@@ -595,6 +608,7 @@ function wcRenderLoop(now) {
         } else if (useAqDivider) {
           if (p.safe) {
             p.aqInLowerZone = false;
+            p.aqSpreadTimer = 0;
             if (!p.aqInSafeZone && p.y > WC_AQ_DIVIDER_Y - 14) {
               transitioningOut = true;
               p.isResting = false;
@@ -613,11 +627,10 @@ function wcRenderLoop(now) {
               p.isResting = false;
               var diveDy = Math.max(12, diveTargetY - p.y);
               p.vy += Math.min(0.24, 0.12 + diveDy * 0.0011) * aqDtScale;
-              p.vx += (p.aqDiveDriftX || 0) * 0.032 * aqDtScale;
               p.wanderAngle = Math.atan2(p.vy, p.vx);
-            } else if (p.y < diveTargetY - 6 && p.y < lowerLimSoft + 18) {
+            } else if (p.y < diveTargetY - 6 && p.y < lowerLimSoft + 26) {
               // Gentle extra spread below the divider so fish don't cluster right under the glass
-              p.vy += 0.055 * aqDtScale;
+              p.vy += 0.065 * aqDtScale;
             }
           }
         }
@@ -974,15 +987,25 @@ function wcRenderLoop(now) {
     for (var bIdx = aIdx + 1; bIdx < alive.length; bIdx++) {
       var a = alive[aIdx];
       var b = alive[bIdx];
-      if (useAqDivider && ((a.safe && !a.aqInSafeZone && !b.safe) || (b.safe && !b.aqInSafeZone && !a.safe) || (!a.safe && !a.aqInLowerZone) || (!b.safe && !b.aqInLowerZone))) continue;
+      if (useAqDivider && (a.safe !== b.safe) && ((a.safe && !a.aqInSafeZone) || (b.safe && !b.aqInSafeZone))) continue;
       var dx = b.x - a.x;
       var dy = b.y - a.y;
-      var dist = Math.hypot(dx, dy) || 0.1;
-      var minDist = a.r + b.r + (wcPhase === 'clash' ? 6 : 12);
+      var dist = Math.hypot(dx, dy);
+      var minDist = isAquariumNow && wcPhase !== 'clash'
+        ? (wcAqGetFishRadius(a.r) + wcAqGetFishRadius(b.r) + 14)
+        : (a.r + b.r + (wcPhase === 'clash' ? 6 : 12));
       if (dist < minDist) {
-        var nx = dx / dist;
-        var ny = dy / dist;
-        var overlap = (minDist - dist) * 0.24;
+        var nx, ny;
+        if (dist < 0.5) {
+          var sepAng = (aIdx * 2.39996) + (bIdx * 1.17);
+          nx = Math.cos(sepAng);
+          ny = Math.sin(sepAng);
+          dist = 0.5;
+        } else {
+          nx = dx / dist;
+          ny = dy / dist;
+        }
+        var overlap = (minDist - dist) * (isAquariumNow && wcPhase !== 'clash' ? 0.34 : 0.24);
         a.x -= nx * overlap;
         a.y -= ny * overlap;
         b.x += nx * overlap;
@@ -2553,6 +2576,22 @@ function syncWordClashSettingsUI() {
   document.querySelectorAll('[data-wc-aqavatar]').forEach(function(btn) {
     btn.classList.toggle('active', btn.getAttribute('data-wc-aqavatar') === (aqAvOn ? 'on' : 'off'));
   });
+
+  var curShowMode = (typeof wcAqShowMode === 'string') ? wcAqShowMode : 'gacha_vip';
+  var showModeNames = { gacha_vip: '1c Gacha + VIP', free: 'Gratis Semua', vip_only: 'Khusus Gifter' };
+  var showLbl = document.getElementById('wcAqShowModeLabel');
+  if (showLbl) showLbl.textContent = showModeNames[curShowMode] || '1c Gacha + VIP';
+  document.querySelectorAll('[data-wc-showmode]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-showmode') === curShowMode);
+  });
+  var vipRow = document.getElementById('wcAqVipRow');
+  if (vipRow) vipRow.style.display = (curShowMode === 'free') ? 'none' : '';
+  var curVipCoins = (typeof wcAqVipCoinThreshold === 'number') ? wcAqVipCoinThreshold : 5;
+  var vipLbl = document.getElementById('wcAqVipCoinsLabel');
+  if (vipLbl) vipLbl.textContent = curVipCoins + ' Koin';
+  document.querySelectorAll('[data-wc-vipcoins]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-vipcoins'), 10) === curVipCoins);
+  });
 }
 
 function wcDetectActiveRulePreset() {
@@ -2885,6 +2924,55 @@ function setWordClashAqAvatar(enabled, e) {
   }
 }
 window.setWordClashAqAvatar = setWordClashAqAvatar;
+
+function setWordClashShowMode(mode, e) {
+  if (e) e.stopPropagation();
+  var valid = (mode === 'free' || mode === 'vip_only' || mode === 'gacha_vip') ? mode : 'gacha_vip';
+  wcAqShowMode = valid;
+  try { localStorage.setItem('wc_aq_show_mode', valid); } catch (err) {}
+  syncWordClashSettingsUI();
+  var labels = {
+    gacha_vip: 'Cupang Kontes: 1c Gacha + VIP Pilih (' + (typeof wcAqVipCoinThreshold === 'number' ? wcAqVipCoinThreshold : 5) + 'c)',
+    free: 'Cupang Kontes: Gratis Semua (!ikan)',
+    vip_only: 'Cupang Kontes: Khusus Gifter (' + (typeof wcAqVipCoinThreshold === 'number' ? wcAqVipCoinThreshold : 5) + 'c+)'
+  };
+  if (typeof showToast === 'function') showToast(labels[valid], 2000);
+}
+window.setWordClashShowMode = setWordClashShowMode;
+
+function setWordClashVipCoins(coins, e) {
+  if (e) e.stopPropagation();
+  var n = parseInt(coins, 10);
+  if ([1, 5, 10, 20, 50].indexOf(n) === -1) n = 5;
+  wcAqVipCoinThreshold = n;
+  try { localStorage.setItem('wc_aq_vip_coins', String(n)); } catch (err) {}
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast('Ambang VIP Pilih Cupang Kontes: ' + n + ' Koin', 1800);
+  }
+}
+window.setWordClashVipCoins = setWordClashVipCoins;
+
+function testWordClashShowGacha(e) {
+  if (e) e.stopPropagation();
+  if (typeof wcAqHandleGiftEvent !== 'function') return;
+  var aliveList = (typeof wcPlayers !== 'undefined' && Array.isArray(wcPlayers))
+    ? wcPlayers.filter(function(p) { return p && p.alive; })
+    : [];
+  if (aliveList.length === 0) {
+    if (typeof showToast === 'function') showToast('Aktifkan Bot Demo atau tunggu pemain masuk dulu untuk uji Gacha!', 2200);
+    return;
+  }
+  var pick = aliveList[Math.floor(Math.random() * aliveList.length)];
+  var prevMode = wcAqShowMode;
+  if (wcAqShowMode === 'vip_only') {
+    wcAqHandleGiftEvent({ uniqueId: pick.id, nickname: pick.name }, wcAqVipCoinThreshold);
+  } else {
+    wcAqHandleGiftEvent({ uniqueId: pick.id, nickname: pick.name }, 1);
+  }
+  wcAqShowMode = prevMode;
+}
+window.testWordClashShowGacha = testWordClashShowGacha;
 
 function testWordClashSampleSfx(e) {
   if (e) e.stopPropagation();

@@ -1725,6 +1725,7 @@ function registerTikTokEvents(connection) {
 
     // Deteksi & sinkronisasi otomatis avatar akun Host/Streamer yang sedang live
     const isStreamerAccount = payload.uniqueId && connectionState.uniqueId && payload.uniqueId.toLowerCase() === connectionState.uniqueId.toLowerCase();
+    if (isStreamerAccount) payload.isHost = true;
     if (isStreamerAccount && payload.profilePictureUrl) {
       if (!connectionState.roomInfo) connectionState.roomInfo = {};
       if (connectionState.roomInfo.hostAvatar !== payload.profilePictureUrl) {

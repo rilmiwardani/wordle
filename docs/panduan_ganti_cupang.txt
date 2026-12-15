@@ -91,6 +91,19 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
      - Alias        : hellboy
      - Ekor bawaan  : Plakat | Tampilan: Merah gelap dengan kilau armor tembaga-oranye
 
+  [8 Strain Cupang Kontes Premium — 1c Gacha + VIP Pilih (Atur di Mini & Gaya)]
+  * Mode Default (1c Gacha + VIP): Gift >= 1 koin langsung Gacha acak 1 dari 8 strain di bawah.
+    Total gift sesi >= Ambang VIP (default 5 koin; bisa diatur 1c/5c/10c/20c/50c, atau Gratis Semua)
+    membuka akses bebas pilih strain mana saja lewat !ikan <nama_strain> selama sesi!
+  1) Multicolor Koi Galaxy  : multicolor, multikolor, koimulti, fancykoi, hmpk
+  2) Avatar Gordon Starlight: avatargordon, gordon, starlight, blackgalaxy
+  3) Emerald Copper Alien   : alien, copperalien, mahachai, wildalien
+  4) Black Orchid Crowntail : blackorchid, orchid, anggrek, anggrekhitam
+  5) Dumbo Lavender Butterfly: salamander, dumbosalamander, lavenderdumbo
+  6) Nemo Candy Fancy       : nemocandy, nemofancy, candyfancy
+  7) Black Samurai Armor    : samuraiarmor, dragonarmor, zirah
+  8) Red-Gold Tancho HM     : tancho, koiemas, redgold
+
 --------------------------------------------------------------------------------
 3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2–3 WARNA
 --------------------------------------------------------------------------------
@@ -115,11 +128,18 @@ Catatan khusus kombinasi warna:
 Daftar lengkap kata kunci warna:
 
   [Merah & Pink]
-  - Merah        (#dc2626) : merah, red, crimson, ruby, scarlet, merah cabe, merah menyala, cherry, ceri, strawberry, stroberi
-  - Marun        (#881337) : marun, maroon, merah tua, merah marun, merah darah, darah, blood, burgundy, wine
-  - Pink         (#ec4899) : pink, merah muda, rose, magenta, fuchsia, fusia
-  - Pink Muda    (#f9a8d4) : pink muda, baby pink, soft pink, pastel pink, sakura, blush
-  - Pink Tua     (#db2777) : pink tua, hot pink, shocking pink
+  - Merah        (#dc2626) : merah, red, crimson, ruby, scarlet, merah cabe, merah menyala, cherry, ceri, strawberry, stroberi, merah delima, merah semangka
+  - Marun/Hati   (#881337) : marun, maroon, merah tua, merah marun, merah hati, merah ati, merah darah, darah, blood, burgundy, wine
+  - Pink         (#ec4899) : pink, merah muda, merah jambu, jambu, rose, rose gold, magenta, fuchsia, fusia
+  - Pink Muda    (#f9a8d4) : pink muda, baby pink, soft pink, pastel pink, sakura, blush, dusty pink, pink dusty, pink salem
+  - Pink Tua     (#db2777) : pink tua, hot pink, shocking pink, pink fanta, merah fanta, fanta, pink barbie, pink neon
+
+  [Warna Populer Indonesia Tambahan]
+  - Abu Khas ID  : abu monyet (#73706a), abu rokok (#9ca3af), abu semen (#8b929a), abu aspal (#3f444c), abu sma (#94a3b8)
+  - Hijau Khas ID: hijau telor asin / telor asin (#7ec8c0), hijau wardah (#5fb3a2), hijau pupus / pucuk (#84cc16), hijau stabilo (#a3e635), hijau daun (#16a34a), hijau pandan (#15803d), hijau melon (#86efac), hijau tni (#3f6212), hijau gojek (#00aa13), hijau alpukat (#4d7c0f)
+  - Biru Khas ID : biru benhur (#0038a8), biru bca (#00529b), biru elektrik (#0ea5e9), biru denim (#3b6998), biru wardah (#62b6cb), biru pocari (#0072ce), biru persib (#1d4ed8), biru turkis (#06b6d4)
+  - Kuning/Oren  : kuning kunyit (#ca8a04), kuning kenari / golkar (#facc15), kuning langsat (#f3d9a4), kuning gading (#f6ebd1), kuning jagung (#f5b82e), kuning lemon (#fde047), kuning stabilo (#d9f99d), oranye wortel (#f97316), oranye bata (#c2410c)
+  - Ungu/Cokelat : ungu terong (#581c87), ungu janda (#7e22ce), ungu taro (#a855f7), ungu manggis (#4c1d95), coklat pramuka (#6f4e37), coklat milo (#8b5a3c), coklat mocca (#6b3f23), kopi susu (#9c7a5b), teh tarik (#c68b59), sawo matang (#8d5524), putih gading (#f5f0e1), putih susu (#f8f4e6), hitam doff / legam (#0b0f19)
 
   [Oranye, Coral, Kuning & Emas]
   - Oranye       (#ea580c) : oranye, orange, oren, jingga, tangerine

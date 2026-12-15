@@ -104,6 +104,20 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
   7) Black Samurai Armor    : samuraiarmor, dragonarmor, zirah
   8) Red-Gold Tancho HM     : tancho, koiemas, redgold
 
+  [9 Cupang 3D Absurd Khusus Host — Host Only (Tidak Bisa Dipakai Penonton)]
+  * Hanya dapat dipakai oleh akun Host (bebas gift, bisa dipilih langsung dari
+    Panel Akuarium "Cupang Absurd Host" atau diketik via !ikan <alias>).
+  * Tidak pernah keluar di Gacha 1c penonton. Ketik !ikan reset untuk kembali normal.
+  1) Safari Peci Gemoy      : safari, peci, gemoy, pejabat, pakbos, safaripeci
+  2) Cupang Mikro (0.34x)   : mikro, micro, burayak, upil, minimikro
+  3) Cupang Raksasa (1.68x) : raksasa, giant, jumbo, kingkong, bossikan
+  4) Hantu Kaca X-Ray       : transparan, xray, hantu, hantukaca, kaca, bening
+  5) Cupang Sosis Long Boi  : panjang, sosis, belut, longboi, cacing
+  6) Cupang Kepala Gede     : palagede, kepalagede, bogel, bighead
+  7) Glitch Error 404       : glitch, error, error404, 404, bug
+  8) Bos Mafia Tuxedo       : bos, bosmafia, mafia, kacamata, tuxedo
+  9) Sketsa Kertas Buku     : kertas, sketsa, gambar, doodle, bukutulis
+
 --------------------------------------------------------------------------------
 3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2–3 WARNA
 --------------------------------------------------------------------------------

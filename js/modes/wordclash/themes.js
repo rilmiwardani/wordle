@@ -780,7 +780,7 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
   if (parsed.action === 'reset') {
     delete wcAqCustomStore[key];
     delete wcAqCustomPalCache[key];
-    if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key);
+    if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
     wcAqPersistCustomStore();
     if (targetPlayer) {
       targetPlayer.popScale = 1.20;
@@ -798,7 +798,7 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
 
   wcAqCustomStore[key] = { spec: parsed.spec, ts: nowMs };
   wcAqCustomPalCache[key] = parsed.pal;
-  if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key);
+  if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
   wcAqPersistCustomStore();
 
   var pal = parsed.pal;
@@ -2453,7 +2453,7 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   var blinkCycleEvo = ((now + Math.round(seed * 5000)) % 3800);
   var isBlinkingEvo = !isGhost && !noAnim && flare < 0.2 && panic < 0.2 && blinkCycleEvo < 130;
   var showSpec = (!isGhost && pl && pl.id && typeof wcAqGetUserShowSpec === 'function')
-    ? wcAqGetUserShowSpec(pl.id)
+    ? wcAqGetUserShowSpec(pl.id, pl)
     : null;
   if (showSpec && typeof wcAqDrawShowGradeBetta === 'function') {
     wcAqDrawShowGradeBetta(
@@ -2934,7 +2934,7 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   var nameW = Math.max(30, tw + 9);
   var pw = Math.min(Math.max(38, r * 2.55 + (hasStreakCap ? capW * 0.72 : 10)), nameW + capW);
   var ph = hasStreakCap ? 12.5 : 11.5;
-  var py = r + 5.5;
+  var py = r + 5.5 + ((showSpec && showSpec.nameplatePad) ? showSpec.nameplatePad : 0);
   var px0 = -pw * 0.5;
 
   // Main pill body

@@ -2592,6 +2592,15 @@ function syncWordClashSettingsUI() {
   document.querySelectorAll('[data-wc-vipcoins]').forEach(function(btn) {
     btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-vipcoins'), 10) === curVipCoins);
   });
+
+  var curHostBetta = (typeof wcAqHostBettaPref === 'string') ? wcAqHostBettaPref : '';
+  var hostSpecObj = (curHostBetta && typeof WC_AQ_HOST_SPECS !== 'undefined' && WC_AQ_HOST_SPECS[curHostBetta])
+    ? WC_AQ_HOST_SPECS[curHostBetta]
+    : null;
+  var hostSel = document.getElementById('wcAqHostBettaSelect');
+  if (hostSel) hostSel.value = hostSpecObj ? hostSpecObj.id : '';
+  var hostLbl = document.getElementById('wcAqHostBettaLabel');
+  if (hostLbl) hostLbl.textContent = hostSpecObj ? hostSpecObj.shortLabel : 'Normal';
 }
 
 function wcDetectActiveRulePreset() {
@@ -2973,6 +2982,53 @@ function testWordClashShowGacha(e) {
   wcAqShowMode = prevMode;
 }
 window.testWordClashShowGacha = testWordClashShowGacha;
+
+function setWordClashHostBetta(specId, e) {
+  if (e) e.stopPropagation();
+  var chosen = (typeof wcAqSetHostBettaPref === 'function') ? wcAqSetHostBettaPref(specId) : '';
+  var spec = (chosen && typeof WC_AQ_HOST_SPECS !== 'undefined' && WC_AQ_HOST_SPECS[chosen])
+    ? WC_AQ_HOST_SPECS[chosen]
+    : null;
+
+  // Apply immediately to live Host player in aquarium (or clear Host's active show override)
+  var hostPlayer = null;
+  if (typeof wcPlayers !== 'undefined' && Array.isArray(wcPlayers) && typeof wcAqIsHostUser === 'function') {
+    for (var hi = 0; hi < wcPlayers.length; hi++) {
+      var hp = wcPlayers[hi];
+      if (hp && hp.alive && wcAqIsHostUser(hp.id, hp)) {
+        hostPlayer = hp;
+        break;
+      }
+    }
+  }
+  var hostKeys = [];
+  if (hostPlayer && hostPlayer.id) hostKeys.push(String(hostPlayer.id).toLowerCase());
+  if (typeof lastUsername === 'string' && lastUsername.trim()) {
+    hostKeys.push(lastUsername.replace(/^@+/, '').trim().toLowerCase());
+  }
+  hostKeys.push('host', 'host_offline', 'indofinity_host');
+
+  if (typeof wcAqUserShowBetta !== 'undefined' && wcAqUserShowBetta) {
+    for (var ki = 0; ki < hostKeys.length; ki++) {
+      if (spec) wcAqUserShowBetta[hostKeys[ki]] = spec.id;
+      else if (WC_AQ_HOST_SPECS && WC_AQ_HOST_SPECS[wcAqUserShowBetta[hostKeys[ki]]]) {
+        delete wcAqUserShowBetta[hostKeys[ki]];
+      }
+    }
+  }
+
+  if (spec && typeof wcAqApplyShowEffects === 'function') {
+    var fxX = hostPlayer ? hostPlayer.x : (typeof WC_AQ_TANK !== 'undefined' ? (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5) : 180);
+    var fxY = hostPlayer ? hostPlayer.y : (typeof WC_AQ_WATER_TOP !== 'undefined' ? (WC_AQ_WATER_TOP + 42) : 100);
+    wcAqApplyShowEffects(spec, hostPlayer, 'HOST: ' + spec.shortLabel + '!', fxX, fxY);
+  }
+
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast(spec ? ('Cupang Host Aktif: ' + spec.label) : 'Cupang Host kembali ke Normal', 2000);
+  }
+}
+window.setWordClashHostBetta = setWordClashHostBetta;
 
 function testWordClashSampleSfx(e) {
   if (e) e.stopPropagation();

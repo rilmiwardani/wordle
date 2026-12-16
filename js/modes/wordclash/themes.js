@@ -70,48 +70,182 @@ try {
 } catch (e) {}
 
 var WC_AQ_COLOR_MAP = {
-  // Merah & Pink
-  merah: { hex: '#dc2626', label: 'Merah' }, red: { hex: '#dc2626', label: 'Merah' }, crimson: { hex: '#dc2626', label: 'Merah' }, ruby: { hex: '#dc2626', label: 'Merah' }, scarlet: { hex: '#dc2626', label: 'Merah' }, merahcabe: { hex: '#ef4444', label: 'Merah Cabe' }, merahmenyala: { hex: '#ef4444', label: 'Merah' }, cherry: { hex: '#dc2626', label: 'Cherry' }, ceri: { hex: '#dc2626', label: 'Cherry' }, strawberry: { hex: '#e11d48', label: 'Stroberi' }, stroberi: { hex: '#e11d48', label: 'Stroberi' }, merahdelima: { hex: '#be123c', label: 'Merah Delima' }, delima: { hex: '#be123c', label: 'Merah Delima' }, merahsemangka: { hex: '#fb7185', label: 'Merah Semangka' }, semangka: { hex: '#fb7185', label: 'Semangka' },
-  marun: { hex: '#881337', label: 'Marun' }, maroon: { hex: '#881337', label: 'Marun' }, merahtua: { hex: '#881337', label: 'Marun' }, merahmarun: { hex: '#881337', label: 'Marun' }, merahhati: { hex: '#7f1d1d', label: 'Merah Hati' }, merahati: { hex: '#7f1d1d', label: 'Merah Hati' }, ati: { hex: '#7f1d1d', label: 'Merah Hati' }, merahdarah: { hex: '#991b1b', label: 'Merah Darah' }, darah: { hex: '#991b1b', label: 'Merah Darah' }, blood: { hex: '#991b1b', label: 'Merah Darah' }, burgundy: { hex: '#881337', label: 'Marun' }, wine: { hex: '#881337', label: 'Wine' },
-  pink: { hex: '#ec4899', label: 'Pink' }, merahmuda: { hex: '#ec4899', label: 'Pink' }, merahjambu: { hex: '#f472b6', label: 'Merah Jambu' }, jambu: { hex: '#f472b6', label: 'Merah Jambu' }, rose: { hex: '#f43f5e', label: 'Rose' }, rosegold: { hex: '#e5989b', label: 'Rose Gold' }, magenta: { hex: '#d946ef', label: 'Magenta' }, fuchsia: { hex: '#d946ef', label: 'Magenta' }, fusia: { hex: '#d946ef', label: 'Magenta' },
-  pinkmuda: { hex: '#f9a8d4', label: 'Pink Muda' }, babypink: { hex: '#f9a8d4', label: 'Baby Pink' }, softpink: { hex: '#f9a8d4', label: 'Pink Muda' }, pastelpink: { hex: '#f9a8d4', label: 'Pink Muda' }, sakura: { hex: '#f9a8d4', label: 'Sakura' }, blush: { hex: '#fda4af', label: 'Blush' }, dustypink: { hex: '#d8a1ad', label: 'Dusty Pink' }, pinkdusty: { hex: '#d8a1ad', label: 'Dusty Pink' }, dusty: { hex: '#d8a1ad', label: 'Dusty Pink' }, pinksalem: { hex: '#fb8a8a', label: 'Pink Salem' },
-  pinktua: { hex: '#db2777', label: 'Pink Tua' }, hotpink: { hex: '#db2777', label: 'Hot Pink' }, shockingpink: { hex: '#db2777', label: 'Hot Pink' }, fanta: { hex: '#e11d74', label: 'Pink Fanta' }, pinkfanta: { hex: '#e11d74', label: 'Pink Fanta' }, merahfanta: { hex: '#e11d74', label: 'Merah Fanta' }, pinkbarbie: { hex: '#ff4da6', label: 'Pink Barbie' }, barbie: { hex: '#ff4da6', label: 'Pink Barbie' }, pinkneon: { hex: '#ff2e93', label: 'Pink Neon' },
-  // Oranye, Coral, Kuning & Emas
-  oranye: { hex: '#ea580c', label: 'Oranye' }, orange: { hex: '#ea580c', label: 'Oranye' }, oren: { hex: '#ea580c', label: 'Oranye' }, jingga: { hex: '#ea580c', label: 'Oranye' }, tangerine: { hex: '#ea580c', label: 'Oranye' }, wortel: { hex: '#f97316', label: 'Wortel' }, oranyewortel: { hex: '#f97316', label: 'Oranye Wortel' }, orentua: { hex: '#c2410c', label: 'Oranye Tua' },
-  terakota: { hex: '#c2410c', label: 'Terakota' }, terracotta: { hex: '#c2410c', label: 'Terakota' }, bata: { hex: '#c2410c', label: 'Merah Bata' }, merahbata: { hex: '#c2410c', label: 'Merah Bata' }, oranyebata: { hex: '#c2410c', label: 'Oranye Bata' }, orenbata: { hex: '#c2410c', label: 'Oranye Bata' },
-  peach: { hex: '#fb7185', label: 'Coral' }, salem: { hex: '#fb7185', label: 'Salem' }, salmon: { hex: '#fb7185', label: 'Salmon' }, coral: { hex: '#fb7185', label: 'Coral' }, koral: { hex: '#fb7185', label: 'Coral' }, apricot: { hex: '#fb923c', label: 'Aprikot' }, aprikot: { hex: '#fb923c', label: 'Aprikot' },
-  kuning: { hex: '#eab308', label: 'Kuning' }, yellow: { hex: '#eab308', label: 'Kuning' }, lemon: { hex: '#fde047', label: 'Lemon' }, kuninglemon: { hex: '#fde047', label: 'Kuning Lemon' }, kenari: { hex: '#facc15', label: 'Kuning Kenari' }, kuningkenari: { hex: '#facc15', label: 'Kuning Kenari' }, kuninggolkar: { hex: '#facc15', label: 'Kuning Golkar' }, jagung: { hex: '#f5b82e', label: 'Kuning Jagung' }, kuningjagung: { hex: '#f5b82e', label: 'Kuning Jagung' },
-  kuningmuda: { hex: '#fef08a', label: 'Kuning Muda' }, kuningpastel: { hex: '#fef08a', label: 'Kuning Muda' }, butter: { hex: '#fef08a', label: 'Butter' }, mentega: { hex: '#fef08a', label: 'Mentega' }, kuninglangsat: { hex: '#f3d9a4', label: 'Kuning Langsat' }, langsat: { hex: '#f3d9a4', label: 'Kuning Langsat' }, kuninggading: { hex: '#f6ebd1', label: 'Kuning Gading' }, kuningstabilo: { hex: '#d9f99d', label: 'Kuning Stabilo' },
-  kuningtua: { hex: '#ca8a04', label: 'Kuning Tua' }, kunyit: { hex: '#ca8a04', label: 'Kunyit' }, kuningkunyit: { hex: '#ca8a04', label: 'Kuning Kunyit' }, amber: { hex: '#d97706', label: 'Amber' }, madu: { hex: '#d97706', label: 'Madu' }, honey: { hex: '#d97706', label: 'Madu' }, oker: { hex: '#b45309', label: 'Oker' }, ochre: { hex: '#b45309', label: 'Oker' },
-  emas: { hex: '#d97706', label: 'Emas', isGold: true }, gold: { hex: '#d97706', label: 'Emas', isGold: true }, golden: { hex: '#d97706', label: 'Emas', isGold: true }, kuningemas: { hex: '#d97706', label: 'Emas', isGold: true },
-  // Hijau, Sage, Olive & Tosca
-  hijau: { hex: '#10b981', label: 'Hijau' }, ijo: { hex: '#10b981', label: 'Hijau' }, green: { hex: '#10b981', label: 'Hijau' }, emerald: { hex: '#10b981', label: 'Emerald' }, zamrud: { hex: '#10b981', label: 'Emerald' }, hijazamrud: { hex: '#10b981', label: 'Hijau Zamrud' }, hijauzamrud: { hex: '#10b981', label: 'Hijau Zamrud' }, daun: { hex: '#16a34a', label: 'Hijau Daun' }, hijaudaun: { hex: '#16a34a', label: 'Hijau Daun' }, ijodaun: { hex: '#16a34a', label: 'Hijau Daun' }, pandan: { hex: '#15803d', label: 'Hijau Pandan' }, hijaupandan: { hex: '#15803d', label: 'Hijau Pandan' }, hijaugojek: { hex: '#00aa13', label: 'Hijau Gojek' }, ijogojek: { hex: '#00aa13', label: 'Hijau Gojek' },
-  hijautua: { hex: '#166534', label: 'Hijau Tua' }, ijotua: { hex: '#166534', label: 'Hijau Tua' }, darkgreen: { hex: '#166534', label: 'Hijau Tua' }, forest: { hex: '#166534', label: 'Forest' }, hutan: { hex: '#166534', label: 'Hutan' }, pinus: { hex: '#166534', label: 'Pinus' }, pine: { hex: '#166534', label: 'Pinus' }, lumut: { hex: '#365314', label: 'Lumut' }, hijaulumut: { hex: '#365314', label: 'Lumut' }, ijolumu: { hex: '#365314', label: 'Lumut' }, ijolumut: { hex: '#365314', label: 'Lumut' }, moss: { hex: '#365314', label: 'Lumut' }, army: { hex: '#3f6212', label: 'Army' }, hijauarmy: { hex: '#3f6212', label: 'Army' }, ijoarmy: { hex: '#3f6212', label: 'Army' }, hijautni: { hex: '#3f6212', label: 'Hijau TNI' }, ijotni: { hex: '#3f6212', label: 'Hijau TNI' }, botol: { hex: '#14532d', label: 'Hijau Botol' }, hijaubotol: { hex: '#14532d', label: 'Hijau Botol' }, ijobotol: { hex: '#14532d', label: 'Hijau Botol' },
-  sage: { hex: '#6b8e78', label: 'Sage' }, hijausage: { hex: '#6b8e78', label: 'Sage' }, hijaupastel: { hex: '#86efac', label: 'Hijau Pastel' }, melon: { hex: '#86efac', label: 'Melon' }, hijaumelon: { hex: '#86efac', label: 'Hijau Melon' }, matcha: { hex: '#65a30d', label: 'Matcha' }, macha: { hex: '#65a30d', label: 'Matcha' }, hijaumatcha: { hex: '#65a30d', label: 'Matcha' }, tehhijau: { hex: '#6b8e78', label: 'Teh Hijau' }, greentea: { hex: '#6b8e78', label: 'Teh Hijau' },
-  olive: { hex: '#4d7c0f', label: 'Olive' }, zaitun: { hex: '#4d7c0f', label: 'Zaitun' }, alpukat: { hex: '#4d7c0f', label: 'Alpukat' }, hijaualpukat: { hex: '#4d7c0f', label: 'Hijau Alpukat' }, ijoalpukat: { hex: '#4d7c0f', label: 'Hijau Alpukat' }, avocado: { hex: '#4d7c0f', label: 'Alpukat' },
-  lime: { hex: '#65a30d', label: 'Lime' }, hijaumuda: { hex: '#65a30d', label: 'Hijau Muda' }, ijomuda: { hex: '#65a30d', label: 'Hijau Muda' }, pupus: { hex: '#84cc16', label: 'Hijau Pupus' }, hijaupupus: { hex: '#84cc16', label: 'Hijau Pupus' }, ijopupus: { hex: '#84cc16', label: 'Hijau Pupus' }, pucuk: { hex: '#84cc16', label: 'Hijau Pucuk' }, hijaupucuk: { hex: '#84cc16', label: 'Hijau Pucuk' }, stabilo: { hex: '#a3e635', label: 'Stabilo' }, hijaustabilo: { hex: '#a3e635', label: 'Hijau Stabilo' }, ijostabilo: { hex: '#a3e635', label: 'Hijau Stabilo' }, neon: { hex: '#a3e635', label: 'Neon' }, hijauneon: { hex: '#a3e635', label: 'Hijau Neon' }, ijoneon: { hex: '#a3e635', label: 'Hijau Neon' }, neongreen: { hex: '#a3e635', label: 'Hijau Neon' }, pistachio: { hex: '#86efac', label: 'Pistachio' },
-  tosca: { hex: '#0d9488', label: 'Tosca' }, toska: { hex: '#0d9488', label: 'Tosca' }, hijautosca: { hex: '#0d9488', label: 'Tosca' }, hijautoska: { hex: '#0d9488', label: 'Tosca' }, birutosca: { hex: '#0891b2', label: 'Biru Tosca' }, birutoska: { hex: '#0891b2', label: 'Biru Tosca' }, teal: { hex: '#0d9488', label: 'Tosca' }, mint: { hex: '#2dd4bf', label: 'Mint' }, hijaumint: { hex: '#2dd4bf', label: 'Hijau Mint' }, ijomint: { hex: '#2dd4bf', label: 'Hijau Mint' }, turquoise: { hex: '#0d9488', label: 'Tosca' }, turkis: { hex: '#06b6d4', label: 'Turkis' }, biruturkis: { hex: '#06b6d4', label: 'Biru Turkis' }, telorasin: { hex: '#7ec8c0', label: 'Telor Asin' }, telurasin: { hex: '#7ec8c0', label: 'Telur Asin' }, wardah: { hex: '#5fb3a2', label: 'Wardah' }, hijauwardah: { hex: '#5fb3a2', label: 'Hijau Wardah' }, biruwardah: { hex: '#62b6cb', label: 'Biru Wardah' },
+  // Merah, Berry & Pink (Calibrated CSS/X11 + Fashion/ID HEX)
+  merah: { hex: '#dc2626', label: 'Merah' }, red: { hex: '#dc2626', label: 'Merah' },
+  crimson: { hex: '#dc143c', label: 'Crimson' }, carmine: { hex: '#960018', label: 'Carmine' },
+  scarlet: { hex: '#ff2400', label: 'Scarlet' }, vermilion: { hex: '#e34234', label: 'Vermilion' }, vermillion: { hex: '#e34234', label: 'Vermilion' },
+  ruby: { hex: '#e0115f', label: 'Ruby' }, garnet: { hex: '#733635', label: 'Garnet' },
+  merahcabe: { hex: '#ef4444', label: 'Merah Cabe' }, merahmenyala: { hex: '#ef4444', label: 'Merah' },
+  cherry: { hex: '#d2042d', label: 'Cherry' }, ceri: { hex: '#d2042d', label: 'Cherry' },
+  strawberry: { hex: '#e11d48', label: 'Stroberi' }, stroberi: { hex: '#e11d48', label: 'Stroberi' },
+  merahdelima: { hex: '#be123c', label: 'Merah Delima' }, delima: { hex: '#be123c', label: 'Merah Delima' },
+  merahsemangka: { hex: '#fc6c85', label: 'Merah Semangka' }, semangka: { hex: '#fc6c85', label: 'Semangka' }, watermelon: { hex: '#fc6c85', label: 'Semangka' },
+  marun: { hex: '#800000', label: 'Marun' }, maroon: { hex: '#800000', label: 'Marun' }, merahtua: { hex: '#800000', label: 'Marun' }, merahmarun: { hex: '#800000', label: 'Marun' }, darkred: { hex: '#8b0000', label: 'Merah Tua' }, deepred: { hex: '#8b0000', label: 'Merah Tua' },
+  merahhati: { hex: '#7f1d1d', label: 'Merah Hati' }, merahati: { hex: '#7f1d1d', label: 'Merah Hati' }, ati: { hex: '#7f1d1d', label: 'Merah Hati' },
+  merahdarah: { hex: '#8a0303', label: 'Merah Darah' }, darah: { hex: '#8a0303', label: 'Merah Darah' }, blood: { hex: '#8a0303', label: 'Merah Darah' },
+  oxblood: { hex: '#4a0404', label: 'Oxblood' }, burgundy: { hex: '#800020', label: 'Burgundy' }, bordeaux: { hex: '#5c0120', label: 'Bordeaux' },
+  wine: { hex: '#722f37', label: 'Wine' }, claret: { hex: '#7f1734', label: 'Claret' }, sangria: { hex: '#92000a', label: 'Sangria' },
+  berry: { hex: '#990f4b', label: 'Berry' }, beri: { hex: '#990f4b', label: 'Berry' }, raspberry: { hex: '#e30b5c', label: 'Raspberry' }, rasberi: { hex: '#e30b5c', label: 'Raspberry' }, mulberry: { hex: '#c54b8c', label: 'Mulberry' }, cerise: { hex: '#de3163', label: 'Cerise' }, brick: { hex: '#cb4154', label: 'Brick Red' },
+  pink: { hex: '#ec4899', label: 'Pink' }, merahmuda: { hex: '#ec4899', label: 'Pink' }, merahjambu: { hex: '#f472b6', label: 'Merah Jambu' }, jambu: { hex: '#f472b6', label: 'Merah Jambu' },
+  rose: { hex: '#f43f5e', label: 'Rose' }, rosegold: { hex: '#b76e79', label: 'Rose Gold' }, oldrose: { hex: '#c08081', label: 'Old Rose' }, dustyrose: { hex: '#dcae96', label: 'Dusty Rose' }, antiquepink: { hex: '#d8919a', label: 'Antique Pink' },
+  magenta: { hex: '#ff00ff', label: 'Magenta' }, fuchsia: { hex: '#ff00ff', label: 'Fuchsia' }, fusia: { hex: '#ff00ff', label: 'Fuchsia' },
+  pinkmuda: { hex: '#ffb6c1', label: 'Pink Muda' }, lightpink: { hex: '#ffb6c1', label: 'Pink Muda' }, babypink: { hex: '#f4c2c2', label: 'Baby Pink' }, softpink: { hex: '#f9a8d4', label: 'Soft Pink' }, pastelpink: { hex: '#ffd1dc', label: 'Pastel Pink' },
+  sakura: { hex: '#ffb7c5', label: 'Sakura' }, blush: { hex: '#de5d83', label: 'Blush' }, peony: { hex: '#f19cbb', label: 'Peony' }, flamingo: { hex: '#fc8eac', label: 'Flamingo' }, carnation: { hex: '#ffa6c9', label: 'Carnation' }, bubblegum: { hex: '#ffc1cc', label: 'Bubblegum' }, permenkaret: { hex: '#ffc1cc', label: 'Permen Karet' },
+  dustypink: { hex: '#d8a4ab', label: 'Dusty Pink' }, pinkdusty: { hex: '#d8a4ab', label: 'Dusty Pink' }, dusty: { hex: '#d8a4ab', label: 'Dusty Pink' }, pinksalem: { hex: '#f49f8a', label: 'Pink Salem' },
+  pinktua: { hex: '#db2777', label: 'Pink Tua' }, hotpink: { hex: '#ff69b4', label: 'Hot Pink' }, shockingpink: { hex: '#fc0fc0', label: 'Shocking Pink' },
+  fanta: { hex: '#e11d74', label: 'Pink Fanta' }, pinkfanta: { hex: '#e11d74', label: 'Pink Fanta' }, merahfanta: { hex: '#e11d74', label: 'Merah Fanta' },
+  pinkbarbie: { hex: '#e0218a', label: 'Pink Barbie' }, barbie: { hex: '#e0218a', label: 'Pink Barbie' }, pinkneon: { hex: '#ff1493', label: 'Pink Neon' },
+
+  // Oranye, Coral, Peach, Kuning & Emas
+  oranye: { hex: '#f97316', label: 'Oranye' }, orange: { hex: '#f97316', label: 'Oranye' }, oren: { hex: '#f97316', label: 'Oranye' }, jingga: { hex: '#ff7518', label: 'Jingga' },
+  tangerine: { hex: '#f28500', label: 'Tangerine' }, wortel: { hex: '#ed9121', label: 'Wortel' }, oranyewortel: { hex: '#ed9121', label: 'Oranye Wortel' },
+  orentua: { hex: '#cc5500', label: 'Oranye Tua' }, burntorange: { hex: '#cc5500', label: 'Burnt Orange' },
+  terakota: { hex: '#e2725b', label: 'Terakota' }, terracotta: { hex: '#e2725b', label: 'Terakota' }, terracota: { hex: '#e2725b', label: 'Terakota' },
+  bata: { hex: '#b24c38', label: 'Merah Bata' }, merahbata: { hex: '#b24c38', label: 'Merah Bata' }, oranyebata: { hex: '#c45824', label: 'Oranye Bata' }, orenbata: { hex: '#c45824', label: 'Oranye Bata' },
+  peach: { hex: '#ffb38a', label: 'Peach' }, persik: { hex: '#ffb38a', label: 'Peach' },
+  salem: { hex: '#fa8072', label: 'Salem' }, salmon: { hex: '#fa8072', label: 'Salmon' },
+  coral: { hex: '#ff7f50', label: 'Coral' }, koral: { hex: '#ff7f50', label: 'Coral' },
+  apricot: { hex: '#fbceb1', label: 'Aprikot' }, aprikot: { hex: '#fbceb1', label: 'Aprikot' },
+  mango: { hex: '#ff8243', label: 'Mangga' }, mangga: { hex: '#ff8243', label: 'Mangga' }, papaya: { hex: '#ffefd5', label: 'Pepaya' }, pepaya: { hex: '#ffefd5', label: 'Pepaya' }, cantaloupe: { hex: '#ffa62f', label: 'Blewah' }, blewah: { hex: '#ffa62f', label: 'Blewah' },
+  kuning: { hex: '#eab308', label: 'Kuning' }, yellow: { hex: '#eab308', label: 'Kuning' },
+  lemon: { hex: '#fff44f', label: 'Lemon' }, kuninglemon: { hex: '#fff44f', label: 'Kuning Lemon' },
+  kenari: { hex: '#ffef00', label: 'Kuning Kenari' }, kuningkenari: { hex: '#ffef00', label: 'Kuning Kenari' }, canary: { hex: '#ffef00', label: 'Canary' },
+  kuninggolkar: { hex: '#facc15', label: 'Kuning Golkar' }, sunflower: { hex: '#ffda03', label: 'Sunflower' }, bungamatahari: { hex: '#ffda03', label: 'Bunga Matahari' }, daffodil: { hex: '#ffff31', label: 'Daffodil' },
+  jagung: { hex: '#fbec5d', label: 'Kuning Jagung' }, kuningjagung: { hex: '#fbec5d', label: 'Kuning Jagung' }, cornsilk: { hex: '#fff8dc', label: 'Cornsilk' },
+  kuningmuda: { hex: '#fef08a', label: 'Kuning Muda' }, lightyellow: { hex: '#ffffe0', label: 'Kuning Muda' }, kuningpastel: { hex: '#fdfd96', label: 'Kuning Pastel' },
+  butter: { hex: '#f3e5ab', label: 'Butter' }, mentega: { hex: '#f3e5ab', label: 'Mentega' }, kuninglangsat: { hex: '#f3d9a4', label: 'Kuning Langsat' }, langsat: { hex: '#f3d9a4', label: 'Kuning Langsat' },
+  kuninggading: { hex: '#f6ebd1', label: 'Kuning Gading' }, kuningstabilo: { hex: '#d9f99d', label: 'Kuning Stabilo' },
+  kuningtua: { hex: '#ca8a04', label: 'Kuning Tua' }, kunyit: { hex: '#e1ad01', label: 'Kunyit' }, kuningkunyit: { hex: '#e1ad01', label: 'Kuning Kunyit' }, kuningmustard: { hex: '#e1ad01', label: 'Kuning Mustard' },
+  marigold: { hex: '#eaa221', label: 'Marigold' }, saffron: { hex: '#f4c430', label: 'Saffron' }, safron: { hex: '#f4c430', label: 'Saffron' }, citrine: { hex: '#e4d00a', label: 'Citrine' },
+  amber: { hex: '#ffbf00', label: 'Amber' }, madu: { hex: '#eb9605', label: 'Madu' }, honey: { hex: '#eb9605', label: 'Madu' },
+  oker: { hex: '#cc7722', label: 'Oker' }, ochre: { hex: '#cc7722', label: 'Ochre' }, ginger: { hex: '#b06500', label: 'Jahe' }, jahe: { hex: '#b06500', label: 'Jahe' },
+  emas: { hex: '#d4af37', label: 'Emas', isGold: true }, gold: { hex: '#d4af37', label: 'Emas', isGold: true }, golden: { hex: '#d4af37', label: 'Emas', isGold: true }, kuningemas: { hex: '#d4af37', label: 'Emas', isGold: true },
+  brass: { hex: '#b5a642', label: 'Kuningan', isGold: true }, kuningan: { hex: '#b5a642', label: 'Kuningan', isGold: true }, champagnegold: { hex: '#e6cf9b', label: 'Champagne Gold', isGold: true },
+
+  // Hijau, Sage, Olive, Celadon & Tosca
+  hijau: { hex: '#16a34a', label: 'Hijau' }, ijo: { hex: '#16a34a', label: 'Hijau' }, green: { hex: '#16a34a', label: 'Hijau' },
+  emerald: { hex: '#009b77', label: 'Emerald' }, zamrud: { hex: '#009b77', label: 'Zamrud' }, hijazamrud: { hex: '#009b77', label: 'Hijau Zamrud' }, hijauzamrud: { hex: '#009b77', label: 'Hijau Zamrud' }, hijaujade: { hex: '#00a86b', label: 'Hijau Jade' },
+  daun: { hex: '#2d8a4e', label: 'Hijau Daun' }, hijaudaun: { hex: '#2d8a4e', label: 'Hijau Daun' }, ijodaun: { hex: '#2d8a4e', label: 'Hijau Daun' },
+  pandan: { hex: '#15803d', label: 'Hijau Pandan' }, hijaupandan: { hex: '#15803d', label: 'Hijau Pandan' },
+  hijaugojek: { hex: '#00aa13', label: 'Hijau Gojek' }, ijogojek: { hex: '#00aa13', label: 'Hijau Gojek' },
+  kelly: { hex: '#4cbb17', label: 'Kelly Green' }, kellygreen: { hex: '#4cbb17', label: 'Kelly Green' }, shamrock: { hex: '#009e60', label: 'Shamrock' }, malachite: { hex: '#0bda51', label: 'Malachite' },
+  hijautua: { hex: '#166534', label: 'Hijau Tua' }, ijotua: { hex: '#166534', label: 'Hijau Tua' }, darkgreen: { hex: '#006400', label: 'Hijau Tua' },
+  forest: { hex: '#228b22', label: 'Forest' }, hutan: { hex: '#228b22', label: 'Hutan' }, hunter: { hex: '#355e3b', label: 'Hunter Green' }, huntergreen: { hex: '#355e3b', label: 'Hunter Green' },
+  pinus: { hex: '#01796f', label: 'Pinus' }, pine: { hex: '#01796f', label: 'Pinus' }, viridian: { hex: '#40826d', label: 'Viridian' }, seagreen: { hex: '#2e8b57', label: 'Sea Green' },
+  lumut: { hex: '#4a5d23', label: 'Lumut' }, hijaulumut: { hex: '#4a5d23', label: 'Lumut' }, ijolumu: { hex: '#4a5d23', label: 'Lumut' }, ijolumut: { hex: '#4a5d23', label: 'Lumut' }, moss: { hex: '#8a9a5b', label: 'Moss' },
+  army: { hex: '#4b5320', label: 'Army' }, hijauarmy: { hex: '#4b5320', label: 'Army' }, ijoarmy: { hex: '#4b5320', label: 'Army' }, hijautni: { hex: '#4b5320', label: 'Hijau TNI' }, ijotni: { hex: '#4b5320', label: 'Hijau TNI' },
+  botol: { hex: '#006a4e', label: 'Hijau Botol' }, hijaubotol: { hex: '#006a4e', label: 'Hijau Botol' }, ijobotol: { hex: '#006a4e', label: 'Hijau Botol' },
+  sage: { hex: '#9caf88', label: 'Sage' }, hijausage: { hex: '#9caf88', label: 'Sage' }, dustygreen: { hex: '#8f9e8b', label: 'Dusty Green' }, artichoke: { hex: '#8f9779', label: 'Artichoke' },
+  celadon: { hex: '#ace1af', label: 'Celadon' }, seafoam: { hex: '#9fe2bf', label: 'Seafoam' }, eucalyptus: { hex: '#44d7a8', label: 'Eucalyptus' }, fern: { hex: '#4f7942', label: 'Fern' }, pakis: { hex: '#4f7942', label: 'Pakis' },
+  hijaupastel: { hex: '#98fb98', label: 'Hijau Pastel' }, lightgreen: { hex: '#90ee90', label: 'Hijau Muda' }, melon: { hex: '#98ff98', label: 'Melon' }, hijaumelon: { hex: '#98ff98', label: 'Hijau Melon' },
+  matcha: { hex: '#74a12e', label: 'Matcha' }, macha: { hex: '#74a12e', label: 'Matcha' }, hijaumatcha: { hex: '#74a12e', label: 'Matcha' },
+  tehhijau: { hex: '#8ba870', label: 'Teh Hijau' }, greentea: { hex: '#8ba870', label: 'Teh Hijau' },
+  olive: { hex: '#808000', label: 'Olive' }, zaitun: { hex: '#808000', label: 'Zaitun' }, alpukat: { hex: '#568203', label: 'Alpukat' }, hijaualpukat: { hex: '#568203', label: 'Hijau Alpukat' }, ijoalpukat: { hex: '#568203', label: 'Hijau Alpukat' }, avocado: { hex: '#568203', label: 'Alpukat' },
+  lime: { hex: '#84cc16', label: 'Lime' }, hijaumuda: { hex: '#84cc16', label: 'Hijau Muda' }, ijomuda: { hex: '#84cc16', label: 'Hijau Muda' }, chartreuse: { hex: '#dfff00', label: 'Chartreuse' },
+  pupus: { hex: '#9acd32', label: 'Hijau Pupus' }, hijaupupus: { hex: '#9acd32', label: 'Hijau Pupus' }, ijopupus: { hex: '#9acd32', label: 'Hijau Pupus' }, pucuk: { hex: '#9acd32', label: 'Hijau Pucuk' }, hijaupucuk: { hex: '#9acd32', label: 'Hijau Pucuk' },
+  stabilo: { hex: '#ccff00', label: 'Stabilo' }, hijaustabilo: { hex: '#ccff00', label: 'Hijau Stabilo' }, ijostabilo: { hex: '#ccff00', label: 'Hijau Stabilo' },
+  neon: { hex: '#39ff14', label: 'Neon' }, hijauneon: { hex: '#39ff14', label: 'Hijau Neon' }, ijoneon: { hex: '#39ff14', label: 'Hijau Neon' }, neongreen: { hex: '#39ff14', label: 'Hijau Neon' },
+  pistachio: { hex: '#93c572', label: 'Pistachio' },
+  tosca: { hex: '#0d9488', label: 'Tosca' }, toska: { hex: '#0d9488', label: 'Tosca' }, hijautosca: { hex: '#0d9488', label: 'Tosca' }, hijautoska: { hex: '#0d9488', label: 'Tosca' },
+  birutosca: { hex: '#0891b2', label: 'Biru Tosca' }, birutoska: { hex: '#0891b2', label: 'Biru Tosca' }, teal: { hex: '#008080', label: 'Teal' }, tealblue: { hex: '#367588', label: 'Teal Blue' }, peacock: { hex: '#005f69', label: 'Peacock' }, merak: { hex: '#005f69', label: 'Merak' },
+  mint: { hex: '#3eb489', label: 'Mint' }, hijaumint: { hex: '#3eb489', label: 'Hijau Mint' }, ijomint: { hex: '#3eb489', label: 'Hijau Mint' },
+  turquoise: { hex: '#40e0d0', label: 'Turquoise' }, turkis: { hex: '#40e0d0', label: 'Turkis' }, biruturkis: { hex: '#40e0d0', label: 'Biru Turkis' },
+  tiffany: { hex: '#0abab5', label: 'Tiffany Blue' }, tiffanyblue: { hex: '#0abab5', label: 'Tiffany Blue' }, aquamarine: { hex: '#7fffd4', label: 'Aquamarine' },
+  telorasin: { hex: '#7ec8c0', label: 'Telor Asin' }, telurasin: { hex: '#7ec8c0', label: 'Telur Asin' }, telurbebek: { hex: '#7ac5cd', label: 'Telur Bebek' }, birutelurbebek: { hex: '#7ac5cd', label: 'Biru Telur Bebek' }, hijautelurbebek: { hex: '#6bb6b0', label: 'Hijau Telur Bebek' },
+  wardah: { hex: '#64a39d', label: 'Wardah' }, hijauwardah: { hex: '#5f9e8f', label: 'Hijau Wardah' }, biruwardah: { hex: '#64a3b5', label: 'Biru Wardah' },
+
   // Biru, Indigo & Ungu
-  cyan: { hex: '#0284c7', label: 'Cyan' }, sian: { hex: '#0284c7', label: 'Cyan' }, birumuda: { hex: '#38bdf8', label: 'Biru Muda' }, birulangit: { hex: '#38bdf8', label: 'Biru Langit' }, langit: { hex: '#38bdf8', label: 'Biru Langit' }, sky: { hex: '#38bdf8', label: 'Biru Langit' }, babyblue: { hex: '#7dd3fc', label: 'Baby Blue' }, birupastel: { hex: '#7dd3fc', label: 'Biru Pastel' }, ice: { hex: '#7dd3fc', label: 'Ice Blue' }, birues: { hex: '#7dd3fc', label: 'Ice Blue' }, iceblue: { hex: '#7dd3fc', label: 'Ice Blue' }, aqua: { hex: '#06b6d4', label: 'Aqua' },
-  birulaut: { hex: '#0369a1', label: 'Biru Laut' }, laut: { hex: '#0369a1', label: 'Biru Laut' }, ocean: { hex: '#0369a1', label: 'Ocean' }, samudra: { hex: '#0369a1', label: 'Samudra' }, azure: { hex: '#0284c7', label: 'Azure' }, denim: { hex: '#3b6998', label: 'Denim' }, birudenim: { hex: '#3b6998', label: 'Biru Denim' }, elektrik: { hex: '#0ea5e9', label: 'Biru Elektrik' }, biruelektrik: { hex: '#0ea5e9', label: 'Biru Elektrik' }, electricblue: { hex: '#0ea5e9', label: 'Biru Elektrik' },
-  biru: { hex: '#2563eb', label: 'Biru' }, blue: { hex: '#2563eb', label: 'Biru' }, cobalt: { hex: '#2563eb', label: 'Biru' }, royal: { hex: '#1d4ed8', label: 'Biru Royal' }, sapphire: { hex: '#1d4ed8', label: 'Sapphire' }, safir: { hex: '#1d4ed8', label: 'Sapphire' }, benhur: { hex: '#0038a8', label: 'Biru Benhur' }, birubenhur: { hex: '#0038a8', label: 'Biru Benhur' }, bca: { hex: '#00529b', label: 'Biru BCA' }, birubca: { hex: '#00529b', label: 'Biru BCA' }, birupocari: { hex: '#0072ce', label: 'Biru Pocari' }, birupersib: { hex: '#1d4ed8', label: 'Biru Persib' },
-  navy: { hex: '#1e3a8a', label: 'Navy' }, birunavy: { hex: '#1e3a8a', label: 'Navy' }, dongker: { hex: '#1e3a8a', label: 'Navy' }, birudongker: { hex: '#1e3a8a', label: 'Navy' }, birutua: { hex: '#1e3a8a', label: 'Navy' }, midnight: { hex: '#1e3a8a', label: 'Navy' },
-  indigo: { hex: '#4338ca', label: 'Indigo' }, nila: { hex: '#4338ca', label: 'Nila' },
-  ungu: { hex: '#7c3aed', label: 'Ungu' }, purple: { hex: '#7c3aed', label: 'Ungu' }, violet: { hex: '#7c3aed', label: 'Ungu' }, lavender: { hex: '#8b5cf6', label: 'Lavender' }, ungulavender: { hex: '#9370db', label: 'Lavender' }, lilac: { hex: '#a855f7', label: 'Lilac' }, ungulilac: { hex: '#c084fc', label: 'Lilac' }, lila: { hex: '#a855f7', label: 'Lilac' },
-  ungumuda: { hex: '#c084fc', label: 'Ungu Muda' }, ungupastel: { hex: '#c084fc', label: 'Ungu Muda' }, taro: { hex: '#a855f7', label: 'Taro' }, ungutaro: { hex: '#a855f7', label: 'Taro' }, talas: { hex: '#a855f7', label: 'Taro' }, orchid: { hex: '#c084fc', label: 'Orchid' }, anggrek: { hex: '#c084fc', label: 'Anggrek' }, mauve: { hex: '#a855f7', label: 'Mauve' },
-  ungutua: { hex: '#581c87', label: 'Ungu Tua' }, terong: { hex: '#581c87', label: 'Ungu Terong' }, unguterong: { hex: '#581c87', label: 'Ungu Terong' }, ungujanda: { hex: '#7e22ce', label: 'Ungu Janda' }, janda: { hex: '#7e22ce', label: 'Ungu Janda' }, manggis: { hex: '#4c1d95', label: 'Ungu Manggis' }, ungumanggis: { hex: '#4c1d95', label: 'Ungu Manggis' }, plum: { hex: '#6b21a8', label: 'Plum' }, anggur: { hex: '#6b21a8', label: 'Anggur' }, grape: { hex: '#6b21a8', label: 'Anggur' }, amethyst: { hex: '#7e22ce', label: 'Amethyst' },
-  // Cokelat, Tembaga & Earth Tone
-  coklat: { hex: '#9a3412', label: 'Cokelat' }, cokelat: { hex: '#9a3412', label: 'Cokelat' }, brown: { hex: '#9a3412', label: 'Cokelat' }, copper: { hex: '#b45309', label: 'Copper' }, tembaga: { hex: '#b45309', label: 'Copper' }, perunggu: { hex: '#9a3412', label: 'Perunggu' }, bronze: { hex: '#9a3412', label: 'Perunggu' }, sawomatang: { hex: '#8d5524', label: 'Sawo Matang' }, sawo: { hex: '#8d5524', label: 'Sawo Matang' },
-  coksu: { hex: '#b08968', label: 'Coksu' }, coklatsusu: { hex: '#b08968', label: 'Coksu' }, cokelatsusu: { hex: '#b08968', label: 'Coksu' }, kopisusu: { hex: '#9c7a5b', label: 'Kopi Susu' }, tehtarik: { hex: '#c68b59', label: 'Teh Tarik' }, milo: { hex: '#8b5a3c', label: 'Milo' }, coklatmilo: { hex: '#8b5a3c', label: 'Cokelat Milo' }, latte: { hex: '#b08968', label: 'Latte' }, karamel: { hex: '#b45309', label: 'Karamel' }, caramel: { hex: '#b45309', label: 'Karamel' }, tan: { hex: '#b08968', label: 'Tan' }, camel: { hex: '#b08968', label: 'Camel' }, coklatmuda: { hex: '#b08968', label: 'Cokelat Muda' }, cokelatmuda: { hex: '#b08968', label: 'Cokelat Muda' },
-  moka: { hex: '#6b3f23', label: 'Moka' }, mocha: { hex: '#6b3f23', label: 'Moka' }, mocca: { hex: '#6b3f23', label: 'Mocca' }, coklatmocca: { hex: '#6b3f23', label: 'Cokelat Mocca' }, pramuka: { hex: '#6f4e37', label: 'Cokelat Pramuka' }, coklatpramuka: { hex: '#6f4e37', label: 'Cokelat Pramuka' }, espresso: { hex: '#4a2c18', label: 'Espresso' }, kopi: { hex: '#5c3317', label: 'Kopi' }, coklatkopi: { hex: '#5c3317', label: 'Cokelat Kopi' }, coffee: { hex: '#5c3317', label: 'Kopi' }, coklattua: { hex: '#5c3317', label: 'Cokelat Tua' }, cokelattua: { hex: '#5c3317', label: 'Cokelat Tua' }, darkbrown: { hex: '#5c3317', label: 'Cokelat Tua' }, mahoni: { hex: '#7c2d12', label: 'Mahoni' }, coklatmahoni: { hex: '#7c2d12', label: 'Cokelat Mahoni' }, kayu: { hex: '#7c4a26', label: 'Kayu' },
-  beige: { hex: '#d6c3a5', label: 'Beige' }, khaki: { hex: '#c2b280', label: 'Khaki' }, pasir: { hex: '#d6c3a5', label: 'Pasir' }, sand: { hex: '#d6c3a5', label: 'Pasir' }, nude: { hex: '#d6b7a0', label: 'Nude' }, champagne: { hex: '#f3e5ab', label: 'Champagne' },
+  cyan: { hex: '#00bcd4', label: 'Cyan' }, sian: { hex: '#00bcd4', label: 'Cyan' }, aqua: { hex: '#00ffff', label: 'Aqua' },
+  birumuda: { hex: '#87cefa', label: 'Biru Muda' }, lightblue: { hex: '#add8e6', label: 'Biru Muda' },
+  birulangit: { hex: '#87ceeb', label: 'Biru Langit' }, langit: { hex: '#87ceeb', label: 'Biru Langit' }, sky: { hex: '#87ceeb', label: 'Biru Langit' }, skyblue: { hex: '#87ceeb', label: 'Sky Blue' },
+  babyblue: { hex: '#89cff0', label: 'Baby Blue' }, birupastel: { hex: '#aec6cf', label: 'Biru Pastel' }, powderblue: { hex: '#b0e0e6', label: 'Powder Blue' },
+  ice: { hex: '#a5f2f3', label: 'Ice Blue' }, birues: { hex: '#a5f2f3', label: 'Ice Blue' }, iceblue: { hex: '#a5f2f3', label: 'Ice Blue' },
+  cerulean: { hex: '#007ba7', label: 'Cerulean' }, birulaut: { hex: '#006994', label: 'Biru Laut' }, laut: { hex: '#006994', label: 'Biru Laut' }, ocean: { hex: '#006994', label: 'Ocean' }, samudra: { hex: '#006994', label: 'Samudra' },
+  azure: { hex: '#007fff', label: 'Azure' }, cornflower: { hex: '#6495ed', label: 'Cornflower' },
+  denim: { hex: '#1560bd', label: 'Denim' }, birudenim: { hex: '#1560bd', label: 'Biru Denim' },
+  steelblue: { hex: '#4682b4', label: 'Steel Blue' }, birubaja: { hex: '#4682b4', label: 'Biru Baja' }, dustyblue: { hex: '#7393b3', label: 'Dusty Blue' }, birudusty: { hex: '#7393b3', label: 'Dusty Blue' },
+  elektrik: { hex: '#0ea5e9', label: 'Biru Elektrik' }, biruelektrik: { hex: '#0ea5e9', label: 'Biru Elektrik' }, electricblue: { hex: '#0ea5e9', label: 'Biru Elektrik' },
+  biru: { hex: '#2563eb', label: 'Biru' }, blue: { hex: '#2563eb', label: 'Biru' },
+  cobalt: { hex: '#0047ab', label: 'Cobalt' }, kobalt: { hex: '#0047ab', label: 'Cobalt' },
+  royal: { hex: '#4169e1', label: 'Royal Blue' }, royalblue: { hex: '#4169e1', label: 'Royal Blue' },
+  sapphire: { hex: '#0f52ba', label: 'Sapphire' }, safir: { hex: '#0f52ba', label: 'Sapphire' }, ultramarine: { hex: '#120a8f', label: 'Ultramarine' },
+  benhur: { hex: '#0038a8', label: 'Biru Benhur' }, birubenhur: { hex: '#0038a8', label: 'Biru Benhur' },
+  bca: { hex: '#00529b', label: 'Biru BCA' }, birubca: { hex: '#00529b', label: 'Biru BCA' },
+  birupocari: { hex: '#0072ce', label: 'Biru Pocari' }, birupersib: { hex: '#1d4ed8', label: 'Biru Persib' },
+  navy: { hex: '#000080', label: 'Navy' }, birunavy: { hex: '#000080', label: 'Navy' }, dongker: { hex: '#1b2a4a', label: 'Dongker' }, birudongker: { hex: '#1b2a4a', label: 'Dongker' },
+  birutua: { hex: '#00008b', label: 'Biru Tua' }, darkblue: { hex: '#00008b', label: 'Biru Tua' }, deepblue: { hex: '#00008b', label: 'Biru Tua' },
+  midnight: { hex: '#191970', label: 'Midnight Blue' }, prussian: { hex: '#003153', label: 'Prussian Blue' }, prussianblue: { hex: '#003153', label: 'Prussian Blue' },
+  periwinkle: { hex: '#ccccff', label: 'Periwinkle' }, slateblue: { hex: '#6a5acd', label: 'Slate Blue' }, iris: { hex: '#5a4fcf', label: 'Iris' },
+  indigo: { hex: '#4b0082', label: 'Indigo' }, nila: { hex: '#4b0082', label: 'Nila' },
+  ungu: { hex: '#800080', label: 'Ungu' }, purple: { hex: '#800080', label: 'Ungu' }, violet: { hex: '#7f00ff', label: 'Violet' },
+  lavender: { hex: '#b57edc', label: 'Lavender' }, ungulavender: { hex: '#b57edc', label: 'Lavender' }, lavenderpastel: { hex: '#e6e6fa', label: 'Lavender Pastel' },
+  lilac: { hex: '#c8a2c8', label: 'Lilac' }, ungulilac: { hex: '#c8a2c8', label: 'Lilac' }, lila: { hex: '#c8a2c8', label: 'Lilac' },
+  wisteria: { hex: '#c9a0dc', label: 'Wisteria' }, thistle: { hex: '#d8bfd8', label: 'Thistle' }, heliotrope: { hex: '#df73ff', label: 'Heliotrope' },
+  ungumuda: { hex: '#c084fc', label: 'Ungu Muda' }, lightpurple: { hex: '#c084fc', label: 'Ungu Muda' }, ungupastel: { hex: '#d6b4fc', label: 'Ungu Pastel' },
+  taro: { hex: '#b892c8', label: 'Taro' }, ungutaro: { hex: '#b892c8', label: 'Taro' }, talas: { hex: '#b892c8', label: 'Taro' },
+  orchid: { hex: '#da70d6', label: 'Orchid' }, anggrek: { hex: '#da70d6', label: 'Anggrek' },
+  mauve: { hex: '#b784a7', label: 'Mauve' }, mauvemuda: { hex: '#e0b0ff', label: 'Mauve Muda' }, mauvetua: { hex: '#7a546d', label: 'Mauve Tua' },
+  dustypurple: { hex: '#967bb6', label: 'Dusty Purple' }, ungudusty: { hex: '#967bb6', label: 'Dusty Purple' },
+  royalpurple: { hex: '#7851a9', label: 'Royal Purple' }, ultraviolet: { hex: '#645394', label: 'Ultraviolet' },
+  ungutua: { hex: '#4b0082', label: 'Ungu Tua' }, darkpurple: { hex: '#301934', label: 'Ungu Tua' }, deeppurple: { hex: '#301934', label: 'Ungu Tua' },
+  terong: { hex: '#614051', label: 'Ungu Terong' }, unguterong: { hex: '#614051', label: 'Ungu Terong' }, aubergine: { hex: '#614051', label: 'Aubergine' }, eggplant: { hex: '#614051', label: 'Eggplant' },
+  ungujanda: { hex: '#7e22ce', label: 'Ungu Janda' }, janda: { hex: '#7e22ce', label: 'Ungu Janda' },
+  manggis: { hex: '#4c1d57', label: 'Ungu Manggis' }, ungumanggis: { hex: '#4c1d57', label: 'Ungu Manggis' },
+  plum: { hex: '#8e4585', label: 'Plum' }, byzantium: { hex: '#702963', label: 'Byzantium' }, anggur: { hex: '#6f2da8', label: 'Anggur' }, grape: { hex: '#6f2da8', label: 'Anggur' }, amethyst: { hex: '#9966cc', label: 'Amethyst' },
+
+  // Cokelat, Taupe, Earth Tone & Metalik Hangat
+  coklat: { hex: '#8b4513', label: 'Cokelat' }, cokelat: { hex: '#8b4513', label: 'Cokelat' }, brown: { hex: '#8b4513', label: 'Cokelat' },
+  copper: { hex: '#b87333', label: 'Copper' }, tembaga: { hex: '#b87333', label: 'Tembaga' },
+  perunggu: { hex: '#cd7f32', label: 'Perunggu' }, bronze: { hex: '#cd7f32', label: 'Bronze' },
+  rust: { hex: '#b7410e', label: 'Rust' }, karat: { hex: '#b7410e', label: 'Karat' },
+  sienna: { hex: '#a0522d', label: 'Sienna' }, burntsienna: { hex: '#e97451', label: 'Burnt Sienna' },
+  umber: { hex: '#635147', label: 'Umber' }, sepia: { hex: '#704214', label: 'Sepia' },
+  cinnamon: { hex: '#d2691e', label: 'Kayu Manis' }, kayumanis: { hex: '#d2691e', label: 'Kayu Manis' },
+  chestnut: { hex: '#954535', label: 'Chestnut' }, kastanye: { hex: '#954535', label: 'Kastanye' }, auburn: { hex: '#a52a2a', label: 'Auburn' },
+  sawomatang: { hex: '#8d5524', label: 'Sawo Matang' }, sawo: { hex: '#8d5524', label: 'Sawo Matang' },
+  tanah: { hex: '#7b5539', label: 'Cokelat Tanah' }, terasi: { hex: '#8e545b', label: 'Terasi' },
+  coksu: { hex: '#c4a484', label: 'Coksu' }, coklatsusu: { hex: '#c4a484', label: 'Coksu' }, cokelatsusu: { hex: '#c4a484', label: 'Coksu' },
+  kopisusu: { hex: '#a6896b', label: 'Kopi Susu' }, tehtarik: { hex: '#c68b59', label: 'Teh Tarik' },
+  milo: { hex: '#a97b53', label: 'Milo' }, coklatmilo: { hex: '#a97b53', label: 'Cokelat Milo' },
+  latte: { hex: '#c5a582', label: 'Latte' }, cappuccino: { hex: '#b38b6d', label: 'Cappuccino' }, kapucino: { hex: '#b38b6d', label: 'Kapucino' },
+  hazelnut: { hex: '#ae8964', label: 'Hazelnut' }, almond: { hex: '#efdecd', label: 'Almond' }, biscuit: { hex: '#e4c9a8', label: 'Biscuit' }, biskuit: { hex: '#e4c9a8', label: 'Biskuit' },
+  karamel: { hex: '#c68e17', label: 'Karamel' }, caramel: { hex: '#c68e17', label: 'Karamel' },
+  tan: { hex: '#d2b48c', label: 'Tan' }, camel: { hex: '#c19a6b', label: 'Camel' },
+  coklatmuda: { hex: '#b58d67', label: 'Cokelat Muda' }, cokelatmuda: { hex: '#b58d67', label: 'Cokelat Muda' },
+  moka: { hex: '#8b5a3c', label: 'Moka' }, mocha: { hex: '#8b5a3c', label: 'Moka' }, mocca: { hex: '#8b5a3c', label: 'Mocca' }, coklatmocca: { hex: '#8b5a3c', label: 'Cokelat Mocca' },
+  pramuka: { hex: '#6f4e37', label: 'Cokelat Pramuka' }, coklatpramuka: { hex: '#6f4e37', label: 'Cokelat Pramuka' },
+  choco: { hex: '#5c3a21', label: 'Choco' }, cocoa: { hex: '#5c3a21', label: 'Cocoa' }, kakao: { hex: '#5c3a21', label: 'Kakao' }, chocolate: { hex: '#7b3f00', label: 'Chocolate' },
+  walnut: { hex: '#773f1a', label: 'Walnut' }, truffle: { hex: '#5b4636', label: 'Truffle' },
+  espresso: { hex: '#4a2c18', label: 'Espresso' }, kopi: { hex: '#6f4e37', label: 'Kopi' }, coklatkopi: { hex: '#6f4e37', label: 'Cokelat Kopi' }, coffee: { hex: '#6f4e37', label: 'Kopi' },
+  coklattua: { hex: '#4b2e19', label: 'Cokelat Tua' }, cokelattua: { hex: '#4b2e19', label: 'Cokelat Tua' }, darkbrown: { hex: '#4b2e19', label: 'Cokelat Tua' },
+  mahoni: { hex: '#c04000', label: 'Mahoni' }, mahogany: { hex: '#c04000', label: 'Mahogany' }, coklatmahoni: { hex: '#7c2d12', label: 'Cokelat Mahoni' }, kayu: { hex: '#7c4a26', label: 'Kayu' },
+  taupe: { hex: '#8b7d7b', label: 'Taupe' }, taupetua: { hex: '#483c32', label: 'Dark Taupe' }, darktaupe: { hex: '#483c32', label: 'Dark Taupe' }, taupemuda: { hex: '#b3a398', label: 'Light Taupe' }, lighttaupe: { hex: '#b3a398', label: 'Light Taupe' }, warmtaupe: { hex: '#968378', label: 'Warm Taupe' },
+  greige: { hex: '#beb6aa', label: 'Greige' }, ecru: { hex: '#c2b280', label: 'Ecru' },
+  beige: { hex: '#f5f5dc', label: 'Beige' }, khaki: { hex: '#c3b091', label: 'Khaki' },
+  oat: { hex: '#dfd3c3', label: 'Oat' }, oatmeal: { hex: '#dfd3c3', label: 'Oatmeal' }, wheat: { hex: '#f5deb3', label: 'Wheat' }, gandum: { hex: '#f5deb3', label: 'Gandum' },
+  pasir: { hex: '#c2b280', label: 'Pasir' }, sand: { hex: '#c2b280', label: 'Pasir' }, nude: { hex: '#e3bc9a', label: 'Nude' }, bisque: { hex: '#ffe4c4', label: 'Bisque' }, champagne: { hex: '#f7e7ce', label: 'Champagne' },
+
   // Netral: Putih, Krem, Silver, Abu & Hitam
-  putih: { hex: '#f8fafc', label: 'Putih', isWhite: true }, white: { hex: '#f8fafc', label: 'Putih', isWhite: true }, platinum: { hex: '#f8fafc', label: 'Platinum', isWhite: true }, salju: { hex: '#f8fafc', label: 'Putih', isWhite: true }, snow: { hex: '#f8fafc', label: 'Putih', isWhite: true }, putihtulang: { hex: '#f1f5f9', label: 'Putih Tulang', isWhite: true }, brokenwhite: { hex: '#f1f5f9', label: 'Putih Tulang', isWhite: true }, offwhite: { hex: '#f1f5f9', label: 'Putih Tulang', isWhite: true }, putihgading: { hex: '#f5f0e1', label: 'Putih Gading', isWhite: true }, putihsusu: { hex: '#f8f4e6', label: 'Putih Susu', isWhite: true }, putihmutiara: { hex: '#f1f5f9', label: 'Putih Mutiara', isWhite: true }, pearl: { hex: '#f1f5f9', label: 'Pearl', isWhite: true }, mutiara: { hex: '#f1f5f9', label: 'Mutiara', isWhite: true },
-  krem: { hex: '#fef3c7', label: 'Krem' }, kremsusu: { hex: '#f8f4e6', label: 'Krem Susu' }, susu: { hex: '#f8f4e6', label: 'Susu' }, cream: { hex: '#fef3c7', label: 'Krem' }, ivory: { hex: '#fef3c7', label: 'Ivory' }, gading: { hex: '#fef3c7', label: 'Gading' }, vanila: { hex: '#fef3c7', label: 'Vanila' }, vanilla: { hex: '#fef3c7', label: 'Vanila' },
-  perak: { hex: '#94a3b8', label: 'Silver' }, silver: { hex: '#94a3b8', label: 'Silver' }, abumuda: { hex: '#cbd5e1', label: 'Abu Muda' }, abusma: { hex: '#94a3b8', label: 'Abu SMA' }, aburokok: { hex: '#9ca3af', label: 'Abu Rokok' }, lightgray: { hex: '#cbd5e1', label: 'Abu Muda' }, lightgrey: { hex: '#cbd5e1', label: 'Abu Muda' },
-  abu: { hex: '#64748b', label: 'Abu' }, abuabu: { hex: '#64748b', label: 'Abu' }, abumonyet: { hex: '#73706a', label: 'Abu Monyet' }, monyet: { hex: '#73706a', label: 'Abu Monyet' }, abusemen: { hex: '#8b929a', label: 'Abu Semen' }, semen: { hex: '#8b929a', label: 'Abu Semen' }, gray: { hex: '#64748b', label: 'Abu' }, grey: { hex: '#64748b', label: 'Abu' }, ash: { hex: '#64748b', label: 'Ash' },
-  abutua: { hex: '#334155', label: 'Abu Tua' }, abuaspal: { hex: '#3f444c', label: 'Abu Aspal' }, aspal: { hex: '#3f444c', label: 'Abu Aspal' }, darkgray: { hex: '#334155', label: 'Abu Tua' }, darkgrey: { hex: '#334155', label: 'Abu Tua' }, charcoal: { hex: '#334155', label: 'Charcoal' }, arang: { hex: '#334155', label: 'Arang' }, slate: { hex: '#475569', label: 'Slate' }, titanium: { hex: '#475569', label: 'Titanium' }, baja: { hex: '#475569', label: 'Baja' }, steel: { hex: '#475569', label: 'Steel' },
-  hitam: { hex: '#111827', label: 'Hitam', isBlack: true }, item: { hex: '#111827', label: 'Hitam', isBlack: true }, black: { hex: '#111827', label: 'Hitam', isBlack: true }, gelap: { hex: '#111827', label: 'Hitam', isBlack: true }, dark: { hex: '#111827', label: 'Hitam', isBlack: true }, onyx: { hex: '#111827', label: 'Hitam', isBlack: true }, obsidian: { hex: '#111827', label: 'Obsidian', isBlack: true }, jetblack: { hex: '#111827', label: 'Hitam', isBlack: true }, hitampekat: { hex: '#111827', label: 'Hitam', isBlack: true }, hitamdoff: { hex: '#0b0f19', label: 'Hitam Doff', isBlack: true }, hitamlegam: { hex: '#0b0f19', label: 'Hitam Legam', isBlack: true }
+  putih: { hex: '#f8fafc', label: 'Putih', isWhite: true }, white: { hex: '#f8fafc', label: 'Putih', isWhite: true }, salju: { hex: '#fffafa', label: 'Salju', isWhite: true }, snow: { hex: '#fffafa', label: 'Snow', isWhite: true },
+  platinum: { hex: '#e5e4e2', label: 'Platinum', isWhite: true }, alabaster: { hex: '#edeae0', label: 'Alabaster', isWhite: true }, linen: { hex: '#faf0e6', label: 'Linen', isWhite: true }, bone: { hex: '#e3dac9', label: 'Bone', isWhite: true },
+  putihtulang: { hex: '#f5f5f0', label: 'Putih Tulang', isWhite: true }, brokenwhite: { hex: '#f5f5f0', label: 'Broken White', isWhite: true }, bw: { hex: '#f5f5f0', label: 'Broken White', isWhite: true }, offwhite: { hex: '#faf9f6', label: 'Off White', isWhite: true },
+  putihgading: { hex: '#fffff0', label: 'Putih Gading', isWhite: true }, putihsusu: { hex: '#fdfff5', label: 'Putih Susu', isWhite: true }, putihmutiara: { hex: '#eae0c8', label: 'Putih Mutiara', isWhite: true }, pearl: { hex: '#eae0c8', label: 'Pearl', isWhite: true }, mutiara: { hex: '#eae0c8', label: 'Mutiara', isWhite: true },
+  krem: { hex: '#fffdd0', label: 'Krem' }, kremsusu: { hex: '#f8f4e6', label: 'Krem Susu' }, susu: { hex: '#f8f4e6', label: 'Susu' }, cream: { hex: '#fffdd0', label: 'Cream' },
+  ivory: { hex: '#fffff0', label: 'Ivory' }, gading: { hex: '#fffff0', label: 'Gading' }, vanila: { hex: '#f3e5ab', label: 'Vanila' }, vanilla: { hex: '#f3e5ab', label: 'Vanilla' },
+  perak: { hex: '#c0c0c0', label: 'Silver' }, silver: { hex: '#c0c0c0', label: 'Silver' },
+  abumuda: { hex: '#d3d3d3', label: 'Abu Muda' }, lightgray: { hex: '#d3d3d3', label: 'Abu Muda' }, lightgrey: { hex: '#d3d3d3', label: 'Abu Muda' }, fog: { hex: '#d3d3d3', label: 'Fog' }, kabut: { hex: '#d3d3d3', label: 'Kabut' },
+  abusma: { hex: '#94a3b8', label: 'Abu SMA' }, aburokok: { hex: '#9ca3af', label: 'Abu Rokok' }, heather: { hex: '#b7c3d0', label: 'Heather' },
+  pebble: { hex: '#aba8a2', label: 'Pebble' }, stone: { hex: '#928e85', label: 'Stone' }, batu: { hex: '#928e85', label: 'Batu' },
+  abu: { hex: '#808080', label: 'Abu' }, abuabu: { hex: '#808080', label: 'Abu' }, gray: { hex: '#808080', label: 'Gray' }, grey: { hex: '#808080', label: 'Grey' },
+  ash: { hex: '#b2beb5', label: 'Ash' }, smoke: { hex: '#848884', label: 'Smoke' }, asap: { hex: '#848884', label: 'Asap' }, pewter: { hex: '#899499', label: 'Pewter' },
+  abumonyet: { hex: '#73706a', label: 'Abu Monyet' }, monyet: { hex: '#73706a', label: 'Abu Monyet' }, abusemen: { hex: '#8b929a', label: 'Abu Semen' }, semen: { hex: '#8b929a', label: 'Abu Semen' },
+  abutua: { hex: '#555555', label: 'Abu Tua' }, darkgray: { hex: '#555555', label: 'Abu Tua' }, darkgrey: { hex: '#555555', label: 'Abu Tua' },
+  abuaspal: { hex: '#3f444c', label: 'Abu Aspal' }, aspal: { hex: '#3f444c', label: 'Abu Aspal' },
+  charcoal: { hex: '#36454f', label: 'Charcoal' }, arang: { hex: '#36454f', label: 'Arang' }, graphite: { hex: '#383838', label: 'Graphite' }, grafit: { hex: '#383838', label: 'Grafit' },
+  gunmetal: { hex: '#2c3539', label: 'Gunmetal' }, slate: { hex: '#708090', label: 'Slate' }, titanium: { hex: '#878681', label: 'Titanium' }, baja: { hex: '#465866', label: 'Baja' }, steel: { hex: '#465866', label: 'Steel' },
+  hitam: { hex: '#111827', label: 'Hitam', isBlack: true }, item: { hex: '#111827', label: 'Hitam', isBlack: true }, black: { hex: '#111827', label: 'Hitam', isBlack: true }, gelap: { hex: '#111827', label: 'Hitam', isBlack: true }, dark: { hex: '#111827', label: 'Hitam', isBlack: true },
+  onyx: { hex: '#0f0f0f', label: 'Onyx', isBlack: true }, obsidian: { hex: '#0b0e14', label: 'Obsidian', isBlack: true }, ebony: { hex: '#1b1b1b', label: 'Ebony', isBlack: true }, eboni: { hex: '#1b1b1b', label: 'Eboni', isBlack: true }, raven: { hex: '#0f0f12', label: 'Raven', isBlack: true },
+  jetblack: { hex: '#0a0a0a', label: 'Jet Black', isBlack: true }, hitampekat: { hex: '#0a0a0a', label: 'Hitam Pekat', isBlack: true }, hitamdoff: { hex: '#18181b', label: 'Hitam Doff', isBlack: true }, hitamlegam: { hex: '#09090b', label: 'Hitam Legam', isBlack: true }
 };
 
 var WC_AQ_SPECIAL_STRAINS = {
@@ -140,6 +274,13 @@ var WC_AQ_STRAIN_ALIASES = {
   supergold: 6, '24k': 6, emas24k: 6,
   superred: 7, sr: 7
 };
+
+// Numbered quick presets 1..13 for viewers who don't remember Betta strain names (`!ikan 1`..`!ikan 13` or `!ikan ganti`)
+var WC_AQ_NUMBERED_STRAINS = [
+  'koi', 'bluerim', 'mustard', 'nemo', 'greenmetallic', 'samurai', 'supergold', 'superred',
+  'pelangi', 'candy', 'avatar', 'panda', 'hellboy'
+];
+var WC_AQ_TAIL_CYCLE = ['plakat', 'halfmoon', 'crowntail', 'doubletail', 'veiltail'];
 
 var WC_AQ_TAIL_ALIASES = {
   plakat: 'plakat', pk: 'plakat', hmpk: 'plakat', adu: 'plakat', petarung: 'plakat', pendek: 'plakat',
@@ -340,16 +481,16 @@ function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim, tipSpec) {
   var same = (!isTriTone && b.hex === f.hex && !isRim);
   var isTwoTone = (!isTriTone && !same && !isRim);
 
-  var bodyDarkSolid = b.isWhite ? '#cbd5e1' : (b.isBlack ? '#020617' : (b.isGold ? '#78350f' : wcAqMixHex(b.hex, '#090d16', 0.44)));
-  var bodyMid       = b.isWhite ? '#f8fafc' : (b.isBlack ? '#111827' : b.hex);
-  var bodyHi        = b.isWhite ? '#ffffff' : (b.isBlack ? '#475569' : (b.isGold ? '#fef08a' : wcAqMixHex(b.hex, '#ffffff', 0.48)));
+  var bodyDarkSolid = b.isWhite ? wcAqMixHex(b.hex, '#64748b', 0.28) : (b.isBlack ? wcAqMixHex(b.hex, '#000000', 0.65) : (b.isGold ? wcAqMixHex(b.hex, '#451a03', 0.50) : wcAqMixHex(b.hex, '#090d16', 0.44)));
+  var bodyMid       = b.hex;
+  var bodyHi        = b.isWhite ? '#ffffff' : (b.isBlack ? wcAqMixHex(b.hex, '#64748b', 0.42) : (b.isGold ? wcAqMixHex(b.hex, '#fef9c3', 0.62) : wcAqMixHex(b.hex, '#ffffff', 0.48)));
 
-  var finDark  = f.isWhite ? '#e2e8f0' : (f.isBlack ? '#020617' : (f.isGold ? '#b45309' : wcAqMixHex(f.hex, '#090d16', 0.24)));
-  var finCore  = f.isWhite ? '#f8fafc' : (f.isBlack ? '#0f172a' : (f.isGold ? '#f59e0b' : f.hex));
-  var finLight = f.isWhite ? '#ffffff' : (f.isBlack ? '#334155' : (f.isGold ? '#fef9c3' : wcAqMixHex(f.hex, '#ffffff', 0.50)));
+  var finDark  = f.isWhite ? wcAqMixHex(f.hex, '#94a3b8', 0.22) : (f.isBlack ? wcAqMixHex(f.hex, '#000000', 0.65) : (f.isGold ? wcAqMixHex(f.hex, '#78350f', 0.35) : wcAqMixHex(f.hex, '#090d16', 0.24)));
+  var finCore  = f.hex;
+  var finLight = f.isWhite ? '#ffffff' : (f.isBlack ? wcAqMixHex(f.hex, '#475569', 0.42) : (f.isGold ? wcAqMixHex(f.hex, '#fef9c3', 0.68) : wcAqMixHex(f.hex, '#ffffff', 0.50)));
 
-  var tipCore  = t ? (t.isWhite ? '#f8fafc' : (t.isBlack ? '#0f172a' : (t.isGold ? '#f59e0b' : t.hex))) : finLight;
-  var tipLight = t ? (t.isWhite ? '#ffffff' : (t.isBlack ? '#334155' : (t.isGold ? '#fef9c3' : wcAqMixHex(t.hex, '#ffffff', 0.30)))) : finLight;
+  var tipCore  = t ? t.hex : finLight;
+  var tipLight = t ? (t.isWhite ? '#ffffff' : (t.isBlack ? wcAqMixHex(t.hex, '#475569', 0.42) : (t.isGold ? wcAqMixHex(t.hex, '#fef9c3', 0.58) : wcAqMixHex(t.hex, '#ffffff', 0.30)))) : finLight;
 
   // For 2-color & 3-color combos, gently blend rear torso & fin base from body color into mid-fin color (natural Betta ombre)
   var hasNeutralEnd = !!(b.isWhite || b.isBlack || f.isWhite || f.isBlack);
@@ -427,18 +568,126 @@ function wcAqBuildPaletteFromColors(bodySpec, finSpec, isRim, tipSpec) {
   };
 }
 
+function wcAqBuildRandomPresetArgs(fallbackPal) {
+  var curName = (fallbackPal && (fallbackPal.baseColorName || fallbackPal.name))
+    ? String(fallbackPal.baseColorName || fallbackPal.name).toLowerCase()
+    : '';
+  var pool = WC_AQ_NUMBERED_STRAINS.filter(function(key) {
+    if (!curName) return true;
+    var pIdx = Object.prototype.hasOwnProperty.call(WC_AQ_STRAIN_ALIASES, key) ? WC_AQ_STRAIN_ALIASES[key] : -1;
+    var pObj = pIdx >= 0 ? WC_AQ_BETTA_PALETTES[pIdx] : WC_AQ_SPECIAL_STRAINS[key];
+    return !(pObj && pObj.name && curName.indexOf(String(pObj.name).toLowerCase()) === 0);
+  });
+  if (pool.length === 0) pool = WC_AQ_NUMBERED_STRAINS;
+  var picked = pool[Math.floor(Math.random() * pool.length)];
+  // 35% chance to also mix an exciting tail variety or dumbo ear for extra surprise!
+  if (Math.random() < 0.35) {
+    var rndTail = WC_AQ_TAIL_CYCLE[Math.floor(Math.random() * WC_AQ_TAIL_CYCLE.length)];
+    return picked + ' ' + rndTail + (Math.random() < 0.28 ? ' dumbo' : '');
+  }
+  return picked;
+}
+
+function wcAqBuildNextTailArgs(fallbackPal) {
+  var curTail = (fallbackPal && fallbackPal.tailType) ? String(fallbackPal.tailType).toLowerCase() : 'plakat';
+  var idx = WC_AQ_TAIL_CYCLE.indexOf(curTail);
+  var nextTail = WC_AQ_TAIL_CYCLE[(idx + 1) % WC_AQ_TAIL_CYCLE.length];
+  return nextTail;
+}
+
 function wcAqParseBettaSpec(rawArgs, fallbackPal) {
   var cleaned = String(rawArgs || '').trim().replace(/[.,!?;:/\\+]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!cleaned) return null;
   var lower = cleaned.toLowerCase();
-  if (/^(?:reset|acak|random|default|hapus|clear|normal)$/.test(lower)) {
+  if (/^(?:reset|default|hapus|clear|normal)$/.test(lower)) {
     return { action: 'reset' };
+  }
+  // Instant random strain roller for viewers who don't remember Betta names (`!ikan ganti`, `!ikan random`, `!ikan acak`)
+  if (/^(?:ganti|ubah|tukar|acak|random|roll|pilih|jenis|bebas|apaaja|terserah)(?:\s+(?:ikan|cupang|jenis|warna|motif))?$/.test(lower)) {
+    return wcAqParseBettaSpec(wcAqBuildRandomPresetArgs(fallbackPal), fallbackPal);
+  }
+  // Instant tail-shape cycler (`!ikan ekor`, `!ikan ganti ekor`, `!ikan sirip`, `!ikan buntut`)
+  if (/^(?:(?:ganti|ubah|tukar|acak|random)\s+)?(?:ekor|sirip|buntut|bentuk)$/.test(lower)) {
+    return wcAqParseBettaSpec(wcAqBuildNextTailArgs(fallbackPal), fallbackPal);
   }
 
   // Merge common two/three-word Indonesian/English color, strain & shape names
   var norm = lower
     .replace(/\b(?:hijau|ijo|biru)\s+tel[ou]r\s+asin\b/g, 'telorasin')
     .replace(/\btel[ou]r\s+asin\b/g, 'telorasin')
+    .replace(/\bbiru\s+tel[ou]r\s+bebek\b/g, 'birutelurbebek')
+    .replace(/\b(?:hijau|ijo)\s+tel[ou]r\s+bebek\b/g, 'hijautelurbebek')
+    .replace(/\btel[ou]r\s+bebek\b/g, 'telurbebek')
+    .replace(/\bdark\s+taupe\b/g, 'darktaupe')
+    .replace(/\btaupe\s+tua\b/g, 'taupetua')
+    .replace(/\blight\s+taupe\b/g, 'lighttaupe')
+    .replace(/\btaupe\s+muda\b/g, 'taupemuda')
+    .replace(/\bwarm\s+taupe\b/g, 'warmtaupe')
+    .replace(/\bdark\s+mauve\b/g, 'mauvetua')
+    .replace(/\bmauve\s+tua\b/g, 'mauvetua')
+    .replace(/\blight\s+mauve\b/g, 'mauvemuda')
+    .replace(/\bmauve\s+muda\b/g, 'mauvemuda')
+    .replace(/\babu\s+kecokl?e?latan\b/g, 'taupe')
+    .replace(/\bdusty\s+rose\b/g, 'dustyrose')
+    .replace(/\bold\s+rose\b/g, 'oldrose')
+    .replace(/\bantique\s+pink\b/g, 'antiquepink')
+    .replace(/\bpermen\s+karet\b/g, 'permenkaret')
+    .replace(/\bbunga\s+matahari\b/g, 'bungamatahari')
+    .replace(/\bkuning\s+mustard\b/g, 'kuningmustard')
+    .replace(/\brose\s+gold\b/g, 'rosegold')
+    .replace(/\bchampagne\s+gold\b/g, 'champagnegold')
+    .replace(/\bburnt\s+orange\b/g, 'burntorange')
+    .replace(/\bburnt\s+sienna\b/g, 'burntsienna')
+    .replace(/\bkayu\s+manis\b/g, 'kayumanis')
+    .replace(/\bcokl?e?lat\s+tanah\b/g, 'tanah')
+    .replace(/\btiffany\s+blue\b/g, 'tiffanyblue')
+    .replace(/\bbiru\s+tiffany\b/g, 'tiffanyblue')
+    .replace(/\bpowder\s+blue\b/g, 'powderblue')
+    .replace(/\bsteel\s+blue\b/g, 'steelblue')
+    .replace(/\bbiru\s+baja\b/g, 'steelblue')
+    .replace(/\broyal\s+blue\b/g, 'royalblue')
+    .replace(/\bbiru\s+royal\b/g, 'royalblue')
+    .replace(/\bprussian\s+blue\b/g, 'prussianblue')
+    .replace(/\bslate\s+blue\b/g, 'slateblue')
+    .replace(/\bsky\s+blue\b/g, 'skyblue')
+    .replace(/\bcornflower\s+blue\b/g, 'cornflower')
+    .replace(/\bnavy\s+blue\b/g, 'navy')
+    .replace(/\bmidnight\s+blue\b/g, 'midnight')
+    .replace(/\bteal\s+blue\b/g, 'tealblue')
+    .replace(/\bdusty\s+blue\b/g, 'dustyblue')
+    .replace(/\bbiru\s+dusty\b/g, 'birudusty')
+    .replace(/\bdusty\s+purple\b/g, 'dustypurple')
+    .replace(/\bungu\s+dusty\b/g, 'ungudusty')
+    .replace(/\broyal\s+purple\b/g, 'royalpurple')
+    .replace(/\bultra\s+violet\b/g, 'ultraviolet')
+    .replace(/\blavender\s+pastel\b/g, 'lavenderpastel')
+    .replace(/\bdusty\s+green\b/g, 'dustygreen')
+    .replace(/\bhijau\s+dusty\b/g, 'dustygreen')
+    .replace(/\bhunter\s+green\b/g, 'huntergreen')
+    .replace(/\bkelly\s+green\b/g, 'kellygreen')
+    .replace(/\bsea\s+green\b/g, 'seagreen')
+    .replace(/\b(?:hijau|ijo)\s+laut\b/g, 'seagreen')
+    .replace(/\b(?:hijau|ijo)\s+jade\b/g, 'hijaujade')
+    .replace(/\bsage\s+green\b/g, 'sage')
+    .replace(/\bolive\s+green\b/g, 'olive')
+    .replace(/\bforest\s+green\b/g, 'forest')
+    .replace(/\bemerald\s+green\b/g, 'emerald')
+    .replace(/\bmint\s+green\b/g, 'mint')
+    .replace(/\bdark\s+red\b/g, 'darkred')
+    .replace(/\bdeep\s+red\b/g, 'deepred')
+    .replace(/\bdark\s+blue\b/g, 'darkblue')
+    .replace(/\bdeep\s+blue\b/g, 'deepblue')
+    .replace(/\bdark\s+purple\b/g, 'darkpurple')
+    .replace(/\bdeep\s+purple\b/g, 'deeppurple')
+    .replace(/\blight\s+blue\b/g, 'lightblue')
+    .replace(/\blight\s+pink\b/g, 'lightpink')
+    .replace(/\blight\s+purple\b/g, 'lightpurple')
+    .replace(/\blight\s+green\b/g, 'lightgreen')
+    .replace(/\blight\s+yellow\b/g, 'lightyellow')
+    .replace(/\bputih\s+bersih\b/g, 'putih')
+    .replace(/\bpure\s+white\b/g, 'putih')
+    .replace(/\babu\s+gelap\b/g, 'abutua')
+    .replace(/\babu\s+terang\b/g, 'abumuda')
     .replace(/\bbiru\s+muda\b/g, 'birumuda')
     .replace(/\bbiru\s+tua\b/g, 'birutua')
     .replace(/\bbiru\s+langit\b/g, 'birulangit')
@@ -619,6 +868,24 @@ function wcAqParseBettaSpec(rawArgs, fallbackPal) {
     var cleanKey = rawTok.replace(/[^a-z0-9]/g, '');
     if (!cleanKey) continue;
 
+    // Quick numbered preset 1..13 (e.g. `!ikan 1`, `!ikan 6 halfmoon`, `!ikan #2 dumbo`)
+    if (strainIdx < 0 && !specialStrainId && /^[1-9]$|^1[0-3]$/.test(cleanKey)) {
+      var numIdx = parseInt(cleanKey, 10) - 1;
+      var mappedStrain = WC_AQ_NUMBERED_STRAINS[numIdx];
+      if (mappedStrain) {
+        if (Object.prototype.hasOwnProperty.call(WC_AQ_STRAIN_ALIASES, mappedStrain)) {
+          strainIdx = WC_AQ_STRAIN_ALIASES[mappedStrain];
+          strainKey = mappedStrain;
+          continue;
+        }
+        if (Object.prototype.hasOwnProperty.call(WC_AQ_SPECIAL_STRAIN_ALIASES, mappedStrain)) {
+          specialStrainId = WC_AQ_SPECIAL_STRAIN_ALIASES[mappedStrain];
+          strainKey = mappedStrain;
+          continue;
+        }
+      }
+    }
+
     if (!tailType && Object.prototype.hasOwnProperty.call(WC_AQ_TAIL_ALIASES, cleanKey)) {
       tailType = WC_AQ_TAIL_ALIASES[cleanKey];
       continue;
@@ -746,6 +1013,9 @@ var WC_AQ_CUSTOM_COOLDOWN_MS = 60000;
 var wcAqCustomHelpCooldown = {};
 
 function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
+  if (typeof wcAqHandleVipHostCommand === 'function' && wcAqHandleVipHostCommand(trimmed, userId, displayName, userData)) {
+    return true;
+  }
   var m = String(trimmed || '').match(/^!(?:cupang|warna|ikan|betta)(?:\s+(.*))?$/i);
   if (!m) return false;
 
@@ -755,7 +1025,7 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
   if (!args) {
     if (nowMs - (wcAqCustomHelpCooldown[key] || 0) >= 5000) {
       wcAqCustomHelpCooldown[key] = nowMs;
-      wcAqSpawnFloatTag(WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5, WC_AQ_WATER_TOP + 34, '!cupang merah serit / bluerim halfmoon dumbo / koi plakat', '#0f172a', '#fde047');
+      wcAqSpawnFloatTag(WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5, WC_AQ_WATER_TOP + 34, '!ikan ganti (acak) / !ikan 1-13 / !ikan ekor / !ikan merah biru', '#0f172a', '#fde047');
     }
     return true;
   }
@@ -763,6 +1033,54 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
   var isHostSender = (typeof wcAqIsHostUser === 'function') && wcAqIsHostUser(key, userData);
   var targetPlayer = wcPlayers.find(function(p) { return p.id === key && p.alive; });
   if (typeof wcAqTryHandleShowBettaCommand === 'function' && wcAqTryHandleShowBettaCommand(args, key, displayName, targetPlayer, userData)) {
+    return true;
+  }
+
+  // 2-Stage Reset (cooldown-free): if wearing a Contest/Host Betta or temporarily bypassing VIP default,
+  // first `!ikan reset` restores VIP Default (for VIP members) or saved custom Betta without wiping colors!
+  var isVipMember = (typeof wcAqHasActiveVipMember === 'function') && wcAqHasActiveVipMember(key);
+  var isVipBypassed = (typeof wcAqIsVipTempBypassed === 'function') && wcAqIsVipTempBypassed(key);
+  var activeShowSpec = (typeof wcAqGetUserShowSpec === 'function') ? wcAqGetUserShowSpec(key, userData) : null;
+  if (/^(reset|default|hapus|clear|normal)$/i.test(args) && (activeShowSpec || (isVipMember && isVipBypassed))) {
+    var rFxX = targetPlayer ? targetPlayer.x : (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5);
+    var rFxY = targetPlayer ? targetPlayer.y : (WC_AQ_WATER_TOP + 42);
+    var safeRDisp = (typeof sanitizeDisplayNickname === 'function')
+      ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
+      : String(displayName || 'Pemain').slice(0, 9);
+
+    if (isVipMember) {
+      if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
+      if (typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, false);
+      var vipDef = (typeof wcAqGetVipBettaSpec === 'function') ? wcAqGetVipBettaSpec(key) : null;
+      if (vipDef && typeof wcAqApplyShowEffects === 'function') {
+        wcAqApplyShowEffects(vipDef, targetPlayer, targetPlayer ? 'KEMBALI KE VIP!' : (safeRDisp + ' · VIP'), rFxX, rFxY);
+      }
+      return true;
+    }
+
+    if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
+    var savedCustomPal = wcAqGetUserCustomPalette(key);
+    if (savedCustomPal) {
+      var rBg = savedCustomPal.finBase || '#0f172a';
+      var rRgb = wcAqHexToRgb(rBg);
+      var rFg = (rRgb.r * 0.299 + rRgb.g * 0.587 + rRgb.b * 0.114) > 165 ? '#0f172a' : '#ffffff';
+      if (targetPlayer) {
+        targetPlayer.popScale = 1.22;
+        wcAqSpawnSplash(rFxX, rFxY, savedCustomPal.finMid || '#38bdf8', 12, false);
+        wcAqSpawnFloatTag(rFxX, rFxY - (targetPlayer.r || 15) - 10, 'KEMBALI KE CUSTOM!', rBg, rFg);
+      } else {
+        wcAqSpawnFloatTag(rFxX, rFxY, safeRDisp + ' · CUSTOM', rBg, rFg);
+      }
+    } else {
+      if (targetPlayer) {
+        targetPlayer.popScale = 1.20;
+        wcAqSpawnSplash(rFxX, rFxY, '#bae6fd', 10, false);
+        wcAqSpawnFloatTag(rFxX, rFxY - (targetPlayer.r || 15) - 10, 'WARNA ACAK!', '#0284c7', '#ffffff');
+      } else {
+        wcAqSpawnFloatTag(rFxX, rFxY, safeRDisp + ' · ACAK', '#0284c7', '#ffffff');
+      }
+    }
+    if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
     return true;
   }
 
@@ -799,6 +1117,7 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
   wcAqCustomStore[key] = { spec: parsed.spec, ts: nowMs };
   wcAqCustomPalCache[key] = parsed.pal;
   if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
+  if (isVipMember && typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, true);
   wcAqPersistCustomStore();
 
   var pal = parsed.pal;
@@ -935,6 +1254,9 @@ var wcAqState = {
   floatTags: [],
   surfaceWaves: [],
   koGhosts: [],
+  projectiles: [],
+  beams: [],
+  inkClouds: [],
   banner: null,
   dividerLift: 0,
   hitStop: 0,
@@ -1002,6 +1324,9 @@ function wcAqResetTransientFx(clearGhosts) {
   wcAqState.shimmers = [];
   wcAqState.floatTags = [];
   wcAqState.surfaceWaves = [];
+  wcAqState.projectiles = [];
+  wcAqState.beams = [];
+  wcAqState.inkClouds = [];
   wcAqState.banner = null;
   wcAqState.dividerLift = 0;
   wcAqState.hitStop = 0;
@@ -1009,6 +1334,74 @@ function wcAqResetTransientFx(clearGhosts) {
   wcAqState.shake = 0;
   wcAqState.surfaceSlosh = 0;
   if (clearGhosts) wcAqState.koGhosts = [];
+}
+
+function wcAqSpawnVipProjectile(hunter, victim, kind, onImpact) {
+  if (!hunter || !victim) return;
+  if (wcAqState.projectiles.length >= 16) wcAqState.projectiles.shift();
+  var fr = wcAqGetFishRadius(hunter.r || 15);
+  var facing = (victim.x >= hunter.x) ? 1 : -1;
+  var x0 = hunter.x + facing * (kind === 'fireball' ? fr * 1.48 : fr * 0.90);
+  var y0 = hunter.y + (kind === 'fireball' ? -1 : 2);
+  wcAqState.projectiles.push({
+    kind: kind || 'fireball',
+    hunter: hunter,
+    target: victim,
+    x0: x0,
+    y0: y0,
+    x: x0,
+    y: y0,
+    tx: victim.x,
+    ty: victim.y,
+    age: 0,
+    ttl: kind === 'fireball' ? 0.19 : 0.17,
+    trail: [{ x: x0, y: y0 }],
+    onImpact: (typeof onImpact === 'function') ? onImpact : null
+  });
+}
+
+function wcAqSpawnVipFlameBreath(hunter, victim) {
+  if (!hunter || !victim) return;
+  if (wcAqState.beams.length >= 8) wcAqState.beams.shift();
+  var fr = wcAqGetFishRadius(hunter.r || 15);
+  var facing = (victim.x >= hunter.x) ? 1 : -1;
+  var x0 = hunter.x + facing * fr * 1.38;
+  var y0 = hunter.y;
+  wcAqState.beams.push({
+    kind: 'dragon_breath',
+    hunter: hunter,
+    facing: facing,
+    x0: x0,
+    y0: y0,
+    tx: victim.x,
+    ty: victim.y,
+    age: 0,
+    ttl: 0.42
+  });
+}
+
+function wcAqSpawnVipInkCloud(x, y, isBig) {
+  if (wcAqState.inkClouds.length >= 12) wcAqState.inkClouds.shift();
+  var puffs = [];
+  var cnt = isBig ? 8 : 5;
+  for (var i = 0; i < cnt; i++) {
+    var a = (i / cnt) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+    var d = (isBig ? 14 : 9) * (0.45 + Math.random() * 0.75);
+    puffs.push({
+      ox: Math.cos(a) * d,
+      oy: Math.sin(a) * d,
+      r: (isBig ? 12 : 8.5) * (0.72 + Math.random() * 0.48)
+    });
+  }
+  wcAqState.inkClouds.push({
+    x: x,
+    y: y,
+    isBig: !!isBig,
+    puffs: puffs,
+    age: 0,
+    ttl: isBig ? 0.72 : 0.52,
+    rot: Math.random() * Math.PI * 2
+  });
 }
 
 function wcAqSpawnScuffle(x, y, color, isBig) {
@@ -1193,6 +1586,53 @@ function wcAqStepFx(dt, now, isLowPower, noAnim, isWarn, isClash) {
     sc.age += dt;
     sc.rot += dt * (sc.isBig ? 13 : 10);
     if (sc.age >= sc.ttl) wcAqState.scuffles.splice(sci, 1);
+  }
+
+  // Update VIP Clash Projectiles (Dragon Fireball & Squid Ink Blast)
+  for (var pri = wcAqState.projectiles.length - 1; pri >= 0; pri--) {
+    var pr = wcAqState.projectiles[pri];
+    if (!isClash) {
+      wcAqState.projectiles.splice(pri, 1);
+      continue;
+    }
+    pr.age += dt;
+    if (pr.target && pr.target.alive) {
+      pr.tx = pr.target.x;
+      pr.ty = pr.target.y;
+    }
+    var pu = Math.min(1, pr.age / Math.max(0.05, pr.ttl));
+    var ease = pu < 0.5 ? (2 * pu * pu) : (1 - Math.pow(-2 * pu + 2, 2) * 0.5);
+    var arcLift = Math.sin(pu * Math.PI) * (pr.kind === 'fireball' ? 11 : 6);
+    pr.x = pr.x0 + (pr.tx - pr.x0) * ease;
+    pr.y = pr.y0 + (pr.ty - pr.y0) * ease - arcLift;
+    pr.trail.push({ x: pr.x, y: pr.y });
+    if (pr.trail.length > 7) pr.trail.shift();
+    if (pu >= 1) {
+      wcAqState.projectiles.splice(pri, 1);
+      if (pr.onImpact && pr.target && pr.target.alive) {
+        try { pr.onImpact(pr.target, pr.hunter, pr.x, pr.y); } catch (e) {}
+      }
+    }
+  }
+
+  // Update VIP Dragon Fire Breath Beams
+  for (var bmi = wcAqState.beams.length - 1; bmi >= 0; bmi--) {
+    var bm = wcAqState.beams[bmi];
+    bm.age += dt;
+    if (bm.hunter && bm.hunter.alive) {
+      var bfr = wcAqGetFishRadius(bm.hunter.r || 15);
+      bm.x0 = bm.hunter.x + bm.facing * bfr * 1.38;
+      bm.y0 = bm.hunter.y;
+    }
+    if (bm.age >= bm.ttl) wcAqState.beams.splice(bmi, 1);
+  }
+
+  // Update VIP Squid Ink Clouds
+  for (var iki = wcAqState.inkClouds.length - 1; iki >= 0; iki--) {
+    var ik = wcAqState.inkClouds[iki];
+    ik.age += dt;
+    ik.rot += dt * 1.8;
+    if (ik.age >= ik.ttl) wcAqState.inkClouds.splice(iki, 1);
   }
 
   var isDivActivePhase = (typeof wcPhase === 'string') && (wcPhase === 'playing' || wcPhase === 'lag_grace');
@@ -3275,7 +3715,7 @@ function wcAqDrawBackground(ctx, now, isLightTheme, isLowPower, noAnim, isWarn, 
     ctx.fillText('Ketik ' + wcFormatJoinKeywordsPlain() + ' di chat untuk masuk jadi cupang!', aqCx, WC_CANVAS_H * 0.53);
     ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.44)' : 'rgba(186, 230, 253, 0.48)';
     ctx.font = '700 9px Outfit, sans-serif';
-    ctx.fillText('Custom warna: !cupang koi • !cupang hitam merah • !cupang #ff69b4', aqCx, WC_CANVAS_H * 0.59);
+    ctx.fillText('Ganti ikan: !ikan ganti • !ikan 1-13 • !ikan ekor • !ikan hitam merah', aqCx, WC_CANVAS_H * 0.59);
     var _dN = new Date();
     var _clkA = (_dN.getHours() < 10 ? '0' : '') + _dN.getHours() + ':' + (_dN.getMinutes() < 10 ? '0' : '') + _dN.getMinutes() + ':' + (_dN.getSeconds() < 10 ? '0' : '') + _dN.getSeconds();
     ctx.fillStyle = isLightTheme ? 'rgba(146,64,14,0.62)' : 'rgba(253,224,71,0.65)';
@@ -3337,6 +3777,151 @@ function wcAqDrawForeground(ctx, now, isLightTheme, isLowPower, noAnim, isWarn, 
     ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
     ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
     ctx.fillStyle = sp.color; ctx.fill();
+    ctx.restore();
+  }
+
+  // VIP Squid Swirling Ink Clouds
+  for (var iki = 0; iki < wcAqState.inkClouds.length; iki++) {
+    var ik = wcAqState.inkClouds[iki];
+    var ikp = ik.age / Math.max(0.05, ik.ttl);
+    var ikAl = ikp < 0.2 ? (ikp / 0.2) : Math.max(0, 1 - (ikp - 0.2) / 0.8);
+    var ikScale = 0.72 + ikp * 0.68;
+    ctx.save();
+    ctx.globalAlpha = ikAl * 0.82;
+    ctx.translate(ik.x, ik.y);
+    ctx.rotate(ik.rot);
+    for (var ipi = 0; ipi < ik.puffs.length; ipi++) {
+      var pf = ik.puffs[ipi];
+      var px = pf.ox * ikScale, py = pf.oy * ikScale, prd = pf.r * (0.85 + ikp * 0.45);
+      var ig = ctx.createRadialGradient(px, py, prd * 0.15, px, py, prd);
+      ig.addColorStop(0, 'rgba(9, 13, 28, 0.92)');
+      ig.addColorStop(0.65, 'rgba(30, 27, 75, 0.68)');
+      ig.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = ig;
+      ctx.beginPath(); ctx.arc(px, py, prd, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!isLowPower) {
+      ctx.fillStyle = 'rgba(37, 244, 238, 0.72)';
+      for (var ici = 0; ici < 3; ici++) {
+        var ca = ici * 2.1 + ikp * 3.0;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ca) * (10 + ikp * 18), Math.sin(ca) * (10 + ikp * 18), 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // VIP Eastern Dragon Layered 3D Fire Breath Cone!
+  for (var bmi = 0; bmi < wcAqState.beams.length; bmi++) {
+    var bm = wcAqState.beams[bmi];
+    var bmp = bm.age / Math.max(0.05, bm.ttl);
+    var bmAl = bmp < 0.15 ? (bmp / 0.15) : Math.max(0, 1 - (bmp - 0.15) / 0.85);
+    var bdx = bm.tx - bm.x0, bdy = bm.ty - bm.y0;
+    var bLen = Math.max(36, Math.hypot(bdx, bdy) + 18);
+    var bAng = Math.atan2(bdy, bdx);
+    var reach = bLen * Math.min(1, bmp * 5.2);
+    var coneW = (18 + bmp * 14);
+
+    ctx.save();
+    ctx.globalAlpha = bmAl;
+    ctx.translate(bm.x0, bm.y0);
+    ctx.rotate(bAng);
+
+    // Layer 1: Outer crimson-orange flame envelope
+    var outerG = ctx.createLinearGradient(0, 0, reach, 0);
+    outerG.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+    outerG.addColorStop(0.28, 'rgba(249, 115, 22, 0.88)');
+    outerG.addColorStop(0.72, 'rgba(220, 38, 38, 0.72)');
+    outerG.addColorStop(1, 'rgba(127, 29, 29, 0)');
+    ctx.beginPath();
+    ctx.moveTo(0, -3.5);
+    ctx.quadraticCurveTo(reach * 0.55, -coneW * 0.85, reach, -coneW);
+    ctx.quadraticCurveTo(reach * 1.08, 0, reach, coneW);
+    ctx.quadraticCurveTo(reach * 0.55, coneW * 0.85, 0, 3.5);
+    ctx.closePath();
+    ctx.fillStyle = outerG;
+    ctx.fill();
+
+    // Layer 2: Blazing golden inner fire jet
+    var midW = coneW * 0.58;
+    var midG = ctx.createLinearGradient(0, 0, reach * 0.88, 0);
+    midG.addColorStop(0, '#ffffff');
+    midG.addColorStop(0.35, '#fef08a');
+    midG.addColorStop(0.75, '#f59e0b');
+    midG.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    ctx.beginPath();
+    ctx.moveTo(0, -2.2);
+    ctx.quadraticCurveTo(reach * 0.45, -midW * 0.75, reach * 0.88, -midW * 0.65);
+    ctx.quadraticCurveTo(reach * 0.94, 0, reach * 0.88, midW * 0.65);
+    ctx.quadraticCurveTo(reach * 0.45, midW * 0.75, 0, 2.2);
+    ctx.closePath();
+    ctx.fillStyle = midG;
+    ctx.fill();
+
+    // Layer 3: White-hot dragon throat core
+    ctx.beginPath();
+    ctx.ellipse(reach * 0.22, 0, reach * 0.24, Math.max(2.5, coneW * 0.18), 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.fill();
+
+    // Layer 4: Flying roaring fire sparks
+    if (!isLowPower) {
+      for (var fsi = 0; fsi < 7; fsi++) {
+        var su = ((bmp * 2.4 + fsi * 0.19) % 1);
+        var sx = su * reach * 1.02;
+        var sy = Math.sin(fsi * 3.7 + bmp * 14) * coneW * (0.25 + su * 0.65);
+        ctx.fillStyle = (fsi % 2 === 0) ? '#fef08a' : '#fb923c';
+        ctx.beginPath(); ctx.arc(sx, sy, 2.4 * (1 - su * 0.45), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // VIP Projectiles (Dragon Golden Fireball & Squid Ink Blast)
+  for (var pri = 0; pri < wcAqState.projectiles.length; pri++) {
+    var pr = wcAqState.projectiles[pri];
+    ctx.save();
+    if (pr.kind === 'fireball') {
+      // Tapered fiery comet tail
+      for (var ti = 0; ti < pr.trail.length; ti++) {
+        var tp = pr.trail[ti];
+        var frac = (ti + 1) / pr.trail.length;
+        ctx.fillStyle = ti < pr.trail.length - 2
+          ? ('rgba(234, 88, 12, ' + (frac * 0.62).toFixed(2) + ')')
+          : ('rgba(254, 240, 138, ' + (frac * 0.85).toFixed(2) + ')');
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, 3.0 + frac * 5.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Blazing golden Dragon Pearl Fireball core
+      var fbAura = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 14);
+      fbAura.addColorStop(0, '#ffffff');
+      fbAura.addColorStop(0.32, '#fef08a');
+      fbAura.addColorStop(0.65, '#f97316');
+      fbAura.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = fbAura;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 14, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef9c3'; ctx.fill();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4; ctx.stroke();
+    } else {
+      // Squid Ink Blast projectile
+      for (var iti = 0; iti < pr.trail.length; iti++) {
+        var itp = pr.trail[iti];
+        var ifrac = (iti + 1) / pr.trail.length;
+        ctx.fillStyle = 'rgba(15, 23, 42, ' + (ifrac * 0.72).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(itp.x, itp.y, 2.2 + ifrac * 4.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 6.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#090d16'; ctx.fill();
+      ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath(); ctx.arc(pr.x - 1.8, pr.y - 1.8, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    }
     ctx.restore();
   }
 

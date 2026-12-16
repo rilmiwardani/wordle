@@ -172,6 +172,9 @@ const DATA_DIR = process.env.APP_DATA_DIR || __dirname;
 const SETTINGS_FILE = path.join(DATA_DIR, "game_settings.json");
 const OBS_CONFIG_FILE = path.join(DATA_DIR, "obs_config.json");
 const SPOTIFY_CHARTS_FILE = path.join(DATA_DIR, "spotify_top_charts.json");
+const VIP_BETTAS_FILE = path.join(DATA_DIR, "vip_bettas.json");
+
+let vipBettasData = {};
 
 let spotifyChartsData = {
   updatedAt: null,
@@ -266,6 +269,18 @@ function loadPersistedSettings() {
     console.error("[OBS] Could not load obs_config.json:", e.message);
   }
 
+  try {
+    if (fs.existsSync(VIP_BETTAS_FILE)) {
+      const vdata = JSON.parse(fs.readFileSync(VIP_BETTAS_FILE, "utf8"));
+      if (vdata && typeof vdata === "object" && !Array.isArray(vdata)) {
+        vipBettasData = vdata;
+        console.log(`[VIP] Loaded ${Object.keys(vipBettasData).length} VIP Betta member(s) from file`);
+      }
+    }
+  } catch(e) {
+    console.error("[VIP] Could not load vip_bettas.json:", e.message);
+  }
+
   loadPersistedSpotifyCharts();
 }
 
@@ -282,6 +297,14 @@ function saveObsConfig() {
     fs.writeFileSync(OBS_CONFIG_FILE, JSON.stringify(obsConfig, null, 2), "utf8");
   } catch(e) {
     console.error("[OBS] Could not save obs_config.json:", e.message);
+  }
+}
+
+function saveVipBettas() {
+  try {
+    fs.writeFileSync(VIP_BETTAS_FILE, JSON.stringify(vipBettasData, null, 2), "utf8");
+  } catch(e) {
+    console.error("[VIP] Could not save vip_bettas.json:", e.message);
   }
 }
 
@@ -707,6 +730,46 @@ app.post("/api/game-settings", (req, res) => {
   saveGameSettings();
   io.emit("game-settings-update", gameSettings);
   res.json(gameSettings);
+});
+
+app.get("/api/vip-bettas", (req, res) => {
+  res.json({ ok: true, members: vipBettasData });
+});
+
+app.post("/api/vip-bettas", (req, res) => {
+  const incoming = (req.body && req.body.members && typeof req.body.members === "object" && !Array.isArray(req.body.members))
+    ? req.body.members
+    : null;
+  if (!incoming) return res.status(400).json({ ok: false, error: "Invalid members map" });
+  const keys = Object.keys(incoming);
+  if (keys.length > 500) return res.status(400).json({ ok: false, error: "Max 500 VIP members" });
+  const clean = {};
+  for (let i = 0; i < keys.length; i++) {
+    const rawKey = String(keys[i] || "").replace(/^@+/, "").trim().toLowerCase();
+    const rec = incoming[keys[i]];
+    if (!rawKey || !rec || typeof rec !== "object") continue;
+    clean[rawKey] = {
+      username: rawKey,
+      mode: (rec.mode === "exclusive" || rec.mode === "show" || rec.mode === "custom") ? rec.mode : "exclusive",
+      presetId: typeof rec.presetId === "string" ? rec.presetId.slice(0, 48) : "",
+      custom: (rec.custom && typeof rec.custom === "object") ? {
+        c1: typeof rec.custom.c1 === "string" ? rec.custom.c1.slice(0, 24) : "#dc2626",
+        c2: typeof rec.custom.c2 === "string" ? rec.custom.c2.slice(0, 24) : "#f59e0b",
+        c3: typeof rec.custom.c3 === "string" ? rec.custom.c3.slice(0, 24) : "",
+        tail: typeof rec.custom.tail === "string" ? rec.custom.tail.slice(0, 20) : "halfmoon",
+        dumbo: Boolean(rec.custom.dumbo),
+        scale: Math.max(0.85, Math.min(1.5, Number(rec.custom.scale) || 1.18)),
+        accessory: typeof rec.custom.accessory === "string" ? rec.custom.accessory.slice(0, 20) : "crown"
+      } : null,
+      expiresAt: Math.max(0, Number(rec.expiresAt) || 0),
+      note: typeof rec.note === "string" ? rec.note.slice(0, 60) : "",
+      updatedAt: Number(rec.updatedAt) || Date.now()
+    };
+  }
+  vipBettasData = clean;
+  saveVipBettas();
+  io.emit("vip-bettas-update", vipBettasData);
+  res.json({ ok: true, count: Object.keys(vipBettasData).length, members: vipBettasData });
 });
 
 app.get("/api/lyrics", async (req, res) => {

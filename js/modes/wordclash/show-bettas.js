@@ -33,6 +33,7 @@ var wcAqHostBettaPref = (function() {
 
 var wcAqSessionGiftCoins = {};
 var wcAqUserShowBetta = {};
+var wcAqUserLastShowBetta = {};
 var wcAqShowLockedTagCd = {};
 var _wcAqShowBodyCache = {};
 
@@ -42,96 +43,160 @@ var WC_AQ_SHOW_SPECS = {
     label: 'Multicolor Koi Galaxy',
     shortLabel: 'MULTICOLOR KOI',
     finStyle: 'hmpk',
+    variant: 'koi',
     dumbo: false,
     seed: 3.17,
+    nameplatePad: 9,
     tagBg: '#b91c1c',
     tagFg: '#fef3c7',
     ringCol: '#f59e0b',
-    bubbleBorder: '#38bdf8'
+    bubbleBorder: '#38bdf8',
+    pal: {
+      bodyHi: '#fff7ed', bodyMid: '#fb923c', bodyDark: '#991b1b',
+      finBase: '#991b1b', finMid: '#dc2626', finBlend: '#f59e0b', finTip: '#38bdf8',
+      spot: '#38bdf8', spot2: '#0f172a', koiPattern: true, isTriTone: true,
+      ray: 'rgba(254,243,199,0.62)', border: '#38bdf8'
+    }
   },
   avatar_gordon: {
     id: 'avatar_gordon',
     label: 'Avatar Gordon Starlight',
     shortLabel: 'AVATAR GORDON',
     finStyle: 'hmpk',
+    variant: 'dragon',
     dumbo: false,
     seed: 6.34,
+    nameplatePad: 9,
     tagBg: '#0f172a',
     tagFg: '#38bdf8',
     ringCol: '#38bdf8',
-    bubbleBorder: '#7dd3fc'
+    bubbleBorder: '#7dd3fc',
+    pal: {
+      bodyHi: '#334155', bodyMid: '#0f172a', bodyDark: '#020617',
+      finBase: '#020617', finMid: '#0b1936', finBlend: '#0284c7', finTip: '#38bdf8',
+      spot: '#38bdf8', spot2: '#fde047', finRim: true, isTriTone: true,
+      ray: 'rgba(56,189,248,0.72)', border: '#7dd3fc'
+    }
   },
   copper_alien: {
     id: 'copper_alien',
     label: 'Emerald Copper Alien',
     shortLabel: 'COPPER ALIEN',
     finStyle: 'alien',
+    variant: 'dragon',
     dumbo: false,
     seed: 9.51,
+    nameplatePad: 8,
     tagBg: '#065f46',
     tagFg: '#fde68a',
     ringCol: '#10b981',
-    bubbleBorder: '#5eead4'
+    bubbleBorder: '#5eead4',
+    pal: {
+      bodyHi: '#6ee7b7', bodyMid: '#059669', bodyDark: '#064e3b',
+      finBase: '#064e3b', finMid: '#10b981', finBlend: '#b45309', finTip: '#5eead4',
+      spot: '#f59e0b', spot2: '#020617', isTriTone: true,
+      ray: 'rgba(94,234,212,0.70)', border: '#5eead4'
+    }
   },
   black_orchid: {
     id: 'black_orchid',
     label: 'Black Orchid Crowntail',
     shortLabel: 'BLACK ORCHID',
     finStyle: 'crowntail',
+    variant: 'phoenix',
     dumbo: false,
     seed: 12.68,
+    nameplatePad: 10,
     tagBg: '#1e1b4b',
     tagFg: '#93c5fd',
     ringCol: '#3b82f6',
-    bubbleBorder: '#60a5fa'
+    bubbleBorder: '#60a5fa',
+    pal: {
+      bodyHi: '#4338ca', bodyMid: '#1e1b4b', bodyDark: '#020617',
+      finBase: '#05070e', finMid: '#0f172a', finBlend: '#1d4ed8', finTip: '#60a5fa',
+      spot: '#3b82f6', spot2: '#020617', finRim: false, isTriTone: true,
+      ray: 'rgba(96,165,250,0.86)', border: '#60a5fa'
+    }
   },
   dumbo_salamander: {
     id: 'dumbo_salamander',
     label: 'Dumbo Lavender Butterfly',
     shortLabel: 'DUMBO SALAMANDER',
     finStyle: 'halfmoon',
+    variant: 'butterfly',
     dumbo: true,
     seed: 15.85,
+    nameplatePad: 11,
     tagBg: '#6d28d9',
     tagFg: '#ffffff',
     ringCol: '#a855f7',
-    bubbleBorder: '#f5d0fe'
+    bubbleBorder: '#f5d0fe',
+    pal: {
+      bodyHi: '#fae8ff', bodyMid: '#a855f7', bodyDark: '#4c1d95',
+      finBase: '#581c87', finMid: '#9333ea', finBlend: '#e9d5ff', finTip: '#ffffff',
+      spot: '#f5d0fe', spot2: '#6d28d9', isTriTone: true,
+      ray: 'rgba(255,255,255,0.68)', border: '#f5d0fe'
+    }
   },
   nemo_candy: {
     id: 'nemo_candy',
     label: 'Nemo Candy Fancy',
     shortLabel: 'NEMO CANDY',
     finStyle: 'hmpk',
+    variant: 'koi',
     dumbo: false,
     seed: 19.02,
+    nameplatePad: 9,
     tagBg: '#ea580c',
     tagFg: '#fef9c3',
     ringCol: '#fb923c',
-    bubbleBorder: '#fde047'
+    bubbleBorder: '#fde047',
+    pal: {
+      bodyHi: '#fef08a', bodyMid: '#fb923c', bodyDark: '#991b1b',
+      finBase: '#b91c1c', finMid: '#f97316', finBlend: '#facc15', finTip: '#fef08a',
+      spot: '#38bdf8', spot2: '#dc2626', koiPattern: true, isTriTone: true,
+      ray: 'rgba(254,249,195,0.66)', border: '#fde047'
+    }
   },
   black_samurai: {
     id: 'black_samurai',
     label: 'Black Samurai Armor',
     shortLabel: 'SAMURAI ARMOR',
     finStyle: 'hmpk',
+    variant: 'dragon',
     dumbo: false,
     seed: 22.19,
+    nameplatePad: 9,
     tagBg: '#1e293b',
     tagFg: '#f8fafc',
     ringCol: '#cbd5e1',
-    bubbleBorder: '#f8fafc'
+    bubbleBorder: '#f8fafc',
+    pal: {
+      bodyHi: '#f8fafc', bodyMid: '#334155', bodyDark: '#020617',
+      finBase: '#020617', finMid: '#0f172a', finBlend: '#475569', finTip: '#f8fafc',
+      spot: '#f8fafc', spot2: '#0f172a', finRim: true, isTriTone: true,
+      ray: 'rgba(248,250,252,0.72)', border: '#f8fafc'
+    }
   },
   tancho_butterfly: {
     id: 'tancho_butterfly',
     label: 'Red-Gold Tancho HM',
     shortLabel: 'TANCHO EMAS',
     finStyle: 'halfmoon',
+    variant: 'butterfly',
     dumbo: false,
     seed: 25.36,
+    nameplatePad: 11,
     tagBg: '#9f1239',
     tagFg: '#fef08a',
     ringCol: '#f59e0b',
-    bubbleBorder: '#fde047'
+    bubbleBorder: '#fde047',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#f1f5f9', bodyDark: '#94a3b8',
+      finBase: '#9f1239', finMid: '#e11d48', finBlend: '#f59e0b', finTip: '#fef08a',
+      spot: '#dc2626', spot2: '#f59e0b', isTriTone: true,
+      ray: 'rgba(254,240,138,0.68)', border: '#fde047'
+    }
   }
 };
 
@@ -362,6 +427,11 @@ function wcAqGetUserShowSpec(userId, userData) {
   if (wcAqHostBettaPref && WC_AQ_HOST_SPECS[wcAqHostBettaPref] && wcAqIsHostUser(key, userData)) {
     return WC_AQ_HOST_SPECS[wcAqHostBettaPref];
   }
+  // Permanent VIP Member Default Betta (auto-applied every round/session unless temporarily bypassed!)
+  if (typeof wcAqGetVipBettaSpec === 'function' && (typeof wcAqIsVipTempBypassed !== 'function' || !wcAqIsVipTempBypassed(key))) {
+    var vipSpec = wcAqGetVipBettaSpec(key);
+    if (vipSpec) return vipSpec;
+  }
   return null;
 }
 
@@ -390,6 +460,14 @@ function wcAqClearUserShowBetta(userId, userData) {
 function wcAqResolveShowSpecimenFromArgs(rawArgs) {
   var cleaned = String(rawArgs || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!cleaned) return null;
+
+  // Quick numbered Contest Betta picker: `!ikan kontes 1`..`8`, `!ikan gacha 1`..`8`, `!ikan vip 1`..`8`
+  var numMatch = cleaned.match(/^(?:kontes|gacha|show|vip)\s*([1-8])$/);
+  if (numMatch) {
+    var numId = WC_AQ_SHOW_SPEC_IDS[parseInt(numMatch[1], 10) - 1];
+    if (numId && WC_AQ_SHOW_SPECS[numId]) return WC_AQ_SHOW_SPECS[numId];
+  }
+
   var compact = cleaned.replace(/\s+/g, '');
   if (Object.prototype.hasOwnProperty.call(WC_AQ_HOST_ALIASES, compact)) {
     return WC_AQ_HOST_SPECS[WC_AQ_HOST_ALIASES[compact]];
@@ -478,16 +556,127 @@ function wcAqApplyShowEffects(spec, targetPlayer, tagText, fxX, fxY) {
   }
 }
 
-// Intercepts `!ikan <show_strain|host_absurd>` inside wcAqHandleCustomColorCommand
+// Intercepts `!ikan <custom|kontes|show_strain|host_absurd>` inside wcAqHandleCustomColorCommand
 function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlayer, userData) {
-  var spec = wcAqResolveShowSpecimenFromArgs(rawArgs);
-  if (!spec) return false;
-
+  var cleanedCmd = String(rawArgs || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   var key = String(userId || '').toLowerCase();
   var nowMs = Date.now();
   var fxX = targetPlayer ? targetPlayer.x : (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5);
   var fxY = targetPlayer ? targetPlayer.y : (WC_AQ_WATER_TOP + 42);
   var isHost = wcAqIsHostUser(key, userData);
+  var safeDisp = (typeof sanitizeDisplayNickname === 'function')
+    ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
+    : String(displayName || 'Pemain').slice(0, 9);
+
+  // Instant cooldown-free return to Permanent VIP Default Betta (`!ikan vip`)
+  if (/^vip$/.test(cleanedCmd)) {
+    if (typeof wcAqGetVipBettaSpec === 'function') {
+      var myVipSpec = wcAqGetVipBettaSpec(key);
+      if (myVipSpec) {
+        delete wcAqUserShowBetta[key];
+        if (typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, false);
+        var vipRetTag = targetPlayer ? ('VIP: ' + myVipSpec.shortLabel + '!') : (safeDisp + ' · ' + myVipSpec.shortLabel);
+        wcAqApplyShowEffects(myVipSpec, targetPlayer, vipRetTag, fxX, fxY);
+        return true;
+      }
+    }
+    var lastVipHint = wcAqShowLockedTagCd[key + '_vip'] || 0;
+    if (nowMs - lastVipHint >= 5000 && typeof wcAqSpawnFloatTag === 'function') {
+      wcAqShowLockedTagCd[key + '_vip'] = nowMs;
+      wcAqSpawnFloatTag(fxX, targetPlayer ? (fxY - (targetPlayer.r || 15) - 12) : fxY, 'Khusus Member VIP terdaftar!', '#0f172a', '#fde047');
+    }
+    return true;
+  }
+
+  // Instant cooldown-free switch back to saved custom Betta (without erasing custom colors or session Gacha slot!)
+  if (/^(custom|kustom|asli|balik|lepas|off)$/.test(cleanedCmd)) {
+    var activeSpec = wcAqGetUserShowSpec(key, userData);
+    var customPal = (typeof wcAqGetUserCustomPalette === 'function') ? wcAqGetUserCustomPalette(key) : null;
+    if (activeSpec) {
+      wcAqClearUserShowBetta(key, userData);
+      if (customPal) {
+        var cBg = customPal.finBase || '#0f172a';
+        var cFg = '#ffffff';
+        if (typeof wcAqHexToRgb === 'function') {
+          var cRgb = wcAqHexToRgb(cBg);
+          if ((cRgb.r * 0.299 + cRgb.g * 0.587 + cRgb.b * 0.114) > 165) cFg = '#0f172a';
+        }
+        if (targetPlayer) {
+          targetPlayer.popScale = 1.22;
+          if (typeof wcAqSpawnSplash === 'function') wcAqSpawnSplash(fxX, fxY, customPal.finMid || '#38bdf8', 12, false);
+          if (typeof wcAqSpawnFloatTag === 'function') {
+            wcAqSpawnFloatTag(fxX, fxY - (targetPlayer.r || 15) - 10, 'KEMBALI KE CUSTOM!', cBg, cFg);
+          }
+        } else if (typeof wcAqSpawnFloatTag === 'function') {
+          wcAqSpawnFloatTag(fxX, fxY, safeDisp + ' · CUSTOM', cBg, cFg);
+        }
+      } else {
+        if (targetPlayer) {
+          targetPlayer.popScale = 1.20;
+          if (typeof wcAqSpawnSplash === 'function') wcAqSpawnSplash(fxX, fxY, '#bae6fd', 10, false);
+          if (typeof wcAqSpawnFloatTag === 'function') {
+            wcAqSpawnFloatTag(fxX, fxY - (targetPlayer.r || 15) - 10, 'KEMBALI KE DEFAULT!', '#0284c7', '#ffffff');
+          }
+        } else if (typeof wcAqSpawnFloatTag === 'function') {
+          wcAqSpawnFloatTag(fxX, fxY, safeDisp + ' · DEFAULT', '#0284c7', '#ffffff');
+        }
+      }
+      if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
+      return true;
+    }
+    var lastCustomHint = wcAqShowLockedTagCd[key + '_custom'] || 0;
+    if (nowMs - lastCustomHint >= 5000 && typeof wcAqSpawnFloatTag === 'function') {
+      wcAqShowLockedTagCd[key + '_custom'] = nowMs;
+      wcAqSpawnFloatTag(
+        fxX,
+        targetPlayer ? (fxY - (targetPlayer.r || 15) - 12) : fxY,
+        customPal ? 'Sudah pakai cupang custom!' : 'Belum ada cupang custom!',
+        '#0f172a',
+        '#bae6fd'
+      );
+    }
+    return true;
+  }
+
+  // Instant cooldown-free re-equip of the viewer's last session Contest/Gacha Betta (`!ikan kontes` / `!ikan gacha`)
+  if (/^(kontes|gacha|show)$/.test(cleanedCmd)) {
+    var lastId = wcAqUserLastShowBetta[key];
+    var lastSpec = wcAqLookupAnyShowSpec(lastId);
+    if (lastSpec && (!lastSpec.hostOnly || isHost)) {
+      wcAqUserShowBetta[key] = lastSpec.id;
+      if (lastSpec.hostOnly && isHost) {
+        wcAqSetHostBettaPref(lastSpec.id);
+        if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
+      }
+      var reTag = targetPlayer ? (lastSpec.shortLabel + '!') : (safeDisp + ': ' + lastSpec.shortLabel);
+      wcAqApplyShowEffects(lastSpec, targetPlayer, reTag, fxX, fxY);
+      return true;
+    }
+    if (wcAqCanViewerPickShowBetta(key, userData)) {
+      var freeRoll = wcAqPickRandomShowSpec(null);
+      wcAqUserShowBetta[key] = freeRoll.id;
+      wcAqUserLastShowBetta[key] = freeRoll.id;
+      if (isHost) {
+        wcAqClearHostBettaPref();
+        if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
+      }
+      var frTag = targetPlayer ? (freeRoll.shortLabel + '!') : (safeDisp + ': ' + freeRoll.shortLabel);
+      wcAqApplyShowEffects(freeRoll, targetPlayer, frTag, fxX, fxY);
+      return true;
+    }
+    var lastKontesLock = wcAqShowLockedTagCd[key] || 0;
+    if (nowMs - lastKontesLock >= 5000 && typeof wcAqSpawnFloatTag === 'function') {
+      wcAqShowLockedTagCd[key] = nowMs;
+      var kHint = (wcAqShowMode === 'vip_only')
+        ? ('Gift ' + wcAqVipCoinThreshold + 'c untuk buka Cupang Kontes!')
+        : 'Gift 1c untuk Gacha Cupang Kontes!';
+      wcAqSpawnFloatTag(fxX, targetPlayer ? (fxY - (targetPlayer.r || 15) - 12) : fxY, kHint, '#0f172a', '#fde047');
+    }
+    return true;
+  }
+
+  var spec = wcAqResolveShowSpecimenFromArgs(rawArgs);
+  if (!spec) return false;
 
   if (spec.hostOnly) {
     if (!isHost) {
@@ -507,6 +696,7 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
       return true;
     }
     wcAqUserShowBetta[key] = spec.id;
+    wcAqUserLastShowBetta[key] = spec.id;
     wcAqSetHostBettaPref(spec.id);
     if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
     var hostTag = targetPlayer ? ('HOST: ' + spec.shortLabel + '!') : ('HOST · ' + spec.shortLabel);
@@ -514,7 +704,8 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
     return true;
   }
 
-  if (!wcAqCanViewerPickShowBetta(key, userData)) {
+  var alreadyUnlockedThisRoll = (wcAqUserLastShowBetta[key] === spec.id);
+  if (!alreadyUnlockedThisRoll && !wcAqCanViewerPickShowBetta(key, userData)) {
     var lastLock = wcAqShowLockedTagCd[key] || 0;
     if (nowMs - lastLock >= 5000) {
       wcAqShowLockedTagCd[key] = nowMs;
@@ -529,13 +720,11 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
   }
 
   wcAqUserShowBetta[key] = spec.id;
+  wcAqUserLastShowBetta[key] = spec.id;
   if (isHost) {
     wcAqClearHostBettaPref();
     if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
   }
-  var safeDisp = (typeof sanitizeDisplayNickname === 'function')
-    ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
-    : String(displayName || 'Pemain').slice(0, 9);
   var tagText = targetPlayer ? (spec.shortLabel + '!') : (safeDisp + ': ' + spec.shortLabel);
   wcAqApplyShowEffects(spec, targetPlayer, tagText, fxX, fxY);
   return true;
@@ -571,6 +760,7 @@ function wcAqHandleGiftEvent(data, coins) {
     if (!wcAqUserShowBetta[key]) {
       var vipSpec = wcAqPickRandomShowSpec(null);
       wcAqUserShowBetta[key] = vipSpec.id;
+      wcAqUserLastShowBetta[key] = vipSpec.id;
       var vipTag = targetPlayer
         ? ('VIP! ' + vipSpec.shortLabel + ' (!ikan bebas)')
         : (safeDisp + ' VIP: ' + vipSpec.shortLabel);
@@ -581,8 +771,9 @@ function wcAqHandleGiftEvent(data, coins) {
   }
 
   // 'gacha_vip' (default) or 'free': any gift >= 1 coin rolls a fresh random show-grade Betta!
-  var rolled = wcAqPickRandomShowSpec(wcAqUserShowBetta[key]);
+  var rolled = wcAqPickRandomShowSpec(wcAqUserShowBetta[key] || wcAqUserLastShowBetta[key]);
   wcAqUserShowBetta[key] = rolled.id;
+  wcAqUserLastShowBetta[key] = rolled.id;
   var tagTxt;
   if (!wasVip && isVip && wcAqShowMode === 'gacha_vip') {
     tagTxt = targetPlayer
@@ -1948,227 +2139,364 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
     _wcAqDrawHostAbsurdBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim);
     return;
   }
+  if (spec && (spec.isVipExclusive || spec.isVipCustom) && typeof wcAqDrawVipBetta === 'function') {
+    wcAqDrawVipBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim);
+    return;
+  }
+
+  // Grand Next-Gen 3D Contest Betta Engine:
+  // Bigger regal proportions + 3-layer wide billowing silk cloth tail + 2-layer sweeping dorsal/anal
+  // + articulated S-curve 3D body + raised metallic scales + glossy dome eye + gill flare!
   var id = spec.id;
-  var finStyle = spec.finStyle || 'hmpk';
-  var s = baseR * 0.94;
-  var t = noAnim ? 0 : tWave * 0.72;
-  var isFlare = flare > 0.25 ? 1 : 0;
-  var wag = noAnim ? 0 : Math.sin(t) * (isFlare ? 0.45 : 0.85);
+  var variant = spec.variant || 'velvet';
+  var pal = spec.pal || {
+    bodyHi: '#fff7ed', bodyMid: '#dc2626', bodyDark: '#450a0a',
+    finBase: '#7f1d1d', finMid: '#dc2626', finBlend: '#f59e0b', finTip: '#fde047',
+    ray: 'rgba(255,240,200,0.62)', border: spec.bubbleBorder || '#fde047'
+  };
   var crowded = (typeof wcPlayers !== 'undefined' && wcPlayers.length > 16);
   var lowDetail = isLowPower || crowded;
+  var phase = noAnim ? 0 : tWave;
+  var flareScale = 1 + (flare > 0.1 ? Math.min(1, flare) * 0.16 : 0);
 
-  // 1. Seamless 180° Caudal Tail
-  var ax = -0.94 * s;
-  var ay = wag * 0.12 * s;
-  var reach = s * (finStyle === 'halfmoon' ? 1.52 : (finStyle === 'alien' ? 1.16 : (finStyle === 'crowntail' ? 1.44 : 1.30))) * (0.95 + isFlare * 0.12);
-  var halfSpan = (finStyle === 'halfmoon' ? 1.48 : (finStyle === 'alien' ? 1.06 : 1.40)) * (0.94 + isFlare * 0.08);
-  var isCT = finStyle === 'crowntail';
-  var rayCount = lowDetail ? (isCT ? 8 : 9) : (isCT ? 12 : 14);
+  // Larger majestic show-grade body length (~+12% grander than regular winstreak fish!)
+  var L = baseR * 2.50;
+  var spine = (typeof wcAqBuildNextGenSpine === 'function')
+    ? wcAqBuildNextGenSpine(L, phase)
+    : (function() {
+        var pts = [];
+        var widths = [0.025, 0.145, 0.235, 0.285, 0.295, 0.260, 0.215, 0.165, 0.125, 0.095, 0.080];
+        for (var k = 0; k < 11; k++) {
+          var u = k / 10;
+          pts.push({ x: L * (0.50 - u), y: Math.sin(phase - u * 3.05) * L * (0.014 + Math.pow(u, 1.8) * 0.115), u: u, halfW: L * widths[k], nx: 0, ny: -1 });
+        }
+        return pts;
+      })();
+  var tailAnchor = spine[spine.length - 1];
 
-  var edgePts = [];
-  for (var i = 0; i <= rayCount; i++) {
-    var u = i / rayCount;
-    var ang = Math.PI + (u - 0.5) * 2 * halfSpan;
-    var edgeBoost = finStyle === 'alien' ? (0.78 + 0.30 * Math.sin(u * Math.PI)) : (0.90 + 0.15 * Math.sin(u * Math.PI));
-    var wy = noAnim ? 0 : Math.sin(t * 1.1 - u * 4.4) * s * (finStyle === 'halfmoon' ? 0.11 : 0.065);
-    var dist = reach * edgeBoost;
-    edgePts.push({ ang: ang, u: u, x: ax + Math.cos(ang) * dist, y: ay + Math.sin(ang) * dist + wy });
+  // Wide grand sweeping tail geometry (~170-178 deg lush silk fan!)
+  var tailLen = L * (spec.finStyle === 'halfmoon' ? 1.02 : (spec.finStyle === 'crowntail' ? 0.98 : (spec.finStyle === 'alien' ? 0.90 : 0.96)));
+  var tailSpan = spec.finStyle === 'halfmoon' ? Math.PI * 0.98 : (spec.finStyle === 'crowntail' ? Math.PI * 0.96 : (spec.finStyle === 'alien' ? Math.PI * 0.88 : Math.PI * 0.95));
+  var strips = lowDetail ? 6 : (spec.finStyle === 'halfmoon' ? 12 : 11);
+
+  var hasNextGenFins = (typeof wcAqDrawNextGenSilkTail === 'function' && typeof wcAqDrawNextGenDorsalAnal === 'function');
+
+  // 1. Back Silk Tail Veil (Z = -1)
+  if (hasNextGenFins && !lowDetail) {
+    wcAqDrawNextGenSilkTail(ctx, tailAnchor, tailSpan, tailLen, strips, phase, pal, variant, 0, flareScale);
   }
 
+  // 2. Wide 2-Layer Sweeping Dorsal & Anal Silk Sails
+  if (hasNextGenFins) {
+    wcAqDrawNextGenDorsalAnal(ctx, spine, L * 1.08, phase, pal, variant, true, flareScale, lowDetail);
+    wcAqDrawNextGenDorsalAnal(ctx, spine, L * 1.08, phase, pal, variant, false, flareScale, lowDetail);
+  }
+
+  // 3. Long Graceful Flowing Ventral (Pelvic) Ribbon Fins under throat
+  var ventAnchor = spine[3];
+  var vWave = noAnim ? 0 : Math.sin(phase * 1.25) * L * 0.055;
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(ax + 0.08 * s, ay - 0.24 * s);
-  ctx.lineTo(edgePts[0].x, edgePts[0].y);
-  for (var ei = 0; ei < edgePts.length - 1; ei++) {
-    var p0 = edgePts[ei], p1 = edgePts[ei + 1];
-    if (isCT) {
-      var mAng = (p0.ang + p1.ang) * 0.5;
-      ctx.quadraticCurveTo(ax + Math.cos(mAng) * reach * 0.66, ay + Math.sin(mAng) * reach * 0.66, p1.x, p1.y);
-    } else {
-      ctx.quadraticCurveTo((p0.x + p1.x) * 0.5 + Math.cos((p0.ang + p1.ang) * 0.5) * s * 0.03, (p0.y + p1.y) * 0.5 + Math.sin((p0.ang + p1.ang) * 0.5) * s * 0.03, p1.x, p1.y);
-    }
-  }
-  ctx.lineTo(ax + 0.08 * s, ay + 0.24 * s);
+  ctx.moveTo(ventAnchor.x + L * 0.03, ventAnchor.y + ventAnchor.halfW * 0.86);
+  ctx.quadraticCurveTo(ventAnchor.x - L * 0.02, ventAnchor.y + L * 0.44, ventAnchor.x - L * 0.16 + vWave, ventAnchor.y + L * 0.62);
+  ctx.quadraticCurveTo(ventAnchor.x - L * 0.18, ventAnchor.y + L * 0.34, ventAnchor.x - L * 0.10, ventAnchor.y + ventAnchor.halfW * 0.84);
   ctx.closePath();
-
-  var rg = ctx.createRadialGradient(ax, ay, s * 0.12, ax - reach * 0.14, ay, reach * 1.12);
-  if (id === 'multicolor_koi') {
-    rg.addColorStop(0, '#7f1d1d'); rg.addColorStop(0.35, '#b91c1c'); rg.addColorStop(0.74, '#dc2626'); rg.addColorStop(0.94, '#f59e0b'); rg.addColorStop(1, 'rgba(254,243,199,0.72)');
-  } else if (id === 'avatar_gordon') {
-    rg.addColorStop(0, '#050811'); rg.addColorStop(0.68, '#0a1222'); rg.addColorStop(0.88, '#0284c7'); rg.addColorStop(1, '#7dd3fc');
-  } else if (id === 'copper_alien') {
-    rg.addColorStop(0, '#064e3b'); rg.addColorStop(0.48, '#10b981'); rg.addColorStop(0.80, '#b45309'); rg.addColorStop(1, '#5eead4');
-  } else if (id === 'black_orchid') {
-    rg.addColorStop(0, '#05070e'); rg.addColorStop(0.68, '#0b1222'); rg.addColorStop(0.90, '#1d4ed8'); rg.addColorStop(1, '#60a5fa');
-  } else if (id === 'dumbo_salamander') {
-    rg.addColorStop(0, '#581c87'); rg.addColorStop(0.46, '#9333ea'); rg.addColorStop(0.64, '#e9d5ff'); rg.addColorStop(1, 'rgba(255,255,255,0.88)');
-  } else if (id === 'nemo_candy') {
-    rg.addColorStop(0, '#b91c1c'); rg.addColorStop(0.44, '#ea580c'); rg.addColorStop(0.80, '#f59e0b'); rg.addColorStop(1, 'rgba(254,240,138,0.72)');
-  } else if (id === 'black_samurai') {
-    rg.addColorStop(0, '#e2e8f0'); rg.addColorStop(0.22, '#0f172a'); rg.addColorStop(0.86, '#020617'); rg.addColorStop(1, 'rgba(148,163,184,0.65)');
-  } else {
-    rg.addColorStop(0, '#881337'); rg.addColorStop(0.44, '#e11d48'); rg.addColorStop(0.70, '#f59e0b'); rg.addColorStop(1, 'rgba(255,255,255,0.45)');
-  }
-  ctx.fillStyle = rg;
+  var vg = ctx.createLinearGradient(ventAnchor.x, ventAnchor.y + ventAnchor.halfW, ventAnchor.x - L * 0.14, ventAnchor.y + L * 0.62);
+  vg.addColorStop(0, pal.finBase);
+  vg.addColorStop(0.55, pal.finMid);
+  vg.addColorStop(1, pal.finTip);
+  ctx.fillStyle = vg;
   ctx.fill();
-
-  ctx.save();
-  ctx.clip();
-  if (id === 'multicolor_koi') {
-    var kWedges = [
-      { a0: -0.54, a1: -0.24, col: 'rgba(56,189,248,0.88)' },
-      { a0: -0.24, a1: 0.24,  col: 'rgba(245,158,11,0.86)' },
-      { a0: 0.34,  a1: 0.56,  col: 'rgba(56,189,248,0.82)' }
-    ];
-    for (var wi = 0; wi < kWedges.length; wi++) {
-      ctx.beginPath(); ctx.moveTo(ax, ay);
-      ctx.arc(ax, ay, reach * 1.22, Math.PI + kWedges[wi].a0 * halfSpan, Math.PI + kWedges[wi].a1 * halfSpan);
-      ctx.closePath(); ctx.fillStyle = kWedges[wi].col; ctx.fill();
-    }
-  } else if (id === 'nemo_candy') {
-    ctx.beginPath(); ctx.moveTo(ax, ay);
-    ctx.arc(ax, ay, reach * 1.22, Math.PI - 0.35 * halfSpan, Math.PI - 0.05 * halfSpan);
-    ctx.closePath(); ctx.fillStyle = 'rgba(56,189,248,0.78)'; ctx.fill();
-  } else if (id === 'copper_alien' && !lowDetail) {
-    ctx.strokeStyle = 'rgba(2,6,23,0.52)'; ctx.lineWidth = Math.max(0.75, s * 0.032);
-    for (var ring = 1; ring <= 3; ring++) {
-      ctx.beginPath(); ctx.arc(ax, ay, reach * (ring * 0.27), Math.PI - halfSpan, Math.PI + halfSpan); ctx.stroke();
-    }
-  } else if (id === 'avatar_gordon' && !lowDetail) {
-    ctx.fillStyle = 'rgba(56,189,248,0.78)';
-    for (var gi = 0; gi < 8; gi++) {
-      var ga = Math.PI + ((gi / 7) - 0.5) * 1.65 * halfSpan;
-      var gd = reach * (0.34 + (gi % 3) * 0.22);
-      ctx.beginPath(); ctx.arc(ax + Math.cos(ga) * gd, ay + Math.sin(ga) * gd, Math.max(1.0, s * 0.055), 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // Crisp radiating rays
-  ctx.strokeStyle = isCT ? 'rgba(59,130,246,0.92)'
-    : (id === 'avatar_gordon' ? 'rgba(56,189,248,0.56)'
-    : (id === 'copper_alien' ? 'rgba(45,212,191,0.62)' : 'rgba(255,255,255,0.30)'));
-  ctx.lineWidth = isCT ? Math.max(1.1, s * 0.048) : Math.max(0.65, s * 0.025);
-  ctx.beginPath();
-  for (var ri = 1; ri < edgePts.length; ri += (lowDetail ? 2 : 1)) {
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(edgePts[ri].x, edgePts[ri].y);
-  }
+  ctx.strokeStyle = pal.ray || 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 0.75;
   ctx.stroke();
   ctx.restore();
-  ctx.restore();
 
-  // 2. Broad Dorsal Sail + 3. Sweeping Anal Curtain (overlapping tail cleanly!)
-  var lift = (finStyle === 'halfmoon' ? 1.14 : (finStyle === 'alien' ? 0.86 : 1.0)) * (0.95 + isFlare * 0.12);
-  var wA = noAnim ? 0 : Math.sin(t * 1.15 - 1.2) * s * 0.07;
-  var wB = noAnim ? 0 : Math.sin(t * 1.15 - 2.6) * s * 0.09;
+  // 4. Primary 3D Pleated Silk Tail + Iridescent Highlight Crest Pass
+  if (hasNextGenFins) {
+    wcAqDrawNextGenSilkTail(ctx, tailAnchor, tailSpan, tailLen, strips, phase, pal, variant, 1, flareScale);
+    if (!lowDetail) {
+      wcAqDrawNextGenSilkTail(ctx, tailAnchor, tailSpan * 0.90, tailLen * 0.93, strips, phase, pal, variant, 2, flareScale);
+    }
+  }
 
-  // Dorsal
+  // Strain-signature shimmering accents layered over the wide 3D silk tail!
+  if (!lowDetail) {
+    ctx.save();
+    if (id === 'avatar_gordon') {
+      // Sparkling starlight cyan & gold flecks across midnight-black silk veil
+      for (var gi = 0; gi < 11; gi++) {
+        var gf = (gi + 0.5) / 11;
+        var ga = Math.PI + (gf - 0.5) * tailSpan * 0.86;
+        var gd = tailLen * (0.34 + ((gi * 37) % 10) * 0.056) * flareScale;
+        var gTwinkle = noAnim ? 0.85 : (0.45 + 0.55 * Math.sin(phase * 1.4 + gi * 1.9));
+        ctx.fillStyle = (gi % 4 === 0)
+          ? ('rgba(253,224,71,' + gTwinkle.toFixed(2) + ')')
+          : ('rgba(56,189,248,' + gTwinkle.toFixed(2) + ')');
+        ctx.beginPath();
+        ctx.arc(tailAnchor.x + Math.cos(ga) * gd, tailAnchor.y + Math.sin(ga) * gd, Math.max(1.1, L * 0.025), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (id === 'copper_alien') {
+      // Wild Mahachai/Alien metallic spider-webbing arcs across wide tail
+      ctx.strokeStyle = 'rgba(2,6,23,0.46)';
+      ctx.lineWidth = Math.max(0.8, L * 0.015);
+      for (var wr = 1; wr <= 3; wr++) {
+        ctx.beginPath();
+        ctx.arc(tailAnchor.x, tailAnchor.y, tailLen * (wr * 0.26) * flareScale, Math.PI - tailSpan * 0.45, Math.PI + tailSpan * 0.45);
+        ctx.stroke();
+      }
+    } else if (id === 'multicolor_koi' || id === 'nemo_candy') {
+      // Vibrant galaxy iridescent koi blotches gleaming on the wide silk tail
+      for (var ki = 0; ki < 6; ki++) {
+        var kf = (ki + 0.6) / 6.5;
+        var ka = Math.PI + (kf - 0.5) * tailSpan * 0.78;
+        var kd = tailLen * (0.38 + (ki % 3) * 0.18) * flareScale;
+        ctx.fillStyle = (ki % 2 === 0) ? 'rgba(56,189,248,0.62)' : (id === 'multicolor_koi' ? 'rgba(250,204,21,0.58)' : 'rgba(255,255,255,0.52)');
+        ctx.beginPath();
+        ctx.ellipse(tailAnchor.x + Math.cos(ka) * kd, tailAnchor.y + Math.sin(ka) * kd, L * 0.085, L * 0.045, ka, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 5. Flaring Gill Beard ("Ngedok") during Clash!
+  if (flare > 0.15 && !isGhost) {
+    var gillHead = spine[1];
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, flare);
+    ctx.beginPath();
+    ctx.ellipse(gillHead.x + L * 0.02, gillHead.y + L * 0.08, baseR * (0.46 + flare * 0.18), baseR * (0.56 + flare * 0.18), 0.22, 0, Math.PI * 2);
+    var gg = ctx.createRadialGradient(gillHead.x, gillHead.y + L * 0.06, 1, gillHead.x, gillHead.y + L * 0.08, baseR * 0.78);
+    gg.addColorStop(0, '#090d16'); gg.addColorStop(0.7, '#1e293b'); gg.addColorStop(1, spec.ringCol || '#fe2c55');
+    ctx.fillStyle = gg; ctx.fill();
+    ctx.strokeStyle = spec.ringCol || '#fde047';
+    ctx.lineWidth = Math.max(1.0, baseR * 0.07); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 6. Articulated 3D S-Curve Body Shell
+  var topPts = [];
+  var botPts = [];
+  for (var si = 0; si < spine.length; si++) {
+    var sp = spine[si];
+    topPts.push({ x: sp.x + sp.nx * sp.halfW * 0.96, y: sp.y + sp.ny * sp.halfW * 0.96 });
+    botPts.push({ x: sp.x - sp.nx * sp.halfW * 1.02, y: sp.y - sp.ny * sp.halfW * 1.02 });
+  }
+  function traceShowSBody() {
+    ctx.beginPath();
+    ctx.moveTo(spine[0].x + L * 0.025, spine[0].y);
+    for (var ti = 1; ti < topPts.length; ti++) {
+      var tpPrev = topPts[ti - 1], tpCur = topPts[ti];
+      ctx.quadraticCurveTo(tpPrev.x, tpPrev.y, (tpPrev.x + tpCur.x) * 0.5, (tpPrev.y + tpCur.y) * 0.5);
+    }
+    ctx.lineTo(topPts[topPts.length - 1].x, topPts[topPts.length - 1].y);
+    ctx.lineTo(botPts[botPts.length - 1].x, botPts[botPts.length - 1].y);
+    for (var bi = botPts.length - 2; bi >= 0; bi--) {
+      var bpPrev = botPts[bi + 1], bpCur = botPts[bi];
+      ctx.quadraticCurveTo(bpPrev.x, bpPrev.y, (bpPrev.x + bpCur.x) * 0.5, (bpPrev.y + bpCur.y) * 0.5);
+    }
+    ctx.closePath();
+  }
+
+  var midSp = spine[4];
+  var bodyGrad = ctx.createLinearGradient(midSp.x, midSp.y - L * 0.32, midSp.x, midSp.y + L * 0.32);
+  bodyGrad.addColorStop(0, pal.bodyHi);
+  bodyGrad.addColorStop(0.38, pal.bodyMid);
+  bodyGrad.addColorStop(0.84, pal.bodyDark);
+  bodyGrad.addColorStop(1, '#040812');
+  traceShowSBody();
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+
+  // Clipped Strain Markings + 3D Shimmering Raised Scales + Wet Specular Gloss + Gill Operculum
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0.06 * s, -0.36 * s);
-  ctx.bezierCurveTo(-0.02 * s, -0.82 * s * lift, -0.16 * s, -1.14 * s * lift + wA, -0.54 * s, -1.16 * s * lift + wA);
-  ctx.bezierCurveTo(-1.02 * s, -1.18 * s * lift + wB, -1.40 * s, -0.82 * s * lift + wB, -1.32 * s, -0.24 * s + ay);
-  ctx.lineTo(-0.94 * s, -0.20 * s + ay);
-  ctx.closePath();
-  var dg = ctx.createLinearGradient(-0.45 * s, -0.32 * s, -0.90 * s, -1.20 * s * lift);
+  traceShowSBody();
+  ctx.clip();
+
   if (id === 'multicolor_koi') {
-    dg.addColorStop(0, '#1e3a8a'); dg.addColorStop(0.50, '#38bdf8'); dg.addColorStop(0.82, '#dc2626'); dg.addColorStop(1, '#f59e0b');
-  } else if (id === 'avatar_gordon') {
-    dg.addColorStop(0, '#050811'); dg.addColorStop(0.75, '#0f172a'); dg.addColorStop(1, '#38bdf8');
-  } else if (id === 'copper_alien') {
-    dg.addColorStop(0, '#064e3b'); dg.addColorStop(0.58, '#10b981'); dg.addColorStop(1, '#b45309');
-  } else if (id === 'black_orchid') {
-    dg.addColorStop(0, '#05070e'); dg.addColorStop(0.72, '#0f172a'); dg.addColorStop(1, '#3b82f6');
-  } else if (id === 'dumbo_salamander') {
-    dg.addColorStop(0, '#581c87'); dg.addColorStop(0.52, '#a855f7'); dg.addColorStop(0.78, '#ffffff'); dg.addColorStop(1, '#ffffff');
+    ctx.fillStyle = 'rgba(255,250,245,0.90)';
+    ctx.beginPath(); ctx.ellipse(spine[2].x, spine[2].y - L * 0.02, L * 0.19, L * 0.14, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(220,38,38,0.88)';
+    ctx.beginPath(); ctx.ellipse(spine[5].x, spine[5].y - L * 0.04, L * 0.18, L * 0.14, 0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(245,158,11,0.86)';
+    ctx.beginPath(); ctx.ellipse(spine[7].x, spine[7].y + L * 0.03, L * 0.16, L * 0.12, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(15,23,42,0.80)';
+    ctx.beginPath(); ctx.ellipse(spine[8].x, spine[8].y - L * 0.06, L * 0.10, L * 0.08, -0.2, 0, Math.PI * 2); ctx.fill();
   } else if (id === 'nemo_candy') {
-    dg.addColorStop(0, '#dc2626'); dg.addColorStop(0.52, '#f97316'); dg.addColorStop(1, '#facc15');
-  } else if (id === 'black_samurai') {
-    dg.addColorStop(0, '#e2e8f0'); dg.addColorStop(0.28, '#0f172a'); dg.addColorStop(1, '#020617');
-  } else {
-    dg.addColorStop(0, '#881337'); dg.addColorStop(0.52, '#e11d48'); dg.addColorStop(0.82, '#f59e0b'); dg.addColorStop(1, 'rgba(255,255,255,0.72)');
+    ctx.fillStyle = 'rgba(220,38,38,0.88)';
+    ctx.beginPath(); ctx.ellipse(spine[3].x, spine[3].y - L * 0.03, L * 0.16, L * 0.13, 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(250,204,21,0.88)';
+    ctx.beginPath(); ctx.ellipse(spine[6].x, spine[6].y + L * 0.04, L * 0.18, L * 0.13, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(56,189,248,0.72)';
+    ctx.beginPath(); ctx.ellipse(spine[5].x, spine[5].y - L * 0.08, L * 0.12, L * 0.08, 0.2, 0, Math.PI * 2); ctx.fill();
+  } else if (id === 'tancho_butterfly') {
+    // Iconic ruby-red Tancho crown spot on pearl-white head + warm gold caudal shimmer
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.ellipse(spine[2].x + L * 0.03, spine[2].y - L * 0.06, L * 0.14, L * 0.10, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(245,158,11,0.36)';
+    ctx.beginPath(); ctx.ellipse(spine[8].x, spine[8].y, L * 0.22, L * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (id === 'copper_alien') {
+    // Smooth dark wild-alien face mask gradient (zero circular bubble artifact!)
+    var maskG = ctx.createLinearGradient(spine[3].x, 0, spine[0].x + L * 0.05, 0);
+    maskG.addColorStop(0, 'rgba(2,6,23,0)');
+    maskG.addColorStop(0.55, 'rgba(2,6,23,0.34)');
+    maskG.addColorStop(1, 'rgba(2,6,23,0.64)');
+    ctx.fillStyle = maskG;
+    ctx.fillRect(spine[3].x, -L * 0.4, L * 0.6, L * 0.8);
   }
-  ctx.fillStyle = dg;
-  ctx.fill();
-  ctx.restore();
 
-  // Anal
-  ctx.save();
+  // Live 3D Shimmering Overlapping Scales following the animated S-curve!
+  if (!lowDetail) {
+    var isHeavyArmor = (id === 'black_samurai' || id === 'copper_alien' || id === 'avatar_gordon');
+    var scaleRows = isHeavyArmor ? [-0.48, -0.16, 0.16, 0.48] : [-0.34, 0.0, 0.34];
+    for (var sci = 3; sci < spine.length - 1; sci++) {
+      var scSp = spine[sci];
+      var glint = noAnim ? 0.72 : (0.45 + 0.55 * Math.sin(phase * 0.9 - sci * 0.55));
+      for (var srIdx = 0; srIdx < scaleRows.length; srIdx++) {
+        var sx = scSp.x + ((srIdx % 2) * L * 0.032);
+        var sy = scSp.y + scaleRows[srIdx] * scSp.halfW * 1.12;
+        var sr = Math.max(1.8, scSp.halfW * (isHeavyArmor ? 0.36 : 0.28));
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, -Math.PI * 0.48, Math.PI * 0.48);
+        if (id === 'black_samurai') {
+          if (srIdx <= 2) {
+            ctx.fillStyle = 'rgba(248,250,252,' + (0.42 + glint * 0.46).toFixed(2) + ')';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(15,23,42,0.72)'; ctx.lineWidth = 0.95; ctx.stroke();
+          }
+        } else if (id === 'avatar_gordon') {
+          if ((sci + srIdx) % 2 === 0) {
+            ctx.fillStyle = ((sci + srIdx) % 4 === 0)
+              ? ('rgba(56,189,248,' + (0.45 + glint * 0.45).toFixed(2) + ')')
+              : ('rgba(45,212,191,' + (0.35 + glint * 0.40).toFixed(2) + ')');
+            ctx.fill();
+          }
+          ctx.strokeStyle = 'rgba(56,189,248,0.34)'; ctx.lineWidth = 0.75; ctx.stroke();
+        } else if (id === 'copper_alien') {
+          ctx.fillStyle = ((sci + srIdx) % 3 === 0)
+            ? ('rgba(245,158,11,' + (0.28 + glint * 0.30).toFixed(2) + ')')
+            : ('rgba(52,211,153,' + (0.32 + glint * 0.35).toFixed(2) + ')');
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(2,6,23,0.68)'; ctx.lineWidth = 0.9; ctx.stroke();
+        } else if (id === 'multicolor_koi') {
+          if ((sci + srIdx) % 3 === 0) {
+            ctx.fillStyle = 'rgba(56,189,248,' + (0.48 + glint * 0.36).toFixed(2) + ')';
+            ctx.fill();
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 + glint * 0.16).toFixed(2) + ')';
+          ctx.lineWidth = 0.7; ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.16 + glint * 0.18).toFixed(2) + ')';
+          ctx.lineWidth = 0.72; ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // Wet 3D dorsal specular gloss strip along upper spine
   ctx.beginPath();
-  ctx.moveTo(0.24 * s, 0.38 * s);
-  ctx.quadraticCurveTo(0.16 * s, 0.76 * s * lift, 0.02 * s, 0.94 * s * lift + wA);
-  ctx.bezierCurveTo(-0.36 * s, 1.06 * s * lift + wA, -0.82 * s, 1.24 * s * lift + wB, -1.12 * s, 1.20 * s * lift + wB);
-  ctx.bezierCurveTo(-1.34 * s, 1.14 * s * lift + wB, -1.44 * s, 0.70 * s * lift + wB, -1.32 * s, 0.26 * s + ay);
-  ctx.lineTo(-0.94 * s, 0.20 * s + ay);
-  ctx.closePath();
-  var ag = ctx.createLinearGradient(-0.32 * s, 0.36 * s, -0.78 * s, 1.24 * s * lift);
-  if (id === 'multicolor_koi') {
-    ag.addColorStop(0, '#7f1d1d'); ag.addColorStop(0.48, '#dc2626'); ag.addColorStop(0.82, '#f59e0b'); ag.addColorStop(1, '#fde047');
-  } else {
-    ag = dg; // matching strain gradient
+  for (var hi = 1; hi < spine.length - 1; hi++) {
+    var hx = spine[hi].x, hy = spine[hi].y - spine[hi].halfW * 0.54;
+    if (hi === 1) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
   }
-  ctx.fillStyle = (id === 'multicolor_koi') ? ag : dg;
-  ctx.fill();
-  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+  ctx.lineWidth = Math.max(1.8, L * 0.072);
+  ctx.lineCap = 'round';
+  ctx.stroke();
 
-  // 4. Ventral (pelvic) fins under throat
-  var vW = noAnim ? 0 : Math.sin(t * 1.3) * s * 0.07;
-  ctx.save();
+  // Ventral aquatic bounce light
   ctx.beginPath();
-  ctx.moveTo(0.54 * s, 0.34 * s);
-  ctx.quadraticCurveTo(0.58 * s, 0.76 * s, 0.78 * s + vW, 1.02 * s);
-  ctx.quadraticCurveTo(0.40 * s, 0.80 * s, 0.32 * s, 0.38 * s);
-  ctx.closePath();
-  ctx.fillStyle = (id === 'multicolor_koi' || id === 'nemo_candy') ? '#ef4444'
-    : (id === 'dumbo_salamander' ? '#c084fc' : ((id === 'avatar_gordon' || id === 'black_orchid') ? '#0284c7' : spec.ringCol));
-  ctx.fill();
+  for (var vi = 2; vi < spine.length - 2; vi++) {
+    var vx = spine[vi].x, vy = spine[vi].y + spine[vi].halfW * 0.70;
+    if (vi === 2) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+  }
+  ctx.strokeStyle = 'rgba(186,230,253,0.28)';
+  ctx.lineWidth = Math.max(1.4, L * 0.056);
+  ctx.stroke();
+
+  // Curved 3D gill operculum contour + metallic rim
+  var gillSp = spine[2];
+  ctx.strokeStyle = 'rgba(3,8,18,0.52)';
+  ctx.lineWidth = Math.max(1.1, L * 0.034);
+  ctx.beginPath();
+  ctx.arc(gillSp.x + L * 0.03, gillSp.y + L * 0.02, gillSp.halfW * 0.84, Math.PI * 0.62, Math.PI * 1.32);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+  ctx.lineWidth = Math.max(0.65, L * 0.016);
+  ctx.beginPath();
+  ctx.arc(gillSp.x + L * 0.045, gillSp.y + L * 0.02, gillSp.halfW * 0.82, Math.PI * 0.66, Math.PI * 1.28);
+  ctx.stroke();
   ctx.restore();
 
-  // 5. Hardware-Accelerated Offscreen Cached Body + Scales + Eye (1 drawImage!)
-  var cached = wcAqGetShowBodyCache(spec);
-  if (cached && cached.canvas) {
-    var ratio = s / cached.s;
-    ctx.drawImage(
-      cached.canvas,
-      -cached.ox * ratio,
-      -cached.oy * ratio,
-      cached.cw * ratio,
-      cached.ch * ratio
-    );
-  } else {
-    _wcAqPaintShowBodyInto(ctx, spec, s);
-  }
+  // Crisp studio body outline
+  traceShowSBody();
+  ctx.strokeStyle = isSafeState ? '#4ade80' : (flare > 0.4 ? '#fe2c55' : (pal.finRim ? pal.finTip : 'rgba(255,255,255,0.38)'));
+  ctx.lineWidth = Math.max(0.95, baseR * 0.065);
+  ctx.stroke();
 
-  // 6. Animated Pectoral Fin (Giant ruffled white Dumbo Ear vs natural translucent fan)
-  var pecRot = noAnim ? 0 : Math.sin(t * 1.55) * (spec.dumbo ? 0.22 : 0.32);
+  // 7. Glossy 3D Dome Eyeball on articulated head
+  var headSp = spine[1];
+  var ex = headSp.x + L * 0.014;
+  var ey = headSp.y - headSp.halfW * 0.24;
+  var er = Math.max(2.3, L * 0.058);
+  var eyeOuter = (id === 'copper_alien') ? '#10b981'
+    : ((id === 'avatar_gordon' || id === 'black_orchid') ? '#38bdf8' : (pal.finTip || '#f59e0b'));
+  _wcAq3DEye(ctx, ex, ey, er, eyeOuter, '#ffffff');
+
+  // 8. Animated 3D Pectoral Fin (Giant 2-Layer Ruffled Silk Dumbo Ear vs Translucent 3D Silk Fan)
+  var pecAnchor = spine[2];
+  var pecRot = noAnim ? 0 : Math.sin(phase * 1.15) * (spec.dumbo ? 0.26 : 0.34);
   ctx.save();
-  ctx.translate(0.46 * s, 0.18 * s);
+  ctx.translate(pecAnchor.x - L * 0.02, pecAnchor.y + pecAnchor.halfW * 0.48);
   ctx.rotate(pecRot);
-  ctx.beginPath();
   if (spec.dumbo) {
+    // Back depth veil of Giant Dumbo Ear
+    ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(-0.14 * s, -0.34 * s, -0.94 * s, -0.18 * s, -0.88 * s, 0.40 * s);
-    ctx.bezierCurveTo(-0.60 * s, 0.76 * s, -0.14 * s, 0.56 * s, 0, 0.10 * s);
+    ctx.bezierCurveTo(-L * 0.08, -L * 0.18, -L * 0.56, -L * 0.14, -L * 0.52, L * 0.22);
+    ctx.bezierCurveTo(-L * 0.36, L * 0.42, -L * 0.08, L * 0.32, 0, L * 0.06);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(243,232,255,0.95)'; ctx.lineWidth = Math.max(0.85, s * 0.032); ctx.stroke();
-  } else {
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(-0.18 * s, -0.10 * s, -0.52 * s, 0.04 * s, -0.48 * s, 0.34 * s);
-    ctx.bezierCurveTo(-0.26 * s, 0.44 * s, -0.06 * s, 0.28 * s, 0, 0.08 * s);
-    ctx.closePath();
-    ctx.fillStyle = id === 'multicolor_koi' ? 'rgba(255,245,238,0.44)' : 'rgba(255,255,255,0.32)';
+    ctx.fillStyle = 'rgba(233,213,255,0.48)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.50)'; ctx.lineWidth = Math.max(0.65, s * 0.024); ctx.stroke();
+    // Primary ruffled pearlescent white Dumbo Ear wing + fine rays
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-L * 0.06, -L * 0.14, -L * 0.48, -L * 0.08, -L * 0.46, L * 0.20);
+    ctx.bezierCurveTo(-L * 0.30, L * 0.36, -L * 0.06, L * 0.26, 0, L * 0.05);
+    ctx.closePath();
+    var dgEar = ctx.createRadialGradient(0, 0, L * 0.03, -L * 0.22, L * 0.10, L * 0.50);
+    dgEar.addColorStop(0, 'rgba(255,255,255,0.96)');
+    dgEar.addColorStop(0.62, 'rgba(243,232,255,0.88)');
+    dgEar.addColorStop(1, 'rgba(192,132,252,0.58)');
+    ctx.fillStyle = dgEar; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = Math.max(0.85, L * 0.018); ctx.stroke();
+    ctx.strokeStyle = 'rgba(147,51,234,0.34)'; ctx.lineWidth = 0.65;
+    for (var erIdx = 0; erIdx < 5; erIdx++) {
+      var eu = erIdx / 4;
+      ctx.beginPath(); ctx.moveTo(0, L * 0.02); ctx.lineTo(-L * (0.42 - eu * 0.12), L * (-0.04 + eu * 0.28)); ctx.stroke();
+    }
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-L * 0.09, -L * 0.05, -L * 0.28, L * 0.03, -L * 0.25, L * 0.19);
+    ctx.bezierCurveTo(-L * 0.13, L * 0.24, -L * 0.03, L * 0.15, 0, L * 0.04);
+    ctx.closePath();
+    var pgFan = ctx.createRadialGradient(0, L * 0.02, L * 0.02, -L * 0.13, L * 0.10, L * 0.28);
+    pgFan.addColorStop(0, 'rgba(255,255,255,0.62)');
+    pgFan.addColorStop(1, 'rgba(255,255,255,0.16)');
+    ctx.fillStyle = pgFan; ctx.fill();
+    ctx.strokeStyle = pal.ray || 'rgba(255,255,255,0.52)'; ctx.lineWidth = 0.7; ctx.stroke();
   }
   ctx.restore();
 
-  // 7. Floating Crystal Glass Bubble Avatar (automatically respects "Foto di Ikan Akuarium" toggle!)
+  // 9. Floating Crystal Glass Bubble Avatar (automatically respects "Foto di Ikan Akuarium" toggle!)
   if (typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) {
     if (typeof wcAqDrawCrystalAvatarBubble === 'function') {
-      var bubBob = noAnim ? 0 : Math.sin(t * 1.15 + 1.1) * 1.8;
-      var fakePal = { border: spec.bubbleBorder, finTip: spec.ringCol, bodyMid: spec.tagBg };
-      wcAqDrawCrystalAvatarBubble(ctx, pl, fakePal, 0.06 * s, -1.26 * s + bubBob, 0.56 * s, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower);
+      var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+      var bubPal = { border: spec.bubbleBorder, finTip: spec.ringCol, bodyMid: spec.tagBg };
+      wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, L * 0.08, -L * 0.56 + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 1), isKingPlayer, isLowPower);
     }
   }
 }

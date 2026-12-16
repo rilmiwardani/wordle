@@ -18,9 +18,29 @@ Bantuan cepat di layar:
   Ketik prefix saja tanpa argumen (contoh: !cupang)
   -> Menampilkan contoh perintah di layar akuarium (cooldown bantuan: 5 detik).
 
+Ganti jenis cupang instan (tanpa hafal nama):
+  !ikan ganti      (atau: ubah | tukar | acak | random | roll | jenis)
+  -> Mengacak 1 dari 13 strain reguler (terkadang plus variasi ekor/dumbo)
+     lalu menampilkan nama jenis hasilnya di layar.
+  !ikan ekor       (atau: ganti ekor | sirip | buntut)
+  -> Mengganti bentuk ekor bergilir (Plakat -> Halfmoon -> Serit -> Doubletail
+     -> Slayer) tanpa mengubah warna cupang saat ini.
+  !ikan 1 .. 13    (bisa digabung ekor/dumbo, misal: !ikan 6 halfmoon dumbo)
+  -> Memilih cepat nomor preset 1-13 di bawah ini.
+  !ikan kontes 1 .. 8 (atau: !ikan vip 1 .. 8)
+  -> Memilih cepat nomor 1-8 Cupang Kontes Premium (untuk VIP / mode Gratis / Host).
+
 Reset ke warna bawaan/acak (menghapus kustomisasi tersimpan):
   !cupang reset
-  Alias reset: reset | acak | random | default | hapus | clear | normal
+  Alias reset: reset | default | hapus | clear | normal
+  * Catatan Reset 2 Tahap: Jika sedang memakai Cupang Kontes / Host dan masih
+    punya warna custom tersimpan, ketik !ikan reset pertama kali (atau !ikan custom)
+    HANYA melepas Cupang Kontes dan mengembalikan warna custom terakhirnya tanpa
+    cooldown 60 detik. Ketik !ikan reset lagi barulah reset total ke warna acak.
+  * Pakai ulang Cupang Kontes hasil Gacha terakhir sesi:
+    !ikan kontes | !ikan gacha | !ikan show (bebas cooldown, selama sesi aktif)
+  * Balik cepat ke warna custom tanpa menghapus hasil Gacha sesi:
+    !ikan custom | !ikan asli | !ikan balik | !ikan lepas | !ikan off
 
 --------------------------------------------------------------------------------
 2. DAFTAR 8 STRAIN / PRESET BAWAAN
@@ -118,6 +138,34 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
   8) Bos Mafia Tuxedo       : bos, bosmafia, mafia, kacamata, tuxedo
   9) Sketsa Kertas Buku     : kertas, sketsa, gambar, doodle, bukutulis
 
+  [Sistem Member VIP Permanen — Ikan Default per @username]
+  * Kelola via Panel Akuarium -> "Kelola Ikan Member VIP (3D Builder)", tersimpan
+    permanen di localStorage & vip_bettas.json (sinkron ke OBS Browser Source).
+  * Setiap kali member VIP masuk lobi, ikannya otomatis lahir sebagai wujud VIP
+    default miliknya (bisa diatur Permanen / 7 / 30 / 90 Hari).
+  * 7 Wujud Eksklusif VIP 3D bawaan (tidak keluar di Gacha reguler):
+    1) Naga Emas Imperial 3D        : naga, dragon, imperial, nagaemas
+    2) Malaikat Seraphim 3D         : malaikat, seraphim, angel, sayap
+    3) Titanium Cyber Armor 3D      : cyber, titan, mecha, robot
+    4) Phoenix Api Abadi 3D         : phoenix, api, feniks
+    5) Naga Timur & Pintu Ferrari 3D: ferrari, nagaferrari, nagatimur, pintuferrari
+       (Jurus Clash: Tembak Bola Api Emas Hit #1 -> Semburan Api 3D Finisher KO!)
+    6) Cumi-Cumi 3D Realistis       : cumi, cumicumi, squid
+       (Jurus Clash: Tembak Tinta Hitam Hit #1 -> Ledakan Awan Tinta Finisher KO!)
+    7) Ikan Buntal 3D Realistis     : buntal, ikanbuntal, puffer
+       (Jurus Clash: Mengembang 100% Bola Duri Puff -> Buntal Puff & Duri KO!)
+  * Perintah cepat khusus Host di chat:
+    !setvip @username ferrari      -> jadikan permanen Naga Timur & Pintu Ferrari 3D
+    !setvip @username cumi 30d     -> jadikan VIP Cumi-Cumi 3D aktif 30 hari
+    !setvip @username buntal       -> jadikan permanen Ikan Buntal 3D Realistis
+    !setvip @username naga         -> jadikan permanen Naga Emas Imperial 3D
+    !setvip @username hitam emas   -> jadikan VIP Custom 3D warna hitam-emas
+    !delvip @username              -> hapus dari daftar Member VIP
+  * Perintah Member VIP di chat:
+    !ikan vip                      -> langsung kembali ke ikan VIP default-nya
+    (Jika VIP sempat ganti warna sementara, !ikan reset tahap 1 juga langsung
+     mengembalikan ikan VIP default tanpa menghapus status VIP-nya.)
+
 --------------------------------------------------------------------------------
 3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2–3 WARNA
 --------------------------------------------------------------------------------
@@ -139,62 +187,44 @@ Catatan khusus kombinasi warna:
   - Jika 3 warna + rim (contoh: !cupang putih merah biru rim), badan warna pertama,
     tengah sirip warna kedua, dan tepi/rim sirip warna ketiga.
 
-Daftar lengkap kata kunci warna:
+Daftar lengkap kata kunci warna (dikalibrasi ke referensi HEX CSS/X11, Pantone/fashion & warna populer Indonesia):
 
-  [Merah & Pink]
-  - Merah        (#dc2626) : merah, red, crimson, ruby, scarlet, merah cabe, merah menyala, cherry, ceri, strawberry, stroberi, merah delima, merah semangka
-  - Marun/Hati   (#881337) : marun, maroon, merah tua, merah marun, merah hati, merah ati, merah darah, darah, blood, burgundy, wine
-  - Pink         (#ec4899) : pink, merah muda, merah jambu, jambu, rose, rose gold, magenta, fuchsia, fusia
-  - Pink Muda    (#f9a8d4) : pink muda, baby pink, soft pink, pastel pink, sakura, blush, dusty pink, pink dusty, pink salem
-  - Pink Tua     (#db2777) : pink tua, hot pink, shocking pink, pink fanta, merah fanta, fanta, pink barbie, pink neon
+  [Merah, Berry & Pink]
+  - Merah Utama  : merah (#dc2626), crimson (#dc143c), carmine (#960018), scarlet (#ff2400), vermilion (#e34234), ruby (#e0115f), garnet (#733635), merah cabe (#ef4444), cherry (#d2042d), stroberi (#e11d48), delima (#be123c), semangka (#fc6c85)
+  - Merah Gelap  : marun/maroon (#800000), dark red (#8b0000), merah hati (#7f1d1d), merah darah (#8a0303), oxblood (#4a0404), burgundy (#800020), bordeaux (#5c0120), wine (#722f37), claret (#7f1734), sangria (#92000a), brick (#cb4154)
+  - Berry & Pink : berry (#990f4b), raspberry (#e30b5c), mulberry (#c54b8c), cerise (#de3163), pink (#ec4899), merah jambu (#f472b6), rose (#f43f5e), rose gold (#b76e79), old rose (#c08081), dusty rose (#dcae96), antique pink (#d8919a), magenta/fuchsia (#ff00ff)
+  - Pink Lembut  : pink muda/light pink (#ffb6c1), baby pink (#f4c2c2), soft pink (#f9a8d4), pastel pink (#ffd1dc), sakura (#ffb7c5), blush (#de5d83), peony (#f19cbb), flamingo (#fc8eac), carnation (#ffa6c9), bubblegum/permen karet (#ffc1cc), dusty pink (#d8a4ab), pink salem (#f49f8a)
+  - Pink Cerah   : pink tua (#db2777), hot pink (#ff69b4), shocking pink (#fc0fc0), pink fanta (#e11d74), pink barbie (#e0218a), pink neon (#ff1493)
 
-  [Warna Populer Indonesia Tambahan]
-  - Abu Khas ID  : abu monyet (#73706a), abu rokok (#9ca3af), abu semen (#8b929a), abu aspal (#3f444c), abu sma (#94a3b8)
-  - Hijau Khas ID: hijau telor asin / telor asin (#7ec8c0), hijau wardah (#5fb3a2), hijau pupus / pucuk (#84cc16), hijau stabilo (#a3e635), hijau daun (#16a34a), hijau pandan (#15803d), hijau melon (#86efac), hijau tni (#3f6212), hijau gojek (#00aa13), hijau alpukat (#4d7c0f)
-  - Biru Khas ID : biru benhur (#0038a8), biru bca (#00529b), biru elektrik (#0ea5e9), biru denim (#3b6998), biru wardah (#62b6cb), biru pocari (#0072ce), biru persib (#1d4ed8), biru turkis (#06b6d4)
-  - Kuning/Oren  : kuning kunyit (#ca8a04), kuning kenari / golkar (#facc15), kuning langsat (#f3d9a4), kuning gading (#f6ebd1), kuning jagung (#f5b82e), kuning lemon (#fde047), kuning stabilo (#d9f99d), oranye wortel (#f97316), oranye bata (#c2410c)
-  - Ungu/Cokelat : ungu terong (#581c87), ungu janda (#7e22ce), ungu taro (#a855f7), ungu manggis (#4c1d95), coklat pramuka (#6f4e37), coklat milo (#8b5a3c), coklat mocca (#6b3f23), kopi susu (#9c7a5b), teh tarik (#c68b59), sawo matang (#8d5524), putih gading (#f5f0e1), putih susu (#f8f4e6), hitam doff / legam (#0b0f19)
+  [Oranye, Coral, Peach, Kuning & Emas]
+  - Oranye/Bata  : oranye/orange/oren (#f97316), jingga (#ff7518), tangerine (#f28500), wortel (#ed9121), burnt orange/oren tua (#cc5500), terakota/terracotta (#e2725b), merah bata (#b24c38), oranye bata (#c45824)
+  - Peach/Coral  : peach/persik (#ffb38a), salem/salmon (#fa8072), coral/koral (#ff7f50), aprikot/apricot (#fbceb1), mangga/mango (#ff8243), pepaya/papaya (#ffefd5), blewah/cantaloupe (#ffa62f)
+  - Kuning       : kuning/yellow (#eab308), lemon (#fff44f), kenari/canary (#ffef00), kuning golkar (#facc15), sunflower/bunga matahari (#ffda03), daffodil (#ffff31), jagung (#fbec5d), cornsilk (#fff8dc), kuning muda (#fef08a), butter/mentega (#f3e5ab), kuning langsat (#f3d9a4), kuning gading (#f6ebd1), kuning stabilo (#d9f99d)
+  - Kuning Hangat: kuning tua (#ca8a04), kunyit/kuning mustard (#e1ad01), marigold (#eaa221), saffron (#f4c430), citrine (#e4d00a), amber (#ffbf00), madu/honey (#eb9605), oker/ochre (#cc7722), jahe/ginger (#b06500)
+  - Metalik Emas : emas/gold/golden (#d4af37), kuningan/brass (#b5a642), champagne gold (#e6cf9b)
 
-  [Oranye, Coral, Kuning & Emas]
-  - Oranye       (#ea580c) : oranye, orange, oren, jingga, tangerine
-  - Terakota     (#c2410c) : terakota, terracotta, bata, merah bata
-  - Coral/Salem  (#fb7185) : peach, salem, salmon, coral, koral, apricot, aprikot
-  - Kuning       (#eab308) : kuning, yellow, lemon
-  - Kuning Muda  (#fef08a) : kuning muda, kuning pastel, butter, mentega
-  - Kuning Tua   (#ca8a04) : kuning tua, kunyit, amber, madu, honey, oker, ochre
-  - Emas         (#d97706) : emas, gold, golden, kuning emas (palet metalik emas khusus)
-
-  [Hijau, Sage, Olive & Tosca]
-  - Hijau        (#10b981) : hijau, ijo, green, emerald, zamrud
-  - Hijau Tua    (#166534) : hijau tua, ijo tua, dark green, forest, hutan, pinus, pine, lumut, hijau lumut, moss, army, hijau army, botol, hijau botol
-  - Sage         (#6b8e78) : sage, hijau sage, hijau pastel, matcha, macha, teh hijau, green tea
-  - Olive        (#4d7c0f) : olive, zaitun, alpukat, avocado
-  - Lime/Neon    (#65a30d) : lime, hijau muda, ijo muda, stabilo, neon, hijau neon, ijo neon, neon green, pistachio
-  - Tosca/Mint   (#0d9488) : tosca, toska, hijau tosca, biru tosca, teal, mint, turquoise, turkis
+  [Hijau, Sage, Olive, Celadon & Tosca]
+  - Hijau Utama  : hijau/ijo/green (#16a34a), emerald/zamrud (#009b77), hijau jade (#00a86b), hijau daun (#2d8a4e), hijau pandan (#15803d), hijau gojek (#00aa13), kelly green (#4cbb17), shamrock (#009e60), malachite (#0bda51)
+  - Hijau Gelap  : hijau tua (#166534), dark green (#006400), forest/hutan (#228b22), hunter green (#355e3b), pinus/pine (#01796f), viridian (#40826d), sea green/hijau laut (#2e8b57), lumut (#4a5d23), moss (#8a9a5b), army/hijau tni (#4b5320), hijau botol (#006a4e)
+  - Sage/Pastel  : sage/sage green (#9caf88), dusty green (#8f9e8b), artichoke (#8f9779), celadon (#ace1af), seafoam (#9fe2bf), eucalyptus (#44d7a8), fern/pakis (#4f7942), hijau pastel (#98fb98), melon (#98ff98), matcha (#74a12e), teh hijau/green tea (#8ba870)
+  - Olive/Lime   : olive/zaitun (#808000), alpukat/avocado (#568203), lime/hijau muda (#84cc16), chartreuse (#dfff00), pupus/pucuk (#9acd32), stabilo (#ccff00), neon/neon green (#39ff14), pistachio (#93c572)
+  - Tosca/Teal   : tosca/toska (#0d9488), biru tosca (#0891b2), teal (#008080), teal blue (#367588), peacock/merak (#005f69), mint (#3eb489), turquoise/turkis (#40e0d0), tiffany blue (#0abab5), aquamarine (#7fffd4), telor asin (#7ec8c0), telur bebek (#7ac5cd), wardah (#64a39d), hijau wardah (#5f9e8f), biru wardah (#64a3b5)
 
   [Biru, Indigo & Ungu]
-  - Biru Muda    (#38bdf8) : cyan, sian, biru muda, biru langit, langit, sky, baby blue, biru pastel, ice, biru es, ice blue, aqua
-  - Biru Laut    (#0369a1) : biru laut, laut, ocean, samudra, azure, denim
-  - Biru         (#2563eb) : biru, blue, cobalt, royal, sapphire, safir
-  - Navy         (#1e3a8a) : navy, biru navy, dongker, biru dongker, biru tua, midnight
-  - Indigo/Nila  (#4338ca) : indigo, nila
-  - Ungu         (#7c3aed) : ungu, purple, violet, lavender, lilac, lila
-  - Ungu Muda    (#c084fc) : ungu muda, ungu pastel, taro, talas, orchid, anggrek, mauve
-  - Ungu Tua     (#581c87) : ungu tua, terong, plum, anggur, grape, amethyst
+  - Biru Terang  : cyan/sian (#00bcd4), aqua (#00ffff), biru muda (#87cefa), light blue (#add8e6), biru langit/sky blue (#87ceeb), baby blue (#89cff0), biru pastel (#aec6cf), powder blue (#b0e0e6), ice blue (#a5f2f3)
+  - Biru Sedang  : cerulean (#007ba7), biru laut/ocean (#006994), azure (#007fff), cornflower (#6495ed), denim (#1560bd), steel blue/biru baja (#4682b4), dusty blue (#7393b3), biru elektrik (#0ea5e9), biru/blue (#2563eb), cobalt/kobalt (#0047ab), royal blue (#4169e1), sapphire/safir (#0f52ba), ultramarine (#120a8f), biru benhur (#0038a8), biru bca (#00529b), biru pocari (#0072ce), biru persib (#1d4ed8)
+  - Biru Gelap   : navy (#000080), dongker (#1b2a4a), biru tua/dark blue (#00008b), midnight blue (#191970), prussian blue (#003153)
+  - Ungu/Mauve   : periwinkle (#ccccff), slate blue (#6a5acd), iris (#5a4fcf), indigo/nila (#4b0082), ungu/purple (#800080), violet (#7f00ff), lavender (#b57edc), lavender pastel (#e6e6fa), lilac/lila (#c8a2c8), wisteria (#c9a0dc), thistle (#d8bfd8), heliotrope (#df73ff), ungu muda (#c084fc), ungu pastel (#d6b4fc), taro/talas (#b892c8), mauve (#b784a7), mauve muda (#e0b0ff), mauve tua (#7a546d), dusty purple (#967bb6), royal purple (#7851a9), ultraviolet (#645394), ungu tua (#4b0082), terong/aubergine/eggplant (#614051), ungu janda (#7e22ce), manggis (#4c1d57), plum (#8e4585), byzantium (#702963), anggur/grape (#6f2da8), amethyst (#9966cc)
 
-  [Cokelat, Tembaga & Earth Tone]
-  - Cokelat      (#9a3412) : coklat, cokelat, brown, copper, tembaga, perunggu, bronze
-  - Coksu        (#b08968) : coksu, coklat susu, cokelat susu, coklat muda, milo, latte, karamel, caramel, tan, camel
-  - Moka         (#6b3f23) : moka, mocha, espresso, kopi, coffee, coklat tua, cokelat tua, dark brown, mahoni, kayu
-  - Beige        (#d6c3a5) : beige, khaki, pasir, sand, nude, champagne
+  [Cokelat, Taupe, Earth Tone & Metalik Hangat]
+  - Taupe/Netral : taupe (#8b7d7b), dark taupe/taupe tua (#483c32), light taupe/taupe muda (#b3a398), warm taupe (#968378), greige (#beb6aa), ecru (#c2b280), beige (#f5f5dc), khaki (#c3b091), oat/oatmeal (#dfd3c3), wheat/gandum (#f5deb3), pasir/sand (#c2b280), nude (#e3bc9a), bisque (#ffe4c4), champagne (#f7e7ce)
+  - Cokelat Muda : coksu/coklat susu (#c4a484), kopi susu (#a6896b), teh tarik (#c68b59), milo (#a97b53), latte (#c5a582), cappuccino/kapucino (#b38b6d), hazelnut (#ae8964), almond (#efdecd), biscuit/biskuit (#e4c9a8), karamel (#c68e17), tan (#d2b48c), camel (#c19a6b), coklat muda (#b58d67)
+  - Cokelat/Bumi : coklat/brown (#8b4513), copper/tembaga (#b87333), perunggu/bronze (#cd7f32), rust/karat (#b7410e), sienna (#a0522d), burnt sienna (#e97451), umber (#635147), sepia (#704214), cinnamon/kayu manis (#d2691e), chestnut/kastanye (#954535), auburn (#a52a2a), sawo matang (#8d5524), coklat tanah (#7b5539), terasi (#8e545b), mocca/moka (#8b5a3c), coklat pramuka (#6f4e37), choco/cocoa (#5c3a21), walnut (#773f1a), truffle (#5b4636), espresso (#4a2c18), kopi (#6f4e37), coklat tua (#4b2e19), mahoni/mahogany (#c04000), kayu (#7c4a26)
 
   [Netral: Putih, Krem, Silver, Abu & Hitam]
-  - Putih        (#f8fafc) : putih, white, platinum, salju, snow, putih tulang, broken white, off white, pearl, mutiara
-  - Krem         (#fef3c7) : krem, cream, ivory, gading, vanila, vanilla
-  - Silver       (#94a3b8) : perak, silver, abu muda, light gray, light grey
-  - Abu          (#64748b) : abu, abu-abu, gray, grey, ash
-  - Abu Tua      (#334155) : abu tua, dark gray, dark grey, charcoal, arang, slate, titanium, baja, steel
-  - Hitam        (#111827) : hitam, item, black, gelap, dark, onyx, obsidian, jet black, hitam pekat
+  - Putih & Krem : putih/white (#f8fafc), salju/snow (#fffafa), platinum (#e5e4e2), alabaster (#edeae0), linen (#faf0e6), bone (#e3dac9), putih tulang/broken white/bw (#f5f5f0), off white (#faf9f6), putih gading/ivory (#fffff0), putih susu (#fdfff5), pearl/mutiara (#eae0c8), krem/cream (#fffdd0), krem susu (#f8f4e6), vanila/vanilla (#f3e5ab)
+  - Silver & Abu : perak/silver (#c0c0c0), abu muda/light gray/fog (#d3d3d3), abu sma (#94a3b8), abu rokok (#9ca3af), heather (#b7c3d0), pebble (#aba8a2), stone/batu (#928e85), abu/gray/grey (#808080), ash (#b2beb5), smoke/asap (#848884), pewter (#899499), abu monyet (#73706a), abu semen (#8b929a), abu tua/dark gray (#555555), abu aspal (#3f444c), charcoal/arang (#36454f), graphite/grafit (#383838), gunmetal (#2c3539), slate (#708090), titanium (#878681), baja/steel (#465866)
+  - Hitam        : hitam/item/black/gelap/dark (#111827), onyx (#0f0f0f), obsidian (#0b0e14), ebony/eboni (#1b1b1b), raven (#0f0f12), jet black/hitam pekat (#0a0a0a), hitam doff (#18181b), hitam legam (#09090b)
 
 --------------------------------------------------------------------------------
 4. BENTUK EKOR (5 TIPE)

@@ -540,6 +540,17 @@ window.addEventListener('DOMContentLoaded', () => {
     applyRemoteGameSettings(settings);
   });
 
+  // Permanent VIP Betta Members Real-Time Sync (Main Window <-> OBS Browser Source)
+  localSocket.on('vip-bettas-update', (members) => {
+    if (members && typeof members === 'object' && typeof wcAqVipMembers !== 'undefined') {
+      wcAqVipMembers = members;
+      window.wcAqVipMembers = members;
+      try { localStorage.setItem('wc_aq_vip_members_v1', JSON.stringify(members)); } catch (e) {}
+      if (typeof wcAqUpdateVipCountBadge === 'function') wcAqUpdateVipCountBadge();
+      if (typeof wcVipRenderMemberList === 'function') wcVipRenderMemberList();
+    }
+  });
+
   // Spotify Top Charts Listener & Fetch
   localSocket.on('spotify-charts-update', (charts) => {
     if (typeof window.updateClientSpotifyCharts === 'function') {

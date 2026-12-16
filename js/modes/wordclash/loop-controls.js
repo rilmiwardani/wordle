@@ -982,6 +982,121 @@ function wcRenderLoop(now) {
     }
   }
 
+  // Exclusive VIP Ranged Clash Attacks (Eastern Dragon Fireball + Fire Breath, Squid Ink Blast)
+  if (wcPhase === 'clash' && isAquariumNow && !isAqHitStop && typeof wcAqGetVipAttackStyle === 'function') {
+    var vipClashElapsed = now - wcClashStartTs;
+    if (vipClashElapsed >= 850) {
+      for (var vhIdx = 0; vhIdx < alive.length; vhIdx++) {
+        var vh = alive[vhIdx];
+        if (!vh.alive || !vh.safe || vh.clashHitCooldown > 0) continue;
+        var vipStyle = wcAqGetVipAttackStyle(vh);
+        if (vipStyle !== 'dragon_fire' && vipStyle !== 'squid_ink') continue;
+
+        var bestV = null;
+        var bestD = Infinity;
+        for (var vvIdx = 0; vvIdx < alive.length; vvIdx++) {
+          var vv = alive[vvIdx];
+          if (!vv.alive || vv.safe || vv.clashHitCooldown > 0) continue;
+          var vd = Math.hypot(vv.x - vh.x, vv.y - vh.y);
+          if (vd < bestD) { bestD = vd; bestV = vv; }
+        }
+        if (!bestV) continue;
+
+        var vHitsLeft = (vipClashElapsed > wcClashDurationMs * 0.78) ? 1 : (bestV.clashHitsLeft || 1);
+        var vdx = bestV.x - vh.x;
+        var vdy = bestV.y - vh.y;
+        var vlen = Math.max(1, bestD);
+
+        if (vipStyle === 'dragon_fire') {
+          if (vHitsLeft > 1 && bestD <= 132 && typeof wcAqSpawnVipProjectile === 'function') {
+            // HIT #1 — DRAGON GOLDEN FIREBALL LAUNCH!
+            vh.aqFacing = vdx >= 0 ? 1 : -1;
+            vh.clashHitCooldown = 0.54;
+            bestV.clashHitCooldown = 0.56;
+            vh.aqPearlFiredUntil = now + 480;
+            vh.popScale = 1.24;
+            vh.vx = -(vdx / vlen) * 2.4;
+            vh.vy = -(vdy / vlen) * 2.4;
+            wcAqSpawnVipProjectile(vh, bestV, 'fireball', function(v, h, ix, iy) {
+              v.clashHitsLeft = 1;
+              v.aqDazed = true;
+              v.popScale = 1.28;
+              v.squash = 0.25;
+              var kdx = v.x - (h ? h.x : ix), kdy = v.y - (h ? h.y : iy);
+              var klen = Math.max(1, Math.hypot(kdx, kdy));
+              v.vx = (kdx / klen) * 5.0;
+              v.vy = (kdy / klen) * 5.0;
+              v.aqFacing = kdx >= 0 ? -1 : 1;
+              wcAqState.hitStop = 0.030;
+              wcAqState.shake = Math.max(wcAqState.shake || 0, 5.0);
+              wcAqState.surfaceSlosh = Math.min(10, (wcAqState.surfaceSlosh || 0) + 3.6);
+              wcAqSpawnScuffle(ix, iy, '#f97316', false);
+              wcAqSpawnSplash(ix, iy, '#fef08a', 12, false);
+              wcAqSpawnFloatTag(ix, iy - 14, 'BOLA API!', '#dc2626', '#fef08a');
+              if (window.sounds && typeof window.sounds.playWordClashAquariumBite === 'function') {
+                window.sounds.playWordClashAquariumBite();
+              }
+            });
+          } else if (vHitsLeft <= 1 && bestD <= 94 && typeof wcAqSpawnVipFlameBreath === 'function') {
+            // HIT #2 / FINISHER — DRAGON 3D FIRE BREATH CONE KO!
+            vh.aqFacing = vdx >= 0 ? 1 : -1;
+            vh.clashHitCooldown = 0.46;
+            vh.aqBreathUntil = now + 440;
+            vh.popScale = 1.38;
+            vh.vx *= 0.25;
+            vh.vy *= 0.25;
+            wcAqSpawnVipFlameBreath(vh, bestV);
+            wcAqSpawnSplash(bestV.x, bestV.y, '#f97316', 14, true);
+            bestV._aqFinisherBig = true;
+            bestV._aqFinisherTag = 'SEMBUR KO!';
+            wcShatterPlayer(bestV);
+          }
+        } else if (vipStyle === 'squid_ink') {
+          if (vHitsLeft > 1 && bestD <= 118 && typeof wcAqSpawnVipProjectile === 'function') {
+            // HIT #1 — SQUID INK BLAST!
+            vh.aqFacing = vdx >= 0 ? 1 : -1;
+            vh.clashHitCooldown = 0.52;
+            bestV.clashHitCooldown = 0.54;
+            vh.popScale = 1.22;
+            vh.vx = -(vdx / vlen) * 2.2;
+            vh.vy = -(vdy / vlen) * 2.2;
+            wcAqSpawnVipProjectile(vh, bestV, 'ink', function(v, h, ix, iy) {
+              v.clashHitsLeft = 1;
+              v.aqDazed = true;
+              v.popScale = 1.24;
+              v.squash = 0.22;
+              var kdx = v.x - (h ? h.x : ix), kdy = v.y - (h ? h.y : iy);
+              var klen = Math.max(1, Math.hypot(kdx, kdy));
+              v.vx = (kdx / klen) * 4.6;
+              v.vy = (kdy / klen) * 4.6;
+              v.aqFacing = kdx >= 0 ? -1 : 1;
+              wcAqState.hitStop = 0.026;
+              wcAqState.shake = Math.max(wcAqState.shake || 0, 4.2);
+              wcAqState.surfaceSlosh = Math.min(10, (wcAqState.surfaceSlosh || 0) + 3.0);
+              if (typeof wcAqSpawnVipInkCloud === 'function') wcAqSpawnVipInkCloud(ix, iy, false);
+              wcAqSpawnSplash(ix, iy, '#25f4ee', 8, false);
+              wcAqSpawnFloatTag(ix, iy - 14, 'TINTA!', '#0f172a', '#25f4ee');
+              if (window.sounds && typeof window.sounds.playWordClashAquariumBite === 'function') {
+                window.sounds.playWordClashAquariumBite();
+              }
+            });
+          } else if (vHitsLeft <= 1 && bestD <= 78) {
+            // HIT #2 / FINISHER — SQUID INK CLOUD KO!
+            vh.aqFacing = vdx >= 0 ? 1 : -1;
+            vh.clashHitCooldown = 0.44;
+            vh.popScale = 1.34;
+            vh.vx *= 0.28;
+            vh.vy *= 0.28;
+            if (typeof wcAqSpawnVipInkCloud === 'function') wcAqSpawnVipInkCloud(bestV.x, bestV.y, true);
+            bestV._aqFinisherBig = true;
+            bestV._aqFinisherTag = 'TINTA KO!';
+            wcShatterPlayer(bestV);
+          }
+        }
+      }
+    }
+  }
+
   // Soft damped circle-circle collisions (bounce ONLY when approaching, vn < 0)
   for (var aIdx = 0; !isAqHitStop && aIdx < alive.length; aIdx++) {
     for (var bIdx = aIdx + 1; bIdx < alive.length; bIdx++) {
@@ -1027,6 +1142,7 @@ function wcRenderLoop(now) {
               var hitsLeft = (cNowElapsed > wcClashDurationMs * 0.78) ? 1 : (victim.clashHitsLeft || 1);
               var hunterStreak = (wcWinStreak.id && String(wcWinStreak.id) === String(hunter.id)) ? (wcWinStreak.count || 0) : 0;
               var hunterPal = wcAqGetBettaPalette(hunter, hunterStreak);
+              var hunterVipStyle = (typeof wcAqGetVipAttackStyle === 'function') ? wcAqGetVipAttackStyle(hunter) : '';
 
               if (hitsLeft > 1) {
                 // HIT #1 — PATUK! / GELUT PUSARAN GELEMBUNG (rebound before Finisher!)
@@ -1052,13 +1168,33 @@ function wcRenderLoop(now) {
                 var biteWords = ['PATUK!', 'SAMBAR!', 'NGEDOK!', 'JEDOR!'];
                 var biteWord = biteWords[(wcAqState.biteTagIdx || 0) % biteWords.length];
                 wcAqState.biteTagIdx = ((wcAqState.biteTagIdx || 0) + 1) % biteWords.length;
+                var tagBg = '#f59e0b';
+                var tagFg = '#1c140d';
+                var splashCol = hunterPal.finTip;
+                if (hunterVipStyle === 'puffer_puff') {
+                  biteWord = 'BUNTAL PUFF!';
+                  tagBg = '#b45309';
+                  tagFg = '#fef9c3';
+                  splashCol = '#fff9e6';
+                } else if (hunterVipStyle === 'dragon_fire') {
+                  biteWord = 'BOLA API!';
+                  tagBg = '#dc2626';
+                  tagFg = '#fef08a';
+                  splashCol = '#f97316';
+                } else if (hunterVipStyle === 'squid_ink') {
+                  biteWord = 'TINTA!';
+                  tagBg = '#0f172a';
+                  tagFg = '#25f4ee';
+                  splashCol = '#25f4ee';
+                  if (typeof wcAqSpawnVipInkCloud === 'function') wcAqSpawnVipInkCloud(midX, midY, false);
+                }
 
                 wcAqState.hitStop = 0.032;
                 wcAqState.shake = Math.max(wcAqState.shake || 0, 4.4);
                 wcAqState.surfaceSlosh = Math.min(10, (wcAqState.surfaceSlosh || 0) + 3.4);
                 wcAqSpawnScuffle(midX, midY, hunterPal.finMid, false);
-                wcAqSpawnSplash(midX, midY, hunterPal.finTip, 10, false);
-                wcAqSpawnFloatTag(midX, midY - 14, biteWord, '#f59e0b', '#1c140d');
+                wcAqSpawnSplash(midX, midY, splashCol, 10, false);
+                wcAqSpawnFloatTag(midX, midY - 14, biteWord, tagBg, tagFg);
                 if (window.sounds && typeof window.sounds.playWordClashAquariumBite === 'function') {
                   window.sounds.playWordClashAquariumBite();
                 }
@@ -1072,6 +1208,19 @@ function wcRenderLoop(now) {
                 var isFinalOrKing = (remUnsafeCnt <= 1) || (hunterStreak >= 4);
                 victim._aqFinisherBig = isFinalOrKing;
                 victim._aqFinisherTag = isFinalOrKing ? 'SERUDUK KO!' : 'KO!';
+                if (hunterVipStyle === 'puffer_puff') {
+                  victim._aqFinisherBig = true;
+                  victim._aqFinisherTag = 'DURI KO!';
+                } else if (hunterVipStyle === 'dragon_fire') {
+                  hunter.aqBreathUntil = now + 440;
+                  if (typeof wcAqSpawnVipFlameBreath === 'function') wcAqSpawnVipFlameBreath(hunter, victim);
+                  victim._aqFinisherBig = true;
+                  victim._aqFinisherTag = 'SEMBUR KO!';
+                } else if (hunterVipStyle === 'squid_ink') {
+                  if (typeof wcAqSpawnVipInkCloud === 'function') wcAqSpawnVipInkCloud(victim.x, victim.y, true);
+                  victim._aqFinisherBig = true;
+                  victim._aqFinisherTag = 'TINTA KO!';
+                }
                 hunter.popScale = 1.36;
                 hunter.vx *= 0.30;
                 hunter.vy *= 0.30;

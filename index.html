@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/modes-sambung-antiwordle-themes.css?v=177">
   <link rel="stylesheet" href="css/modes-wordclash.css?v=179">
   <link rel="stylesheet" href="css/modes-wordclash-miniw500.css?v=177">
-  <link rel="stylesheet" href="css/polish-hybrid.css?v=185">
+  <link rel="stylesheet" href="css/polish-hybrid.css?v=186">
   <link rel="stylesheet" href="css/modes-wordclash-teamwar.css?v=177">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
@@ -992,6 +992,20 @@
                       </select>
                       <div class="wc-set-hint" style="margin-top: 5px; font-size: 10px; opacity: 0.78; line-height: 1.35;">
                         Khusus akun Host (tidak bisa dipakai penonton). Bisa diganti langsung di sini atau ketik <strong>!ikan safari</strong>, <strong>!ikan mikro</strong>, <strong>!ikan raksasa</strong>, dll di chat.
+                      </div>
+
+                      <div class="wc-set-divider"></div>
+
+                      <div class="wc-set-row-head">
+                        <span><i class="fa-solid fa-gem" style="color: #ffd54f; margin-right: 4px;"></i> Member VIP Permanen</span>
+                        <span id="wcAqVipCountLabel" class="wc-set-val">0 Aktif</span>
+                      </div>
+                      <button type="button" class="toprank-preview-btn" style="margin-top: 4px;"
+                        onclick="openWordClashVipModal(event)">
+                        <i class="fa-solid fa-sliders"></i> Kelola Ikan Member VIP (3D Builder)
+                      </button>
+                      <div class="wc-set-hint" style="margin-top: 5px; font-size: 10px; opacity: 0.78; line-height: 1.35;">
+                        Ikan default permanen per <strong>@username</strong> (tersimpan antar sesi). Chat cepat Host: <strong>!setvip @user naga</strong> / <strong>!delvip @user</strong>.
                       </div>
 
                       <div class="wc-set-divider"></div>
@@ -5157,6 +5171,154 @@
     <iframe id="recapIframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
   </div>
 
+  <!-- Permanent VIP Member 3D Betta Builder Modal -->
+  <div id="wcVipModal" class="wc-vip-modal-overlay" style="display: none;" onclick="if(event.target===this) closeWordClashVipModal(event)">
+    <div class="wc-vip-modal-box" onclick="event.stopPropagation()">
+      <div class="wc-vip-modal-head">
+        <div class="wc-vip-modal-title"><i class="fa-solid fa-gem"></i> Kelola Ikan Default Member VIP</div>
+        <button type="button" class="wc-vip-close-btn" onclick="closeWordClashVipModal(event)" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="wc-vip-modal-body">
+        <div class="wc-vip-preview-wrap">
+          <canvas id="wcVipPreviewCanvas" width="380" height="170"></canvas>
+          <div class="wc-vip-preview-cap"><i class="fa-solid fa-eye"></i> Preview 3D Real-Time (otomatis jadi ikan default saat member join)</div>
+        </div>
+
+        <div class="wc-vip-form-grid">
+          <div class="wc-vip-field is-full">
+            <label for="wcVipUserInput"><i class="fa-solid fa-at"></i> Username TikTok Member VIP</label>
+            <input type="text" id="wcVipUserInput" class="wc-vip-input" placeholder="contoh: @budi_gaming" autocomplete="off" />
+          </div>
+
+          <div class="wc-vip-field">
+            <label for="wcVipModeSelect"><i class="fa-solid fa-wand-magic-sparkles"></i> Sumber Wujud Ikan</label>
+            <select id="wcVipModeSelect" class="wc-vip-select" onchange="wcVipSyncFormUI()">
+              <option value="exclusive" selected>7 Wujud Eksklusif VIP 3D</option>
+              <option value="custom">Racik Sendiri 3D (Custom Warna &amp; Aksesori)</option>
+              <option value="show">8 Cupang Kontes Premium 3D</option>
+            </select>
+          </div>
+
+          <div class="wc-vip-field">
+            <label for="wcVipDurationSelect"><i class="fa-solid fa-calendar-days"></i> Masa Berlaku VIP</label>
+            <select id="wcVipDurationSelect" class="wc-vip-select">
+              <option value="0" selected>Permanen</option>
+              <option value="7">7 Hari</option>
+              <option value="30">30 Hari (Bulanan)</option>
+              <option value="90">90 Hari</option>
+            </select>
+          </div>
+
+          <div class="wc-vip-field is-full" id="wcVipExclusiveRow">
+            <label for="wcVipExclusiveSelect"><i class="fa-solid fa-dragon"></i> Pilih Wujud Eksklusif VIP</label>
+            <select id="wcVipExclusiveSelect" class="wc-vip-select">
+              <option value="vip_imperial_dragon">1. Naga Emas Imperial 3D (Tanduk &amp; Sisik Emas)</option>
+              <option value="vip_seraphim">2. Malaikat Seraphim 3D (Sayap &amp; Halo Emas)</option>
+              <option value="vip_cyber_titan">3. Titanium Cyber Armor 3D (Visor &amp; Zirah)</option>
+              <option value="vip_royal_phoenix">4. Phoenix Api Abadi 3D (Serit Panjang &amp; Bara)</option>
+              <option value="vip_ferrari_dragon">5. Naga Timur &amp; Pintu Ferrari 3D (Bola Api + Semburan Api)</option>
+              <option value="vip_squid_3d">6. Cumi-Cumi 3D Realistis (Tembak Tinta Clash)</option>
+              <option value="vip_puffer_3d">7. Ikan Buntal 3D Realistis (Mengembang Duri Puff)</option>
+            </select>
+          </div>
+
+          <div class="wc-vip-field is-full" id="wcVipShowRow" style="display: none;">
+            <label for="wcVipShowSelect"><i class="fa-solid fa-crown"></i> Pilih Cupang Kontes 3D</label>
+            <select id="wcVipShowSelect" class="wc-vip-select">
+              <option value="multicolor_koi">1. Multicolor Koi Galaxy</option>
+              <option value="avatar_gordon">2. Avatar Gordon Starlight</option>
+              <option value="copper_alien">3. Emerald Copper Alien</option>
+              <option value="black_orchid">4. Black Orchid Crowntail</option>
+              <option value="dumbo_salamander">5. Dumbo Lavender Butterfly</option>
+              <option value="nemo_candy">6. Nemo Candy Fancy</option>
+              <option value="black_samurai">7. Black Samurai Armor</option>
+              <option value="tancho_butterfly">8. Red-Gold Tancho HM</option>
+            </select>
+          </div>
+
+          <div class="wc-vip-custom-panel is-full" id="wcVipCustomRows" style="display: none;">
+            <div class="wc-vip-colors-row">
+              <label class="wc-vip-color-chip">
+                <span>Badan</span>
+                <input type="color" id="wcVipColor1" value="#dc2626" />
+              </label>
+              <label class="wc-vip-color-chip">
+                <span>Sirip</span>
+                <input type="color" id="wcVipColor2" value="#f59e0b" />
+              </label>
+              <label class="wc-vip-color-chip">
+                <span><input type="checkbox" id="wcVipColor3Enabled" onchange="wcVipSyncFormUI()" /> Ujung 3</span>
+                <input type="color" id="wcVipColor3" value="#38bdf8" disabled />
+              </label>
+            </div>
+
+            <div class="wc-vip-form-grid" style="margin-top: 8px;">
+              <div class="wc-vip-field">
+                <label for="wcVipTailSelect">Bentuk Ekor 3D</label>
+                <select id="wcVipTailSelect" class="wc-vip-select">
+                  <option value="halfmoon" selected>Halfmoon Sutra Lebar</option>
+                  <option value="butterfly">Butterfly Pita Lebar</option>
+                  <option value="crowntail">Crowntail Serit Panjang</option>
+                  <option value="dragon">Dragon Armor Rim</option>
+                  <option value="koi">Koi Galaxy</option>
+                </select>
+              </div>
+              <div class="wc-vip-field">
+                <label for="wcVipScaleSelect">Ukuran Ikan</label>
+                <select id="wcVipScaleSelect" class="wc-vip-select">
+                  <option value="1.05">Normal+ (1.05x)</option>
+                  <option value="1.18" selected>Gagah VIP (1.18x)</option>
+                  <option value="1.28">Besar Sultan (1.28x)</option>
+                  <option value="1.38">Jumbo VIP (1.38x)</option>
+                </select>
+              </div>
+              <div class="wc-vip-field">
+                <label for="wcVipAccessorySelect">Aksesori 3D</label>
+                <select id="wcVipAccessorySelect" class="wc-vip-select">
+                  <option value="crown" selected>Mahkota Emas 3D</option>
+                  <option value="horns">Tanduk Naga Emas 3D</option>
+                  <option value="wings_halo">Sayap &amp; Halo Malaikat 3D</option>
+                  <option value="wings">Sayap Malaikat 3D</option>
+                  <option value="halo">Halo Emas 3D</option>
+                  <option value="visor">Visor Cyber 3D</option>
+                  <option value="shades">Kacamata Hitam 3D</option>
+                  <option value="tophat">Topi Pesulap 3D</option>
+                  <option value="peci">Peci Beludru 3D</option>
+                  <option value="stars">Kilau Bintang Emas</option>
+                  <option value="none">Tanpa Aksesori</option>
+                </select>
+              </div>
+              <div class="wc-vip-field" style="justify-content: flex-end;">
+                <label class="wc-vip-check-row">
+                  <input type="checkbox" id="wcVipDumboCheck" />
+                  <span><i class="fa-solid fa-feather"></i> Telinga Dumbo 3D</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-vip-field is-full">
+            <label for="wcVipNoteInput"><i class="fa-solid fa-tag"></i> Nama Julukan / Catatan (Opsional)</label>
+            <input type="text" id="wcVipNoteInput" class="wc-vip-input" placeholder="contoh: VIP Sultan April" maxlength="50" />
+          </div>
+        </div>
+
+        <button type="button" class="wc-vip-save-btn" onclick="wcVipSaveFromModal(event)">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Ikan Default VIP
+        </button>
+
+        <div class="wc-vip-list-head">
+          <span><i class="fa-solid fa-users"></i> Daftar Member VIP Terdaftar</span>
+          <span class="wc-vip-list-hint">Member bisa ketik <strong>!ikan vip</strong> kapan saja</span>
+        </div>
+        <div id="wcVipMemberList" class="wc-vip-member-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Confirm Modal -->
   <div id="confirmModal" class="confirm-modal-overlay" style="display: none;">
     <div class="confirm-modal-box">
@@ -5208,12 +5370,13 @@
   <script src="js/modes/symble.js?v=310"></script>
   <script src="js/modes/fibble.js?v=310"></script>
   <script src="js/modes/wordclash/state.js?v=310"></script>
-  <script src="js/modes/wordclash/themes.js?v=324"></script>
-  <script src="js/modes/wordclash/show-bettas.js?v=3"></script>
+  <script src="js/modes/wordclash/themes.js?v=329"></script>
+  <script src="js/modes/wordclash/show-bettas.js?v=7"></script>
+  <script src="js/modes/wordclash/vip-bettas.js?v=2"></script>
   <script src="js/modes/wordclash/rules.js?v=310"></script>
   <script src="js/modes/wordclash/survival.js?v=317"></script>
   <script src="js/modes/wordclash/mini-word500.js?v=310"></script>
-  <script src="js/modes/wordclash/loop-controls.js?v=320"></script>
+  <script src="js/modes/wordclash/loop-controls.js?v=321"></script>
   <script src="js/modes/wordclash/teamwar.js?v=312"></script>
   <script src="js/ui/header-collapse.js?v=310"></script>
   <script src="js/ui/virtual-keyboard.js?v=311"></script>

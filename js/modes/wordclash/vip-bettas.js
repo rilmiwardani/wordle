@@ -753,6 +753,83 @@ function _wcAqDrawVipAccessory3D(ctx, accessory, spine, L, phase, noAnim, lowDet
 
 // ─── 3D STUDIO EXCLUSIVE CREATURES: NAGA TIMUR & FERRARI, CUMI-CUMI 3D, IKAN BUNTAL 3D ───
 
+// Shared VIP-Only Luxury Trademark: dainty pinpoint diamond needle-glint + drifting crystalline stardust!
+// Never drawn on regular 1c Gacha bettas — makes every Permanent VIP fish unmistakable on mobile live streams.
+function _wcAqDrawVipLuxuryGlint(ctx, gx, gy, gr, al, col, haloCol) {
+  ctx.save();
+  ctx.translate(gx, gy);
+  ctx.globalAlpha = al;
+  var halo = ctx.createRadialGradient(0, 0, 0, 0, 0, gr * 1.18);
+  halo.addColorStop(0, col);
+  halo.addColorStop(0.36, haloCol || 'rgba(254,240,138,0.45)');
+  halo.addColorStop(1, 'rgba(254,240,138,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, gr * 1.18, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = Math.max(0.55, gr * 0.11);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-gr, 0); ctx.lineTo(gr, 0);
+  ctx.moveTo(0, -gr); ctx.lineTo(0, gr);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(0, 0, Math.max(0.65, gr * 0.16), 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function _wcAqDrawVipSignatureShimmer(ctx, spec, cx, cy, rx, ry, t, noAnim, lowDetail, isGhost, flare) {
+  if (isGhost) return;
+  var id = (spec && spec.id) || '';
+  var c1 = '#ffffff', c2 = '#fef08a', c3 = (spec && spec.ringCol) ? spec.ringCol : '#fde047';
+  var haloCol = 'rgba(254,240,138,0.45)';
+  if (id === 'vip_seraphim') {
+    c2 = '#e0f2fe'; c3 = '#fef08a'; haloCol = 'rgba(186,230,253,0.48)';
+  } else if (id === 'vip_cyber_titan') {
+    c2 = '#25f4ee'; c3 = '#7dd3fc'; haloCol = 'rgba(37,244,238,0.46)';
+  } else if (id === 'vip_royal_phoenix') {
+    c2 = '#fef08a'; c3 = '#fb923c'; haloCol = 'rgba(251,146,60,0.48)';
+  } else if (id === 'vip_squid_3d') {
+    c2 = '#25f4ee'; c3 = '#fbcfe8'; haloCol = 'rgba(37,244,238,0.46)';
+  } else if (id === 'vip_puffer_3d') {
+    c2 = '#fef08a'; c3 = '#7dd3fc'; haloCol = 'rgba(254,240,138,0.48)';
+  }
+
+  var clashBoost = (flare > 0.15) ? 1.25 : 1.0;
+  var dustCnt = lowDetail ? 7 : Math.round(16 * clashBoost);
+  var glintCnt = lowDetail ? 3 : Math.round(6 * clashBoost);
+  var baseUnit = Math.max(8, Math.min(rx, ry));
+
+  // 1. Fine drifting iridescent pearl-stardust motes (capped size so huge/puffed VIP fish stay dainty!)
+  for (var di = 0; di < dustCnt; di++) {
+    var ang = ((di * 2.399963) % (Math.PI * 2));
+    var radFrac = 0.28 + ((di * 0.417) % 0.72);
+    var tw = noAnim ? 0.76 : Math.pow(0.5 + 0.5 * Math.sin(t * (4.4 * clashBoost) + di * 1.73), 2);
+    if (tw < 0.16) continue;
+    var driftX = noAnim ? 0 : Math.sin(t * 1.9 + di * 1.3) * rx * 0.06;
+    var driftY = noAnim ? 0 : Math.cos(t * 2.2 + di * 1.7) * ry * 0.07;
+    var px = cx + Math.cos(ang) * rx * radFrac + driftX;
+    var py = cy + Math.sin(ang) * ry * radFrac + driftY;
+    var mr = Math.min(2.4, Math.max(0.75, baseUnit * (0.022 + (di % 3) * 0.010) * (0.7 + tw * 0.45)));
+    ctx.save();
+    ctx.globalAlpha = 0.28 + tw * 0.68;
+    ctx.fillStyle = (di % 3 === 0) ? c1 : ((di % 3 === 1) ? c2 : c3);
+    ctx.beginPath(); ctx.arc(px, py, mr, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 2. Crisp twinkling pinpoint 4-point luxury crystal needle-glints (capped jewel size!)
+  for (var gi = 0; gi < glintCnt; gi++) {
+    var gAng = ((gi * 2.399963 + 0.65) % (Math.PI * 2));
+    var gRad = 0.52 + ((gi * 0.37) % 0.48);
+    var gTw = noAnim ? 0.85 : Math.pow(0.5 + 0.5 * Math.sin(t * (5.0 * clashBoost) + gi * 2.17), 2);
+    if (gTw < 0.22) continue;
+    var gx = cx + Math.cos(gAng) * rx * gRad;
+    var gy = cy + Math.sin(gAng) * ry * gRad + (noAnim ? 0 : Math.sin(t * 2.6 + gi) * ry * 0.05);
+    var gr = Math.min(9.5, Math.max(2.2, baseUnit * (0.115 + gTw * 0.065)));
+    _wcAqDrawVipLuxuryGlint(ctx, gx, gy, gr, 0.38 + gTw * 0.62, (gi % 2 === 0) ? c1 : c2, haloCol);
+  }
+}
+
 function _wcAqVipDomeEye(ctx, ex, ey, er, irisOuter, irisInner, pupilScale) {
   var ps = pupilScale || 0.66;
   ctx.save();
@@ -787,41 +864,72 @@ function _wcAqVipDomeEye(ctx, ex, ey, er, irisOuter, irisInner, pupilScale) {
 }
 
 function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail) {
+  // Genuine upward-lifting Ferrari Dihedral Butterfly Door (+angle lifts -X door UPWARD!)
   ctx.save();
-  var liftAngle = isBack ? (-0.78 - openFactor * 0.56) : (-0.32 - openFactor * 0.72);
+  var liftAngle = isBack ? (0.36 + openFactor * 0.46) : (0.10 + openFactor * 0.48);
+  var scaleX = isBack ? 0.92 : 1.0;
   var scaleY = isBack ? 0.82 : 1.0;
-  ctx.rotate(liftAngle);
-  ctx.scale(1, scaleY);
 
-  if (!isBack && !lowDetail) {
+  // Dual-stage brushed-titanium & carbon hydraulic piston strut tucked neatly UNDER lifted front door
+  if (!isBack && openFactor > 0.14) {
+    var anchorX = -0.34 * s, anchorY = 0.08 * s;
+    var cA = Math.cos(liftAngle), sA = Math.sin(liftAngle);
+    var doorAttX = anchorX * cA - anchorY * sA;
+    var doorAttY = anchorX * sA + anchorY * cA;
+    var bodyBaseX = -0.10 * s, bodyBaseY = 0.22 * s;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = Math.max(2.0, s * 0.072);
+    ctx.beginPath(); ctx.moveTo(bodyBaseX, bodyBaseY); ctx.lineTo(doorAttX, doorAttY); ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = Math.max(0.95, s * 0.034);
     ctx.beginPath();
-    ctx.moveTo(0.06 * s, 0.08 * s);
-    ctx.bezierCurveTo(-0.34 * s, -0.08 * s, -1.16 * s, -0.20 * s, -1.52 * s, 0.14 * s);
-    ctx.bezierCurveTo(-1.12 * s, 0.56 * s, -0.34 * s, 0.58 * s, 0.06 * s, 0.22 * s);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(2,6,18,0.34)';
-    ctx.fill();
+    ctx.moveTo((bodyBaseX + doorAttX) * 0.45, (bodyBaseY + doorAttY) * 0.45);
+    ctx.lineTo(doorAttX, doorAttY);
+    ctx.stroke();
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(bodyBaseX, bodyBaseY, Math.max(1.5, s * 0.055), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 
+  ctx.rotate(liftAngle);
+  ctx.scale(scaleX, scaleY);
+
+  if (!isBack && !lowDetail) {
+    ctx.save();
+    ctx.translate(0.03 * s, 0.07 * s);
+    ctx.beginPath();
+    ctx.moveTo(0.06 * s, 0.02 * s);
+    ctx.bezierCurveTo(-0.26 * s, -0.24 * s, -0.92 * s, -0.30 * s, -1.56 * s, -0.02 * s);
+    ctx.bezierCurveTo(-1.32 * s, 0.28 * s, -0.56 * s, 0.36 * s, 0.02 * s, 0.24 * s);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(2, 6, 18, 0.34)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Ultra-sleek LaFerrari/SF90 aerodynamic tapered door body silhouette
   ctx.beginPath();
-  ctx.moveTo(0.08 * s, 0.02 * s);
-  ctx.bezierCurveTo(-0.18 * s, -0.22 * s, -0.78 * s, -0.34 * s, -1.32 * s, -0.14 * s);
-  ctx.lineTo(-1.58 * s, 0.12 * s);
-  ctx.bezierCurveTo(-1.32 * s, 0.44 * s, -0.64 * s, 0.50 * s, -0.02 * s, 0.34 * s);
-  ctx.quadraticCurveTo(0.12 * s, 0.20 * s, 0.08 * s, 0.02 * s);
+  ctx.moveTo(0.08 * s, 0.04 * s);
+  ctx.bezierCurveTo(-0.20 * s, -0.22 * s, -0.84 * s, -0.32 * s, -1.44 * s, -0.10 * s);
+  ctx.lineTo(-1.68 * s, 0.06 * s);
+  ctx.bezierCurveTo(-1.42 * s, 0.30 * s, -0.68 * s, 0.38 * s, 0.02 * s, 0.26 * s);
+  ctx.quadraticCurveTo(0.14 * s, 0.16 * s, 0.08 * s, 0.04 * s);
   ctx.closePath();
 
-  var doorG = ctx.createLinearGradient(-0.4 * s, -0.34 * s, -0.8 * s, 0.50 * s);
+  var doorG = ctx.createLinearGradient(-0.3 * s, -0.30 * s, -0.9 * s, 0.38 * s);
   if (isBack) {
-    doorG.addColorStop(0, '#b91c1c');
-    doorG.addColorStop(0.55, '#7f1d1d');
-    doorG.addColorStop(1, '#3b0707');
+    doorG.addColorStop(0, '#dc2626');
+    doorG.addColorStop(0.38, '#991b1b');
+    doorG.addColorStop(0.82, '#5c0a0a');
+    doorG.addColorStop(1, '#260404');
   } else {
-    doorG.addColorStop(0, '#ff4d4d');
-    doorG.addColorStop(0.24, '#e11d1d');
-    doorG.addColorStop(0.62, '#b91c1c');
-    doorG.addColorStop(0.88, '#6b0f0f');
-    doorG.addColorStop(1, '#2a0505');
+    doorG.addColorStop(0, '#ff6666');
+    doorG.addColorStop(0.18, '#ef2323');
+    doorG.addColorStop(0.52, '#c81010');
+    doorG.addColorStop(0.84, '#7a0a0a');
+    doorG.addColorStop(1, '#2d0404');
   }
   ctx.fillStyle = doorG;
   ctx.fill();
@@ -829,272 +937,367 @@ function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail) {
   ctx.save();
   ctx.clip();
 
-  // Tinted Ferrari frameless side window
+  // Frameless dark sapphire-tinted coupe side window
   ctx.beginPath();
-  ctx.moveTo(-0.08 * s, -0.02 * s);
-  ctx.bezierCurveTo(-0.34 * s, -0.19 * s, -0.82 * s, -0.28 * s, -1.22 * s, -0.10 * s);
-  ctx.lineTo(-1.12 * s, 0.07 * s);
-  ctx.quadraticCurveTo(-0.62 * s, 0.05 * s, -0.08 * s, 0.09 * s);
+  ctx.moveTo(-0.08 * s, 0.00 * s);
+  ctx.bezierCurveTo(-0.34 * s, -0.18 * s, -0.86 * s, -0.25 * s, -1.32 * s, -0.07 * s);
+  ctx.lineTo(-1.20 * s, 0.04 * s);
+  ctx.quadraticCurveTo(-0.64 * s, 0.01 * s, -0.08 * s, 0.07 * s);
   ctx.closePath();
-  var winG = ctx.createLinearGradient(-0.2 * s, -0.25 * s, -1.1 * s, 0.10 * s);
-  winG.addColorStop(0, '#334155');
-  winG.addColorStop(0.40, '#090d16');
+  var winG = ctx.createLinearGradient(-0.15 * s, -0.22 * s, -1.2 * s, 0.08 * s);
+  winG.addColorStop(0, '#475569');
+  winG.addColorStop(0.30, '#0b1120');
+  winG.addColorStop(0.62, '#1e293b');
   winG.addColorStop(1, '#020617');
   ctx.fillStyle = winG;
   ctx.fill();
 
   if (!lowDetail) {
     ctx.beginPath();
-    ctx.moveTo(-0.42 * s, -0.22 * s);
-    ctx.lineTo(-0.26 * s, -0.22 * s);
-    ctx.lineTo(-0.46 * s, 0.09 * s);
-    ctx.lineTo(-0.60 * s, 0.09 * s);
+    ctx.moveTo(-0.22 * s, -0.16 * s);
+    ctx.quadraticCurveTo(-0.68 * s, -0.20 * s, -1.16 * s, -0.05 * s);
+    ctx.lineTo(-1.10 * s, -0.01 * s);
+    ctx.quadraticCurveTo(-0.66 * s, -0.14 * s, -0.24 * s, -0.09 * s);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.fillStyle = isBack ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.34)';
     ctx.fill();
   }
 
-  // Carbon side air intake duct + gold fin blade
+  // Concave carbon-fiber side air-blade duct + gold aero splitter
   ctx.beginPath();
-  ctx.moveTo(-0.74 * s, 0.16 * s);
-  ctx.bezierCurveTo(-1.02 * s, 0.11 * s, -1.28 * s, 0.11 * s, -1.48 * s, 0.16 * s);
-  ctx.lineTo(-1.38 * s, 0.34 * s);
-  ctx.bezierCurveTo(-1.14 * s, 0.34 * s, -0.92 * s, 0.30 * s, -0.74 * s, 0.24 * s);
+  ctx.moveTo(-0.70 * s, 0.12 * s);
+  ctx.bezierCurveTo(-1.04 * s, 0.07 * s, -1.36 * s, 0.05 * s, -1.62 * s, 0.09 * s);
+  ctx.lineTo(-1.46 * s, 0.25 * s);
+  ctx.bezierCurveTo(-1.18 * s, 0.26 * s, -0.92 * s, 0.22 * s, -0.70 * s, 0.17 * s);
   ctx.closePath();
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#090d16';
   ctx.fill();
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = Math.max(0.75, s * 0.022);
+  ctx.strokeStyle = isBack ? 'rgba(250,204,21,0.45)' : 'rgba(253,224,71,0.85)';
+  ctx.lineWidth = Math.max(0.65, s * 0.018);
   ctx.beginPath();
-  ctx.moveTo(-0.84 * s, 0.22 * s); ctx.lineTo(-1.42 * s, 0.24 * s);
+  ctx.moveTo(-0.82 * s, 0.16 * s); ctx.lineTo(-1.54 * s, 0.16 * s);
   ctx.stroke();
 
-  // Clearcoat crease specular line
+  // Sharp studio clearcoat shoulder crease reflection
   ctx.beginPath();
-  ctx.moveTo(0.02 * s, 0.13 * s);
-  ctx.quadraticCurveTo(-0.56 * s, 0.08 * s, -1.44 * s, 0.12 * s);
-  ctx.strokeStyle = isBack ? 'rgba(255,200,200,0.28)' : 'rgba(255,255,255,0.72)';
-  ctx.lineWidth = Math.max(1.0, s * 0.032);
+  ctx.moveTo(0.02 * s, 0.09 * s);
+  ctx.bezierCurveTo(-0.46 * s, 0.04 * s, -1.04 * s, 0.03 * s, -1.58 * s, 0.06 * s);
+  ctx.strokeStyle = isBack ? 'rgba(255,220,220,0.24)' : 'rgba(255,255,255,0.78)';
+  ctx.lineWidth = Math.max(0.85, s * 0.026);
   ctx.stroke();
 
-  // Lower carbon aero skirt
+  // Lower forged-carbon rocker skirt
   ctx.beginPath();
-  ctx.moveTo(-0.04 * s, 0.34 * s);
-  ctx.quadraticCurveTo(-0.72 * s, 0.48 * s, -1.52 * s, 0.18 * s);
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = Math.max(1.8, s * 0.068);
+  ctx.moveTo(0.02 * s, 0.25 * s);
+  ctx.quadraticCurveTo(-0.78 * s, 0.36 * s, -1.60 * s, 0.12 * s);
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = Math.max(1.5, s * 0.056);
   ctx.stroke();
 
-  // Yellow crest shield badge on front door
+  // Sleek recessed gold crest badge near front fender
   if (!isBack) {
     ctx.save();
-    ctx.translate(-0.24 * s, 0.21 * s);
+    ctx.translate(-0.28 * s, 0.16 * s);
     ctx.beginPath();
-    ctx.moveTo(-0.075 * s, -0.075 * s);
-    ctx.lineTo(0.075 * s, -0.075 * s);
-    ctx.lineTo(0.065 * s, 0.03 * s);
-    ctx.lineTo(0, 0.095 * s);
-    ctx.lineTo(-0.065 * s, 0.03 * s);
+    ctx.moveTo(-0.056 * s, -0.056 * s);
+    ctx.lineTo(0.056 * s, -0.056 * s);
+    ctx.lineTo(0.048 * s, 0.022 * s);
+    ctx.lineTo(0, 0.072 * s);
+    ctx.lineTo(-0.048 * s, 0.022 * s);
     ctx.closePath();
     ctx.fillStyle = '#facc15'; ctx.fill();
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = Math.max(0.6, s * 0.018); ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,23,42,0.85)'; ctx.lineWidth = Math.max(0.45, s * 0.014); ctx.stroke();
     ctx.fillStyle = '#090d16';
-    ctx.beginPath(); ctx.arc(0, 0.005 * s, 0.028 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0.004 * s, 0.016 * s, 0.026 * s, -0.15, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   ctx.restore();
 
-  ctx.strokeStyle = isBack ? 'rgba(254,202,202,0.34)' : 'rgba(255,235,235,0.68)';
-  ctx.lineWidth = Math.max(0.85, s * 0.024);
+  ctx.strokeStyle = isBack ? 'rgba(254,202,202,0.26)' : 'rgba(255,235,235,0.58)';
+  ctx.lineWidth = Math.max(0.65, s * 0.018);
   ctx.stroke();
 
-  if (!isBack) {
-    ctx.fillStyle = '#e11d1d';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = Math.max(0.65, s * 0.018);
+  if (!isBack && !lowDetail) {
+    ctx.save();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(0.95, s * 0.026);
+    ctx.beginPath(); ctx.moveTo(-0.08 * s, 0.00 * s); ctx.lineTo(-0.02 * s, -0.07 * s); ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(-0.04 * s, -0.14 * s, 0.11 * s, 0.055 * s, -0.22, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-  }
-
-  if (openFactor > 0.15) {
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = Math.max(1.1, s * 0.034);
-    ctx.beginPath();
-    ctx.moveTo(-0.02 * s, 0.26 * s);
-    ctx.lineTo(0.14 * s, 0.26 * s + openFactor * 0.24 * s);
-    ctx.stroke();
+    ctx.moveTo(-0.12 * s, -0.07 * s);
+    ctx.quadraticCurveTo(-0.01 * s, -0.12 * s, 0.06 * s, -0.07 * s);
+    ctx.quadraticCurveTo(-0.02 * s, -0.03 * s, -0.12 * s, -0.07 * s);
+    ctx.closePath();
+    ctx.fillStyle = '#ef2323'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.5; ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }
 
 function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
   var scaleMul = Math.max(0.95, Math.min(1.42, Number(spec.scale) || 1.26));
-  var s = baseR * 0.72 * scaleMul;
+  var s = baseR * 0.68 * scaleMul;
   var t = noAnim ? 0 : (phase * 0.36);
   var nowTs = Date.now();
   var isBreathing = !!(pl && pl.aqBreathUntil && nowTs < pl.aqBreathUntil);
   var isPearlFired = !!(pl && pl.aqPearlFiredUntil && nowTs < pl.aqPearlFiredUntil);
   var openFactor = (flare > 0.15 || isBreathing)
     ? Math.min(1, 0.58 + Math.max(flare, isBreathing ? 1 : 0) * 0.42)
-    : (noAnim ? 0.55 : Math.max(0.16, Math.min(0.92, (Math.sin(t * 0.95 + 0.4) + 0.30) * 0.95)));
+    : (noAnim ? 0.55 : Math.max(0.14, Math.min(0.92, (Math.sin(t * 0.95 + 0.4) + 0.30) * 0.95)));
 
-  // +15% longer sinuous Eastern Dragon Spine (18 segments, L = s * 5.10)
+  // +15% longer sinuous Eastern Dragon Spine (18 segments, L = s * 4.95)
   var N = 18;
-  var L = s * 5.10;
+  var L = s * 4.95;
   var widths = [
-    0.024, 0.114, 0.172, 0.200, 0.202, 0.178, 0.146,
-    0.114, 0.090, 0.073, 0.060, 0.049, 0.040, 0.033, 0.026, 0.020, 0.016, 0.011
+    0.030, 0.116, 0.170, 0.194, 0.194, 0.172, 0.142,
+    0.112, 0.088, 0.070, 0.057, 0.046, 0.038, 0.031, 0.025, 0.020, 0.015, 0.011
   ];
   var spine = [];
   for (var i = 0; i < N; i++) {
     var u = i / (N - 1);
-    var x = L * (0.36 - u);
-    var amp = L * (0.010 + Math.pow(u, 1.52) * 0.102);
-    var y = Math.sin(t * 2.9 - u * 5.4) * amp;
+    var x = L * (0.37 - u);
+    var amp = L * (0.008 + Math.pow(u, 1.55) * 0.095);
+    var y = noAnim ? 0 : (Math.sin(t * 2.8 - u * 5.2) * amp);
     spine.push({ x: x, y: y, u: u, halfW: L * widths[i], tx: -1, ty: 0, nx: 0, ny: -1 });
   }
   for (var j = 0; j < N; j++) {
     var p = spine[Math.max(0, j - 1)], n = spine[Math.min(N - 1, j + 1)];
     var dx = n.x - p.x, dy = n.y - p.y, len = Math.hypot(dx, dy) || 1;
-    // dx < 0 (head +X -> tail -X): tangent points backward (-X), dorsal UP normal is (-dy/len, dx/len) with ny < 0
     spine[j].tx = dx / len; spine[j].ty = dy / len;
-    spine[j].nx = -dy / len; spine[j].ny = dx / len;
+    spine[j].nx = -dy / len; spine[j].ny = dx / len; // guaranteed ny < 0 (UP!)
   }
-  var head = spine[1], neck = spine[2], tip = spine[N - 1], prevTip = spine[N - 2];
+  var head = spine[1], neck = spine[2], shoulder = spine[3], tip = spine[N - 1], prevTip = spine[N - 2];
 
+  // Sculpted Tapered Organic 3D Ivory-Gold Antler Horn (filled volumetric polygon)
+  function drawTaperedBranch(x0, y0, cx1, cy1, x1, y1, w0, w1, isBack) {
+    var bdx = x1 - x0, bdy = y1 - y0, blen = Math.hypot(bdx, bdy) || 1;
+    var px = -bdy / blen, py = bdx / blen;
+    ctx.beginPath();
+    ctx.moveTo(x0 + px * w0, y0 + py * w0);
+    ctx.quadraticCurveTo(cx1 + px * (w0 + w1) * 0.45, cy1 + py * (w0 + w1) * 0.45, x1 + px * w1, y1 + py * w1);
+    ctx.lineTo(x1 - px * w1, y1 - py * w1);
+    ctx.quadraticCurveTo(cx1 - px * (w0 + w1) * 0.45, cy1 - py * (w0 + w1) * 0.45, x0 - px * w0, y0 - py * w0);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    if (isBack) {
+      g.addColorStop(0, '#78350f'); g.addColorStop(0.45, '#b45309'); g.addColorStop(1, '#fde047');
+    } else {
+      g.addColorStop(0, '#b45309'); g.addColorStop(0.32, '#f59e0b'); g.addColorStop(0.75, '#fef08a'); g.addColorStop(1, '#ffffff');
+    }
+    ctx.fillStyle = g; ctx.fill();
+    if (!lowDetail) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + px * w0 * 0.45, y0 + py * w0 * 0.45);
+      ctx.quadraticCurveTo(cx1 + px * (w0 + w1) * 0.25, cy1 + py * (w0 + w1) * 0.25, x1, y1);
+      ctx.strokeStyle = isBack ? 'rgba(254,240,138,0.32)' : 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = Math.max(0.6, w0 * 0.32); ctx.lineCap = 'round'; ctx.stroke();
+    }
+  }
   function drawAntlerHorn(hx0, hy0, hScale, isBack) {
     ctx.save();
     ctx.translate(hx0, hy0);
     ctx.scale(hScale, hScale);
-    if (isBack) ctx.rotate(0.16);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = isBack ? '#451a03' : '#78350f';
-    ctx.lineWidth = Math.max(2.6, s * 0.125);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(-0.14 * s, -0.44 * s, -0.36 * s, -0.74 * s, -0.60 * s, -1.04 * s);
-    ctx.moveTo(-0.18 * s, -0.42 * s); ctx.lineTo(-0.02 * s, -0.76 * s);
-    ctx.moveTo(-0.38 * s, -0.74 * s); ctx.lineTo(-0.22 * s, -1.06 * s);
-    ctx.stroke();
-
-    var antG = ctx.createLinearGradient(0, 0, -0.6 * s, -1.08 * s);
-    if (isBack) {
-      antG.addColorStop(0, '#a16207'); antG.addColorStop(0.55, '#ca8a04'); antG.addColorStop(1, '#fde047');
-    } else {
-      antG.addColorStop(0, '#eab308'); antG.addColorStop(0.55, '#fef08a'); antG.addColorStop(1, '#fffdf5');
-    }
-    ctx.strokeStyle = antG;
-    ctx.lineWidth = Math.max(1.6, s * 0.082);
-    ctx.stroke();
+    if (isBack) ctx.rotate(0.14);
+    drawTaperedBranch(0, 0.04 * s, -0.22 * s, -0.52 * s, -0.70 * s, -1.06 * s, 0.088 * s, 0.012 * s, isBack);
+    drawTaperedBranch(-0.18 * s, -0.40 * s, -0.10 * s, -0.62 * s, -0.02 * s, -0.82 * s, 0.052 * s, 0.008 * s, isBack);
+    drawTaperedBranch(-0.42 * s, -0.74 * s, -0.34 * s, -0.94 * s, -0.26 * s, -1.14 * s, 0.040 * s, 0.007 * s, isBack);
     ctx.restore();
   }
 
-  // Subtle trailing golden dragon embers
-  if (!lowDetail && !noAnim && !isGhost) {
-    for (var ei = 0; ei < 4; ei++) {
-      var eu = ((t * 0.62 + ei * 0.24) % 1);
-      var ex = tip.x - eu * 1.25 * s;
-      var ey = tip.y + Math.sin(t * 3.4 + ei * 2.1) * 0.38 * s - eu * 0.22 * s;
-      ctx.save();
-      ctx.globalAlpha = (1 - eu) * (0.48 + openFactor * 0.36);
-      ctx.fillStyle = (ei % 2 === 0) ? '#fef08a' : '#f97316';
-      ctx.beginPath(); ctx.arc(ex, ey, Math.max(1.1, s * 0.095 * (1 - eu * 0.5)), 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // 1A. FAR (BACK) 3D Antler Horn
-  drawAntlerHorn(neck.x + 0.22 * s, neck.y - neck.halfW * 0.86, 0.86, true);
-
-  // 1B. FAR (BACK) Ferrari Dihedral Butterfly Door Wing
-  ctx.save();
-  ctx.translate(neck.x + 0.14 * s, neck.y - neck.halfW * 0.44);
-  _wcAqDrawFerrariDoorWing3D(ctx, s * 0.96, openFactor, true, lowDetail);
-  ctx.restore();
-
-  // 2. Crimson Flame Dorsal Ridge ON TOP OF BACK (ny < 0 = UP, +tx = sweeps BACKWARD toward tail)
-  ctx.save();
-  var ridgeStep = lowDetail ? 2 : 1;
-  for (var ri = 2; ri < N - 1; ri += ridgeStep) {
-    var rsp = spine[ri];
-    var rFrac = (ri - 2) / (N - 3);
-    var lickH = s * (0.56 * (1 - rFrac * 0.54)) * (ri % 2 === 0 ? 1.15 : 0.88);
-    var rSway = Math.sin(t * 3.1 - ri * 0.65) * s * 0.07;
-    var bx = rsp.x + rsp.nx * rsp.halfW * 0.84;
-    var by = rsp.y + rsp.ny * rsp.halfW * 0.84;
-    var rtx = bx + rsp.nx * lickH + rsp.tx * lickH * 1.12 + rSway * 0.35;
-    var rty = by + rsp.ny * lickH + rsp.ty * lickH * 1.12 + rSway;
-    var wBase = Math.max(1.8, rsp.halfW * 0.56);
-
+  function drawLuxuryGlint(gx, gy, gr, al, col) {
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.globalAlpha = al;
+    var halo = ctx.createRadialGradient(0, 0, 0, 0, 0, gr * 1.15);
+    halo.addColorStop(0, col);
+    halo.addColorStop(0.35, 'rgba(254,240,138,0.45)');
+    halo.addColorStop(1, 'rgba(254,240,138,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, 0, gr * 1.15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(0.55, gr * 0.11);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(bx - rsp.tx * wBase * 0.75, by - rsp.ty * wBase * 0.75);
-    ctx.bezierCurveTo(
-      bx + rsp.nx * lickH * 0.68, by + rsp.ny * lickH * 0.68,
-      rtx - rsp.tx * lickH * 0.32, rty - rsp.ty * lickH * 0.32,
-      rtx, rty
-    );
-    ctx.bezierCurveTo(
-      (bx + rtx) * 0.5 + rsp.tx * wBase * 0.35, (by + rty) * 0.5 + rsp.ty * wBase * 0.35,
-      bx + rsp.tx * wBase * 0.75, by + rsp.ty * wBase * 0.75,
-      bx + rsp.tx * wBase * 0.75, by + rsp.ty * wBase * 0.75
-    );
-    ctx.closePath();
-    var flG = ctx.createLinearGradient(bx, by, rtx, rty);
-    flG.addColorStop(0, '#7f1d1d');
-    flG.addColorStop(0.55, '#dc2626');
-    flG.addColorStop(1, '#f87171');
-    ctx.fillStyle = flG; ctx.fill();
-    if (!lowDetail) {
-      ctx.strokeStyle = 'rgba(69,10,10,0.62)'; ctx.lineWidth = 0.65; ctx.stroke();
-    }
+    ctx.moveTo(-gr, 0); ctx.lineTo(gr, 0);
+    ctx.moveTo(0, -gr); ctx.lineTo(0, gr);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(0.65, gr * 0.16), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
+
+  function traceRuffledOrganzaFan(maxR, spanAng, phaseShift, ruffleAmp) {
+    var steps = lowDetail ? 22 : 42;
+    var pts = [];
+    for (var k = 0; k <= steps; k++) {
+      var f = k / steps;
+      var ang = -spanAng * 0.5 + f * spanAng;
+      var dome = 1 - Math.pow(Math.abs(ang) / (spanAng * 0.54), 2.2) * 0.24;
+      var ruf = 1 + Math.sin(ang * 8 - t * 3.0 + phaseShift) * ruffleAmp
+                  + Math.sin(ang * 14 + t * 2.2 - phaseShift) * (ruffleAmp * 0.32);
+      var rad = maxR * dome * ruf;
+      pts.push({
+        x: Math.cos(ang) * rad,
+        y: Math.sin(ang) * rad + (noAnim ? 0 : Math.sin(t * 2.8 - f * 3.8) * s * 0.08)
+      });
+    }
+    ctx.beginPath();
+    ctx.moveTo(-0.16 * s, 0);
+    ctx.quadraticCurveTo(pts[0].x * 0.46, pts[0].y * 0.56, pts[0].x, pts[0].y);
+    for (var k2 = 1; k2 < pts.length; k2++) {
+      var p0 = pts[k2 - 1], p1 = pts[k2];
+      ctx.quadraticCurveTo(p0.x, p0.y, (p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5);
+    }
+    var last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+    ctx.quadraticCurveTo(last.x * 0.46, last.y * 0.56, -0.16 * s, 0);
+    ctx.closePath();
+  }
+
+  // 1A. FAR (BACK) 3D Perspective Antler Horn
+  drawAntlerHorn(neck.x + 0.20 * s, neck.y - neck.halfW * 0.80, 0.86, true);
+
+  // 1B. FAR (BACK) Ferrari Dihedral Butterfly Door (mounted cleanly on mid-shoulder spine[3], lifting UPWARD!)
+  ctx.save();
+  ctx.translate(shoulder.x + 0.14 * s, shoulder.y - shoulder.halfW * 0.56);
+  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.00, openFactor, true, lowDetail);
   ctx.restore();
 
-  // 3. Eastern Dragon Golden Flame-Tuft Tail Plume (3-layer S-curved strands!)
+  // 2. WIDE LUSH CONTINUOUS TRANSLUCENT SHIMMERING ORGANZA SILK TAIL
   var tipAng = Math.atan2(tip.y - prevTip.y, tip.x - prevTip.x);
+  var veilR = s * (2.32 + openFactor * 0.28);
+
+  if (!lowDetail) {
+    ctx.save();
+    for (var side = -1; side <= 1; side += 2) {
+      var sA = spine[8], sM1 = spine[12], sM2 = spine[15], sE = spine[17];
+      var w1 = noAnim ? 0 : Math.sin(t * 3.0 + side * 1.2) * s * 0.14;
+      var p0x = sA.x + side * sA.nx * sA.halfW * 0.65;
+      var p0y = sA.y + side * sA.ny * sA.halfW * 0.65;
+      var c1x = sM1.x + side * sM1.nx * (s * 0.72 + openFactor * 0.12 * s) + sM1.tx * s * 0.28;
+      var c1y = sM1.y + side * sM1.ny * (s * 0.72 + openFactor * 0.12 * s) + w1;
+      var c2x = sM2.x + side * sM2.nx * (s * 1.12 + openFactor * 0.16 * s) + sM2.tx * s * 0.52;
+      var c2y = sM2.y + side * sM2.ny * (s * 1.12 + openFactor * 0.16 * s) - w1 * 0.6;
+      var endX = tip.x + side * tip.nx * (s * 1.24 + openFactor * 0.18 * s) + tip.tx * s * 0.76;
+      var endY = tip.y + side * tip.ny * (s * 1.24 + openFactor * 0.18 * s);
+
+      ctx.beginPath();
+      ctx.moveTo(p0x, p0y);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, endX, endY);
+      ctx.quadraticCurveTo(tip.x + side * tip.nx * s * 0.62 + tip.tx * s * 0.32, tip.y + side * tip.ny * s * 0.62, sE.x, sE.y);
+      ctx.closePath();
+      var cg = ctx.createLinearGradient(p0x, p0y, endX, endY);
+      cg.addColorStop(0, 'rgba(220, 38, 38, 0.26)');
+      cg.addColorStop(0.50, 'rgba(245, 158, 11, 0.20)');
+      cg.addColorStop(1, 'rgba(254, 240, 138, 0.04)');
+      ctx.fillStyle = cg; ctx.fill();
+    }
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.translate(tip.x, tip.y);
   ctx.rotate(tipAng);
-  var plumeScale = s * (1.50 + openFactor * 0.16);
+  var veilSpan = Math.PI * 0.96;
+
+  // 2B. Continuous Ruffled Translucent Organza Canopy + Soft Silk Pleat Folds + Delicate Rays
+  traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.042);
+  var canopyG = ctx.createRadialGradient(-0.10 * s, 0, 0.15 * s, 0.45 * veilR, 0, veilR * 1.06);
+  canopyG.addColorStop(0, 'rgba(220, 38, 38, 0.48)');
+  canopyG.addColorStop(0.34, 'rgba(249, 115, 22, 0.34)');
+  canopyG.addColorStop(0.66, 'rgba(250, 204, 21, 0.26)');
+  canopyG.addColorStop(0.88, 'rgba(254, 249, 195, 0.28)');
+  canopyG.addColorStop(1, 'rgba(255, 253, 240, 0.50)');
+  ctx.fillStyle = canopyG;
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  var foldCnt = lowDetail ? 7 : 15;
+  for (var fi = 0; fi < foldCnt; fi++) {
+    var a0 = -veilSpan * 0.48 + (fi / Math.max(1, foldCnt - 1)) * (veilSpan * 0.96);
+    var sh = noAnim ? 0.65 : (0.5 + 0.5 * Math.sin(t * 3.8 - fi * 0.68));
+    var fLen = veilR * 1.12;
+    var cAng = a0 + (noAnim ? 0 : Math.sin(t * 2.8 - fi * 0.7) * 0.04);
+    var fx = Math.cos(cAng) * fLen, fy = Math.sin(cAng) * fLen;
+    var fpx = -Math.sin(cAng) * (veilR * 0.075), fpy = Math.cos(cAng) * (veilR * 0.075);
+
+    ctx.beginPath();
+    ctx.moveTo(-0.08 * s, 0);
+    ctx.quadraticCurveTo(fx * 0.52 + fpx * 0.9, fy * 0.52 + fpy * 0.9, fx + fpx * 1.35, fy + fpy * 1.35);
+    ctx.lineTo(fx - fpx * 1.35, fy - fpy * 1.35);
+    ctx.quadraticCurveTo(fx * 0.52 - fpx * 0.9, fy * 0.52 - fpy * 0.9, -0.08 * s, 0);
+    ctx.closePath();
+
+    var foldG = ctx.createLinearGradient(0, 0, fx, fy);
+    if (fi % 2 === 0) {
+      foldG.addColorStop(0, 'rgba(255, 250, 220, 0.04)');
+      foldG.addColorStop(0.55, 'rgba(254, 240, 138, ' + (0.08 + sh * 0.18).toFixed(2) + ')');
+      foldG.addColorStop(1, 'rgba(255, 255, 255, ' + (0.16 + sh * 0.24).toFixed(2) + ')');
+    } else {
+      foldG.addColorStop(0, 'rgba(127, 29, 29, 0.14)');
+      foldG.addColorStop(0.60, 'rgba(180, 83, 9, 0.10)');
+      foldG.addColorStop(1, 'rgba(254, 243, 199, 0.06)');
+    }
+    ctx.fillStyle = foldG;
+    ctx.fill();
+
+    if (!lowDetail) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(fx * 0.48 + fpx * 0.28, fy * 0.48 + fpy * 0.28, fx * 0.96, fy * 0.96);
+      ctx.strokeStyle = 'rgba(254, 249, 195, ' + (0.14 + sh * 0.24).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(0.45, s * 0.015);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  var hemG = ctx.createRadialGradient(0, 0, veilR * 0.55, 0, 0, veilR * 1.06);
+  hemG.addColorStop(0, 'rgba(254, 240, 138, 0)');
+  hemG.addColorStop(0.75, 'rgba(254, 240, 138, 0.25)');
+  hemG.addColorStop(1, 'rgba(255, 253, 240, 0.72)');
+  traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.042);
+  ctx.strokeStyle = hemG;
+  ctx.lineWidth = Math.max(0.85, s * 0.028);
+  ctx.stroke();
+
+  // 3. Eastern Dragon Liquid-Gold Flame-Tuft Core (framing inside the luminous organza veil!)
+  var plumeScale = s * (1.38 + openFactor * 0.15);
   var strandSpecs = lowDetail ? [
-    { ang: -0.78, len: 0.98, w: 0.17, curl: -0.24, layer: 0 },
-    { ang: -0.36, len: 1.18, w: 0.18, curl: -0.14, layer: 0 },
-    { ang:  0.04, len: 1.24, w: 0.18, curl:  0.06, layer: 0 },
-    { ang:  0.44, len: 1.12, w: 0.17, curl:  0.18, layer: 0 },
-    { ang:  0.80, len: 0.92, w: 0.16, curl:  0.26, layer: 0 },
-    { ang: -0.48, len: 1.08, w: 0.15, curl: -0.16, layer: 1 },
-    { ang:  0.00, len: 1.20, w: 0.16, curl:  0.04, layer: 1 },
-    { ang:  0.48, len: 1.04, w: 0.14, curl:  0.20, layer: 1 },
-    { ang:  0.00, len: 0.94, w: 0.11, curl:  0.02, layer: 2 }
+    { ang: -0.76, len: 0.96, w: 0.15, curl: -0.22, layer: 0 },
+    { ang: -0.34, len: 1.18, w: 0.16, curl: -0.14, layer: 0 },
+    { ang:  0.04, len: 1.24, w: 0.16, curl:  0.06, layer: 0 },
+    { ang:  0.42, len: 1.12, w: 0.15, curl:  0.16, layer: 0 },
+    { ang:  0.78, len: 0.92, w: 0.14, curl:  0.24, layer: 0 },
+    { ang: -0.40, len: 1.08, w: 0.13, curl: -0.12, layer: 1 },
+    { ang:  0.02, len: 1.18, w: 0.14, curl:  0.04, layer: 1 },
+    { ang:  0.42, len: 1.06, w: 0.13, curl:  0.14, layer: 1 },
+    { ang:  0.00, len: 0.96, w: 0.10, curl:  0.02, layer: 2 }
   ] : [
-    { ang: -0.92, len: 0.92, w: 0.16, curl: -0.28, layer: 0 },
-    { ang: -0.68, len: 1.08, w: 0.17, curl: -0.24, layer: 0 },
-    { ang: -0.44, len: 1.18, w: 0.18, curl: -0.18, layer: 0 },
-    { ang: -0.18, len: 1.24, w: 0.18, curl: -0.10, layer: 0 },
-    { ang:  0.10, len: 1.22, w: 0.18, curl:  0.12, layer: 0 },
-    { ang:  0.38, len: 1.14, w: 0.17, curl:  0.20, layer: 0 },
-    { ang:  0.66, len: 1.02, w: 0.16, curl:  0.26, layer: 0 },
-    { ang:  0.90, len: 0.86, w: 0.15, curl:  0.30, layer: 0 },
-    { ang: -0.76, len: 0.96, w: 0.14, curl: -0.22, layer: 1 },
-    { ang: -0.50, len: 1.10, w: 0.15, curl: -0.16, layer: 1 },
-    { ang: -0.26, len: 1.18, w: 0.16, curl: -0.08, layer: 1 },
-    { ang: -0.02, len: 1.22, w: 0.16, curl:  0.04, layer: 1 },
-    { ang:  0.24, len: 1.16, w: 0.15, curl:  0.14, layer: 1 },
-    { ang:  0.50, len: 1.04, w: 0.14, curl:  0.22, layer: 1 },
-    { ang:  0.74, len: 0.90, w: 0.13, curl:  0.26, layer: 1 },
-    { ang: -0.40, len: 0.86, w: 0.10, curl: -0.12, layer: 2 },
-    { ang: -0.12, len: 0.96, w: 0.11, curl: -0.04, layer: 2 },
-    { ang:  0.16, len: 0.94, w: 0.11, curl:  0.08, layer: 2 },
-    { ang:  0.42, len: 0.84, w: 0.10, curl:  0.16, layer: 2 }
+    { ang: -0.84, len: 0.92, w: 0.14, curl: -0.26, layer: 0 },
+    { ang: -0.60, len: 1.08, w: 0.15, curl: -0.20, layer: 0 },
+    { ang: -0.36, len: 1.18, w: 0.16, curl: -0.14, layer: 0 },
+    { ang: -0.12, len: 1.24, w: 0.16, curl: -0.06, layer: 0 },
+    { ang:  0.14, len: 1.22, w: 0.16, curl:  0.08, layer: 0 },
+    { ang:  0.40, len: 1.14, w: 0.15, curl:  0.16, layer: 0 },
+    { ang:  0.66, len: 1.02, w: 0.14, curl:  0.22, layer: 0 },
+    { ang:  0.86, len: 0.86, w: 0.13, curl:  0.26, layer: 0 },
+    { ang: -0.64, len: 0.96, w: 0.12, curl: -0.18, layer: 1 },
+    { ang: -0.38, len: 1.10, w: 0.13, curl: -0.12, layer: 1 },
+    { ang: -0.14, len: 1.18, w: 0.14, curl: -0.04, layer: 1 },
+    { ang:  0.12, len: 1.18, w: 0.14, curl:  0.06, layer: 1 },
+    { ang:  0.38, len: 1.08, w: 0.13, curl:  0.14, layer: 1 },
+    { ang:  0.64, len: 0.94, w: 0.12, curl:  0.20, layer: 1 },
+    { ang: -0.32, len: 0.88, w: 0.09, curl: -0.10, layer: 2 },
+    { ang:  0.00, len: 0.98, w: 0.10, curl:  0.02, layer: 2 },
+    { ang:  0.32, len: 0.88, w: 0.09, curl:  0.10, layer: 2 }
   ];
 
   for (var si = 0; si < strandSpecs.length; si++) {
     var st = strandSpecs[si];
     var sl = plumeScale * st.len;
     var bw = plumeScale * st.w;
-    var sw = Math.sin(t * 3.4 - si * 0.7) * plumeScale * 0.085;
+    var sw = noAnim ? 0 : (Math.sin(t * 3.4 - si * 0.7) * plumeScale * 0.08);
     var dirX = Math.cos(st.ang), dirY = Math.sin(st.ang);
     var perpX = -dirY, perpY = dirX;
     var r0x = -0.06 * s, r0y = 0;
@@ -1106,46 +1309,90 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
     var pTipY = dirY * sl + perpY * (st.curl * sl * 0.34 + sw);
 
     ctx.beginPath();
-    ctx.moveTo(r0x + perpX * bw * 0.45, r0y + perpY * bw * 0.45);
-    ctx.bezierCurveTo(
-      c1x + perpX * bw * 0.70, c1y + perpY * bw * 0.70,
-      c2x + perpX * bw * 0.36, c2y + perpY * bw * 0.36,
-      pTipX, pTipY
-    );
-    ctx.bezierCurveTo(
-      c2x - perpX * bw * 0.32, c2y - perpY * bw * 0.32,
-      c1x - perpX * bw * 0.62, c1y - perpY * bw * 0.62,
-      r0x - perpX * bw * 0.45, r0y - perpY * bw * 0.45
-    );
+    ctx.moveTo(r0x + perpX * bw * 0.42, r0y + perpY * bw * 0.42);
+    ctx.bezierCurveTo(c1x + perpX * bw * 0.65, c1y + perpY * bw * 0.65, c2x + perpX * bw * 0.34, c2y + perpY * bw * 0.34, pTipX, pTipY);
+    ctx.bezierCurveTo(c2x - perpX * bw * 0.30, c2y - perpY * bw * 0.30, c1x - perpX * bw * 0.58, c1y - perpY * bw * 0.58, r0x - perpX * bw * 0.42, r0y - perpY * bw * 0.42);
     ctx.closePath();
 
     var fg = ctx.createLinearGradient(r0x, r0y, pTipX, pTipY);
     if (st.layer === 0) {
       fg.addColorStop(0, '#991b1b'); fg.addColorStop(0.32, '#d97706'); fg.addColorStop(0.76, '#f59e0b'); fg.addColorStop(1, '#fde047');
     } else if (st.layer === 1) {
-      fg.addColorStop(0, '#b45309'); fg.addColorStop(0.28, '#f59e0b'); fg.addColorStop(0.74, '#facc15'); fg.addColorStop(1, '#fef9c3');
+      fg.addColorStop(0, '#b45309'); fg.addColorStop(0.30, '#f59e0b'); fg.addColorStop(0.76, '#fde047'); fg.addColorStop(1, '#fef9c3');
     } else {
-      fg.addColorStop(0, '#f59e0b'); fg.addColorStop(0.55, '#fde047'); fg.addColorStop(1, '#ffffff');
+      fg.addColorStop(0, '#f59e0b'); fg.addColorStop(0.55, '#fef08a'); fg.addColorStop(1, '#ffffff');
     }
     ctx.fillStyle = fg; ctx.fill();
-    if (!lowDetail) {
-      ctx.strokeStyle = st.layer === 2 ? 'rgba(255,255,255,0.45)' : 'rgba(120,53,15,0.58)';
-      ctx.lineWidth = st.layer === 2 ? 0.55 : 0.75;
-      ctx.stroke();
-    }
   }
 
-  ctx.beginPath();
-  ctx.moveTo(-0.14 * s, -0.10 * s);
-  ctx.quadraticCurveTo(0.22 * s, -0.04 * s, 0.44 * s, 0);
-  ctx.quadraticCurveTo(0.22 * s, 0.04 * s, -0.14 * s, 0.10 * s);
-  ctx.closePath();
-  var coreG = ctx.createLinearGradient(-0.14 * s, 0, 0.44 * s, 0);
-  coreG.addColorStop(0, '#b91c1c'); coreG.addColorStop(1, '#f59e0b');
-  ctx.fillStyle = coreG; ctx.fill();
+  // 3B. Front Sheer Gossamer Organza Overlay + Fine Shimmering Stardust & Dainty Glints
+  if (!isGhost) {
+    if (!lowDetail) {
+      traceRuffledOrganzaFan(veilR * 0.86, veilSpan * 0.88, 1.8, 0.036);
+      var frontVeilG = ctx.createRadialGradient(0, 0, 0.1 * s, 0.4 * veilR, 0, veilR * 0.90);
+      frontVeilG.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      frontVeilG.addColorStop(0.55, 'rgba(254, 240, 138, 0.10)');
+      frontVeilG.addColorStop(1, 'rgba(255, 253, 245, 0.24)');
+      ctx.fillStyle = frontVeilG; ctx.fill();
+    }
+    var dustCnt = lowDetail ? 9 : 22;
+    for (var di = 0; di < dustCnt; di++) {
+      var dAng = -veilSpan * 0.46 + ((di * 0.6180339) % 1) * (veilSpan * 0.92);
+      var dRad = veilR * (0.28 + ((di * 0.413) % 0.70));
+      var dTw = noAnim ? 0.75 : Math.pow(0.5 + 0.5 * Math.sin(t * 4.8 + di * 1.77), 2);
+      if (dTw < 0.18) continue;
+      var dxp = Math.cos(dAng) * dRad;
+      var dyp = Math.sin(dAng) * dRad + (noAnim ? 0 : Math.sin(t * 2.8 - di) * s * 0.06);
+      ctx.save();
+      ctx.globalAlpha = 0.22 + dTw * 0.72;
+      ctx.fillStyle = (di % 3 === 0) ? '#ffffff' : ((di % 3 === 1) ? '#fef08a' : '#fde68a');
+      ctx.beginPath(); ctx.arc(dxp, dyp, Math.max(0.75, s * (0.022 + (di % 3) * 0.012) * (0.7 + dTw * 0.5)), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    var glintCnt = lowDetail ? 3 : 6;
+    for (var gi = 0; gi < glintCnt; gi++) {
+      var gAng = -veilSpan * 0.42 + ((gi * 0.381966 + 0.12) % 0.84) * veilSpan;
+      var gRad = veilR * (0.64 + (gi % 3) * 0.13);
+      var gTw = noAnim ? 0.85 : Math.pow(0.5 + 0.5 * Math.sin(t * 5.2 + gi * 2.31), 2);
+      if (gTw < 0.22) continue;
+      drawLuxuryGlint(Math.cos(gAng) * gRad, Math.sin(gAng) * gRad, Math.max(1.8, s * (0.095 + gTw * 0.065)), 0.35 + gTw * 0.65, gi % 2 === 0 ? '#ffffff' : '#fef08a');
+    }
+  }
   ctx.restore();
 
-  // 4. Sculpted Ruby-Crimson 3D Articulated Eastern Dragon Body + Armored Tail
+  // 4. LUSH 2-LAYER CRIMSON-GOLD DORSAL FLAME FIN RIDGE ON TOP OF BACK (ny < 0 = UP)
+  ctx.save();
+  var maxLayer = lowDetail ? 1 : 2;
+  var ridgeStep = lowDetail ? 2 : 1;
+  for (var dLayer = 0; dLayer < maxLayer; dLayer++) {
+    for (var ri = 2; ri < N - 1; ri += ridgeStep) {
+      var rsp = spine[ri];
+      var rFrac = (ri - 2) / (N - 3);
+      var lickH = s * (dLayer === 0 ? 0.58 : 0.42) * (1 - rFrac * 0.50) * (ri % 2 === 0 ? 1.12 : 0.88);
+      var rSway = noAnim ? 0 : Math.sin(t * 3.1 - ri * 0.65 + dLayer) * s * 0.07;
+      var bx = rsp.x + rsp.nx * rsp.halfW * 0.78;
+      var by = rsp.y + rsp.ny * rsp.halfW * 0.78;
+      var rtx = bx + rsp.nx * lickH + rsp.tx * lickH * (dLayer === 0 ? 1.18 : 1.02) + rSway * 0.3;
+      var rty = by + rsp.ny * lickH + rsp.ty * lickH * (dLayer === 0 ? 1.18 : 1.02) + rSway;
+      var wBase = Math.max(1.8, rsp.halfW * (dLayer === 0 ? 0.58 : 0.44));
+
+      ctx.beginPath();
+      ctx.moveTo(bx - rsp.tx * wBase * 0.72, by - rsp.ty * wBase * 0.72);
+      ctx.bezierCurveTo(bx + rsp.nx * lickH * 0.66, by + rsp.ny * lickH * 0.66, rtx - rsp.tx * lickH * 0.30, rty - rsp.ty * lickH * 0.30, rtx, rty);
+      ctx.bezierCurveTo((bx + rtx) * 0.5 + rsp.tx * wBase * 0.32, (by + rty) * 0.5 + rsp.ty * wBase * 0.32, bx + rsp.tx * wBase * 0.72, by + rsp.ty * wBase * 0.72, bx + rsp.tx * wBase * 0.72, by + rsp.ty * wBase * 0.72);
+      ctx.closePath();
+      var flG = ctx.createLinearGradient(bx, by, rtx, rty);
+      if (dLayer === 0) {
+        flG.addColorStop(0, '#6b0f0f'); flG.addColorStop(0.55, '#b91c1c'); flG.addColorStop(1, 'rgba(239,68,68,0.85)');
+      } else {
+        flG.addColorStop(0, '#dc2626'); flG.addColorStop(0.55, '#f97316'); flG.addColorStop(1, 'rgba(254,240,138,0.92)');
+      }
+      ctx.fillStyle = flG; ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // 5. VOLUMETRIC 3D RUBY-CRIMSON ARTICULATED DRAGON BODY + SHADED SCALES + RIBBED GOLD BELLY
   var topPts = [], botPts = [];
   for (var bi = 0; bi < N; bi++) {
     var bsp = spine[bi];
@@ -1154,107 +1401,137 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   }
   function traceDragonBody() {
     ctx.beginPath();
-    ctx.moveTo(spine[0].x + 0.08 * s, spine[0].y - 0.04 * s);
-    for (var k = 1; k < N; k++) {
+    ctx.moveTo(spine[0].x + 0.16 * s, spine[0].y - 0.06 * s);
+    ctx.quadraticCurveTo(spine[0].x + 0.04 * s, spine[0].y - 0.24 * s, topPts[1].x, topPts[1].y);
+    for (var k = 2; k < N; k++) {
       ctx.quadraticCurveTo(topPts[k - 1].x, topPts[k - 1].y, (topPts[k - 1].x + topPts[k].x) * 0.5, (topPts[k - 1].y + topPts[k].y) * 0.5);
     }
     ctx.lineTo(tip.x, tip.y);
-    for (var k2 = N - 2; k2 >= 0; k2--) {
+    for (var k2 = N - 2; k2 >= 1; k2--) {
       ctx.quadraticCurveTo(botPts[k2 + 1].x, botPts[k2 + 1].y, (botPts[k2 + 1].x + botPts[k2].x) * 0.5, (botPts[k2 + 1].y + botPts[k2].y) * 0.5);
     }
+    ctx.quadraticCurveTo(spine[0].x + 0.06 * s, spine[0].y + 0.22 * s, spine[0].x + 0.16 * s, spine[0].y - 0.06 * s);
     ctx.closePath();
   }
 
   var bg = ctx.createLinearGradient(0, -0.78 * s, 0, 0.78 * s);
-  bg.addColorStop(0, '#ef4444');
-  bg.addColorStop(0.28, '#c81e1e');
-  bg.addColorStop(0.68, '#7f1d1d');
-  bg.addColorStop(1, '#3b0707');
+  bg.addColorStop(0, '#ff6b6b');
+  bg.addColorStop(0.18, '#dc2626');
+  bg.addColorStop(0.48, '#991b1b');
+  bg.addColorStop(0.78, '#580c0c');
+  bg.addColorStop(1, '#220404');
   traceDragonBody(); ctx.fillStyle = bg; ctx.fill();
 
   ctx.save(); traceDragonBody(); ctx.clip();
-  // Backward-curving Ruby-Crimson Teardrop Scales (PI*0.52..PI*1.48)
+  // Volumetric Shaded 3D Ruby-Gold Scales (backward PI*0.52..PI*1.48, zero harsh wireframes!)
   if (!lowDetail) {
-    var sRows = [-0.62, -0.32, -0.02];
+    var sRows = [-0.64, -0.34, -0.04];
     for (var sci = 2; sci < N - 1; sci++) {
       var scSp = spine[sci];
-      var glint = noAnim ? 0.65 : (0.45 + 0.55 * Math.sin(t * 2.2 - sci * 0.55));
+      var glint = noAnim ? 0.65 : (0.42 + 0.58 * Math.sin(t * 2.2 - sci * 0.55));
       for (var srIdx = 0; srIdx < sRows.length; srIdx++) {
         var sx = scSp.x + (srIdx % 2) * 0.06 * s;
-        var sy = scSp.y + sRows[srIdx] * scSp.halfW * 1.05;
-        var sr = Math.max(1.5, scSp.halfW * 0.38);
+        var sy = scSp.y + sRows[srIdx] * scSp.halfW * 1.04;
+        var sr = Math.max(1.5, scSp.halfW * 0.40);
         ctx.beginPath(); ctx.arc(sx, sy, sr, Math.PI * 0.52, Math.PI * 1.48);
-        ctx.fillStyle = 'rgba(248,113,113,' + (0.16 + glint * 0.24).toFixed(2) + ')'; ctx.fill();
-        ctx.strokeStyle = 'rgba(69,10,10,0.78)'; ctx.lineWidth = 0.8; ctx.stroke();
+        var scG = ctx.createRadialGradient(sx - sr * 0.25, sy - sr * 0.25, sr * 0.1, sx, sy, sr);
+        scG.addColorStop(0, 'rgba(255, 195, 165, ' + (0.18 + glint * 0.24).toFixed(2) + ')');
+        scG.addColorStop(0.65, 'rgba(185, 28, 28, 0.18)');
+        scG.addColorStop(1, 'rgba(55, 6, 12, 0.52)');
+        ctx.fillStyle = scG; ctx.fill();
+        if (srIdx === 0) {
+          ctx.strokeStyle = 'rgba(254, 240, 138, ' + (0.14 + glint * 0.22).toFixed(2) + ')';
+          ctx.lineWidth = 0.6; ctx.stroke();
+        }
       }
     }
   }
 
-  // Pale-Gold Ribbed Belly Plates ON BOTTOM (-ny > 0 = DOWN)
+  // Sculpted Ivory-Gold Ribbed Belly Plates ON BOTTOM (-ny > 0 = DOWN)
   var bellyStep = lowDetail ? 2 : 1;
   for (var bli = 1; bli < N - 1; bli += bellyStep) {
     var blSp = spine[bli];
-    var bpx = blSp.x - blSp.nx * blSp.halfW * 0.66;
-    var bpy = blSp.y - blSp.ny * blSp.halfW * 0.66;
+    var bpx = blSp.x - blSp.nx * blSp.halfW * 0.68;
+    var bpy = blSp.y - blSp.ny * blSp.halfW * 0.68;
     ctx.beginPath();
-    ctx.ellipse(bpx, bpy, Math.max(2.2, blSp.halfW * 0.66), Math.max(1.6, blSp.halfW * 0.36), Math.atan2(blSp.ty, blSp.tx), 0, Math.PI * 2);
-    var scuteG = ctx.createLinearGradient(bpx, bpy - blSp.halfW * 0.30, bpx, bpy + blSp.halfW * 0.40);
-    scuteG.addColorStop(0, '#fef9c3'); scuteG.addColorStop(0.55, '#fde047'); scuteG.addColorStop(1, '#ca8a04');
+    ctx.ellipse(bpx, bpy, Math.max(2.0, blSp.halfW * 0.66), Math.max(1.5, blSp.halfW * 0.35), Math.atan2(blSp.ty, blSp.tx), 0, Math.PI * 2);
+    var scuteG = ctx.createLinearGradient(bpx, bpy - blSp.halfW * 0.32, bpx, bpy + blSp.halfW * 0.38);
+    scuteG.addColorStop(0, '#fffdf0'); scuteG.addColorStop(0.45, '#fde047'); scuteG.addColorStop(0.85, '#ca8a04'); scuteG.addColorStop(1, '#713f12');
     ctx.fillStyle = scuteG; ctx.fill();
-    ctx.strokeStyle = 'rgba(120,53,15,0.68)'; ctx.lineWidth = 0.75; ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,53,15,0.42)'; ctx.lineWidth = 0.65; ctx.stroke();
   }
 
-  // Golden trim piping between red flank & gold belly plates
+  // Metallic Gold Piping Trim
   ctx.beginPath();
   for (var pi = 1; pi < N - 1; pi++) {
     var psp = spine[pi];
-    var ppx = psp.x - psp.nx * psp.halfW * 0.30;
-    var ppy = psp.y - psp.ny * psp.halfW * 0.30;
+    var ppx = psp.x - psp.nx * psp.halfW * 0.32;
+    var ppy = psp.y - psp.ny * psp.halfW * 0.32;
     if (pi === 1) ctx.moveTo(ppx, ppy); else ctx.lineTo(ppx, ppy);
   }
-  ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.1, s * 0.044); ctx.stroke();
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.0, s * 0.036); ctx.stroke();
 
-  // Wet 3D clearcoat highlight strip along upper flank
-  ctx.beginPath();
-  for (var hi = 1; hi < N - 2; hi++) {
-    if (hi === 1) ctx.moveTo(spine[hi].x, spine[hi].y - spine[hi].halfW * 0.58);
-    else ctx.lineTo(spine[hi].x, spine[hi].y - spine[hi].halfW * 0.58);
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
-  ctx.lineWidth = Math.max(1.5, s * 0.105); ctx.lineCap = 'round'; ctx.stroke();
+  // Soft Feathered 3D Wet-Gloss Highlight Band (zero hard white stripe!)
+  var glossG = ctx.createLinearGradient(0, -0.78 * s, 0, -0.10 * s);
+  glossG.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+  glossG.addColorStop(0.45, 'rgba(255, 240, 230, 0.16)');
+  glossG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glossG;
+  ctx.fillRect(-L, -s, L * 2, s * 0.92);
   ctx.restore();
 
   traceDragonBody();
-  ctx.strokeStyle = isSafeState ? '#4ade80' : (flare > 0.4 ? '#fe2c55' : 'rgba(254,240,138,0.52)');
-  ctx.lineWidth = Math.max(0.95, baseR * 0.062);
+  ctx.strokeStyle = isSafeState ? '#4ade80' : (flare > 0.4 ? '#fe2c55' : 'rgba(254, 240, 138, 0.38)');
+  ctx.lineWidth = Math.max(0.85, baseR * 0.055);
   ctx.stroke();
 
-  // 5. NEAR (FRONT) 3D Antler Horn + Golden Cheek Mane + Whisker + Dragon Pearl / Mouth Fire Glow!
-  drawAntlerHorn(neck.x + 0.02 * s, neck.y - neck.halfW * 0.74, 1.02, false);
+  // 6. SCULPTED 3D EASTERN DRAGON HEAD: Front Horn, Golden Mane, Snout Ridge, Jaw, Whisker & Pearl/Breath!
+  drawAntlerHorn(neck.x + 0.00 * s, neck.y - neck.halfW * 0.68, 1.04, false);
 
   ctx.save();
-  for (var mi = 0; mi < 4; mi++) {
-    var my = neck.y + (-0.22 + mi * 0.15) * s;
-    var mLen = (0.44 - Math.abs(mi - 1.5) * 0.06) * s;
+  var maneCnt = lowDetail ? 3 : 5;
+  for (var mi = 0; mi < maneCnt; mi++) {
+    var my = neck.y + (-0.24 + mi * (0.52 / Math.max(1, maneCnt - 1))) * s;
+    var mLen = (0.48 - Math.abs(mi - (maneCnt - 1) * 0.5) * 0.06) * s;
     ctx.beginPath();
-    ctx.moveTo(neck.x + 0.16 * s, my - 0.05 * s);
-    ctx.quadraticCurveTo(neck.x - mLen * 0.45, my - 0.10 * s, neck.x - mLen, my + 0.02 * s);
-    ctx.quadraticCurveTo(neck.x - mLen * 0.35, my + 0.08 * s, neck.x + 0.14 * s, my + 0.05 * s);
+    ctx.moveTo(neck.x + 0.18 * s, my - 0.04 * s);
+    ctx.quadraticCurveTo(neck.x - mLen * 0.48, my - 0.11 * s, neck.x - mLen, my + 0.03 * s);
+    ctx.quadraticCurveTo(neck.x - mLen * 0.36, my + 0.07 * s, neck.x + 0.16 * s, my + 0.04 * s);
     ctx.closePath();
-    ctx.fillStyle = (mi % 2 === 0) ? '#facc15' : '#f59e0b'; ctx.fill();
-    ctx.strokeStyle = 'rgba(120,53,15,0.55)'; ctx.lineWidth = 0.65; ctx.stroke();
+    var maneG = ctx.createLinearGradient(neck.x + 0.16 * s, my, neck.x - mLen, my);
+    maneG.addColorStop(0, '#b45309'); maneG.addColorStop(0.45, '#f59e0b'); maneG.addColorStop(1, '#fef08a');
+    ctx.fillStyle = maneG; ctx.fill();
   }
+
+  var snX = spine[0].x + 0.14 * s, snY = spine[0].y - 0.04 * s;
+  var noseG = ctx.createRadialGradient(snX - 0.04 * s, snY - 0.10 * s, 0.01 * s, snX - 0.02 * s, snY - 0.08 * s, 0.09 * s);
+  noseG.addColorStop(0, '#fef9c3'); noseG.addColorStop(0.55, '#f59e0b'); noseG.addColorStop(1, '#991b1b');
+  ctx.fillStyle = noseG;
+  ctx.beginPath(); ctx.ellipse(snX - 0.02 * s, snY - 0.08 * s, 0.075 * s, 0.048 * s, -0.25, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = '#3b0707'; ctx.lineWidth = Math.max(1.0, s * 0.032); ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(snX + 0.02 * s, snY + 0.07 * s);
+  ctx.quadraticCurveTo(head.x + 0.16 * s, head.y + 0.16 * s, head.x - 0.08 * s, head.y + 0.10 * s);
+  ctx.stroke();
+  ctx.fillStyle = '#fffdf5';
+  ctx.beginPath();
+  ctx.moveTo(snX - 0.06 * s, snY + 0.09 * s);
+  ctx.lineTo(snX - 0.03 * s, snY + 0.18 * s);
+  ctx.lineTo(snX - 0.01 * s, snY + 0.09 * s);
+  ctx.closePath(); ctx.fill();
 
   var ww = noAnim ? 0 : Math.sin(t * 3.4) * 0.12 * s;
   ctx.beginPath();
-  ctx.moveTo(spine[0].x - 0.05 * s, spine[0].y + 0.08 * s);
-  ctx.bezierCurveTo(spine[0].x + 0.28 * s, spine[0].y + 0.28 * s, spine[0].x - 0.05 * s, spine[0].y + 0.62 * s + ww, spine[0].x - 0.56 * s, spine[0].y + 0.48 * s - ww);
-  ctx.strokeStyle = '#fde047'; ctx.lineWidth = Math.max(1.2, s * 0.075); ctx.lineCap = 'round'; ctx.stroke();
+  ctx.moveTo(snX - 0.04 * s, snY + 0.09 * s);
+  ctx.bezierCurveTo(snX + 0.24 * s, snY + 0.28 * s, snX - 0.06 * s, snY + 0.56 * s + ww, snX - 0.54 * s, snY + 0.44 * s - ww);
+  var whG = ctx.createLinearGradient(snX, snY, snX - 0.54 * s, snY + 0.44 * s);
+  whG.addColorStop(0, '#fef08a'); whG.addColorStop(1, 'rgba(245,158,11,0.55)');
+  ctx.strokeStyle = whG; ctx.lineWidth = Math.max(1.1, s * 0.042); ctx.lineCap = 'round'; ctx.stroke();
 
   if (isBreathing && !isGhost) {
-    // Hot glowing mouth core when unleashing Dragon Fire Breath!
-    var mX = spine[0].x + 0.16 * s;
-    var mY = spine[0].y + 0.03 * s;
+    var mX = snX + 0.08 * s;
+    var mY = snY + 0.04 * s;
     var mG = ctx.createRadialGradient(mX, mY, 0.04 * s, mX, mY, 0.42 * s);
     mG.addColorStop(0, '#ffffff');
     mG.addColorStop(0.35, '#fef08a');
@@ -1263,37 +1540,41 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
     ctx.fillStyle = mG;
     ctx.beginPath(); ctx.arc(mX, mY, 0.42 * s, 0, Math.PI * 2); ctx.fill();
   } else if (!isPearlFired && !isGhost) {
-    // Iconic Golden Dragon Pearl hovering in front of snout (hidden while fired as a Fireball!)
-    var pearlX = spine[0].x + 0.42 * s;
-    var pearlY = spine[0].y + 0.04 * s + (noAnim ? 0 : Math.sin(t * 2.8) * 0.07 * s);
-    var pearlR = 0.18 * s;
-    var pAura = ctx.createRadialGradient(pearlX, pearlY, pearlR * 0.4, pearlX, pearlY, pearlR * 1.85);
-    pAura.addColorStop(0, 'rgba(254,240,138,0.65)'); pAura.addColorStop(1, 'rgba(250,204,21,0)');
+    var pearlX = snX + 0.44 * s;
+    var pearlY = snY + 0.05 * s + (noAnim ? 0 : Math.sin(t * 2.8) * 0.06 * s);
+    var pearlR = 0.165 * s;
+    var pAura = ctx.createRadialGradient(pearlX, pearlY, pearlR * 0.35, pearlX, pearlY, pearlR * 1.85);
+    pAura.addColorStop(0, 'rgba(254,240,138,0.62)'); pAura.addColorStop(1, 'rgba(250,204,21,0)');
     ctx.fillStyle = pAura; ctx.beginPath(); ctx.arc(pearlX, pearlY, pearlR * 1.85, 0, Math.PI * 2); ctx.fill();
     var pOrb = ctx.createRadialGradient(pearlX - pearlR * 0.3, pearlY - pearlR * 0.3, pearlR * 0.1, pearlX, pearlY, pearlR);
     pOrb.addColorStop(0, '#ffffff'); pOrb.addColorStop(0.45, '#fef08a'); pOrb.addColorStop(0.85, '#f59e0b'); pOrb.addColorStop(1, '#b45309');
     ctx.fillStyle = pOrb; ctx.beginPath(); ctx.arc(pearlX, pearlY, pearlR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 0.85; ctx.stroke();
   }
   ctx.restore();
 
-  _wcAqVipDomeEye(ctx, head.x + 0.04 * s, head.y - head.halfW * 0.20, Math.max(2.3, 0.175 * s), '#facc15', '#ffffff', 0.64);
-  ctx.beginPath();
-  ctx.moveTo(head.x - 0.14 * s, head.y - head.halfW * 0.48);
-  ctx.lineTo(head.x + 0.22 * s, head.y - head.halfW * 0.30);
-  ctx.strokeStyle = '#090d16'; ctx.lineWidth = Math.max(1.4, s * 0.088); ctx.lineCap = 'round'; ctx.stroke();
-
-  // 6. NEAR (FRONT) Ferrari Dihedral Butterfly Door Wing
+  _wcAqVipDomeEye(ctx, head.x + 0.06 * s, head.y - head.halfW * 0.16, Math.max(2.2, 0.165 * s), '#facc15', '#ffffff', 0.64);
   ctx.save();
-  ctx.translate(neck.x - 0.04 * s, neck.y + neck.halfW * 0.24);
-  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.16, openFactor, false, lowDetail);
+  ctx.beginPath();
+  ctx.moveTo(head.x - 0.16 * s, head.y - head.halfW * 0.44);
+  ctx.quadraticCurveTo(head.x + 0.06 * s, head.y - head.halfW * 0.56, head.x + 0.24 * s, head.y - head.halfW * 0.26);
+  ctx.quadraticCurveTo(head.x + 0.06 * s, head.y - head.halfW * 0.36, head.x - 0.16 * s, head.y - head.halfW * 0.44);
+  ctx.closePath();
+  var browG = ctx.createLinearGradient(head.x - 0.16 * s, head.y - head.halfW * 0.52, head.x + 0.22 * s, head.y - head.halfW * 0.26);
+  browG.addColorStop(0, '#facc15'); browG.addColorStop(0.55, '#dc2626'); browG.addColorStop(1, '#450a0a');
+  ctx.fillStyle = browG; ctx.fill();
   ctx.restore();
 
-  // 7. Crystal Avatar Bubble (respects "Foto di Ikan Akuarium" toggle)
+  // 7. NEAR (FRONT) Ferrari Dihedral Butterfly Door Wing (mounted cleanly on mid-shoulder spine[3], lifting UPWARD!)
+  ctx.save();
+  ctx.translate(shoulder.x + 0.04 * s, shoulder.y - shoulder.halfW * 0.06);
+  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.12, openFactor, false, lowDetail);
+  ctx.restore();
+
+  // 8. Crystal Avatar Bubble (respects "Foto di Ikan Akuarium" toggle)
   if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
     var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
     var bubPal = { border: spec.bubbleBorder || '#facc15', finTip: spec.ringCol || '#f59e0b', bodyMid: spec.tagBg || '#991b1b' };
-    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, head.x - 0.55 * s, -1.68 * s + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, head.x - 0.45 * s, -1.78 * s + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
   }
 }
 
@@ -1488,6 +1769,9 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
 
   // 6. Large 3D Glassy Cephalopod Dome Eye
   _wcAqVipDomeEye(ctx, -0.34 * s, -0.06 * s, Math.max(2.5, 0.195 * s), '#25f4ee', '#ffffff', 0.62);
+
+  // 6B. Signature VIP Luxury Shimmer (Bioluminescent Aqua-Pearl & Rose Diamond Glints!)
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.25 * s, 0, 2.35 * s, 0.96 * s, t, noAnim, lowDetail, isGhost, flare);
 
   // 7. Crystal Avatar Bubble (respects "Foto di Ikan Akuarium" toggle)
   if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
@@ -1698,6 +1982,9 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   ctx.strokeStyle = 'rgba(255,250,230,0.76)'; ctx.lineWidth = 0.85; ctx.stroke();
   ctx.restore();
 
+  // 6B. Signature VIP Luxury Shimmer (Golden-Turquoise Sea-Jewel Sparkles across spines & dome!)
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.08 * s, 0, rx + spineLen + 0.25 * s, ry + spineLen + 0.18 * s, t, noAnim, lowDetail, isGhost, flare);
+
   // 7. Crystal Avatar Bubble (respects "Foto di Ikan Akuarium" toggle)
   if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
     var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
@@ -1860,31 +2147,31 @@ function wcAqDrawVipBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isG
         var sx = scSp.x + ((srIdx % 2) * L * 0.032);
         var sy = scSp.y + scaleRows[srIdx] * scSp.halfW * 1.12;
         var sr = Math.max(1.8, scSp.halfW * (isArmor ? 0.36 : 0.28));
+        // Rounded edge faces backward (-X, toward tail!)
         ctx.beginPath();
-        ctx.arc(sx, sy, sr, -Math.PI * 0.48, Math.PI * 0.48);
+        ctx.arc(sx, sy, sr, Math.PI * 0.52, Math.PI * 1.48);
         if (isArmor) {
           ctx.fillStyle = (id === 'vip_imperial_dragon')
             ? ('rgba(253,224,71,' + (0.24 + glint * 0.34).toFixed(2) + ')')
             : ('rgba(255,255,255,' + (0.16 + glint * 0.24).toFixed(2) + ')');
           ctx.fill();
-          ctx.strokeStyle = (id === 'vip_imperial_dragon') ? 'rgba(120,53,15,0.62)' : 'rgba(15,23,42,0.52)';
-          ctx.lineWidth = 0.85; ctx.stroke();
+          ctx.strokeStyle = (id === 'vip_imperial_dragon') ? 'rgba(120,53,15,0.48)' : 'rgba(15,23,42,0.42)';
+          ctx.lineWidth = 0.72; ctx.stroke();
         } else {
-          ctx.strokeStyle = 'rgba(255,255,255,' + (0.16 + glint * 0.18).toFixed(2) + ')';
-          ctx.lineWidth = 0.7; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 + glint * 0.22).toFixed(2) + ')';
+          ctx.lineWidth = 0.65; ctx.stroke();
         }
       }
     }
   }
 
-  // Wet 3D dorsal gloss + ventral bounce light + gill operculum
-  ctx.beginPath();
-  for (var hi = 1; hi < spine.length - 1; hi++) {
-    if (hi === 1) ctx.moveTo(spine[hi].x, spine[hi].y - spine[hi].halfW * 0.54);
-    else ctx.lineTo(spine[hi].x, spine[hi].y - spine[hi].halfW * 0.54);
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
-  ctx.lineWidth = Math.max(1.8, L * 0.072); ctx.lineCap = 'round'; ctx.stroke();
+  // Soft Feathered 3D Wet-Gloss Rim Highlight + Gill Operculum
+  var vipGlossG = ctx.createLinearGradient(0, -L * 0.30, 0, -L * 0.04);
+  vipGlossG.addColorStop(0, 'rgba(255,255,255,0.34)');
+  vipGlossG.addColorStop(0.5, 'rgba(255,250,240,0.14)');
+  vipGlossG.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = vipGlossG;
+  ctx.fillRect(-L * 0.65, -L * 0.35, L * 1.30, L * 0.34);
 
   var gillSp = spine[2];
   ctx.strokeStyle = 'rgba(3,8,18,0.52)'; ctx.lineWidth = Math.max(1.1, L * 0.034);
@@ -1928,6 +2215,9 @@ function wcAqDrawVipBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isG
 
   // 9. 3D VIP Accessory (Horns, Angel Wings, Halo, Crown, Cyber Visor, Shades, Top Hat, Peci, Embers)
   _wcAqDrawVipAccessory3D(ctx, spec.accessory, spine, L, phase, noAnim, lowDetail, spec);
+
+  // 9B. Signature VIP Luxury Shimmer Trademark (crystalline needle-glints + stardust across tail & body!)
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -L * 0.42, 0, L * 1.18, L * 0.78, noAnim ? 0 : (phase * 0.36), noAnim, lowDetail, isGhost, flare);
 
   // 10. Floating Crystal Glass Bubble Avatar (respects "Foto di Ikan Akuarium" toggle!)
   if (typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) {
@@ -2036,9 +2326,10 @@ function wcVipStartPreviewLoop() {
         var prevAv = (typeof wcAqShowAvatar !== 'undefined') ? wcAqShowAvatar : true;
         wcAqShowAvatar = false;
         ctx.save();
-        var prevR = (spec.id === 'vip_ferrari_dragon') ? 21 : ((spec.id === 'vip_puffer_3d') ? 23 : 26);
-        var prevX = (spec.id === 'vip_ferrari_dragon') ? (w * 0.58) : (w * 0.56);
-        ctx.translate(prevX, h * 0.52 + Math.sin(t * 0.7) * 3.5);
+        var prevR = (spec.id === 'vip_ferrari_dragon') ? 18.5 : ((spec.id === 'vip_puffer_3d') ? 23 : 26);
+        var prevX = (spec.id === 'vip_ferrari_dragon') ? (w * 0.62) : (w * 0.56);
+        var prevY = (spec.id === 'vip_ferrari_dragon') ? (h * 0.54) : (h * 0.52);
+        ctx.translate(prevX, prevY + Math.sin(t * 0.7) * 3.5);
         if (spec.isVipExclusive || spec.isVipCustom) {
           wcAqDrawVipBetta(ctx, { id: draft.username, name: draft.username }, spec, prevR, t, 1, 0, false, 0, false, 2, false, false, false);
         } else if (typeof wcAqDrawShowGradeBetta === 'function') {

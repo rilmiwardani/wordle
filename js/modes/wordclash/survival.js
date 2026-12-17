@@ -2498,6 +2498,7 @@ function wcFinishBattlePhase() {
   } else if (remaining.length === 1) {
     wcShowChampionOverlay(remaining[0]);
   } else if (remaining.length === 0) {
+    if (typeof wcAqOnMatchCompleted === 'function') wcAqOnMatchCompleted(wcPlayers);
     resetWordClashArena();
   } else {
     wcShowKoOverlay([], remaining.length, false, false, null);
@@ -2656,6 +2657,7 @@ function wcAdvanceFromMemorial() {
   if (action === 'champion' && champ) {
     wcShowChampionOverlay(champ);
   } else if (action === 'reset') {
+    if (typeof wcAqOnMatchCompleted === 'function') wcAqOnMatchCompleted(wcPlayers);
     resetWordClashArena();
   } else {
     wcSetupRound(nextRnd);
@@ -3023,6 +3025,7 @@ function wcShowChampionOverlay(champ) {
   wcClearTimers();
   wcClearBotTimers();
   wcPhase = 'champion';
+  if (typeof wcAqOnMatchCompleted === 'function') wcAqOnMatchCompleted(wcPlayers);
 
   var beforeHof = wcGetRankedHofList();
   var prevHofHit = beforeHof.find(function(h) { return h.id === String(champ.id || '') || h.username.toLowerCase() === String(champ.name || '').toLowerCase(); });

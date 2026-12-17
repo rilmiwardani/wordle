@@ -111,10 +111,13 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
      - Alias        : hellboy
      - Ekor bawaan  : Plakat | Tampilan: Merah gelap dengan kilau armor tembaga-oranye
 
-  [8 Strain Cupang Kontes Premium — 1c Gacha + VIP Pilih (Atur di Mini & Gaya)]
-  * Mode Default (1c Gacha + VIP): Gift >= 1 koin langsung Gacha acak 1 dari 8 strain di bawah.
-    Total gift sesi >= Ambang VIP (default 5 koin; bisa diatur 1c/5c/10c/20c/50c, atau Gratis Semua)
-    membuka akses bebas pilih strain mana saja lewat !ikan <nama_strain> selama sesi!
+  [8 Strain Cupang Kontes Premium — 1c Gacha + VIP Pilih (Atur di Panel Akuarium)]
+  * Mode Default (1c Gacha + VIP) & Durasi Adil Stackable (Default 2M/koin):
+    - 1–4 koin  : Gacha acak 1 dari 8 strain, bertahan 2 Match per koin (1c = 2 Match, stackable!).
+    - 5–9 koin  : Bonus +20% durasi (5c = 12 Match!) + buka bebas pilih 8 strain (!ikan kontes 1-8).
+    - >= 10 koin: Unlimited 1 Sesi Penuh sampai live ditutup (ambang bisa diubah di Panel Akuarium).
+    - Hanya berkurang 1 match saat pemain ikut bermain di match tersebut (AFK tidak memotong jatah).
+    - Member VIP Permanen & Host kebal dari timpaan Gacha Gift (ikan VIP tidak ketimpa saat VIP kirim gift).
   1) Multicolor Koi Galaxy  : multicolor, multikolor, koimulti, fancykoi, hmpk
   2) Avatar Gordon Starlight: avatargordon, gordon, starlight, blackgalaxy
   3) Emerald Copper Alien   : alien, copperalien, mahachai, wildalien
@@ -162,9 +165,11 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
     !setvip @username hitam emas   -> jadikan VIP Custom 3D warna hitam-emas
     !delvip @username              -> hapus dari daftar Member VIP
   * Perintah Member VIP di chat:
-    !ikan vip                      -> langsung kembali ke ikan VIP default-nya
-    (Jika VIP sempat ganti warna sementara, !ikan reset tahap 1 juga langsung
-     mengembalikan ikan VIP default tanpa menghapus status VIP-nya.)
+    !ikan <warna>                  -> ganti warna ikan VIP (termasuk Naga Ferrari, Cumi, Buntal) TANPA menghilangkan wujud 3D, kilauan VIP, maupun jurus Clash-nya!
+    !ikan vip / !ikan reset        -> langsung kembalikan warna asli ikan VIP (bebas cooldown)
+    !ikan custom                   -> lepas sementara ke cupang reguler custom (ketik !ikan vip untuk balik lagi)
+  * Catatan Cupang Kontes Gift (Opsi 1):
+    Saat baru dapat dari Gift Gacha, tampil dengan warna asli kontes; jika penonton mengetik !ikan <warna>, wujud 3D & ekor lebar kontes tetap bertahan dengan warna barunya! Ketik !ikan kontes atau !ikan reset (tahap 1) untuk mengembalikan warna asli kontes.
 
 --------------------------------------------------------------------------------
 3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2–3 WARNA

@@ -451,6 +451,7 @@ function wcAqSetVipMember(username, cfg, silentFx) {
 
   wcAqVipMembers[key] = rec;
   delete wcAqVipTempBypass[key];
+  if (typeof wcAqClearShowColorTint === 'function') wcAqClearShowColorTint(key);
   if (typeof wcAqUserShowBetta !== 'undefined' && wcAqUserShowBetta) {
     delete wcAqUserShowBetta[key];
   }
@@ -777,12 +778,25 @@ function _wcAqDrawVipLuxuryGlint(ctx, gx, gy, gr, al, col, haloCol) {
   ctx.restore();
 }
 
+function _wcAqVipAlpha(hex, a) {
+  if (typeof wcAqHexAlphaStr === 'function') return wcAqHexAlphaStr(hex, a);
+  if (typeof wcAqHexToRgb === 'function') {
+    var r = wcAqHexToRgb(hex || '#ffffff');
+    return 'rgba(' + r.r + ',' + r.g + ',' + r.b + ',' + Number(a).toFixed(2) + ')';
+  }
+  return hex || '#ffffff';
+}
+
 function _wcAqDrawVipSignatureShimmer(ctx, spec, cx, cy, rx, ry, t, noAnim, lowDetail, isGhost, flare) {
   if (isGhost) return;
   var id = (spec && spec.id) || '';
   var c1 = '#ffffff', c2 = '#fef08a', c3 = (spec && spec.ringCol) ? spec.ringCol : '#fde047';
   var haloCol = 'rgba(254,240,138,0.45)';
-  if (id === 'vip_seraphim') {
+  if (spec && spec.isCustomTinted && spec.pal) {
+    c2 = spec.pal.finTip || spec.pal.bodyHi || '#fef08a';
+    c3 = spec.pal.finMid || spec.pal.bodyMid || '#fde047';
+    haloCol = _wcAqVipAlpha(c2, 0.46);
+  } else if (id === 'vip_seraphim') {
     c2 = '#e0f2fe'; c3 = '#fef08a'; haloCol = 'rgba(186,230,253,0.48)';
   } else if (id === 'vip_cyber_titan') {
     c2 = '#25f4ee'; c3 = '#7dd3fc'; haloCol = 'rgba(37,244,238,0.46)';
@@ -863,7 +877,7 @@ function _wcAqVipDomeEye(ctx, ex, ey, er, irisOuter, irisInner, pupilScale) {
   ctx.restore();
 }
 
-function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail) {
+function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail, tintPal) {
   // Genuine upward-lifting Ferrari Dihedral Butterfly Door (+angle lifts -X door UPWARD!)
   ctx.save();
   var liftAngle = isBack ? (0.36 + openFactor * 0.46) : (0.10 + openFactor * 0.48);
@@ -919,7 +933,19 @@ function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail) {
   ctx.closePath();
 
   var doorG = ctx.createLinearGradient(-0.3 * s, -0.30 * s, -0.9 * s, 0.38 * s);
-  if (isBack) {
+  if (tintPal) {
+    var mixD = (typeof wcAqMixHex === 'function') ? wcAqMixHex : function(a) { return a; };
+    if (isBack) {
+      doorG.addColorStop(0, mixD(tintPal.bodyMid, '#050814', 0.16));
+      doorG.addColorStop(0.45, tintPal.bodyDark || '#1e293b');
+      doorG.addColorStop(1, '#090d16');
+    } else {
+      doorG.addColorStop(0, mixD(tintPal.bodyHi || tintPal.bodyMid, '#ffffff', 0.28));
+      doorG.addColorStop(0.22, tintPal.bodyMid || '#dc2626');
+      doorG.addColorStop(0.62, mixD(tintPal.bodyMid, tintPal.bodyDark || '#0f172a', 0.45));
+      doorG.addColorStop(1, mixD(tintPal.bodyDark || '#0f172a', '#020617', 0.50));
+    }
+  } else if (isBack) {
     doorG.addColorStop(0, '#dc2626');
     doorG.addColorStop(0.38, '#991b1b');
     doorG.addColorStop(0.82, '#5c0a0a');
@@ -972,7 +998,9 @@ function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail) {
   ctx.closePath();
   ctx.fillStyle = '#090d16';
   ctx.fill();
-  ctx.strokeStyle = isBack ? 'rgba(250,204,21,0.45)' : 'rgba(253,224,71,0.85)';
+  ctx.strokeStyle = tintPal
+    ? _wcAqVipAlpha(tintPal.finTip || '#fde047', isBack ? 0.50 : 0.88)
+    : (isBack ? 'rgba(250,204,21,0.45)' : 'rgba(253,224,71,0.85)');
   ctx.lineWidth = Math.max(0.65, s * 0.018);
   ctx.beginPath();
   ctx.moveTo(-0.82 * s, 0.16 * s); ctx.lineTo(-1.54 * s, 0.16 * s);
@@ -1026,7 +1054,7 @@ function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail) {
     ctx.quadraticCurveTo(-0.01 * s, -0.12 * s, 0.06 * s, -0.07 * s);
     ctx.quadraticCurveTo(-0.02 * s, -0.03 * s, -0.12 * s, -0.07 * s);
     ctx.closePath();
-    ctx.fillStyle = '#ef2323'; ctx.fill();
+    ctx.fillStyle = tintPal ? (tintPal.bodyMid || '#ef2323') : '#ef2323'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.5; ctx.stroke();
     ctx.restore();
   }
@@ -1037,6 +1065,8 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   var scaleMul = Math.max(0.95, Math.min(1.42, Number(spec.scale) || 1.26));
   var s = baseR * 0.68 * scaleMul;
   var t = noAnim ? 0 : (phase * 0.36);
+  var isTinted = !!(spec && spec.isCustomTinted && spec.pal);
+  var tp = isTinted ? spec.pal : null;
   var nowTs = Date.now();
   var isBreathing = !!(pl && pl.aqBreathUntil && nowTs < pl.aqBreathUntil);
   var isPearlFired = !!(pl && pl.aqPearlFiredUntil && nowTs < pl.aqPearlFiredUntil);
@@ -1159,7 +1189,7 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   // 1B. FAR (BACK) Ferrari Dihedral Butterfly Door (mounted cleanly on mid-shoulder spine[3], lifting UPWARD!)
   ctx.save();
   ctx.translate(shoulder.x + 0.14 * s, shoulder.y - shoulder.halfW * 0.56);
-  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.00, openFactor, true, lowDetail);
+  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.00, openFactor, true, lowDetail, tp);
   ctx.restore();
 
   // 2. WIDE LUSH CONTINUOUS TRANSLUCENT SHIMMERING ORGANZA SILK TAIL
@@ -1186,9 +1216,15 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
       ctx.quadraticCurveTo(tip.x + side * tip.nx * s * 0.62 + tip.tx * s * 0.32, tip.y + side * tip.ny * s * 0.62, sE.x, sE.y);
       ctx.closePath();
       var cg = ctx.createLinearGradient(p0x, p0y, endX, endY);
-      cg.addColorStop(0, 'rgba(220, 38, 38, 0.26)');
-      cg.addColorStop(0.50, 'rgba(245, 158, 11, 0.20)');
-      cg.addColorStop(1, 'rgba(254, 240, 138, 0.04)');
+      if (isTinted) {
+        cg.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.30));
+        cg.addColorStop(0.50, _wcAqVipAlpha(tp.finMid, 0.22));
+        cg.addColorStop(1, _wcAqVipAlpha(tp.finTip, 0.06));
+      } else {
+        cg.addColorStop(0, 'rgba(220, 38, 38, 0.26)');
+        cg.addColorStop(0.50, 'rgba(245, 158, 11, 0.20)');
+        cg.addColorStop(1, 'rgba(254, 240, 138, 0.04)');
+      }
       ctx.fillStyle = cg; ctx.fill();
     }
     ctx.restore();
@@ -1202,11 +1238,18 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   // 2B. Continuous Ruffled Translucent Organza Canopy + Soft Silk Pleat Folds + Delicate Rays
   traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.042);
   var canopyG = ctx.createRadialGradient(-0.10 * s, 0, 0.15 * s, 0.45 * veilR, 0, veilR * 1.06);
-  canopyG.addColorStop(0, 'rgba(220, 38, 38, 0.48)');
-  canopyG.addColorStop(0.34, 'rgba(249, 115, 22, 0.34)');
-  canopyG.addColorStop(0.66, 'rgba(250, 204, 21, 0.26)');
-  canopyG.addColorStop(0.88, 'rgba(254, 249, 195, 0.28)');
-  canopyG.addColorStop(1, 'rgba(255, 253, 240, 0.50)');
+  if (isTinted) {
+    canopyG.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.48));
+    canopyG.addColorStop(0.36, _wcAqVipAlpha(tp.finMid, 0.34));
+    canopyG.addColorStop(0.72, _wcAqVipAlpha(tp.finBlend || tp.finTip, 0.26));
+    canopyG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#ffffff', 0.48));
+  } else {
+    canopyG.addColorStop(0, 'rgba(220, 38, 38, 0.48)');
+    canopyG.addColorStop(0.34, 'rgba(249, 115, 22, 0.34)');
+    canopyG.addColorStop(0.66, 'rgba(250, 204, 21, 0.26)');
+    canopyG.addColorStop(0.88, 'rgba(254, 249, 195, 0.28)');
+    canopyG.addColorStop(1, 'rgba(255, 253, 240, 0.50)');
+  }
   ctx.fillStyle = canopyG;
   ctx.fill();
 
@@ -1315,7 +1358,15 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
     ctx.closePath();
 
     var fg = ctx.createLinearGradient(r0x, r0y, pTipX, pTipY);
-    if (st.layer === 0) {
+    if (isTinted) {
+      if (st.layer === 0) {
+        fg.addColorStop(0, tp.bodyDark || '#1e293b'); fg.addColorStop(0.35, tp.finMid || tp.bodyMid); fg.addColorStop(1, tp.finTip || '#fef08a');
+      } else if (st.layer === 1) {
+        fg.addColorStop(0, tp.finBase || tp.bodyMid); fg.addColorStop(0.45, tp.finBlend || tp.finMid); fg.addColorStop(1, '#ffffff');
+      } else {
+        fg.addColorStop(0, tp.finMid || '#f59e0b'); fg.addColorStop(0.55, tp.finTip || '#fef08a'); fg.addColorStop(1, '#ffffff');
+      }
+    } else if (st.layer === 0) {
       fg.addColorStop(0, '#991b1b'); fg.addColorStop(0.32, '#d97706'); fg.addColorStop(0.76, '#f59e0b'); fg.addColorStop(1, '#fde047');
     } else if (st.layer === 1) {
       fg.addColorStop(0, '#b45309'); fg.addColorStop(0.30, '#f59e0b'); fg.addColorStop(0.76, '#fde047'); fg.addColorStop(1, '#fef9c3');
@@ -1382,7 +1433,13 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
       ctx.bezierCurveTo((bx + rtx) * 0.5 + rsp.tx * wBase * 0.32, (by + rty) * 0.5 + rsp.ty * wBase * 0.32, bx + rsp.tx * wBase * 0.72, by + rsp.ty * wBase * 0.72, bx + rsp.tx * wBase * 0.72, by + rsp.ty * wBase * 0.72);
       ctx.closePath();
       var flG = ctx.createLinearGradient(bx, by, rtx, rty);
-      if (dLayer === 0) {
+      if (isTinted) {
+        if (dLayer === 0) {
+          flG.addColorStop(0, tp.bodyDark || '#1e293b'); flG.addColorStop(0.55, tp.bodyMid || '#dc2626'); flG.addColorStop(1, _wcAqVipAlpha(tp.finMid || tp.bodyHi, 0.88));
+        } else {
+          flG.addColorStop(0, tp.finMid || tp.bodyMid); flG.addColorStop(0.55, tp.finBlend || tp.finTip); flG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#ffffff', 0.92));
+        }
+      } else if (dLayer === 0) {
         flG.addColorStop(0, '#6b0f0f'); flG.addColorStop(0.55, '#b91c1c'); flG.addColorStop(1, 'rgba(239,68,68,0.85)');
       } else {
         flG.addColorStop(0, '#dc2626'); flG.addColorStop(0.55, '#f97316'); flG.addColorStop(1, 'rgba(254,240,138,0.92)');
@@ -1415,11 +1472,18 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   }
 
   var bg = ctx.createLinearGradient(0, -0.78 * s, 0, 0.78 * s);
-  bg.addColorStop(0, '#ff6b6b');
-  bg.addColorStop(0.18, '#dc2626');
-  bg.addColorStop(0.48, '#991b1b');
-  bg.addColorStop(0.78, '#580c0c');
-  bg.addColorStop(1, '#220404');
+  if (isTinted) {
+    bg.addColorStop(0, tp.bodyHi || '#f8fafc');
+    bg.addColorStop(0.28, tp.bodyMid || '#dc2626');
+    bg.addColorStop(0.72, tp.bodyDark || '#1e293b');
+    bg.addColorStop(1, '#090d16');
+  } else {
+    bg.addColorStop(0, '#ff6b6b');
+    bg.addColorStop(0.18, '#dc2626');
+    bg.addColorStop(0.48, '#991b1b');
+    bg.addColorStop(0.78, '#580c0c');
+    bg.addColorStop(1, '#220404');
+  }
   traceDragonBody(); ctx.fillStyle = bg; ctx.fill();
 
   ctx.save(); traceDragonBody(); ctx.clip();
@@ -1435,12 +1499,20 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
         var sr = Math.max(1.5, scSp.halfW * 0.40);
         ctx.beginPath(); ctx.arc(sx, sy, sr, Math.PI * 0.52, Math.PI * 1.48);
         var scG = ctx.createRadialGradient(sx - sr * 0.25, sy - sr * 0.25, sr * 0.1, sx, sy, sr);
-        scG.addColorStop(0, 'rgba(255, 195, 165, ' + (0.18 + glint * 0.24).toFixed(2) + ')');
-        scG.addColorStop(0.65, 'rgba(185, 28, 28, 0.18)');
-        scG.addColorStop(1, 'rgba(55, 6, 12, 0.52)');
+        if (isTinted) {
+          scG.addColorStop(0, _wcAqVipAlpha(tp.bodyHi || '#ffffff', 0.20 + glint * 0.26));
+          scG.addColorStop(0.65, _wcAqVipAlpha(tp.bodyMid || '#dc2626', 0.18));
+          scG.addColorStop(1, _wcAqVipAlpha(tp.bodyDark || '#0f172a', 0.54));
+        } else {
+          scG.addColorStop(0, 'rgba(255, 195, 165, ' + (0.18 + glint * 0.24).toFixed(2) + ')');
+          scG.addColorStop(0.65, 'rgba(185, 28, 28, 0.18)');
+          scG.addColorStop(1, 'rgba(55, 6, 12, 0.52)');
+        }
         ctx.fillStyle = scG; ctx.fill();
         if (srIdx === 0) {
-          ctx.strokeStyle = 'rgba(254, 240, 138, ' + (0.14 + glint * 0.22).toFixed(2) + ')';
+          ctx.strokeStyle = isTinted
+            ? _wcAqVipAlpha(tp.finTip || '#ffffff', 0.18 + glint * 0.24)
+            : ('rgba(254, 240, 138, ' + (0.14 + glint * 0.22).toFixed(2) + ')');
           ctx.lineWidth = 0.6; ctx.stroke();
         }
       }
@@ -1567,7 +1639,7 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   // 7. NEAR (FRONT) Ferrari Dihedral Butterfly Door Wing (mounted cleanly on mid-shoulder spine[3], lifting UPWARD!)
   ctx.save();
   ctx.translate(shoulder.x + 0.04 * s, shoulder.y - shoulder.halfW * 0.06);
-  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.12, openFactor, false, lowDetail);
+  _wcAqDrawFerrariDoorWing3D(ctx, s * 1.12, openFactor, false, lowDetail, tp);
   ctx.restore();
 
   // 8. Crystal Avatar Bubble (respects "Foto di Ikan Akuarium" toggle)
@@ -1582,6 +1654,8 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
   var scaleMul = Math.max(0.95, Math.min(1.42, Number(spec.scale) || 1.18));
   var s = baseR * 0.84 * scaleMul;
   var t = noAnim ? 0 : (phase * 0.36);
+  var isTinted = !!(spec && spec.isCustomTinted && spec.pal);
+  var tp = isTinted ? spec.pal : null;
   var jetAction = (flare > 0.15)
     ? Math.min(1, 0.55 + flare * 0.45)
     : (noAnim ? 0.35 : Math.max(0, Math.min(1, (Math.sin(t * 1.1 + 1.5) + 0.25) * 1.05)));
@@ -1612,9 +1686,15 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
   ctx.lineTo(1.55 * s, -0.06 * s);
   ctx.closePath();
   var topFinG = ctx.createLinearGradient(1.1 * s, -0.15 * s, 1.0 * s, -0.92 * s);
-  topFinG.addColorStop(0, 'rgba(244,114,182,0.74)');
-  topFinG.addColorStop(0.55, 'rgba(251,207,232,0.58)');
-  topFinG.addColorStop(1, 'rgba(186,230,253,0.44)');
+  if (isTinted) {
+    topFinG.addColorStop(0, _wcAqVipAlpha(tp.finMid, 0.76));
+    topFinG.addColorStop(0.55, _wcAqVipAlpha(tp.finBlend || tp.bodyHi, 0.58));
+    topFinG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#bae6fd', 0.46));
+  } else {
+    topFinG.addColorStop(0, 'rgba(244,114,182,0.74)');
+    topFinG.addColorStop(0.55, 'rgba(251,207,232,0.58)');
+    topFinG.addColorStop(1, 'rgba(186,230,253,0.44)');
+  }
   ctx.fillStyle = topFinG; ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = 0.85; ctx.stroke();
   ctx.restore();
@@ -1658,7 +1738,13 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
     ctx.closePath();
 
     var tg = ctx.createLinearGradient(baseX, baseY - 0.15 * s, baseX - cfg.len * s, baseY + 0.15 * s);
-    if (cfg.back) {
+    if (isTinted) {
+      if (cfg.back) {
+        tg.addColorStop(0, tp.bodyDark || '#1e293b'); tg.addColorStop(0.55, tp.finBase || tp.bodyMid); tg.addColorStop(1, tp.finMid || tp.bodyMid);
+      } else {
+        tg.addColorStop(0, tp.bodyHi || '#ffffff'); tg.addColorStop(0.35, tp.finMid || tp.bodyMid); tg.addColorStop(0.78, tp.finBlend || tp.finMid); tg.addColorStop(1, tp.finTip || '#ffffff');
+      }
+    } else if (cfg.back) {
       tg.addColorStop(0, '#9d174d'); tg.addColorStop(0.55, '#be185d'); tg.addColorStop(1, '#e11d48');
     } else {
       tg.addColorStop(0, '#fce7f3'); tg.addColorStop(0.35, '#f472b6'); tg.addColorStop(0.75, '#db2777'); tg.addColorStop(1, '#fda4af');
@@ -1687,10 +1773,17 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
   ctx.beginPath();
   ctx.ellipse(-0.32 * s, 0, 0.36 * s, 0.34 * s, 0, 0, Math.PI * 2);
   var headG = ctx.createRadialGradient(-0.28 * s, -0.14 * s, 0.04 * s, -0.32 * s, 0.02 * s, 0.42 * s);
-  headG.addColorStop(0, '#fff5f7');
-  headG.addColorStop(0.45, '#f9a8d4');
-  headG.addColorStop(0.85, '#be185d');
-  headG.addColorStop(1, '#500724');
+  if (isTinted) {
+    headG.addColorStop(0, tp.bodyHi || '#ffffff');
+    headG.addColorStop(0.45, tp.bodyMid || '#f472b6');
+    headG.addColorStop(0.85, tp.bodyDark || '#1e293b');
+    headG.addColorStop(1, '#090d16');
+  } else {
+    headG.addColorStop(0, '#fff5f7');
+    headG.addColorStop(0.45, '#f9a8d4');
+    headG.addColorStop(0.85, '#be185d');
+    headG.addColorStop(1, '#500724');
+  }
   ctx.fillStyle = headG; ctx.fill();
   ctx.restore();
 
@@ -1708,11 +1801,19 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
   ctx.closePath();
 
   var mantleG = ctx.createLinearGradient(0.6 * s, -0.56 * s, 0.6 * s, 0.56 * s);
-  mantleG.addColorStop(0, '#fff1f2');
-  mantleG.addColorStop(0.24, '#fbcfe8');
-  mantleG.addColorStop(0.55, '#f472b6');
-  mantleG.addColorStop(0.84, '#be185d');
-  mantleG.addColorStop(1, '#4c0519');
+  if (isTinted) {
+    mantleG.addColorStop(0, '#ffffff');
+    mantleG.addColorStop(0.22, tp.bodyHi || '#fbcfe8');
+    mantleG.addColorStop(0.55, tp.bodyMid || '#f472b6');
+    mantleG.addColorStop(0.86, tp.bodyDark || '#1e293b');
+    mantleG.addColorStop(1, '#090d16');
+  } else {
+    mantleG.addColorStop(0, '#fff1f2');
+    mantleG.addColorStop(0.24, '#fbcfe8');
+    mantleG.addColorStop(0.55, '#f472b6');
+    mantleG.addColorStop(0.84, '#be185d');
+    mantleG.addColorStop(1, '#4c0519');
+  }
   ctx.fillStyle = mantleG; ctx.fill();
 
   ctx.save(); ctx.clip();
@@ -1723,9 +1824,11 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
     var cyp = (Math.sin(ci * 4.7) * 0.36) * s * squeeze;
     var cGlow = noAnim ? 0.72 : (0.45 + 0.55 * Math.sin(t * 3.8 + ci * 0.9));
     var cRad = (0.028 + (ci % 3) * 0.016) * s * (0.85 + jetAction * 0.35);
-    ctx.fillStyle = (ci % 4 === 0 && jetAction > 0.25)
-      ? ('rgba(37,244,238,' + (cGlow * (0.45 + jetAction * 0.5)).toFixed(2) + ')')
-      : ('rgba(190,18,60,' + (0.32 + cGlow * 0.42).toFixed(2) + ')');
+    ctx.fillStyle = isTinted
+      ? ((ci % 4 === 0) ? _wcAqVipAlpha(tp.finTip || '#ffffff', 0.45 + cGlow * 0.45) : _wcAqVipAlpha(tp.bodyDark || '#0f172a', 0.32 + cGlow * 0.36))
+      : ((ci % 4 === 0 && jetAction > 0.25)
+        ? ('rgba(37,244,238,' + (cGlow * (0.45 + jetAction * 0.5)).toFixed(2) + ')')
+        : ('rgba(190,18,60,' + (0.32 + cGlow * 0.42).toFixed(2) + ')'));
     ctx.beginPath(); ctx.arc(cxp, cyp, cRad, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -1760,9 +1863,15 @@ function _wcAqDrawVipSquid3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, 
   ctx.lineTo(1.56 * s, 0.06 * s);
   ctx.closePath();
   var botFinG = ctx.createLinearGradient(1.1 * s, 0.12 * s, 1.0 * s, 0.88 * s);
-  botFinG.addColorStop(0, 'rgba(219,39,119,0.78)');
-  botFinG.addColorStop(0.55, 'rgba(249,168,212,0.64)');
-  botFinG.addColorStop(1, 'rgba(186,230,253,0.48)');
+  if (isTinted) {
+    botFinG.addColorStop(0, _wcAqVipAlpha(tp.finMid, 0.80));
+    botFinG.addColorStop(0.55, _wcAqVipAlpha(tp.finBlend || tp.bodyHi, 0.64));
+    botFinG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#bae6fd', 0.50));
+  } else {
+    botFinG.addColorStop(0, 'rgba(219,39,119,0.78)');
+    botFinG.addColorStop(0.55, 'rgba(249,168,212,0.64)');
+    botFinG.addColorStop(1, 'rgba(186,230,253,0.48)');
+  }
   ctx.fillStyle = botFinG; ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.lineWidth = 0.85; ctx.stroke();
   ctx.restore();
@@ -1785,6 +1894,8 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   var scaleMul = Math.max(0.95, Math.min(1.42, Number(spec.scale) || 1.16));
   var s = baseR * 0.84 * scaleMul;
   var t = noAnim ? 0 : (phase * 0.36);
+  var isTinted = !!(spec && spec.isCustomTinted && spec.pal);
+  var tp = isTinted ? spec.pal : null;
   // Inflates to full 100% spiky Puff Sphere during Clash!
   var puff = (flare > 0.15)
     ? Math.min(1, 0.72 + flare * 0.28)
@@ -1803,7 +1914,7 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   ctx.lineTo(-0.34 * s, 0.12 * s);
   ctx.lineTo(0.14 * s, 0.18 * s);
   ctx.closePath();
-  ctx.fillStyle = '#92723c'; ctx.fill();
+  ctx.fillStyle = isTinted ? (tp.bodyMid || '#92723c') : '#92723c'; ctx.fill();
 
   ctx.beginPath();
   ctx.moveTo(-0.26 * s, -0.10 * s);
@@ -1811,9 +1922,15 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   ctx.bezierCurveTo(-0.88 * s, 0.34 * s, -0.62 * s, 0.48 * s, -0.26 * s, 0.10 * s);
   ctx.closePath();
   var tfg = ctx.createRadialGradient(-0.28 * s, 0, 0.05 * s, -0.58 * s, 0, 0.65 * s);
-  tfg.addColorStop(0, 'rgba(217,178,104,0.84)');
-  tfg.addColorStop(0.6, 'rgba(254,243,199,0.52)');
-  tfg.addColorStop(1, 'rgba(255,255,255,0.22)');
+  if (isTinted) {
+    tfg.addColorStop(0, _wcAqVipAlpha(tp.finMid || tp.bodyMid, 0.84));
+    tfg.addColorStop(0.6, _wcAqVipAlpha(tp.finTip || '#fef3c7', 0.56));
+    tfg.addColorStop(1, 'rgba(255,255,255,0.22)');
+  } else {
+    tfg.addColorStop(0, 'rgba(217,178,104,0.84)');
+    tfg.addColorStop(0.6, 'rgba(254,243,199,0.52)');
+    tfg.addColorStop(1, 'rgba(255,255,255,0.22)');
+  }
   ctx.fillStyle = tfg; ctx.fill();
   ctx.strokeStyle = 'rgba(254,243,199,0.62)'; ctx.lineWidth = 0.85; ctx.stroke();
   if (!lowDetail) {
@@ -1853,7 +1970,7 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
     ctx.lineTo(bx - px, by - py);
     ctx.closePath();
     var spG = ctx.createLinearGradient(bx, by, tx, ty);
-    spG.addColorStop(0, by > 0 ? '#d6c39c' : '#785a28');
+    spG.addColorStop(0, isTinted ? (by > 0 ? (tp.finTip || '#e2e8f0') : (tp.bodyMid || '#785a28')) : (by > 0 ? '#d6c39c' : '#785a28'));
     spG.addColorStop(1, '#fffdf5');
     ctx.fillStyle = spG; ctx.fill();
     if (!lowDetail) {
@@ -1866,10 +1983,17 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   ctx.beginPath();
   ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
   var bodyG = ctx.createRadialGradient(rx * 0.22, -ry * 0.42, rx * 0.08, 0, ry * 0.08, Math.max(rx, ry) * 1.15);
-  bodyG.addColorStop(0, '#f5d98c');
-  bodyG.addColorStop(0.38, '#c99b49');
-  bodyG.addColorStop(0.76, '#7c5d2a');
-  bodyG.addColorStop(1, '#3b2b12');
+  if (isTinted) {
+    bodyG.addColorStop(0, tp.bodyHi || '#f8fafc');
+    bodyG.addColorStop(0.38, tp.bodyMid || '#c99b49');
+    bodyG.addColorStop(0.78, tp.bodyDark || '#1e293b');
+    bodyG.addColorStop(1, '#090d16');
+  } else {
+    bodyG.addColorStop(0, '#f5d98c');
+    bodyG.addColorStop(0.38, '#c99b49');
+    bodyG.addColorStop(0.76, '#7c5d2a');
+    bodyG.addColorStop(1, '#3b2b12');
+  }
   ctx.fillStyle = bodyG; ctx.fill();
 
   ctx.save(); ctx.clip();
@@ -1887,7 +2011,7 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
     [-0.48, 0.06, 0.12, 0.09], [-0.14, -0.02, 0.13, 0.09], [0.28, -0.16, 0.13, 0.09]
   ];
   var spotLimit = lowDetail ? 6 : spots.length;
-  ctx.fillStyle = 'rgba(58, 41, 16, 0.62)';
+  ctx.fillStyle = isTinted ? _wcAqVipAlpha(tp.finMid || tp.bodyDark, 0.56) : 'rgba(58, 41, 16, 0.62)';
   for (var si = 0; si < spotLimit; si++) {
     var spD = spots[si];
     ctx.beginPath();
@@ -1976,7 +2100,7 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   ctx.bezierCurveTo(-0.34 * s, 0.42 * s, -0.06 * s, 0.28 * s, 0, 0.08 * s);
   ctx.closePath();
   var pfG = ctx.createRadialGradient(0, 0.04 * s, 0.04 * s, -0.28 * s, 0.10 * s, 0.56 * s);
-  pfG.addColorStop(0, 'rgba(255,250,230,0.72)');
+  pfG.addColorStop(0, isTinted ? _wcAqVipAlpha(tp.finTip || tp.finMid, 0.72) : 'rgba(255,250,230,0.72)');
   pfG.addColorStop(1, 'rgba(255,255,255,0.18)');
   ctx.fillStyle = pfG; ctx.fill();
   ctx.strokeStyle = 'rgba(255,250,230,0.76)'; ctx.lineWidth = 0.85; ctx.stroke();

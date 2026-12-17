@@ -1036,11 +1036,13 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
     return true;
   }
 
-  // 2-Stage Reset (cooldown-free): if wearing a Contest/Host Betta or temporarily bypassing VIP default,
-  // first `!ikan reset` restores VIP Default (for VIP members) or saved custom Betta without wiping colors!
+  // Smart Cooldown-Free Reset (Option 1 aware!):
+  // 1) If wearing a custom-tinted Contest/VIP 3D fish -> first `!ikan reset` restores its ORIGINAL Contest/VIP colors!
+  // 2) Otherwise -> restores VIP Default (for VIP) or saved custom Betta (for Contest/Host) without wiping saved colors!
   var isVipMember = (typeof wcAqHasActiveVipMember === 'function') && wcAqHasActiveVipMember(key);
   var isVipBypassed = (typeof wcAqIsVipTempBypassed === 'function') && wcAqIsVipTempBypassed(key);
   var activeShowSpec = (typeof wcAqGetUserShowSpec === 'function') ? wcAqGetUserShowSpec(key, userData) : null;
+  var hasShowTint = (typeof wcAqHasShowColorTint === 'function') && wcAqHasShowColorTint(key);
   if (/^(reset|default|hapus|clear|normal)$/i.test(args) && (activeShowSpec || (isVipMember && isVipBypassed))) {
     var rFxX = targetPlayer ? targetPlayer.x : (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5);
     var rFxY = targetPlayer ? targetPlayer.y : (WC_AQ_WATER_TOP + 42);
@@ -1048,8 +1050,19 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
       ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
       : String(displayName || 'Pemain').slice(0, 9);
 
+    if (activeShowSpec && !activeShowSpec.hostOnly && hasShowTint) {
+      if (typeof wcAqClearShowColorTint === 'function') wcAqClearShowColorTint(key);
+      var origSpec = (typeof wcAqGetUserShowSpec === 'function') ? wcAqGetUserShowSpec(key, userData) : activeShowSpec;
+      if (origSpec && typeof wcAqApplyShowEffects === 'function') {
+        var origLabel = origSpec.isVipDefault ? ('WARNA ASLI VIP!') : ('WARNA ASLI: ' + origSpec.shortLabel + '!');
+        wcAqApplyShowEffects(origSpec, targetPlayer, targetPlayer ? origLabel : (safeRDisp + ' · ASLI'), rFxX, rFxY);
+      }
+      return true;
+    }
+
     if (isVipMember) {
       if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
+      if (typeof wcAqClearShowColorTint === 'function') wcAqClearShowColorTint(key);
       if (typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, false);
       var vipDef = (typeof wcAqGetVipBettaSpec === 'function') ? wcAqGetVipBettaSpec(key) : null;
       if (vipDef && typeof wcAqApplyShowEffects === 'function') {
@@ -1059,6 +1072,7 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
     }
 
     if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
+    if (typeof wcAqClearShowColorTint === 'function') wcAqClearShowColorTint(key);
     var savedCustomPal = wcAqGetUserCustomPalette(key);
     if (savedCustomPal) {
       var rBg = savedCustomPal.finBase || '#0f172a';
@@ -1116,8 +1130,15 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
 
   wcAqCustomStore[key] = { spec: parsed.spec, ts: nowMs };
   wcAqCustomPalCache[key] = parsed.pal;
-  if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
-  if (isVipMember && typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, true);
+  var keepSpecial3DForm = !!(activeShowSpec && !activeShowSpec.hostOnly);
+  if (keepSpecial3DForm && typeof wcAqSetShowColorTint === 'function') {
+    // Option 1: recolor the active Contest Betta or VIP 3D Fish WITHOUT losing its 3D form, shimmer, or Clash attacks!
+    wcAqSetShowColorTint(key, parsed.pal);
+  } else {
+    if (typeof wcAqClearShowColorTint === 'function') wcAqClearShowColorTint(key);
+    if (typeof wcAqClearUserShowBetta === 'function') wcAqClearUserShowBetta(key, userData);
+    if (isVipMember && typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, true);
+  }
   wcAqPersistCustomStore();
 
   var pal = parsed.pal;
@@ -1125,17 +1146,20 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
   var bgRgb = wcAqHexToRgb(tagBg);
   var bgLum = bgRgb.r * 0.299 + bgRgb.g * 0.587 + bgRgb.b * 0.114;
   var tagFg = bgLum > 165 ? '#0f172a' : '#ffffff';
+  var colorTagTxt = keepSpecial3DForm
+    ? (activeShowSpec.shortLabel + ' · ' + pal.name.toUpperCase() + '!')
+    : (pal.name.toUpperCase() + '!');
 
   if (targetPlayer) {
     targetPlayer.popScale = 1.25;
     wcAqSpawnSplash(fxX, fxY, pal.finMid, 12, false);
     wcAqState.rings.push({ x: fxX, y: fxY, r: 6, maxR: 34, alpha: 0.9, color: pal.finTip, lw: 2.0 });
-    wcAqSpawnFloatTag(fxX, fxY - (targetPlayer.r || 15) - 10, pal.name.toUpperCase() + '!', tagBg, tagFg);
+    wcAqSpawnFloatTag(fxX, fxY - (targetPlayer.r || 15) - 10, colorTagTxt, tagBg, tagFg);
   } else {
     var safeTagDisp2 = (typeof sanitizeDisplayNickname === 'function')
       ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
       : displayName.slice(0, 9);
-    wcAqSpawnFloatTag(fxX, fxY, safeTagDisp2 + ': ' + pal.name.toUpperCase(), tagBg, tagFg);
+    wcAqSpawnFloatTag(fxX, fxY, safeTagDisp2 + ': ' + colorTagTxt, tagBg, tagFg);
   }
   if (window.sounds && typeof window.sounds.playWordClashAquariumSafe === 'function') {
     window.sounds.playWordClashAquariumSafe();

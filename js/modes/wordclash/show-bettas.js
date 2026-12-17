@@ -5,6 +5,7 @@
 
 var WC_AQ_SHOW_MODE_KEY = 'wc_aq_show_mode';
 var WC_AQ_VIP_COINS_KEY = 'wc_aq_vip_coins';
+var WC_AQ_SHOW_MATCHES_KEY = 'wc_aq_show_matches_per_coin';
 var WC_AQ_HOST_BETTA_KEY = 'wc_aq_host_betta';
 
 var wcAqShowMode = (function() {
@@ -23,6 +24,18 @@ var wcAqVipCoinThreshold = (function() {
   return 5;
 })();
 
+// Fair default: 2 matches per coin (1c = 2M, 5c = 12M bonus + pick, 10c+ = Unlimited 1 Session). 0 = Unlimited 1 Session for all gifts.
+var wcAqShowMatchesPerCoin = (function() {
+  try {
+    var raw = localStorage.getItem(WC_AQ_SHOW_MATCHES_KEY);
+    if (raw !== null && raw !== '') {
+      var n = parseInt(raw, 10);
+      if ([0, 1, 2, 3, 5].indexOf(n) !== -1) return n;
+    }
+  } catch (e) {}
+  return 2;
+})();
+
 var wcAqHostBettaPref = (function() {
   try {
     var v = localStorage.getItem(WC_AQ_HOST_BETTA_KEY);
@@ -34,6 +47,8 @@ var wcAqHostBettaPref = (function() {
 var wcAqSessionGiftCoins = {};
 var wcAqUserShowBetta = {};
 var wcAqUserLastShowBetta = {};
+var wcAqShowMatchesLeft = {}; // key -> remaining matches (number or Infinity for Unlimited Session)
+var wcAqShowColorTint = {}; // Option 1: optional custom color re-tint over active Contest or VIP 3D fish!
 var wcAqShowLockedTagCd = {};
 var _wcAqShowBodyCache = {};
 
@@ -415,14 +430,78 @@ function wcAqLookupAnyShowSpec(specId) {
   return null;
 }
 
+function wcAqHexAlphaStr(hex, alpha) {
+  if (typeof wcAqHexToRgb === 'function') {
+    var rgb = wcAqHexToRgb(hex || '#ffffff');
+    return 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + Number(alpha).toFixed(2) + ')';
+  }
+  return hex || '#ffffff';
+}
+
+function wcAqSetShowColorTint(userId, pal) {
+  if (!userId || !pal) return;
+  var key = String(userId).replace(/^@+/, '').trim().toLowerCase();
+  if (!key) return;
+  wcAqShowColorTint[key] = pal;
+}
+
+function wcAqClearShowColorTint(userId) {
+  if (!userId) return;
+  var key = String(userId).replace(/^@+/, '').trim().toLowerCase();
+  if (key) delete wcAqShowColorTint[key];
+}
+
+function wcAqHasShowColorTint(userId) {
+  if (!userId) return false;
+  var key = String(userId).replace(/^@+/, '').trim().toLowerCase();
+  return !!(key && wcAqShowColorTint[key]);
+}
+
+function wcAqMergeCustomTintSpec(spec, tintPal) {
+  if (!spec || !tintPal || spec.hostOnly) return spec;
+  var basePal = spec.pal || {};
+  var mergedPal = {
+    bodyHi: tintPal.bodyHi || basePal.bodyHi || '#f8fafc',
+    bodyMid: tintPal.bodyMid || basePal.bodyMid || '#dc2626',
+    bodyDark: tintPal.bodyDark || basePal.bodyDark || '#1e293b',
+    finBase: tintPal.finBase || tintPal.bodyDark || basePal.finBase || '#0f172a',
+    finMid: tintPal.finMid || tintPal.bodyMid || basePal.finMid || '#dc2626',
+    finBlend: tintPal.finBlend || tintPal.finMid || tintPal.finTip || basePal.finBlend || '#f59e0b',
+    finTip: tintPal.finTip || tintPal.finMid || basePal.finTip || '#fde047',
+    spot: tintPal.finMid || tintPal.bodyHi || basePal.spot || '#f59e0b',
+    spot2: tintPal.finTip || tintPal.bodyDark || basePal.spot2 || '#fde047',
+    koiPattern: !!(basePal.koiPattern || tintPal.koiPattern),
+    finRim: !!(basePal.finRim || tintPal.finRim),
+    isTriTone: !!(tintPal.isTriTone || basePal.isTriTone),
+    ray: wcAqHexAlphaStr(tintPal.finTip || tintPal.bodyHi || '#ffffff', 0.72),
+    border: tintPal.finTip || tintPal.finMid || spec.bubbleBorder || '#fde047'
+  };
+  var tBg = mergedPal.finBase || spec.tagBg || '#0f172a';
+  var tFg = '#ffffff';
+  if (typeof wcAqHexToRgb === 'function') {
+    var tRgb = wcAqHexToRgb(tBg);
+    if ((tRgb.r * 0.299 + tRgb.g * 0.587 + tRgb.b * 0.114) > 165) tFg = '#0f172a';
+  }
+  return Object.assign({}, spec, {
+    isCustomTinted: true,
+    customTintPal: tintPal,
+    pal: mergedPal,
+    ringCol: mergedPal.finTip || mergedPal.finMid || spec.ringCol,
+    bubbleBorder: mergedPal.finTip || mergedPal.finMid || spec.bubbleBorder,
+    tagBg: tBg,
+    tagFg: tFg
+  });
+}
+
 function wcAqGetUserShowSpec(userId, userData) {
   if (!userId) return null;
-  var key = String(userId).toLowerCase();
+  var key = String(userId).replace(/^@+/, '').trim().toLowerCase();
+  var tintPal = wcAqShowColorTint[key] || null;
   var specId = wcAqUserShowBetta[key];
   var spec = wcAqLookupAnyShowSpec(specId);
   if (spec) {
     if (spec.hostOnly && !wcAqIsHostUser(key, userData)) return null;
-    return spec;
+    return (!spec.hostOnly && tintPal) ? wcAqMergeCustomTintSpec(spec, tintPal) : spec;
   }
   if (wcAqHostBettaPref && WC_AQ_HOST_SPECS[wcAqHostBettaPref] && wcAqIsHostUser(key, userData)) {
     return WC_AQ_HOST_SPECS[wcAqHostBettaPref];
@@ -430,7 +509,7 @@ function wcAqGetUserShowSpec(userId, userData) {
   // Permanent VIP Member Default Betta (auto-applied every round/session unless temporarily bypassed!)
   if (typeof wcAqGetVipBettaSpec === 'function' && (typeof wcAqIsVipTempBypassed !== 'function' || !wcAqIsVipTempBypassed(key))) {
     var vipSpec = wcAqGetVipBettaSpec(key);
-    if (vipSpec) return vipSpec;
+    if (vipSpec) return tintPal ? wcAqMergeCustomTintSpec(vipSpec, tintPal) : vipSpec;
   }
   return null;
 }
@@ -521,12 +600,82 @@ function wcAqIsHostUser(userId, userData) {
   return false;
 }
 
+function wcAqGetUnlimitedSessionCoinThreshold() {
+  return Math.max(10, Number(wcAqVipCoinThreshold) || 5);
+}
+
+function wcAqCalcGiftMatchGrant(giftCoins, totalSessionCoins) {
+  if (wcAqShowMatchesPerCoin === 0 || wcAqShowMode === 'free') return Infinity;
+  if (totalSessionCoins >= wcAqGetUnlimitedSessionCoinThreshold()) return Infinity;
+  var rate = Math.max(1, Number(wcAqShowMatchesPerCoin) || 2);
+  var gc = Math.max(1, Math.floor(Number(giftCoins) || 1));
+  if (gc >= 5) {
+    // Fair +20% mid-tier bonus for 5c-9c gifts (default 2M/c -> 5c = 12 Match!)
+    return Math.round(gc * rate * 1.2);
+  }
+  return gc * rate;
+}
+
+function wcAqGetUserShowMatchesLeft(userId) {
+  if (!userId) return 0;
+  var key = String(userId).replace(/^@+/, '').trim().toLowerCase();
+  if (!key) return 0;
+  var v = wcAqShowMatchesLeft[key];
+  if (v === Infinity) return Infinity;
+  return (typeof v === 'number' && v > 0) ? v : 0;
+}
+
 function wcAqCanViewerPickShowBetta(userId, userData) {
   if (wcAqIsHostUser(userId, userData)) return true;
   if (wcAqShowMode === 'free') return true;
-  var key = String(userId || '').toLowerCase();
+  var key = String(userId || '').replace(/^@+/, '').trim().toLowerCase();
+  // Active Permanent VIP Members can always try any Contest Betta freely without match limits
+  if (typeof wcAqHasActiveVipMember === 'function' && wcAqHasActiveVipMember(key)) return true;
   var coins = wcAqSessionGiftCoins[key] || 0;
-  return coins >= wcAqVipCoinThreshold;
+  if (coins < wcAqVipCoinThreshold) return false;
+  if (wcAqShowMatchesPerCoin === 0) return true;
+  if (coins >= wcAqGetUnlimitedSessionCoinThreshold()) return true;
+  return wcAqGetUserShowMatchesLeft(key) > 0;
+}
+
+// Called once when a Word Clash match finishes: decrements 1 match ONLY for real participants wearing a timed Contest Betta!
+function wcAqOnMatchCompleted(participants) {
+  if (wcAqShowMatchesPerCoin === 0 || wcAqShowMode === 'free') return { decremented: 0, expired: [] };
+  if (!Array.isArray(participants) || participants.length === 0) return { decremented: 0, expired: [] };
+
+  var seen = {};
+  var decremented = 0;
+  var expired = [];
+  for (var i = 0; i < participants.length; i++) {
+    var p = participants[i];
+    if (!p || p.isBot || !p.id) continue;
+    var key = String(p.id).replace(/^@+/, '').trim().toLowerCase();
+    if (!key || seen[key]) continue;
+    seen[key] = true;
+
+    var activeId = wcAqUserShowBetta[key];
+    if (!activeId) continue;
+    var activeSpec = wcAqLookupAnyShowSpec(activeId);
+    if (!activeSpec || activeSpec.hostOnly) continue;
+    if (wcAqIsHostUser(key, p)) continue;
+    if (typeof wcAqHasActiveVipMember === 'function' && wcAqHasActiveVipMember(key)) continue;
+
+    var left = wcAqShowMatchesLeft[key];
+    if (left === Infinity || typeof left !== 'number') continue;
+
+    left = Math.max(0, left - 1);
+    decremented++;
+    if (left <= 0) {
+      delete wcAqShowMatchesLeft[key];
+      delete wcAqUserShowBetta[key];
+      delete wcAqUserLastShowBetta[key];
+      wcAqClearShowColorTint(key);
+      expired.push(key);
+    } else {
+      wcAqShowMatchesLeft[key] = left;
+    }
+  }
+  return { decremented: decremented, expired: expired };
 }
 
 function wcAqPickRandomShowSpec(excludeId) {
@@ -568,12 +717,13 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
     ? sanitizeDisplayNickname(displayName, key, { maxLen: 9, maxEmojis: 1 })
     : String(displayName || 'Pemain').slice(0, 9);
 
-  // Instant cooldown-free return to Permanent VIP Default Betta (`!ikan vip`)
+  // Instant cooldown-free return to Permanent VIP Default Betta in original colors (`!ikan vip`)
   if (/^vip$/.test(cleanedCmd)) {
     if (typeof wcAqGetVipBettaSpec === 'function') {
       var myVipSpec = wcAqGetVipBettaSpec(key);
       if (myVipSpec) {
         delete wcAqUserShowBetta[key];
+        wcAqClearShowColorTint(key);
         if (typeof wcAqSetVipTempBypass === 'function') wcAqSetVipTempBypass(key, false);
         var vipRetTag = targetPlayer ? ('VIP: ' + myVipSpec.shortLabel + '!') : (safeDisp + ' · ' + myVipSpec.shortLabel);
         wcAqApplyShowEffects(myVipSpec, targetPlayer, vipRetTag, fxX, fxY);
@@ -588,12 +738,16 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
     return true;
   }
 
-  // Instant cooldown-free switch back to saved custom Betta (without erasing custom colors or session Gacha slot!)
+  // Instant cooldown-free switch back to regular saved custom Betta (without erasing custom colors or session Gacha/VIP slot!)
   if (/^(custom|kustom|asli|balik|lepas|off)$/.test(cleanedCmd)) {
     var activeSpec = wcAqGetUserShowSpec(key, userData);
     var customPal = (typeof wcAqGetUserCustomPalette === 'function') ? wcAqGetUserCustomPalette(key) : null;
     if (activeSpec) {
       wcAqClearUserShowBetta(key, userData);
+      wcAqClearShowColorTint(key);
+      if (typeof wcAqHasActiveVipMember === 'function' && wcAqHasActiveVipMember(key) && typeof wcAqSetVipTempBypass === 'function') {
+        wcAqSetVipTempBypass(key, true);
+      }
       if (customPal) {
         var cBg = customPal.finBase || '#0f172a';
         var cFg = '#ffffff';
@@ -638,12 +792,15 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
     return true;
   }
 
-  // Instant cooldown-free re-equip of the viewer's last session Contest/Gacha Betta (`!ikan kontes` / `!ikan gacha`)
+  // Instant cooldown-free re-equip (or restore original colors) of the viewer's last session Contest/Gacha Betta
   if (/^(kontes|gacha|show)$/.test(cleanedCmd)) {
     var lastId = wcAqUserLastShowBetta[key];
     var lastSpec = wcAqLookupAnyShowSpec(lastId);
-    if (lastSpec && (!lastSpec.hostOnly || isHost)) {
+    var isPermVip = (typeof wcAqHasActiveVipMember === 'function') && wcAqHasActiveVipMember(key);
+    var hasActiveQuota = isHost || isPermVip || wcAqShowMode === 'free' || wcAqShowMatchesPerCoin === 0 || wcAqGetUserShowMatchesLeft(key) > 0;
+    if (lastSpec && (!lastSpec.hostOnly || isHost) && hasActiveQuota) {
       wcAqUserShowBetta[key] = lastSpec.id;
+      wcAqClearShowColorTint(key);
       if (lastSpec.hostOnly && isHost) {
         wcAqSetHostBettaPref(lastSpec.id);
         if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
@@ -656,6 +813,7 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
       var freeRoll = wcAqPickRandomShowSpec(null);
       wcAqUserShowBetta[key] = freeRoll.id;
       wcAqUserLastShowBetta[key] = freeRoll.id;
+      wcAqClearShowColorTint(key);
       if (isHost) {
         wcAqClearHostBettaPref();
         if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
@@ -704,7 +862,9 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
     return true;
   }
 
-  var alreadyUnlockedThisRoll = (wcAqUserLastShowBetta[key] === spec.id);
+  var isPermVipPick = (typeof wcAqHasActiveVipMember === 'function') && wcAqHasActiveVipMember(key);
+  var hasPickQuota = isHost || isPermVipPick || wcAqShowMode === 'free' || wcAqShowMatchesPerCoin === 0 || wcAqGetUserShowMatchesLeft(key) > 0;
+  var alreadyUnlockedThisRoll = (wcAqUserLastShowBetta[key] === spec.id) && hasPickQuota;
   if (!alreadyUnlockedThisRoll && !wcAqCanViewerPickShowBetta(key, userData)) {
     var lastLock = wcAqShowLockedTagCd[key] || 0;
     if (nowMs - lastLock >= 5000) {
@@ -721,6 +881,7 @@ function wcAqTryHandleShowBettaCommand(rawArgs, userId, displayName, targetPlaye
 
   wcAqUserShowBetta[key] = spec.id;
   wcAqUserLastShowBetta[key] = spec.id;
+  wcAqClearShowColorTint(key);
   if (isHost) {
     wcAqClearHostBettaPref();
     if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
@@ -737,7 +898,7 @@ function wcAqHandleGiftEvent(data, coins) {
   var giftCoins = Math.max(0, Number(coins) || 0);
   if (giftCoins <= 0 || !data) return false;
 
-  var key = String(data.uniqueId || data.userId || data.nickname || 'viewer').toLowerCase();
+  var key = String(data.uniqueId || data.userId || data.nickname || 'viewer').replace(/^@+/, '').trim().toLowerCase();
   var displayName = String(data.nickname || data.uniqueId || 'Penonton').replace(/^@+/, '').trim() || 'Penonton';
   var prevCoins = wcAqSessionGiftCoins[key] || 0;
   var totalCoins = prevCoins + giftCoins;
@@ -747,7 +908,7 @@ function wcAqHandleGiftEvent(data, coins) {
   var isVip = totalCoins >= wcAqVipCoinThreshold;
 
   var targetPlayer = (typeof wcPlayers !== 'undefined' && Array.isArray(wcPlayers))
-    ? wcPlayers.find(function(p) { return p && p.alive && String(p.id || '').toLowerCase() === key; })
+    ? wcPlayers.find(function(p) { return p && p.alive && String(p.id || '').replace(/^@+/, '').trim().toLowerCase() === key; })
     : null;
   var fxX = targetPlayer ? targetPlayer.x : (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5);
   var fxY = targetPlayer ? targetPlayer.y : (WC_AQ_WATER_TOP + 46);
@@ -755,34 +916,64 @@ function wcAqHandleGiftEvent(data, coins) {
     ? sanitizeDisplayNickname(displayName, key, { maxLen: 10, maxEmojis: 1 })
     : displayName.slice(0, 10);
 
+  // Permanent VIP Shield: NEVER overwrite an active Permanent VIP Member's 3D fish with a random Gift Gacha!
+  if (typeof wcAqHasActiveVipMember === 'function' && wcAqHasActiveVipMember(key)) {
+    var permVipSpec = (typeof wcAqGetVipBettaSpec === 'function') ? wcAqGetVipBettaSpec(key) : null;
+    if (permVipSpec && targetPlayer) {
+      wcAqApplyShowEffects(permVipSpec, targetPlayer, 'VIP SUPPORT +' + giftCoins + 'c!', fxX, fxY);
+    }
+    return true;
+  }
+
+  var prevMatches = wcAqGetUserShowMatchesLeft(key);
+  var grantMatches = wcAqCalcGiftMatchGrant(giftCoins, totalCoins);
+  var newMatches = (prevMatches === Infinity || grantMatches === Infinity)
+    ? Infinity
+    : (prevMatches + grantMatches);
+  var durBadge = (newMatches === Infinity)
+    ? '1 SESI'
+    : (prevMatches > 0 ? ('+' + grantMatches + 'M -> ' + newMatches + 'M') : (newMatches + ' MATCH'));
+
   if (wcAqShowMode === 'vip_only') {
     if (!isVip) return false;
+    wcAqShowMatchesLeft[key] = newMatches;
     if (!wcAqUserShowBetta[key]) {
       var vipSpec = wcAqPickRandomShowSpec(null);
       wcAqUserShowBetta[key] = vipSpec.id;
       wcAqUserLastShowBetta[key] = vipSpec.id;
+      wcAqClearShowColorTint(key);
       var vipTag = targetPlayer
-        ? ('VIP! ' + vipSpec.shortLabel + ' (!ikan bebas)')
-        : (safeDisp + ' VIP: ' + vipSpec.shortLabel);
+        ? (vipSpec.shortLabel + ' (' + durBadge + ')')
+        : (safeDisp + ': ' + vipSpec.shortLabel + ' (' + durBadge + ')');
       wcAqApplyShowEffects(vipSpec, targetPlayer, vipTag, fxX, fxY);
       return true;
     }
-    return false;
+    var curVipSpec = wcAqLookupAnyShowSpec(wcAqUserShowBetta[key]);
+    if (curVipSpec) {
+      wcAqApplyShowEffects(curVipSpec, targetPlayer, (targetPlayer ? '' : (safeDisp + ' ')) + curVipSpec.shortLabel + ' (' + durBadge + ')', fxX, fxY);
+    }
+    return true;
   }
 
-  // 'gacha_vip' (default) or 'free': any gift >= 1 coin rolls a fresh random show-grade Betta!
+  // 'gacha_vip' (default) or 'free': any gift >= 1 coin rolls a fresh random show-grade Betta in its original colors + stacks match duration!
   var rolled = wcAqPickRandomShowSpec(wcAqUserShowBetta[key] || wcAqUserLastShowBetta[key]);
   wcAqUserShowBetta[key] = rolled.id;
   wcAqUserLastShowBetta[key] = rolled.id;
+  wcAqShowMatchesLeft[key] = newMatches;
+  wcAqClearShowColorTint(key);
   var tagTxt;
-  if (!wasVip && isVip && wcAqShowMode === 'gacha_vip') {
+  if (newMatches === Infinity && prevMatches !== Infinity && wcAqShowMatchesPerCoin > 0) {
     tagTxt = targetPlayer
-      ? ('VIP UNLOCK! ' + rolled.shortLabel)
-      : (safeDisp + ' VIP: ' + rolled.shortLabel);
+      ? ('UNLIMITED! ' + rolled.shortLabel + ' (1 SESI)')
+      : (safeDisp + ': ' + rolled.shortLabel + ' (1 SESI)');
+  } else if (!wasVip && isVip && wcAqShowMode === 'gacha_vip') {
+    tagTxt = targetPlayer
+      ? ('PILIH BEBAS! ' + rolled.shortLabel + ' (' + durBadge + ')')
+      : (safeDisp + ': ' + rolled.shortLabel + ' (' + durBadge + ')');
   } else {
     tagTxt = targetPlayer
-      ? ('GACHA! ' + rolled.shortLabel + '!')
-      : (safeDisp + ' GACHA: ' + rolled.shortLabel);
+      ? ('GACHA! ' + rolled.shortLabel + ' (' + durBadge + ')')
+      : (safeDisp + ': ' + rolled.shortLabel + ' (' + durBadge + ')');
   }
   wcAqApplyShowEffects(rolled, targetPlayer, tagTxt, fxX, fxY);
   return true;
@@ -2220,25 +2411,26 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
     }
   }
 
-  // Strain-signature shimmering accents layered over the wide 3D silk tail!
+  // Strain-signature shimmering accents layered over the wide 3D silk tail (harmonized if custom tinted!)
+  var isTinted = !!spec.isCustomTinted;
   if (!lowDetail) {
     ctx.save();
     if (id === 'avatar_gordon') {
-      // Sparkling starlight cyan & gold flecks across midnight-black silk veil
       for (var gi = 0; gi < 11; gi++) {
         var gf = (gi + 0.5) / 11;
         var ga = Math.PI + (gf - 0.5) * tailSpan * 0.86;
         var gd = tailLen * (0.34 + ((gi * 37) % 10) * 0.056) * flareScale;
         var gTwinkle = noAnim ? 0.85 : (0.45 + 0.55 * Math.sin(phase * 1.4 + gi * 1.9));
-        ctx.fillStyle = (gi % 4 === 0)
-          ? ('rgba(253,224,71,' + gTwinkle.toFixed(2) + ')')
-          : ('rgba(56,189,248,' + gTwinkle.toFixed(2) + ')');
+        ctx.fillStyle = isTinted
+          ? wcAqHexAlphaStr((gi % 4 === 0) ? (pal.bodyHi || '#ffffff') : (pal.finTip || '#fde047'), gTwinkle)
+          : ((gi % 4 === 0)
+            ? ('rgba(253,224,71,' + gTwinkle.toFixed(2) + ')')
+            : ('rgba(56,189,248,' + gTwinkle.toFixed(2) + ')'));
         ctx.beginPath();
         ctx.arc(tailAnchor.x + Math.cos(ga) * gd, tailAnchor.y + Math.sin(ga) * gd, Math.max(1.1, L * 0.025), 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (id === 'copper_alien') {
-      // Wild Mahachai/Alien metallic spider-webbing arcs across wide tail
       ctx.strokeStyle = 'rgba(2,6,23,0.46)';
       ctx.lineWidth = Math.max(0.8, L * 0.015);
       for (var wr = 1; wr <= 3; wr++) {
@@ -2247,12 +2439,13 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
         ctx.stroke();
       }
     } else if (id === 'multicolor_koi' || id === 'nemo_candy') {
-      // Vibrant galaxy iridescent koi blotches gleaming on the wide silk tail
       for (var ki = 0; ki < 6; ki++) {
         var kf = (ki + 0.6) / 6.5;
         var ka = Math.PI + (kf - 0.5) * tailSpan * 0.78;
         var kd = tailLen * (0.38 + (ki % 3) * 0.18) * flareScale;
-        ctx.fillStyle = (ki % 2 === 0) ? 'rgba(56,189,248,0.62)' : (id === 'multicolor_koi' ? 'rgba(250,204,21,0.58)' : 'rgba(255,255,255,0.52)');
+        ctx.fillStyle = isTinted
+          ? wcAqHexAlphaStr((ki % 2 === 0) ? (pal.finTip || '#fde047') : (pal.bodyHi || '#ffffff'), 0.58)
+          : ((ki % 2 === 0) ? 'rgba(56,189,248,0.62)' : (id === 'multicolor_koi' ? 'rgba(250,204,21,0.58)' : 'rgba(255,255,255,0.52)'));
         ctx.beginPath();
         ctx.ellipse(tailAnchor.x + Math.cos(ka) * kd, tailAnchor.y + Math.sin(ka) * kd, L * 0.085, L * 0.045, ka, 0, Math.PI * 2);
         ctx.fill();
@@ -2316,29 +2509,27 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
   ctx.clip();
 
   if (id === 'multicolor_koi') {
-    ctx.fillStyle = 'rgba(255,250,245,0.90)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.bodyHi, 0.82) : 'rgba(255,250,245,0.90)';
     ctx.beginPath(); ctx.ellipse(spine[2].x, spine[2].y - L * 0.02, L * 0.19, L * 0.14, -0.15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(220,38,38,0.88)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.finMid, 0.85) : 'rgba(220,38,38,0.88)';
     ctx.beginPath(); ctx.ellipse(spine[5].x, spine[5].y - L * 0.04, L * 0.18, L * 0.14, 0.15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(245,158,11,0.86)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.finTip, 0.82) : 'rgba(245,158,11,0.86)';
     ctx.beginPath(); ctx.ellipse(spine[7].x, spine[7].y + L * 0.03, L * 0.16, L * 0.12, -0.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(15,23,42,0.80)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.bodyDark, 0.72) : 'rgba(15,23,42,0.80)';
     ctx.beginPath(); ctx.ellipse(spine[8].x, spine[8].y - L * 0.06, L * 0.10, L * 0.08, -0.2, 0, Math.PI * 2); ctx.fill();
   } else if (id === 'nemo_candy') {
-    ctx.fillStyle = 'rgba(220,38,38,0.88)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.finMid, 0.84) : 'rgba(220,38,38,0.88)';
     ctx.beginPath(); ctx.ellipse(spine[3].x, spine[3].y - L * 0.03, L * 0.16, L * 0.13, 0.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(250,204,21,0.88)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.finTip, 0.84) : 'rgba(250,204,21,0.88)';
     ctx.beginPath(); ctx.ellipse(spine[6].x, spine[6].y + L * 0.04, L * 0.18, L * 0.13, -0.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(56,189,248,0.72)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.bodyHi, 0.72) : 'rgba(56,189,248,0.72)';
     ctx.beginPath(); ctx.ellipse(spine[5].x, spine[5].y - L * 0.08, L * 0.12, L * 0.08, 0.2, 0, Math.PI * 2); ctx.fill();
   } else if (id === 'tancho_butterfly') {
-    // Iconic ruby-red Tancho crown spot on pearl-white head + warm gold caudal shimmer
-    ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = isTinted ? (pal.finMid || '#dc2626') : '#dc2626';
     ctx.beginPath(); ctx.ellipse(spine[2].x + L * 0.03, spine[2].y - L * 0.06, L * 0.14, L * 0.10, -0.15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(245,158,11,0.36)';
+    ctx.fillStyle = isTinted ? wcAqHexAlphaStr(pal.finTip, 0.36) : 'rgba(245,158,11,0.36)';
     ctx.beginPath(); ctx.ellipse(spine[8].x, spine[8].y, L * 0.22, L * 0.14, 0, 0, Math.PI * 2); ctx.fill();
   } else if (id === 'copper_alien') {
-    // Smooth dark wild-alien face mask gradient (zero circular bubble artifact!)
     var maskG = ctx.createLinearGradient(spine[3].x, 0, spine[0].x + L * 0.05, 0);
     maskG.addColorStop(0, 'rgba(2,6,23,0)');
     maskG.addColorStop(0.55, 'rgba(2,6,23,0.34)');
@@ -2347,7 +2538,7 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
     ctx.fillRect(spine[3].x, -L * 0.4, L * 0.6, L * 0.8);
   }
 
-  // Live 3D Shimmering Overlapping Scales following the animated S-curve!
+  // Live 3D Shimmering Overlapping Scales following the animated S-curve (backward-curved PI*0.52..1.48!)
   if (!lowDetail) {
     var isHeavyArmor = (id === 'black_samurai' || id === 'copper_alien' || id === 'avatar_gordon');
     var scaleRows = isHeavyArmor ? [-0.48, -0.16, 0.16, 0.48] : [-0.34, 0.0, 0.34];
@@ -2359,30 +2550,38 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
         var sy = scSp.y + scaleRows[srIdx] * scSp.halfW * 1.12;
         var sr = Math.max(1.8, scSp.halfW * (isHeavyArmor ? 0.36 : 0.28));
         ctx.beginPath();
-        ctx.arc(sx, sy, sr, -Math.PI * 0.48, Math.PI * 0.48);
+        ctx.arc(sx, sy, sr, Math.PI * 0.52, Math.PI * 1.48);
         if (id === 'black_samurai') {
           if (srIdx <= 2) {
-            ctx.fillStyle = 'rgba(248,250,252,' + (0.42 + glint * 0.46).toFixed(2) + ')';
+            ctx.fillStyle = isTinted
+              ? wcAqHexAlphaStr(pal.finTip || pal.bodyHi, 0.42 + glint * 0.42)
+              : ('rgba(248,250,252,' + (0.42 + glint * 0.46).toFixed(2) + ')');
             ctx.fill();
-            ctx.strokeStyle = 'rgba(15,23,42,0.72)'; ctx.lineWidth = 0.95; ctx.stroke();
+            ctx.strokeStyle = 'rgba(15,23,42,0.62)'; ctx.lineWidth = 0.85; ctx.stroke();
           }
         } else if (id === 'avatar_gordon') {
           if ((sci + srIdx) % 2 === 0) {
-            ctx.fillStyle = ((sci + srIdx) % 4 === 0)
-              ? ('rgba(56,189,248,' + (0.45 + glint * 0.45).toFixed(2) + ')')
-              : ('rgba(45,212,191,' + (0.35 + glint * 0.40).toFixed(2) + ')');
+            ctx.fillStyle = isTinted
+              ? wcAqHexAlphaStr(((sci + srIdx) % 4 === 0) ? (pal.finTip || '#ffffff') : (pal.finMid || '#38bdf8'), 0.40 + glint * 0.42)
+              : (((sci + srIdx) % 4 === 0)
+                ? ('rgba(56,189,248,' + (0.45 + glint * 0.45).toFixed(2) + ')')
+                : ('rgba(45,212,191,' + (0.35 + glint * 0.40).toFixed(2) + ')'));
             ctx.fill();
           }
-          ctx.strokeStyle = 'rgba(56,189,248,0.34)'; ctx.lineWidth = 0.75; ctx.stroke();
+          ctx.strokeStyle = isTinted ? wcAqHexAlphaStr(pal.finTip, 0.32) : 'rgba(56,189,248,0.34)'; ctx.lineWidth = 0.72; ctx.stroke();
         } else if (id === 'copper_alien') {
-          ctx.fillStyle = ((sci + srIdx) % 3 === 0)
-            ? ('rgba(245,158,11,' + (0.28 + glint * 0.30).toFixed(2) + ')')
-            : ('rgba(52,211,153,' + (0.32 + glint * 0.35).toFixed(2) + ')');
+          ctx.fillStyle = isTinted
+            ? wcAqHexAlphaStr(((sci + srIdx) % 3 === 0) ? (pal.finTip || '#f59e0b') : (pal.finMid || '#34d399'), 0.30 + glint * 0.34)
+            : (((sci + srIdx) % 3 === 0)
+              ? ('rgba(245,158,11,' + (0.28 + glint * 0.30).toFixed(2) + ')')
+              : ('rgba(52,211,153,' + (0.32 + glint * 0.35).toFixed(2) + ')'));
           ctx.fill();
-          ctx.strokeStyle = 'rgba(2,6,23,0.68)'; ctx.lineWidth = 0.9; ctx.stroke();
+          ctx.strokeStyle = 'rgba(2,6,23,0.58)'; ctx.lineWidth = 0.85; ctx.stroke();
         } else if (id === 'multicolor_koi') {
           if ((sci + srIdx) % 3 === 0) {
-            ctx.fillStyle = 'rgba(56,189,248,' + (0.48 + glint * 0.36).toFixed(2) + ')';
+            ctx.fillStyle = isTinted
+              ? wcAqHexAlphaStr(pal.finTip || pal.bodyHi, 0.44 + glint * 0.36)
+              : ('rgba(56,189,248,' + (0.48 + glint * 0.36).toFixed(2) + ')');
             ctx.fill();
           }
           ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 + glint * 0.16).toFixed(2) + ')';
@@ -2505,6 +2704,13 @@ window.WC_AQ_SHOW_SPECS = WC_AQ_SHOW_SPECS;
 window.WC_AQ_HOST_SPECS = WC_AQ_HOST_SPECS;
 window.wcAqIsHostUser = wcAqIsHostUser;
 window.wcAqGetUserShowSpec = wcAqGetUserShowSpec;
+window.wcAqSetShowColorTint = wcAqSetShowColorTint;
+window.wcAqClearShowColorTint = wcAqClearShowColorTint;
+window.wcAqHasShowColorTint = wcAqHasShowColorTint;
+window.wcAqOnMatchCompleted = wcAqOnMatchCompleted;
+window.wcAqGetUserShowMatchesLeft = wcAqGetUserShowMatchesLeft;
+window.wcAqCalcGiftMatchGrant = wcAqCalcGiftMatchGrant;
+window.wcAqGetUnlimitedSessionCoinThreshold = wcAqGetUnlimitedSessionCoinThreshold;
 window.wcAqSetHostBettaPref = wcAqSetHostBettaPref;
 window.wcAqClearHostBettaPref = wcAqClearHostBettaPref;
 window.wcAqClearUserShowBetta = wcAqClearUserShowBetta;

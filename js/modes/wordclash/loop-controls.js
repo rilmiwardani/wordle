@@ -2742,6 +2742,20 @@ function syncWordClashSettingsUI() {
     btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-vipcoins'), 10) === curVipCoins);
   });
 
+  var durRow = document.getElementById('wcAqShowMatchesRow');
+  if (durRow) durRow.style.display = (curShowMode === 'free') ? 'none' : '';
+  var curMpc = (typeof wcAqShowMatchesPerCoin === 'number') ? wcAqShowMatchesPerCoin : 2;
+  var durLbl = document.getElementById('wcAqShowMatchesLabel');
+  if (durLbl) {
+    var unlimC = Math.max(10, curVipCoins);
+    durLbl.textContent = (curMpc === 0)
+      ? '1 Sesi Penuh'
+      : (curMpc + 'M/c (5c=' + Math.round(5 * curMpc * 1.2) + 'M, ' + unlimC + 'c=1 Sesi)');
+  }
+  document.querySelectorAll('[data-wc-showmatches]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-showmatches'), 10) === curMpc);
+  });
+
   var curHostBetta = (typeof wcAqHostBettaPref === 'string') ? wcAqHostBettaPref : '';
   var hostSpecObj = (curHostBetta && typeof WC_AQ_HOST_SPECS !== 'undefined' && WC_AQ_HOST_SPECS[curHostBetta])
     ? WC_AQ_HOST_SPECS[curHostBetta]
@@ -3110,6 +3124,23 @@ function setWordClashVipCoins(coins, e) {
   }
 }
 window.setWordClashVipCoins = setWordClashVipCoins;
+
+function setWordClashShowMatches(rate, e) {
+  if (e) e.stopPropagation();
+  var n = parseInt(rate, 10);
+  if ([0, 1, 2, 3, 5].indexOf(n) === -1) n = 2;
+  wcAqShowMatchesPerCoin = n;
+  try { localStorage.setItem('wc_aq_show_matches_per_coin', String(n)); } catch (err) {}
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    var unlimC = Math.max(10, (typeof wcAqVipCoinThreshold === 'number' ? wcAqVipCoinThreshold : 5));
+    var msg = (n === 0)
+      ? 'Durasi Cupang Gift: 1 Sesi Penuh (Unlimited)'
+      : ('Durasi Cupang Gift: ' + n + ' Match/koin (5c = ' + Math.round(5 * n * 1.2) + 'M, ' + unlimC + 'c+ = 1 Sesi)');
+    showToast(msg, 2200);
+  }
+}
+window.setWordClashShowMatches = setWordClashShowMatches;
 
 function testWordClashShowGacha(e) {
   if (e) e.stopPropagation();

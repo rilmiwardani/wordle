@@ -8,9 +8,15 @@ var WC_AQ_DIVIDER_Y = WC_AQ_WATER_TOP + (WC_AQ_SAND_Y - WC_AQ_WATER_TOP) * 0.42;
 var WC_AQ_AIRSTONE_X = WC_AQ_TANK.x + 26;
 var WC_AQ_AIRSTONE_Y = WC_AQ_SAND_Y + 3;
 
-var wcAqShowAvatar = (function() {
-  try { return localStorage.getItem('wc_aq_show_avatar') !== 'false'; } catch (e) { return true; }
+var wcAqAvatarStyle = (function() {
+  try {
+    var st = localStorage.getItem('wc_aq_avatar_style');
+    if (st === 'bubble' || st === 'body' || st === 'off') return st;
+    if (localStorage.getItem('wc_aq_show_avatar') === 'false') return 'off';
+  } catch (e) {}
+  return 'bubble';
 })();
+var wcAqShowAvatar = (wcAqAvatarStyle !== 'off');
 
 var WC_AQ_BETTA_PALETTES = [
   { name: 'Koi Galaxy',     tailType: 'plakat',     dumbo: false, bodyDark: '#991b1b', bodyMid: '#ea580c', bodyHi: '#f8fafc', finBase: '#dc2626', finMid: '#f97316', finTip: '#fef2f2', spot: '#38bdf8', spot2: '#0f172a', ray: 'rgba(125,211,252,0.50)', ring: '#f97316', border: '#38bdf8', champRay: 'rgba(249, 115, 22, 0.18)' },
@@ -1032,6 +1038,9 @@ function wcAqHandleCustomColorCommand(trimmed, userId, displayName, userData) {
 
   var isHostSender = (typeof wcAqIsHostUser === 'function') && wcAqIsHostUser(key, userData);
   var targetPlayer = wcPlayers.find(function(p) { return p.id === key && p.alive; });
+  if (typeof wcAqTryHandleVipSelfSwitchCommand === 'function' && wcAqTryHandleVipSelfSwitchCommand(args, key, displayName, targetPlayer, userData)) {
+    return true;
+  }
   if (typeof wcAqTryHandleShowBettaCommand === 'function' && wcAqTryHandleShowBettaCommand(args, key, displayName, targetPlayer, userData)) {
     return true;
   }
@@ -1244,27 +1253,71 @@ function wcAqDrawRiverPebble(ctx, x, y, rx, ry, rot, tone, isLightTheme) {
   ctx.restore();
 }
 
+function wcAqIsMiniGameActive() {
+  if (typeof document === 'undefined' || !document.getElementById) return false;
+  var cont = document.getElementById('wordClashContainer');
+  return !!(cont && (cont.classList.contains('has-mini-w500') || cont.classList.contains('has-mini-w500-c')));
+}
+
+function wcAqComputeCrowdScale(aliveCount, bigFishCount, isMiniActive) {
+  var alive = Math.max(0, Number(aliveCount) || 0);
+  var big = Math.max(0, Number(bigFishCount) || 0);
+  var load = alive + big * 1.15 + (isMiniActive ? 5.0 : 0);
+  if (load <= 8) return 1.0;
+  var t = Math.min(1, (load - 8) / 38);
+  // Smooth ease-out curve from 1.00 down to 0.58 so fish stay sharp on 480p-720p mobile
+  var eased = 1 - Math.pow(1 - t, 1.35);
+  return Math.max(0.58, Math.min(1.0, 1.0 - eased * 0.42));
+}
+
+function wcAqComputeDividerRatio(safeCount, unsafeCount, isActiveRound) {
+  if (!isActiveRound) return 0.42;
+  var s = Math.max(0, Number(safeCount) || 0);
+  var u = Math.max(0, Number(unsafeCount) || 0);
+  var total = s + u;
+  if (total <= 0) return 0.42;
+  var safeFrac = s / total;
+  return Math.max(0.30, Math.min(0.62, 0.28 + safeFrac * 0.36));
+}
+
+function wcAqGetFishDepth(pl, aliveCount, isKingPlayer) {
+  var cnt = (typeof aliveCount === 'number') ? aliveCount : (Array.isArray(wcPlayers) ? wcPlayers.length : 0);
+  if (cnt < 14 || !pl) return 1.0;
+  var h = (wcAqHashId(pl.id || pl.name) % 1000) / 1000;
+  var hasShow = !!(pl.id && typeof wcAqGetUserShowSpec === 'function' && wcAqGetUserShowSpec(pl.id, pl));
+  // VIP/Show-Grade & King bias toward foreground so hero fish stay crisp up front
+  if (isKingPlayer || hasShow) {
+    return 0.95 + h * 0.05;
+  }
+  return 0.87 + h * 0.13;
+}
+
 function wcAqSyncTankBounds() {
   var cssW = wcCanvasCssW || WC_CANVAS_W;
   var cssH = wcCanvasCssH || WC_CANVAS_H;
   var aspect = (cssW >= 100 && cssH >= 100) ? (cssW / cssH) : 1;
   aspect = Math.max(0.95, Math.min(2.25, aspect));
   var logicalW = Math.round(WC_CANVAS_H * Math.max(1.0, aspect));
+  var isMini = !!(wcAqState && wcAqState.miniCompact);
+  var waterPad = isMini ? 15 : 19;
+  var sandPad = isMini ? 14 : 18;
+  var divRatio = (wcAqState && typeof wcAqState.dividerRatio === 'number') ? wcAqState.dividerRatio : 0.42;
   WC_AQ_TANK.x = 3;
   WC_AQ_TANK.y = 4;
   WC_AQ_TANK.w = logicalW - 6;
   WC_AQ_TANK.h = WC_CANVAS_H - 8;
   WC_AQ_TANK.r = 14;
-  WC_AQ_WATER_TOP = WC_AQ_TANK.y + 22;
-  WC_AQ_SAND_Y = WC_AQ_TANK.y + WC_AQ_TANK.h - 20;
-  WC_AQ_DIVIDER_Y = WC_AQ_WATER_TOP + (WC_AQ_SAND_Y - WC_AQ_WATER_TOP) * 0.42;
+  WC_AQ_WATER_TOP = WC_AQ_TANK.y + waterPad;
+  WC_AQ_SAND_Y = WC_AQ_TANK.y + WC_AQ_TANK.h - sandPad;
+  WC_AQ_DIVIDER_Y = WC_AQ_WATER_TOP + (WC_AQ_SAND_Y - WC_AQ_WATER_TOP) * divRatio;
   WC_AQ_AIRSTONE_X = WC_AQ_TANK.x + 26;
   WC_AQ_AIRSTONE_Y = WC_AQ_SAND_Y + 3;
   return logicalW;
 }
 
 function wcAqGetFishRadius(baseRad) {
-  return Math.max(12.5, Math.min(20.5, (baseRad || 16) * 0.88));
+  var cs = (wcAqState && typeof wcAqState.crowdScale === 'number') ? wcAqState.crowdScale : 1.0;
+  return Math.max(7.8, Math.min(20.5, (baseRad || 16) * 0.88 * cs));
 }
 
 var wcAqState = {
@@ -1283,6 +1336,9 @@ var wcAqState = {
   inkClouds: [],
   banner: null,
   dividerLift: 0,
+  dividerRatio: 0.42,
+  crowdScale: 1.0,
+  miniCompact: false,
   hitStop: 0,
   flashAlpha: 0,
   shake: 0,
@@ -1662,6 +1718,26 @@ function wcAqStepFx(dt, now, isLowPower, noAnim, isWarn, isClash) {
   var isDivActivePhase = (typeof wcPhase === 'string') && (wcPhase === 'playing' || wcPhase === 'lag_grace');
   var targetLift = (isClash || !isDivActivePhase) ? 1 : 0;
   wcAqState.dividerLift += (targetLift - wcAqState.dividerLift) * (noAnim ? 1 : Math.min(1, dt * 5.2));
+
+  // Smooth Crowd-Aware Auto-Zoom & Elastic Safe/Unsafe Divider
+  wcAqState.miniCompact = wcAqIsMiniGameActive();
+  var aqAliveCnt = 0, aqSafeCnt = 0, aqUnsafeCnt = 0, aqBigCnt = 0;
+  if (Array.isArray(wcPlayers)) {
+    for (var aci = 0; aci < wcPlayers.length; aci++) {
+      var acp = wcPlayers[aci];
+      if (!acp || !acp.alive) continue;
+      aqAliveCnt++;
+      if (acp.safe) aqSafeCnt++;
+      else aqUnsafeCnt++;
+      if (acp.id && typeof wcAqGetUserShowSpec === 'function' && wcAqGetUserShowSpec(acp.id, acp)) {
+        aqBigCnt++;
+      }
+    }
+  }
+  var targetCrowdScale = wcAqComputeCrowdScale(aqAliveCnt, aqBigCnt, wcAqState.miniCompact);
+  var targetDivRatio = wcAqComputeDividerRatio(aqSafeCnt, aqUnsafeCnt, isDivActivePhase);
+  wcAqState.crowdScale += (targetCrowdScale - wcAqState.crowdScale) * (noAnim ? 1 : Math.min(1, dt * 3.2));
+  wcAqState.dividerRatio += (targetDivRatio - wcAqState.dividerRatio) * (noAnim ? 1 : Math.min(1, dt * 2.4));
 
   if (!noAnim) {
     var aeroRate = isLowPower ? 2.0 : (isClash ? 11 : (isWarn ? 8.5 : 4.2));
@@ -2453,25 +2529,44 @@ function wcAqDrawNextGenDorsalAnal(ctx, spine, L, phase, pal, variant, isTop, fl
 }
 
 function wcAqDrawCrystalAvatarBubble(ctx, pl, pal, ax, ay, ar, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower) {
-  // Two delicate water bubblelets tethering the glass bubble to the Betta's shoulder
+  // Natural underwater float-lag + gentle buoyancy sway (bubble trails softly behind fish velocity!)
+  var curLagX = 0;
+  var swayX = 0;
+  var swayY = 0;
+  if (!isGhost && pl) {
+    var spdX = Math.abs(typeof pl.vx === 'number' ? pl.vx : 0);
+    var targLag = -Math.min(ar * 0.45, spdX * 1.65);
+    if (typeof pl._aqBubLagX !== 'number') pl._aqBubLagX = targLag;
+    pl._aqBubLagX += (targLag - pl._aqBubLagX) * 0.12;
+    curLagX = pl._aqBubLagX;
+    if (!isLowPower) {
+      var bPh = (typeof pl.aqBobPhase === 'number') ? pl.aqBobPhase : 0;
+      swayX = Math.sin(bPh * 0.72) * 1.45;
+      swayY = Math.cos(bPh * 0.95) * 1.05;
+    }
+  }
+  var bx = ax + curLagX + swayX;
+  var by = ay + swayY;
+
+  // Two delicate water bubblelets curving organically along the float tether from fish shoulder to bubble
   ctx.save();
-  ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
-  ctx.beginPath(); ctx.arc(ax - ar * 0.16, ay + ar + 2.6, Math.max(1.4, ar * 0.15), 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(ax + ar * 0.10, ay + ar + 5.6, Math.max(1.0, ar * 0.10), 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(224, 242, 254, 0.58)';
+  ctx.beginPath(); ctx.arc(ax + (bx - ax) * 0.62 - ar * 0.10, by + ar + 2.6, Math.max(1.4, ar * 0.15), 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ax + (bx - ax) * 0.28 + ar * 0.06, ay + ar + 5.8, Math.max(1.0, ar * 0.10), 0, Math.PI * 2); ctx.fill();
 
   // Soft outer luminous halo for Sultan/Apex/Mythic tiers (3x+)
   if (tier >= 3 && !isLowPower) {
     var hCol = (pal && pal.finTip) || '#fde047';
-    var halo = ctx.createRadialGradient(ax, ay, ar * 0.65, ax, ay, ar * 1.48);
+    var halo = ctx.createRadialGradient(bx, by, ar * 0.65, bx, by, ar * 1.48);
     halo.addColorStop(0, wcAqRgba(hCol, 0.36));
     halo.addColorStop(1, wcAqRgba(hCol, 0));
     ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(ax, ay, ar * 1.48, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, by, ar * 1.48, 0, Math.PI * 2); ctx.fill();
   }
 
   // Upright, un-mirrored viewer profile photo inside crystalline glass sphere
   ctx.save();
-  ctx.translate(ax, ay);
+  ctx.translate(bx, by);
   ctx.scale(drawSign, 1);
   if (!isGhost) ctx.rotate(-drawSign * totalPitch);
 
@@ -2516,7 +2611,7 @@ function wcAqDrawCrystalAvatarBubble(ctx, pl, pal, ax, ay, ar, drawSign, totalPi
     ? '#4ade80'
     : ((tier >= 3 || isKingPlayer) ? '#fde047' : ((pal && pal.border) || 'rgba(224, 242, 254, 0.90)'));
   ctx.beginPath();
-  ctx.arc(ax, ay, ar, 0, Math.PI * 2);
+  ctx.arc(bx, by, ar, 0, Math.PI * 2);
   ctx.lineWidth = Math.max(1.4, ar * 0.13);
   ctx.strokeStyle = rimCol;
   ctx.stroke();
@@ -2524,7 +2619,7 @@ function wcAqDrawCrystalAvatarBubble(ctx, pl, pal, ax, ay, ar, drawSign, totalPi
   // 3D metallic crown perched upright atop the glass bubble (tier 2+ or King!)
   if (!isGhost && (tier >= 2 || isKingPlayer)) {
     ctx.save();
-    ctx.translate(ax, ay);
+    ctx.translate(bx, by);
     ctx.scale(drawSign, 1);
     if (!isGhost) ctx.rotate(-drawSign * totalPitch);
     var isGoldCrown = (tier >= 3 || isKingPlayer);
@@ -2785,7 +2880,10 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   var tier = wcAqGetTier(plStreak);
   var tierCfg = WC_AQ_TIER_META[tier] || WC_AQ_TIER_META[0];
   var pal = isGhost ? (pl.pal || tierCfg.pal) : wcAqGetBettaPalette(pl, plStreak);
-  var r = isGhost ? baseRad : wcAqGetFishRadius(baseRad) * tierCfg.scale;
+  var csNow = (wcAqState && typeof wcAqState.crowdScale === 'number') ? wcAqState.crowdScale : 1.0;
+  var aliveTotal = Array.isArray(wcPlayers) ? wcPlayers.length : 0;
+  var zDepth = isGhost ? 1.0 : wcAqGetFishDepth(pl, aliveTotal, isKingPlayer);
+  var r = isGhost ? baseRad : (wcAqGetFishRadius(baseRad) * tierCfg.scale * zDepth);
   var dir = (isGhost ? pl.facing : (pl.aqFacing || 1)) >= 0 ? 1 : -1;
   var turnX = isGhost ? dir : (typeof pl.aqTurnX === 'number' ? pl.aqTurnX : dir);
   var drawScaleX = (Math.abs(turnX) < 0.28) ? (turnX >= 0 ? 0.28 : -0.28) : turnX;
@@ -2851,6 +2949,10 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   if (isGhost) {
     ctx.globalAlpha = Math.max(0.22, 1 - (pl.age / Math.max(0.1, pl.ttl)));
     ctx.rotate(Math.sin(now * 0.008 + pl.phase) * 0.22 + Math.PI * 0.88);
+  } else if (zDepth < 0.995) {
+    // Subtle underwater depth attenuation for background swim lanes (stays sharp on 480p-720p)
+    var depthT = Math.max(0, Math.min(1, (zDepth - 0.87) / 0.13));
+    ctx.globalAlpha = 0.88 + 0.12 * depthT;
   }
 
   // Soft underwater contact shadow (stays grounded under buoyancy hover)
@@ -2920,8 +3022,9 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
     ? wcAqGetUserShowSpec(pl.id, pl)
     : null;
   if (showSpec && typeof wcAqDrawShowGradeBetta === 'function') {
+    var showBoost = 1.02 + 0.10 * Math.max(0, Math.min(1, (csNow - 0.58) / 0.42));
     wcAqDrawShowGradeBetta(
-      ctx, pl, showSpec, r * 1.12, tWave, drawSign, totalPitch,
+      ctx, pl, showSpec, r * showBoost, tWave, drawSign, totalPitch,
       isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim
     );
   } else if (tier >= 1) {
@@ -3227,9 +3330,12 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
     ctx.beginPath(); ctx.arc(noseX - r * 0.12, r * 0.06, r * 0.13, 0.1 * Math.PI, 0.72 * Math.PI); ctx.stroke();
   }
 
-  // Unflipped Viewer Profile Photo — Inlaid Crystal Glass Bubble Lens (compact inside body, cohesive with 3D Champion bubble!)
+  // Viewer Profile Photo — either Floating Crystal Water Bubble above head ('bubble') OR Inlaid Body Lens ('body')
   var photoX = -r * 0.10;
-  if (wcAqShowAvatar) {
+  if (wcAqShowAvatar && wcAqAvatarStyle === 'bubble' && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var regBubBob = noAnim ? 0 : Math.sin(tWave * 0.65 + 1.1) * 1.6;
+    wcAqDrawCrystalAvatarBubble(ctx, pl, pal, -r * 0.04, -r * 1.42 + regBubBob, r * 0.68, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower);
+  } else if (wcAqShowAvatar) {
     var photoR = r * 0.80;
     // Subtle recessed bezel shadow so lens sits organically inside 3D body
     ctx.beginPath();
@@ -3359,55 +3465,97 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
   }
 
   // Corner Status Badge (Green Check / Dazed 1-HP / Urgent !) & Streak Pill
+  var badgeScale = Math.max(0.76, Math.min(1.0, csNow + 0.12));
   var bx = tier >= 1 ? (r * 0.92) : (r * 0.85);
   var by = tier >= 1 ? (-r * 0.88) : (-r * 0.80);
   if (isSafeState) {
-    ctx.beginPath(); ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(bx, by, 6.2 * badgeScale, 0, Math.PI * 2);
     ctx.fillStyle = '#16a34a'; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(bx - 2.4, by + 0.1); ctx.lineTo(bx - 0.5, by + 2.1); ctx.lineTo(bx + 2.8, by - 1.9); ctx.stroke();
-  } else if (isDazed) {
-    ctx.beginPath(); ctx.arc(bx, by, 6.4, 0, Math.PI * 2);
-    ctx.fillStyle = '#f59e0b'; ctx.fill();
     ctx.lineWidth = 1.4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.fillStyle = '#1c140d'; ctx.font = '900 8px Outfit, sans-serif';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.7 * badgeScale; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(bx - 2.4 * badgeScale, by + 0.1); ctx.lineTo(bx - 0.5 * badgeScale, by + 2.1 * badgeScale); ctx.lineTo(bx + 2.8 * badgeScale, by - 1.9 * badgeScale); ctx.stroke();
+  } else if (isDazed) {
+    ctx.beginPath(); ctx.arc(bx, by, 6.4 * badgeScale, 0, Math.PI * 2);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+    ctx.lineWidth = 1.3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.fillStyle = '#1c140d'; ctx.font = '900 ' + (8 * badgeScale).toFixed(1) + 'px Outfit, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('1', bx, by + 0.4);
   } else if (isDangerState && isUrgentWindow) {
-    ctx.beginPath(); ctx.arc(bx, by, 5.8, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(bx, by, 5.8 * badgeScale, 0, Math.PI * 2);
     ctx.fillStyle = (wcPhase === 'lag_grace') ? '#ea580c' : '#e11d48'; ctx.fill();
-    ctx.lineWidth = 1.4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 8.5px Outfit, sans-serif';
+    ctx.lineWidth = 1.3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + (8.5 * badgeScale).toFixed(1) + 'px Outfit, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('!', bx, by + 0.4);
   }
 
-  // Crisp Nameplate Pill underneath fish — with Integrated 2-Tone Streak Cap ([🔥3× | Name]) so it NEVER overlaps fins!
-  var aliveCount = wcPlayers.length;
-  var maxChars = aliveCount > 14 ? 8 : 10;
+  // Crisp Satin Nameplate Pill underneath fish — sharper 480p-720p readability + VIP gold crown badge!
+  var aliveCount = aliveTotal;
+  var isCompactPill = (csNow < 0.86 || aliveCount >= 18);
+  var isVipMemberPl = !!(pl && pl.id && typeof wcAqHasActiveVipMember === 'function' && wcAqHasActiveVipMember(pl.id));
+  var maxChars = aliveCount > 24 ? 7 : (aliveCount > 14 ? 8 : 10);
   var dispName = (typeof truncateGraphemes === 'function')
     ? truncateGraphemes(pl.name, maxChars, '…')
     : (pl.name.length > maxChars ? (pl.name.slice(0, maxChars - 1) + '…') : pl.name);
-  ctx.font = '800 8.5px Outfit, "Twemoji Country Flags", sans-serif';
+  var nameFontPx = isCompactPill ? (csNow < 0.72 ? 8.2 : 8.6) : 9.4;
+  var streakFontPx = isCompactPill ? 7.8 : 8.4;
+  ctx.font = '800 ' + nameFontPx + 'px Outfit, "Twemoji Country Flags", sans-serif';
   var tw = ctx.measureText(dispName).width;
   var hasStreakCap = (plStreak >= 1);
+  var showVipCrown = isVipMemberPl && !hasStreakCap;
   var sbTxt = hasStreakCap ? (plStreak + '×') : '';
-  ctx.font = '900 8px Outfit, sans-serif';
-  var capW = hasStreakCap ? Math.max(22, ctx.measureText(sbTxt).width + 12.5) : 0;
-  var nameW = Math.max(30, tw + 9);
-  var pw = Math.min(Math.max(38, r * 2.55 + (hasStreakCap ? capW * 0.72 : 10)), nameW + capW);
-  var ph = hasStreakCap ? 12.5 : 11.5;
-  var py = r + 5.5 + ((showSpec && showSpec.nameplatePad) ? showSpec.nameplatePad : 0);
+  ctx.font = '900 ' + streakFontPx + 'px Outfit, sans-serif';
+  var capW = hasStreakCap ? Math.max(isCompactPill ? 21 : 24, ctx.measureText(sbTxt).width + (isCompactPill ? 11 : 13)) : 0;
+  var crownPad = showVipCrown ? (isCompactPill ? 11 : 12.5) : 0;
+  var nameW = Math.max(isCompactPill ? 28 : 34, tw + crownPad + (isCompactPill ? 9 : 11));
+  var pw = Math.min(Math.max(isCompactPill ? 38 : 44, r * 2.65 + (hasStreakCap ? capW * 0.74 : (isCompactPill ? 10 : 12))), nameW + capW);
+  var ph = hasStreakCap ? (isCompactPill ? 12.5 : 14.0) : (isCompactPill ? 11.8 : 13.2);
+  var padScale = Math.max(0.65, csNow);
+  var py = r + (isCompactPill ? 4.4 : 5.6) + ((showSpec && showSpec.nameplatePad) ? (showSpec.nameplatePad * padScale) : 0);
   var px0 = -pw * 0.5;
 
-  // Main pill body
+  // Main satin pill body with natural subtle drop shadow (no AI neon glow)
   ctx.save();
+  if (!isLowPower) {
+    ctx.save();
+    wcAqRoundRectPath(ctx, px0, py + 1.2, pw, ph, ph * 0.5);
+    ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.24)' : 'rgba(0, 0, 0, 0.36)';
+    ctx.fill();
+    ctx.restore();
+  }
   wcAqRoundRectPath(ctx, px0, py, pw, ph, ph * 0.5);
-  ctx.fillStyle = isSafeState
-    ? (isKingPlayer ? '#b45309' : (isLightTheme ? 'rgba(21, 128, 61, 0.94)' : 'rgba(22, 163, 74, 0.94)'))
-    : (isLightTheme ? 'rgba(66, 52, 40, 0.90)' : 'rgba(15, 23, 42, 0.92)');
+  var pillGrad = ctx.createLinearGradient(px0, py, px0, py + ph);
+  if (isSafeState) {
+    if (isKingPlayer) {
+      pillGrad.addColorStop(0, '#d97706'); pillGrad.addColorStop(1, '#92400e');
+    } else if (isLightTheme) {
+      pillGrad.addColorStop(0, '#16a34a'); pillGrad.addColorStop(1, '#14532d');
+    } else {
+      pillGrad.addColorStop(0, '#22c55e'); pillGrad.addColorStop(1, '#15803d');
+    }
+  } else if (isVipMemberPl) {
+    if (isLightTheme) {
+      pillGrad.addColorStop(0, '#5c4028'); pillGrad.addColorStop(1, '#362314');
+    } else {
+      pillGrad.addColorStop(0, 'rgba(30, 27, 46, 0.96)'); pillGrad.addColorStop(1, 'rgba(15, 18, 32, 0.96)');
+    }
+  } else if (isLightTheme) {
+    pillGrad.addColorStop(0, 'rgba(82, 65, 50, 0.94)'); pillGrad.addColorStop(1, 'rgba(54, 42, 32, 0.95)');
+  } else {
+    pillGrad.addColorStop(0, 'rgba(26, 36, 56, 0.94)'); pillGrad.addColorStop(1, 'rgba(11, 17, 30, 0.96)');
+  }
+  ctx.fillStyle = pillGrad;
   ctx.fill();
+
+  // Subtle top satin rim sheen inside pill
+  if (!isLowPower) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(px0 + 2, py, pw - 4, ph * 0.42);
+    ctx.restore();
+  }
 
   // Integrated Streak Badge Cap on left side of pill
   if (hasStreakCap) {
@@ -3427,13 +3575,11 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
     }
     ctx.fillStyle = capG;
     ctx.fillRect(px0, py, capW, ph);
-    // Subtle vertical glossy separator
     ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
     ctx.fillRect(px0 + capW - 0.8, py + 1.5, 0.8, ph - 3);
     ctx.restore();
 
-    // Crisp mini vector flame icon + streak multiplier inside cap
-    var fx = px0 + 5.6;
+    var fx = px0 + 5.8;
     var fy = py + ph * 0.54;
     ctx.fillStyle = '#fef08a';
     ctx.beginPath();
@@ -3446,28 +3592,51 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
     ctx.fill();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 8px Outfit, sans-serif';
+    ctx.font = '900 ' + streakFontPx + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(sbTxt, px0 + 9.2 + (capW - 9.2) * 0.5, py + ph * 0.54);
+    ctx.fillText(sbTxt, px0 + 9.4 + (capW - 9.4) * 0.5, py + ph * 0.54);
   }
 
-  // Crisp pill border (tier-tinted when on streak!)
+  // Crisp pill border (gold-trimmed for VIP members, tier-tinted when on streak!)
   wcAqRoundRectPath(ctx, px0, py, pw, ph, ph * 0.5);
-  ctx.lineWidth = hasStreakCap ? 1.15 : 1.0;
+  ctx.lineWidth = (isVipMemberPl || hasStreakCap) ? 1.2 : 1.0;
   var streakStroke = tier >= 5 ? '#5eead4' : (tier === 4 ? '#93c5fd' : (tier === 3 ? '#fde047' : (tier === 2 ? '#7dd3fc' : '#fca5a5')));
   ctx.strokeStyle = isSafeState
-    ? (isKingPlayer ? '#fde047' : '#86efac')
-    : (isDangerState ? '#fe2c55' : (hasStreakCap ? streakStroke : 'rgba(255,255,255,0.22)'));
+    ? ((isKingPlayer || isVipMemberPl) ? '#fde047' : '#86efac')
+    : (isDangerState ? '#fe2c55' : (isVipMemberPl ? '#fde047' : (hasStreakCap ? streakStroke : 'rgba(255,255,255,0.28)')));
   ctx.stroke();
 
-  // Player name centered in remaining right section
-  ctx.font = '800 8.5px Outfit, "Twemoji Country Flags", sans-serif';
-  ctx.fillStyle = '#ffffff';
+  // Mini vector gold crown icon on left for VIP members
+  if (showVipCrown) {
+    var cx = px0 + 7.2;
+    var cy = py + ph * 0.54;
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.moveTo(cx - 3.6, cy + 2.2);
+    ctx.lineTo(cx - 4.0, cy - 1.6);
+    ctx.lineTo(cx - 1.5, cy + 0.2);
+    ctx.lineTo(cx, cy - 2.6);
+    ctx.lineTo(cx + 1.5, cy + 0.2);
+    ctx.lineTo(cx + 4.0, cy - 1.6);
+    ctx.lineTo(cx + 3.6, cy + 2.2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Player name with subtle crisp drop shadow for 480p-720p mobile clarity
+  ctx.font = '800 ' + nameFontPx + 'px Outfit, "Twemoji Country Flags", sans-serif';
+  ctx.fillStyle = isVipMemberPl && !isSafeState ? '#fef9c3' : '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  var textCenterX = hasStreakCap ? (px0 + capW + (pw - capW) * 0.5) : 0;
-  var textMaxW = Math.max(16, pw - capW - 6);
+  var leftUsed = capW + crownPad;
+  var textCenterX = leftUsed > 0 ? (px0 + leftUsed + (pw - leftUsed) * 0.5) : 0;
+  var textMaxW = Math.max(16, pw - leftUsed - 6);
+  if (!isLowPower) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 1.8;
+    ctx.shadowOffsetY = 0.8;
+  }
   ctx.fillText(dispName, textCenterX, py + ph * 0.54, textMaxW);
   ctx.restore();
 

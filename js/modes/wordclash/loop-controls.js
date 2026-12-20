@@ -491,6 +491,8 @@ function wcRenderLoop(now) {
         }
 
         p.isResting = (p.aqBehavior === 'hover') && !isNervousUnsafe;
+        var aqSpecObj = (p && p.id && typeof wcAqGetUserShowSpec === 'function') ? wcAqGetUserShowSpec(p.id, p) : null;
+        var aqSpecId = aqSpecObj ? aqSpecObj.id : '';
         var aqTargVx = 0;
         var aqTargVy = 0;
         var aqEase = 0.045;
@@ -502,6 +504,36 @@ function wcRenderLoop(now) {
           aqTargVx = Math.cos(p.wanderAngle) * p.cruiseSpeed * 1.32;
           aqTargVy = Math.sin(p.wanderAngle) * p.cruiseSpeed * 1.05;
           aqEase = 0.062;
+        } else if (aqSpecId === 'vip_sakura_jellyfish') {
+          // Authentic Jellyfish vertical pulsing float: rhythmic upward bell jet contraction -> buoyant downward drift!
+          var jWave = Math.sin(now * 0.0028 + (p.bobPhase || 0));
+          var jPulse = Math.max(0, jWave);
+          p.aqJellyPulse = jPulse;
+          var nearTopJ = p.y < (softT + 22);
+          var nearBotJ = p.y > (softB - 22);
+          if (nearTopJ) {
+            aqTargVy = 0.36;
+          } else if (nearBotJ) {
+            aqTargVy = -0.82 * (0.45 + jPulse * 0.75);
+          } else {
+            aqTargVy = (jPulse > 0.25) ? (-0.78 * jPulse) : 0.34;
+          }
+          aqTargVx = (p.aqCruiseDir || 1) * (0.16 + jPulse * 0.24) + Math.sin(now * 0.0011 + (p.bobPhase || 0)) * 0.14;
+          aqEase = 0.055;
+        } else if (aqSpecId === 'vip_squid_3d') {
+          // Authentic Squid jet-propulsion burst -> smooth diagonal/vertical glide!
+          var sqCycle = Math.sin(now * 0.0032 + (p.bobPhase || 0));
+          var sqJet = Math.pow(Math.max(0, sqCycle), 3);
+          var dySq = (typeof p.aqTargetY === 'number' ? p.aqTargetY : (softT + softB) * 0.5) - p.y;
+          if (Math.abs(dySq) < 14) {
+            p.aqTargetY = softT + Math.random() * Math.max(18, softB - softT);
+            dySq = p.aqTargetY - p.y;
+          }
+          var sqDirY = Math.max(-1.05, Math.min(1.05, dySq * 0.026));
+          var sqSpd = 0.34 + sqJet * 1.18;
+          aqTargVx = (p.aqCruiseDir || 1) * sqSpd * 0.85;
+          aqTargVy = sqDirY * (0.48 + sqJet * 1.10);
+          aqEase = sqJet > 0.25 ? 0.11 : 0.032;
         } else if (p.aqBehavior === 'hover') {
           // Calm floating rest: near-zero drift, subtle vertical buoyancy breathing only
           aqTargVx = 0;
@@ -840,11 +872,26 @@ function wcRenderLoop(now) {
       p.aqTurnX += (p.aqFacing - p.aqTurnX) * Math.min(1, dt * turnLerp);
       if (Math.abs(p.aqFacing - p.aqTurnX) < 0.02) p.aqTurnX = p.aqFacing;
 
-      // Expressive pitch when swimming up or down (especially during vertical_glide!), level when hovering
-      var rawPitch = (p.aqBehavior === 'hover' && !isCombatOrUrgent)
-        ? 0
-        : ((p.vy / (Math.abs(p.vx) + 0.95)) * 0.56);
-      var targPitch = Math.max(-0.42, Math.min(0.42, rawPitch));
+      // Expressive pitch: Squid tilts steeply (±55°) for diagonal/vertical jet dives; Jellyfish & Seahorse stay gracefully upright!
+      var pitchSpecObj = (p && p.id && typeof wcAqGetUserShowSpec === 'function') ? wcAqGetUserShowSpec(p.id, p) : null;
+      var pitchSpecId = pitchSpecObj ? pitchSpecObj.id : '';
+      var rawPitch;
+      var maxPitchLim = 0.42;
+      if (pitchSpecId === 'vip_squid_3d') {
+        rawPitch = Math.atan2(p.vy, Math.abs(p.vx) + 0.32) * 0.92;
+        maxPitchLim = 0.96; // ±55 degrees for true diagonal & steep squid jet-darts!
+      } else if (pitchSpecId === 'vip_sakura_jellyfish') {
+        rawPitch = (p.vx * 0.06);
+        maxPitchLim = 0.14;
+      } else if (pitchSpecId === 'vip_crystal_seahorse') {
+        rawPitch = (p.vy / (Math.abs(p.vx) + 1.4)) * 0.24;
+        maxPitchLim = 0.18;
+      } else {
+        rawPitch = (p.aqBehavior === 'hover' && !isCombatOrUrgent)
+          ? 0
+          : ((p.vy / (Math.abs(p.vx) + 0.95)) * 0.56);
+      }
+      var targPitch = Math.max(-maxPitchLim, Math.min(maxPitchLim, rawPitch));
       p.aqPitch = (typeof p.aqPitch === 'number' ? p.aqPitch : 0) + (targPitch - (p.aqPitch || 0)) * Math.min(1, dt * 6.5);
 
       var turnWhip = (1 - Math.abs(p.aqTurnX)) * 4.2;
@@ -1364,8 +1411,12 @@ function wcRenderLoop(now) {
 
     var renderListAq = alive.length > 1
       ? alive.slice().sort(function(a, b) {
-          var sa = (a.safe ? 2 : 0) + (topWinIdAq && String(a.id) === topWinIdAq ? 1 : 0);
-          var sb = (b.safe ? 2 : 0) + (topWinIdAq && String(b.id) === topWinIdAq ? 1 : 0);
+          var aKing = !!(topWinIdAq && String(a.id) === topWinIdAq);
+          var bKing = !!(topWinIdAq && String(b.id) === topWinIdAq);
+          var za = (typeof wcAqGetFishDepth === 'function') ? wcAqGetFishDepth(a, alive.length, aKing) : 1.0;
+          var zb = (typeof wcAqGetFishDepth === 'function') ? wcAqGetFishDepth(b, alive.length, bKing) : 1.0;
+          var sa = (a.safe ? 4 : 0) + (aKing ? 2 : 0) + za;
+          var sb = (b.safe ? 4 : 0) + (bKing ? 2 : 0) + zb;
           return sa - sb;
         })
       : alive;
@@ -1389,6 +1440,10 @@ function wcRenderLoop(now) {
         isUrgentWindowAq, isPanicWindowAq, isAqAnticipation,
         now, isLightTheme, isLowPowerMode, noAnimFloor, false
       );
+    }
+
+    if (typeof wcAqStepAndDrawVipShowcase === 'function') {
+      wcAqStepAndDrawVipShowcase(ctx, dt, now, renderListAq.length, isLightTheme, isLowPowerMode, noAnimFloor);
     }
 
     wcAqDrawForeground(ctx, now, isLightTheme, isLowPowerMode, noAnimFloor, isWarnRing, isLagRing, isClashRing);
@@ -2720,10 +2775,12 @@ function syncWordClashSettingsUI() {
   });
 
   var aqAvOn = (typeof wcAqShowAvatar === 'undefined') ? true : !!wcAqShowAvatar;
+  var aqAvStyle = (typeof wcAqAvatarStyle === 'string') ? wcAqAvatarStyle : ((typeof wcAqShowAvatar === 'boolean' && !wcAqShowAvatar) ? 'off' : 'bubble');
   var aqAvLbl = document.getElementById('wcAqAvatarLabel');
-  if (aqAvLbl) aqAvLbl.textContent = aqAvOn ? 'Tampil' : 'Ikan Polos';
+  var aqAvNames = { bubble: 'Gelembung Atas', body: 'Di Badan', off: 'Ikan Polos' };
+  if (aqAvLbl) aqAvLbl.textContent = aqAvNames[aqAvStyle] || 'Gelembung Atas';
   document.querySelectorAll('[data-wc-aqavatar]').forEach(function(btn) {
-    btn.classList.toggle('active', btn.getAttribute('data-wc-aqavatar') === (aqAvOn ? 'on' : 'off'));
+    btn.classList.toggle('active', btn.getAttribute('data-wc-aqavatar') === aqAvStyle);
   });
 
   var curShowMode = (typeof wcAqShowMode === 'string') ? wcAqShowMode : 'gacha_vip';
@@ -2754,6 +2811,18 @@ function syncWordClashSettingsUI() {
   }
   document.querySelectorAll('[data-wc-showmatches]').forEach(function(btn) {
     btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-showmatches'), 10) === curMpc);
+  });
+
+  var likeRow = document.getElementById('wcAqLikeGachaRow');
+  if (likeRow) likeRow.style.display = (curShowMode === 'free') ? 'none' : '';
+  var curLikeThr = (typeof wcAqLikeGachaThreshold === 'number') ? wcAqLikeGachaThreshold : 150;
+  var curLikeMax = (typeof wcAqLikeGachaMaxMatches === 'number' && wcAqLikeGachaMaxMatches > 0) ? wcAqLikeGachaMaxMatches : 3;
+  var likeLbl = document.getElementById('wcAqLikeGachaLabel');
+  if (likeLbl) {
+    likeLbl.textContent = (curLikeThr <= 0) ? 'OFF' : (curLikeThr + ' Like · Maks ' + curLikeMax + 'M');
+  }
+  document.querySelectorAll('[data-wc-likegacha]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-likegacha'), 10) === curLikeThr);
   });
 
   var curHostBetta = (typeof wcAqHostBettaPref === 'string') ? wcAqHostBettaPref : '';
@@ -3009,6 +3078,7 @@ function setWordClashArenaTheme(theme, e) {
   } else if (prevTheme === 'aquarium') {
     wcAqClampPlayersToCircle();
   }
+  if (typeof renderWordClashKoMarquee === 'function') renderWordClashKoMarquee();
   wcSaveSettings();
   syncWordClashSettingsUI();
   if (typeof showToast === 'function') {
@@ -3085,14 +3155,21 @@ function setWordClashSampleSfx(enabled, e) {
 }
 window.setWordClashSampleSfx = setWordClashSampleSfx;
 
-function setWordClashAqAvatar(enabled, e) {
+function setWordClashAqAvatar(mode, e) {
   if (e) e.stopPropagation();
-  var on = !!enabled;
-  wcAqShowAvatar = on;
-  try { localStorage.setItem('wc_aq_show_avatar', on ? 'true' : 'false'); } catch (err) {}
+  var style = (mode === 'bubble' || mode === 'body' || mode === 'off')
+    ? mode
+    : (mode ? 'bubble' : 'off');
+  wcAqAvatarStyle = style;
+  wcAqShowAvatar = (style !== 'off');
+  try {
+    localStorage.setItem('wc_aq_avatar_style', style);
+    localStorage.setItem('wc_aq_show_avatar', wcAqShowAvatar ? 'true' : 'false');
+  } catch (err) {}
   syncWordClashSettingsUI();
+  var labels = { bubble: 'Gelembung Air di Atas Kepala', body: 'Foto di Badan Ikan', off: 'Ikan Polos (Tanpa Foto)' };
   if (typeof showToast === 'function') {
-    showToast(on ? 'Foto di Ikan Akuarium: Tampil (ON)' : 'Foto di Ikan Akuarium: Ikan Polos (OFF)', 1700);
+    showToast('Avatar Akuarium: ' + (labels[style] || style), 1800);
   }
 }
 window.setWordClashAqAvatar = setWordClashAqAvatar;
@@ -3103,6 +3180,7 @@ function setWordClashShowMode(mode, e) {
   wcAqShowMode = valid;
   try { localStorage.setItem('wc_aq_show_mode', valid); } catch (err) {}
   syncWordClashSettingsUI();
+  if (typeof renderWordClashKoMarquee === 'function') renderWordClashKoMarquee();
   var labels = {
     gacha_vip: 'Cupang Kontes: 1c Gacha + VIP Pilih (' + (typeof wcAqVipCoinThreshold === 'number' ? wcAqVipCoinThreshold : 5) + 'c)',
     free: 'Cupang Kontes: Gratis Semua (!ikan)',
@@ -3119,8 +3197,25 @@ function setWordClashVipCoins(coins, e) {
   wcAqVipCoinThreshold = n;
   try { localStorage.setItem('wc_aq_vip_coins', String(n)); } catch (err) {}
   syncWordClashSettingsUI();
+  if (typeof renderWordClashKoMarquee === 'function') renderWordClashKoMarquee();
   if (typeof showToast === 'function') {
     showToast('Ambang VIP Pilih Cupang Kontes: ' + n + ' Koin', 1800);
+  }
+}
+
+function setWordClashVipShowcaseMode(mode, e) {
+  if (e) e.stopPropagation();
+  var valid = (mode === 'auto' || mode === 'on' || mode === 'off') ? mode : 'auto';
+  if (typeof wcAqVipShowcaseMode !== 'undefined') wcAqVipShowcaseMode = valid;
+  try { localStorage.setItem('wc_aq_vip_showcase_mode', valid); } catch (err) {}
+  var lbl = document.getElementById('wcAqVipShowcaseLabel');
+  var names = { auto: 'Auto Lobi', on: 'Pamerkan ON', off: 'OFF' };
+  if (lbl) lbl.textContent = names[valid] || 'Auto Lobi';
+  document.querySelectorAll('[data-wc-vipshowcase]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-vipshowcase') === valid);
+  });
+  if (typeof showToast === 'function') {
+    showToast('Pameran VIP 3D: ' + (names[valid] || valid), 1800);
   }
 }
 window.setWordClashVipCoins = setWordClashVipCoins;
@@ -3141,6 +3236,24 @@ function setWordClashShowMatches(rate, e) {
   }
 }
 window.setWordClashShowMatches = setWordClashShowMatches;
+
+function setWordClashLikeGacha(threshold, e) {
+  if (e) e.stopPropagation();
+  var n = parseInt(threshold, 10);
+  if ([0, 50, 100, 150, 200, 300, 500].indexOf(n) === -1) n = 150;
+  wcAqLikeGachaThreshold = n;
+  try { localStorage.setItem('wc_aq_like_gacha_threshold', String(n)); } catch (err) {}
+  syncWordClashSettingsUI();
+  if (typeof renderWordClashKoMarquee === 'function') renderWordClashKoMarquee();
+  if (typeof showToast === 'function') {
+    var maxM = (typeof wcAqLikeGachaMaxMatches === 'number' && wcAqLikeGachaMaxMatches > 0) ? wcAqLikeGachaMaxMatches : 3;
+    var msg = (n <= 0)
+      ? 'Tap-Tap Like Gacha Cupang Kontes: OFF'
+      : ('Tap-Tap Like Gacha: tiap ' + n + ' Like = Gacha 16 Cupang Kontes (Kelipatan, maks ' + maxM + 'M)');
+    showToast(msg, 2200);
+  }
+}
+window.setWordClashLikeGacha = setWordClashLikeGacha;
 
 function testWordClashShowGacha(e) {
   if (e) e.stopPropagation();

@@ -992,6 +992,102 @@ body.theme-sepia .wc-rule-len-block.is-free {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
+/* Visual Positional Rule Slot Strip (Priority 1 + 2: Exact Position & Symmetric Patterns) */
+.wc-rule-title.has-visual-slots {
+  text-shadow: none;
+  line-height: 1;
+}
+
+.wc-rule-slots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.wc-rule-card.has-len-badge .wc-rule-slots {
+  justify-content: flex-start;
+}
+
+.wc-rslot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 26px;
+  border-radius: 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.wc-rslot.empty {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  border-bottom: 2.5px solid rgba(255, 255, 255, 0.52);
+}
+
+.wc-rslot.filled {
+  background: #16a34a;
+  border: 1.5px solid #86efac;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.wc-rslot-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.68);
+  padding: 0 2px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.wc-rule-slots.is-compact {
+  gap: 3px;
+}
+
+.wc-rule-slots.is-compact .wc-rslot {
+  width: 20px;
+  height: 23px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.wc-rule-slots.is-compact .wc-rslot-dots {
+  font-size: 13px;
+  padding: 0 1px;
+}
+
+/* Daylight Sepia overrides for Visual Positional Rule Slots */
+body.theme-sepia .wc-rslot.empty {
+  background: rgba(66, 52, 40, 0.08);
+  border-color: rgba(66, 52, 40, 0.36);
+  border-bottom-color: rgba(66, 52, 40, 0.64);
+}
+
+body.theme-sepia .wc-rslot.filled {
+  background: #15803d;
+  border-color: #14532d;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(66, 52, 40, 0.22);
+}
+
+body.theme-sepia .wc-rslot-dots {
+  color: rgba(66, 52, 40, 0.62);
+}
+
 .wc-rule-sub {
   font-size: 11px;
   font-weight: 600;
@@ -1713,6 +1809,36 @@ body.theme-sepia .wc-ko-card-name {
   padding-left: 4px;
 }
 
+/* Aquarium Info Command Ticker Mode (Opsi 1) */
+.wc-ko-marquee-bar.is-info-ticker {
+  border-color: rgba(56, 189, 248, 0.36);
+}
+.wc-ko-marquee-bar.is-info-ticker .wc-ko-marquee-badge {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.50);
+  color: #fde047;
+}
+.wc-ko-marquee-item.is-info-item {
+  color: #e2e8f0;
+  font-weight: 700;
+  gap: 5px;
+}
+.wc-ko-marquee-item.is-info-item i {
+  color: #38bdf8;
+  font-size: 10px;
+}
+.wc-cmd-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fef08a;
+  font-weight: 900;
+  font-size: 9.5px;
+  letter-spacing: 0.2px;
+}
+
 /* Collapsible Host Control Floating Glass Icon Dock (Gaya B: 1-Row 34px Overlay, 0px Layout Shift) */
 .wc-host-dock {
   position: relative;
@@ -2371,6 +2497,25 @@ body.theme-sepia .wc-ko-rtag {
 
 body.theme-sepia .wc-ko-marquee-empty {
   color: #3f3023;
+}
+body.theme-sepia .wc-ko-marquee-bar.is-info-ticker {
+  border-color: rgba(66, 52, 40, 0.42);
+}
+body.theme-sepia .wc-ko-marquee-bar.is-info-ticker .wc-ko-marquee-badge {
+  background: rgba(180, 83, 9, 0.18);
+  border-color: rgba(180, 83, 9, 0.48);
+  color: #78350f;
+}
+body.theme-sepia .wc-ko-marquee-item.is-info-item {
+  color: #2b1f14;
+}
+body.theme-sepia .wc-ko-marquee-item.is-info-item i {
+  color: #0f766e;
+}
+body.theme-sepia .wc-cmd-pill {
+  background: rgba(66, 52, 40, 0.14);
+  border-color: rgba(66, 52, 40, 0.34);
+  color: #422006;
 }
 
 body.theme-sepia .wc-host-dock-toggle {

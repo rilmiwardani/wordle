@@ -103,14 +103,14 @@ var WC_AQ_VIP_SPECS = {
     id: 'vip_ferrari_dragon',
     isVipExclusive: true,
     vipAttackStyle: 'dragon_fire',
-    label: 'Naga Timur & Pintu Ferrari 3D',
+    label: 'Naga Timur & Pintu Ferrari 3D (Jumbo)',
     shortLabel: 'NAGA FERRARI',
     finStyle: 'halfmoon',
     variant: 'dragon',
     dumbo: false,
-    scale: 1.26,
+    scale: 1.52,
     accessory: 'none',
-    nameplatePad: 15,
+    nameplatePad: 18,
     tagBg: '#991b1b',
     tagFg: '#fef08a',
     ringCol: '#f59e0b',
@@ -167,6 +167,402 @@ var WC_AQ_VIP_SPECS = {
       spot: '#5c4019', spot2: '#fffdf5', finRim: false, isTriTone: false,
       ray: 'rgba(254,243,199,0.70)', border: '#fef08a'
     }
+  },
+  vip_sakura_jellyfish: {
+    id: 'vip_sakura_jellyfish',
+    isVipExclusive: true,
+    label: 'Ubur-Ubur Sakura Kristal 3D',
+    shortLabel: 'SAKURA JELLY',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    scale: 1.24,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#be185d',
+    tagFg: '#fff1f2',
+    ringCol: '#f472b6',
+    bubbleBorder: '#fbcfe8',
+    pal: {
+      bodyHi: '#fff5f7', bodyMid: '#f9a8d4', bodyDark: '#be185d',
+      finBase: '#fce7f3', finMid: '#f472b6', finBlend: '#fbcfe8', finTip: '#ffffff',
+      spot: '#fbcfe8', spot2: '#db2777', finRim: true, isTriTone: true,
+      ray: 'rgba(255,241,242,0.82)', border: '#fbcfe8'
+    }
+  },
+  vip_butterfly_goldfish: {
+    id: 'vip_butterfly_goldfish',
+    isVipExclusive: true,
+    label: 'Mas Koki Butterfly Veil 3D',
+    shortLabel: 'KOKI BUTTERFLY',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    scale: 1.26,
+    accessory: 'none',
+    nameplatePad: 14,
+    tagBg: '#e11d48',
+    tagFg: '#fff7ed',
+    ringCol: '#fb7185',
+    bubbleBorder: '#fed7aa',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#fda4af', bodyDark: '#e11d48',
+      finBase: '#fff1f2', finMid: '#fda4af', finBlend: '#fed7aa', finTip: '#ffffff',
+      spot: '#fb7185', spot2: '#f97316', finRim: true, isTriTone: true,
+      ray: 'rgba(255,247,237,0.84)', border: '#fecdd3'
+    }
+  },
+  vip_crystal_seahorse: {
+    id: 'vip_crystal_seahorse',
+    isVipExclusive: true,
+    label: 'Kuda Laut Kristal 3D',
+    shortLabel: 'KUDA LAUT',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.16,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#9d174d',
+    tagFg: '#fef3c7',
+    ringCol: '#f4b6a6',
+    bubbleBorder: '#fde68a',
+    pal: {
+      bodyHi: '#fff7ed', bodyMid: '#f4b6a6', bodyDark: '#9d174d',
+      finBase: '#fde2d4', finMid: '#f9a8d4', finBlend: '#e9d5ff', finTip: '#ffffff',
+      spot: '#fde68a', spot2: '#d8b4fe', finRim: true, isTriTone: true,
+      ray: 'rgba(254,243,199,0.82)', border: '#fde68a'
+    }
+  },
+  vip_veil_angelfish: {
+    id: 'vip_veil_angelfish',
+    isVipExclusive: true,
+    label: 'Manfish Veil Platinum 3D',
+    shortLabel: 'MANFISH VEIL',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    scale: 1.32,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#0f766e',
+    tagFg: '#f0fdfa',
+    ringCol: '#5eead4',
+    bubbleBorder: '#bae6fd',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#e0f2fe', bodyDark: '#0f766e',
+      finBase: '#f0fdfa', finMid: '#99f6e4', finBlend: '#bae6fd', finTip: '#ffffff',
+      spot: '#5eead4', spot2: '#38bdf8', finRim: true, isTriTone: true,
+      ray: 'rgba(240,253,250,0.86)', border: '#99f6e4'
+    }
+  },
+  vip_sea_angel: {
+    id: 'vip_sea_angel',
+    isVipExclusive: true,
+    label: 'Malaikat Laut Clione 3D',
+    shortLabel: 'SEA ANGEL',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.12,
+    accessory: 'none',
+    nameplatePad: 14,
+    tagBg: '#0284c7',
+    tagFg: '#f0f9ff',
+    ringCol: '#7dd3fc',
+    bubbleBorder: '#fbcfe8',
+    pal: {
+      bodyHi: '#f0f9ff', bodyMid: '#bae6fd', bodyDark: '#0284c7',
+      finBase: '#e0f2fe', finMid: '#7dd3fc', finBlend: '#fbcfe8', finTip: '#ffffff',
+      spot: '#fb7185', spot2: '#f43f5e', finRim: true, isTriTone: true,
+      ray: 'rgba(255,255,255,0.88)', border: '#bae6fd'
+    }
+  },
+  vip_butterfly_koi_3d: {
+    id: 'vip_butterfly_koi_3d',
+    isVipExclusive: true,
+    label: 'Koi Kupu-Kupu Sutra 3D',
+    shortLabel: 'KOI SUTRA',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: true,
+    scale: 1.40,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#be123c',
+    tagFg: '#fef3c7',
+    ringCol: '#fb7185',
+    bubbleBorder: '#fde68a',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#fb7185', bodyDark: '#9f1239',
+      finBase: '#fff1f2', finMid: '#fda4af', finBlend: '#fde68a', finTip: '#ffffff',
+      spot: '#f59e0b', spot2: '#e11d48', finRim: true, isTriTone: true,
+      ray: 'rgba(254,243,199,0.86)', border: '#fde68a'
+    }
+  },
+  vip_aurora_guppy_3d: {
+    id: 'vip_aurora_guppy_3d',
+    isVipExclusive: true,
+    label: 'Guppy Aurora Ribbon 3D',
+    shortLabel: 'GUPPY AURORA',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    scale: 1.16,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#0e7490',
+    tagFg: '#fdf2f8',
+    ringCol: '#67e8f9',
+    bubbleBorder: '#f5d0fe',
+    pal: {
+      bodyHi: '#f0fdfa', bodyMid: '#67e8f9', bodyDark: '#0e7490',
+      finBase: '#cffafe', finMid: '#67e8f9', finBlend: '#f472b6', finTip: '#fae8ff',
+      spot: '#f472b6', spot2: '#38bdf8', finRim: true, isTriTone: true,
+      ray: 'rgba(255,255,255,0.88)', border: '#f5d0fe'
+    }
+  },
+  vip_rose_lionfish_3d: {
+    id: 'vip_rose_lionfish_3d',
+    isVipExclusive: true,
+    label: 'Lionfish Sutra Mawar 3D',
+    shortLabel: 'LIONFISH ROSE',
+    finStyle: 'crowntail',
+    variant: 'phoenix',
+    dumbo: false,
+    scale: 1.36,
+    accessory: 'none',
+    nameplatePad: 17,
+    tagBg: '#881337',
+    tagFg: '#ffe4e6',
+    ringCol: '#fda4af',
+    bubbleBorder: '#fecdd3',
+    pal: {
+      bodyHi: '#fff1f2', bodyMid: '#e11d48', bodyDark: '#4c0519',
+      finBase: '#ffe4e6', finMid: '#fb7185', finBlend: '#fde68a', finTip: '#ffffff',
+      spot: '#881337', spot2: '#fde68a', finRim: true, isTriTone: true,
+      ray: 'rgba(255,228,230,0.86)', border: '#fecdd3'
+    }
+  },
+  vip_crystal_manta_3d: {
+    id: 'vip_crystal_manta_3d',
+    isVipExclusive: true,
+    label: 'Pari Manta Kristal 3D (Jumbo)',
+    shortLabel: 'MANTA JUMBO',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    scale: 1.50,
+    accessory: 'none',
+    nameplatePad: 22,
+    tagBg: '#0369a1',
+    tagFg: '#f0f9ff',
+    ringCol: '#38bdf8',
+    bubbleBorder: '#bae6fd',
+    pal: {
+      bodyHi: '#f0f9ff', bodyMid: '#38bdf8', bodyDark: '#0c4a6e',
+      finBase: '#e0f2fe', finMid: '#38bdf8', finBlend: '#a5f3fc', finTip: '#ffffff',
+      spot: '#ffffff', spot2: '#0284c7', finRim: true, isTriTone: true,
+      ray: 'rgba(224,242,254,0.88)', border: '#bae6fd'
+    }
+  },
+  vip_platinum_arowana_3d: {
+    id: 'vip_platinum_arowana_3d',
+    isVipExclusive: true,
+    label: 'Arwana Platinum Sutra 3D (Jumbo)',
+    shortLabel: 'ARWANA JUMBO',
+    finStyle: 'halfmoon',
+    variant: 'dragon',
+    dumbo: false,
+    scale: 1.48,
+    accessory: 'none',
+    nameplatePad: 21,
+    tagBg: '#92400e',
+    tagFg: '#fef9c3',
+    ringCol: '#fde047',
+    bubbleBorder: '#fef08a',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#e2e8f0', bodyDark: '#64748b',
+      finBase: '#fef3c7', finMid: '#fde047', finBlend: '#f59e0b', finTip: '#ffffff',
+      spot: '#fde047', spot2: '#94a3b8', finRim: true, isTriTone: true,
+      ray: 'rgba(254,249,195,0.88)', border: '#fef08a'
+    }
+  },
+  vip_sakura_beluga_3d: {
+    id: 'vip_sakura_beluga_3d',
+    isVipExclusive: true,
+    label: 'Paus Beluga Sakura 3D (Jumbo)',
+    shortLabel: 'BELUGA JUMBO',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.52,
+    accessory: 'none',
+    nameplatePad: 22,
+    tagBg: '#be185d',
+    tagFg: '#fff1f2',
+    ringCol: '#fbcfe8',
+    bubbleBorder: '#fce7f3',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#fce7f3', bodyDark: '#db2777',
+      finBase: '#fff1f2', finMid: '#fbcfe8', finBlend: '#e0f2fe', finTip: '#ffffff',
+      spot: '#f9a8d4', spot2: '#7dd3fc', finRim: true, isTriTone: true,
+      ray: 'rgba(255,255,255,0.88)', border: '#fbcfe8'
+    }
+  },
+  vip_nemo_anemone_3d: {
+    id: 'vip_nemo_anemone_3d',
+    isVipExclusive: true,
+    label: 'Ikan Nemo Anemon 3D',
+    shortLabel: 'NEMO ANEMON',
+    finStyle: 'hmpk',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.24,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#ea580c',
+    tagFg: '#ffffff',
+    ringCol: '#fb923c',
+    bubbleBorder: '#fed7aa',
+    pal: {
+      bodyHi: '#ffedd5', bodyMid: '#f97316', bodyDark: '#c2410c',
+      finBase: '#ea580c', finMid: '#fb923c', finBlend: '#ffffff', finTip: '#0f172a',
+      spot: '#ffffff', spot2: '#f472b6', finRim: true, isTriTone: true,
+      ray: 'rgba(255,237,213,0.82)', border: '#fed7aa'
+    }
+  },
+  vip_sakura_axolotl_3d: {
+    id: 'vip_sakura_axolotl_3d',
+    isVipExclusive: true,
+    label: 'Axolotl Sakura 3D (Insang Berkedut + Menguap)',
+    shortLabel: 'AXOLOTL SAKURA',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.32,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#db2777',
+    tagFg: '#fff1f2',
+    ringCol: '#f472b6',
+    bubbleBorder: '#fbcfe8',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#fce7f3', bodyDark: '#f472b6',
+      finBase: '#fbcfe8', finMid: '#f472b6', finBlend: '#ec4899', finTip: '#ffffff',
+      spot: '#ec4899', spot2: '#db2777', finRim: true, isTriTone: true,
+      ray: 'rgba(255,241,242,0.84)', border: '#fbcfe8'
+    }
+  },
+  vip_dumbo_octopus_3d: {
+    id: 'vip_dumbo_octopus_3d',
+    isVipExclusive: true,
+    label: 'Gurita Dumbo Pastel 3D (Kepak Kuping + Rok Jeli)',
+    shortLabel: 'GURITA DUMBO',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: true,
+    scale: 1.24,
+    accessory: 'none',
+    nameplatePad: 16,
+    tagBg: '#9333ea',
+    tagFg: '#faf5ff',
+    ringCol: '#d8b4fe',
+    bubbleBorder: '#f5d0fe',
+    pal: {
+      bodyHi: '#fff5f7', bodyMid: '#e9d5ff', bodyDark: '#a855f7',
+      finBase: '#f3e8ff', finMid: '#f9a8d4', finBlend: '#d8b4fe', finTip: '#ffffff',
+      spot: '#fb7185', spot2: '#c084fc', finRim: true, isTriTone: true,
+      ray: 'rgba(255,255,255,0.86)', border: '#f5d0fe'
+    }
+  },
+  vip_pearl_turtle_3d: {
+    id: 'vip_pearl_turtle_3d',
+    isVipExclusive: true,
+    label: 'Bayi Penyu Mutiara 3D (Kepak Dayung + Berkedip)',
+    shortLabel: 'BAYI PENYU',
+    finStyle: 'halfmoon',
+    variant: 'dragon',
+    dumbo: false,
+    scale: 1.34,
+    accessory: 'none',
+    nameplatePad: 16,
+    tagBg: '#0f766e',
+    tagFg: '#f0fdfa',
+    ringCol: '#5eead4',
+    bubbleBorder: '#99f6e4',
+    pal: {
+      bodyHi: '#f0fdfa', bodyMid: '#2dd4bf', bodyDark: '#0f766e',
+      finBase: '#ccfbf1', finMid: '#5eead4', finBlend: '#fde68a', finTip: '#ffffff',
+      spot: '#fde68a', spot2: '#115e59', finRim: true, isTriTone: true,
+      ray: 'rgba(240,253,250,0.84)', border: '#99f6e4'
+    }
+  },
+  vip_polka_boxfish_3d: {
+    id: 'vip_polka_boxfish_3d',
+    isVipExclusive: true,
+    label: 'Ikan Kotak Polkadot 3D (Bentuk Dadu + Kissy Lips)',
+    shortLabel: 'KOTAK POLKADOT',
+    finStyle: 'hmpk',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.18,
+    accessory: 'none',
+    nameplatePad: 14,
+    tagBg: '#ca8a04',
+    tagFg: '#fef9c3',
+    ringCol: '#facc15',
+    bubbleBorder: '#fef08a',
+    pal: {
+      bodyHi: '#fef9c3', bodyMid: '#facc15', bodyDark: '#ca8a04',
+      finBase: '#fef08a', finMid: '#fde047', finBlend: '#ffffff', finTip: '#ffffff',
+      spot: '#713f12', spot2: '#ffffff', finRim: true, isTriTone: false,
+      ray: 'rgba(255,255,255,0.82)', border: '#fef08a'
+    }
+  },
+  vip_mochi_ranchu_3d: {
+    id: 'vip_mochi_ranchu_3d',
+    isVipExclusive: true,
+    label: 'Ranchu Mochi Pipi Tembem 3D (Goyang Gemoy)',
+    shortLabel: 'RANCHU MOCHI',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.22,
+    accessory: 'none',
+    nameplatePad: 14,
+    tagBg: '#e11d48',
+    tagFg: '#fff1f2',
+    ringCol: '#fda4af',
+    bubbleBorder: '#fecdd3',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#ffe4e6', bodyDark: '#fb7185',
+      finBase: '#fff1f2', finMid: '#fda4af', finBlend: '#fecdd3', finTip: '#ffffff',
+      spot: '#f43f5e', spot2: '#fda4af', finRim: true, isTriTone: true,
+      ray: 'rgba(255,241,242,0.86)', border: '#fecdd3'
+    }
+  },
+  vip_patrick_star_3d: {
+    id: 'vip_patrick_star_3d',
+    isVipExclusive: true,
+    label: 'Patrick Star 3D (Bikini Bottom)',
+    shortLabel: 'PATRICK 3D',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.38,
+    accessory: 'none',
+    nameplatePad: 18,
+    tagBg: '#db2777',
+    tagFg: '#fef08a',
+    ringCol: '#a3e635',
+    bubbleBorder: '#f472b6',
+    pal: {
+      bodyHi: '#ffb3c1', bodyMid: '#f48c9e', bodyDark: '#be185d',
+      finBase: '#84cc16', finMid: '#a3e635', finBlend: '#a855f7', finTip: '#fde047',
+      spot: '#e11d48', spot2: '#9333ea', finRim: true, isTriTone: true,
+      ray: 'rgba(255,228,230,0.84)', border: '#f472b6'
+    }
   }
 };
 
@@ -197,7 +593,80 @@ var WC_AQ_VIP_PRESET_ALIASES = {
   squid: 'vip_squid_3d',
   buntal: 'vip_puffer_3d',
   ikanbuntal: 'vip_puffer_3d',
-  puffer: 'vip_puffer_3d'
+  puffer: 'vip_puffer_3d',
+  ubur: 'vip_sakura_jellyfish',
+  uburubur: 'vip_sakura_jellyfish',
+  jellyfish: 'vip_sakura_jellyfish',
+  jelly: 'vip_sakura_jellyfish',
+  sakurajelly: 'vip_sakura_jellyfish',
+  koki: 'vip_butterfly_goldfish',
+  maskoki: 'vip_butterfly_goldfish',
+  goldfish: 'vip_butterfly_goldfish',
+  oranda: 'vip_butterfly_goldfish',
+  butterflykoki: 'vip_butterfly_goldfish',
+  kudalaut: 'vip_crystal_seahorse',
+  seahorse: 'vip_crystal_seahorse',
+  kuda: 'vip_crystal_seahorse',
+  manfish: 'vip_veil_angelfish',
+  manfis: 'vip_veil_angelfish',
+  angelfish: 'vip_veil_angelfish',
+  scalare: 'vip_veil_angelfish',
+  clione: 'vip_sea_angel',
+  seaangel: 'vip_sea_angel',
+  perilaut: 'vip_sea_angel',
+  malaikatlaut: 'vip_sea_angel',
+  koikupu: 'vip_butterfly_koi_3d',
+  butterflykoi: 'vip_butterfly_koi_3d',
+  koisutra: 'vip_butterfly_koi_3d',
+  hirenaga: 'vip_butterfly_koi_3d',
+  guppy: 'vip_aurora_guppy_3d',
+  aurora: 'vip_aurora_guppy_3d',
+  guppyaurora: 'vip_aurora_guppy_3d',
+  ribbon: 'vip_aurora_guppy_3d',
+  lionfish: 'vip_rose_lionfish_3d',
+  singalaut: 'vip_rose_lionfish_3d',
+  lion: 'vip_rose_lionfish_3d',
+  manta: 'vip_crystal_manta_3d',
+  parimanta: 'vip_crystal_manta_3d',
+  pari: 'vip_crystal_manta_3d',
+  mantaray: 'vip_crystal_manta_3d',
+  arwana: 'vip_platinum_arowana_3d',
+  arowana: 'vip_platinum_arowana_3d',
+  arwanaplatinum: 'vip_platinum_arowana_3d',
+  beluga: 'vip_sakura_beluga_3d',
+  paus: 'vip_sakura_beluga_3d',
+  pausbeluga: 'vip_sakura_beluga_3d',
+  whale: 'vip_sakura_beluga_3d',
+  nemo: 'vip_nemo_anemone_3d',
+  ikannemo: 'vip_nemo_anemone_3d',
+  clownfish: 'vip_nemo_anemone_3d',
+  badut: 'vip_nemo_anemone_3d',
+  ikanbadut: 'vip_nemo_anemone_3d',
+  anemon: 'vip_nemo_anemone_3d',
+  axolotl: 'vip_sakura_axolotl_3d',
+  aksolotl: 'vip_sakura_axolotl_3d',
+  lotl: 'vip_sakura_axolotl_3d',
+  salamander: 'vip_sakura_axolotl_3d',
+  dumbo: 'vip_dumbo_octopus_3d',
+  gurita: 'vip_dumbo_octopus_3d',
+  guritadumbo: 'vip_dumbo_octopus_3d',
+  octopus: 'vip_dumbo_octopus_3d',
+  penyu: 'vip_pearl_turtle_3d',
+  kura: 'vip_pearl_turtle_3d',
+  kurakura: 'vip_pearl_turtle_3d',
+  turtle: 'vip_pearl_turtle_3d',
+  boxfish: 'vip_polka_boxfish_3d',
+  ikankotak: 'vip_polka_boxfish_3d',
+  kotak: 'vip_polka_boxfish_3d',
+  polkadot: 'vip_polka_boxfish_3d',
+  ranchu: 'vip_mochi_ranchu_3d',
+  mochi: 'vip_mochi_ranchu_3d',
+  tembem: 'vip_mochi_ranchu_3d',
+  patrick: 'vip_patrick_star_3d',
+  patrik: 'vip_patrick_star_3d',
+  patrickstar: 'vip_patrick_star_3d',
+  bintanglaut: 'vip_patrick_star_3d',
+  bikinibottom: 'vip_patrick_star_3d'
 };
 
 var WC_AQ_VIP_ACCESSORY_LABELS = {
@@ -427,14 +896,45 @@ function wcAqGetVipAttackStyle(pl) {
   return (vipSpec && vipSpec.vipAttackStyle) ? vipSpec.vipAttackStyle : '';
 }
 
+function wcAqGetVipOwnedPresets(rec) {
+  if (!rec || typeof rec !== 'object') return [];
+  var out = [];
+  if (Array.isArray(rec.ownedPresets)) {
+    for (var i = 0; i < rec.ownedPresets.length; i++) {
+      var pid = String(rec.ownedPresets[i] || '');
+      if (pid && WC_AQ_VIP_SPECS[pid] && out.indexOf(pid) === -1) out.push(pid);
+    }
+  }
+  if (rec.mode === 'exclusive' && rec.presetId && WC_AQ_VIP_SPECS[rec.presetId] && out.indexOf(rec.presetId) === -1) {
+    out.push(rec.presetId);
+  }
+  return out;
+}
+
 function wcAqSetVipMember(username, cfg, silentFx) {
   var key = wcAqNormalizeVipKey(username);
   if (!key) return null;
   var prev = wcAqVipMembers[key] || {};
+  var mode = (cfg.mode === 'exclusive' || cfg.mode === 'show' || cfg.mode === 'custom') ? cfg.mode : 'exclusive';
+  var presetId = cfg.presetId || '';
+
+  // Multi-VIP Collection: preserve all previously owned exclusive VIP presets and append the new one!
+  var owned = cfg.replaceCollection ? [] : wcAqGetVipOwnedPresets(prev);
+  if (Array.isArray(cfg.ownedPresets)) {
+    for (var oi = 0; oi < cfg.ownedPresets.length; oi++) {
+      var op = String(cfg.ownedPresets[oi] || '');
+      if (op && WC_AQ_VIP_SPECS[op] && owned.indexOf(op) === -1) owned.push(op);
+    }
+  }
+  if (mode === 'exclusive' && presetId && WC_AQ_VIP_SPECS[presetId] && owned.indexOf(presetId) === -1) {
+    owned.push(presetId);
+  }
+
   var rec = {
     username: key,
-    mode: (cfg.mode === 'exclusive' || cfg.mode === 'show' || cfg.mode === 'custom') ? cfg.mode : 'exclusive',
-    presetId: cfg.presetId || '',
+    mode: mode,
+    presetId: presetId,
+    ownedPresets: owned,
     custom: cfg.custom ? {
       c1: wcAqResolveVipColorHex(cfg.custom.c1, '#dc2626') || '#dc2626',
       c2: wcAqResolveVipColorHex(cfg.custom.c2, '#f59e0b') || '#f59e0b',
@@ -466,10 +966,115 @@ function wcAqSetVipMember(username, cfg, silentFx) {
     if (spec && typeof wcAqApplyShowEffects === 'function') {
       var fxX = targetPlayer ? targetPlayer.x : (typeof WC_AQ_TANK !== 'undefined' ? (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5) : 180);
       var fxY = targetPlayer ? targetPlayer.y : (typeof WC_AQ_WATER_TOP !== 'undefined' ? (WC_AQ_WATER_TOP + 42) : 100);
-      wcAqApplyShowEffects(spec, targetPlayer, 'VIP: ' + spec.shortLabel + '!', fxX, fxY);
+      var colSuffix = owned.length > 1 ? (' (' + owned.length + ' VIP)') : '';
+      wcAqApplyShowEffects(spec, targetPlayer, 'VIP: ' + spec.shortLabel + colSuffix + '!', fxX, fxY);
     }
   }
   return rec;
+}
+
+function wcAqEquipVipOwnedPreset(username, presetId, silentFx) {
+  var key = wcAqNormalizeVipKey(username);
+  var rec = key ? wcAqVipMembers[key] : null;
+  if (!rec || !wcAqIsVipRecordActive(rec)) return null;
+  var owned = wcAqGetVipOwnedPresets(rec);
+  if (!presetId || !WC_AQ_VIP_SPECS[presetId] || owned.indexOf(presetId) === -1) return null;
+  rec.mode = 'exclusive';
+  rec.presetId = presetId;
+  rec.ownedPresets = owned;
+  rec.updatedAt = Date.now();
+  delete wcAqVipTempBypass[key];
+  if (typeof wcAqClearShowColorTint === 'function') wcAqClearShowColorTint(key);
+  if (typeof wcAqUserShowBetta !== 'undefined' && wcAqUserShowBetta) {
+    delete wcAqUserShowBetta[key];
+  }
+  wcAqSyncVipMembersToServer();
+  if (!silentFx) {
+    var spec = wcAqBuildVipRenderSpec(rec);
+    var targetPlayer = (typeof wcPlayers !== 'undefined' && Array.isArray(wcPlayers))
+      ? wcPlayers.find(function(p) { return p && p.alive && wcAqNormalizeVipKey(p.id) === key; })
+      : null;
+    if (spec && typeof wcAqApplyShowEffects === 'function') {
+      var fxX = targetPlayer ? targetPlayer.x : (typeof WC_AQ_TANK !== 'undefined' ? (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5) : 180);
+      var fxY = targetPlayer ? targetPlayer.y : (typeof WC_AQ_WATER_TOP !== 'undefined' ? (WC_AQ_WATER_TOP + 42) : 100);
+      var idxPos = owned.indexOf(presetId) + 1;
+      var tag = owned.length > 1 ? ('VIP ' + idxPos + '/' + owned.length + ': ' + spec.shortLabel + '!') : ('VIP: ' + spec.shortLabel + '!');
+      wcAqApplyShowEffects(spec, targetPlayer, tag, fxX, fxY);
+    }
+  }
+  return rec;
+}
+
+function wcAqRemoveVipOwnedPreset(username, presetId) {
+  var key = wcAqNormalizeVipKey(username);
+  var rec = key ? wcAqVipMembers[key] : null;
+  if (!rec) return false;
+  var owned = wcAqGetVipOwnedPresets(rec).filter(function(id) { return id !== presetId; });
+  rec.ownedPresets = owned;
+  if (rec.mode === 'exclusive' && rec.presetId === presetId) {
+    if (owned.length > 0) {
+      rec.presetId = owned[0];
+    } else if (rec.custom) {
+      rec.mode = 'custom';
+      rec.presetId = '';
+    } else {
+      return wcAqDeleteVipMember(key);
+    }
+  }
+  rec.updatedAt = Date.now();
+  wcAqSyncVipMembersToServer();
+  wcAqUpdateVipCountBadge();
+  return true;
+}
+
+// VIP Viewer Self-Switching via Chat: `!ikan beluga` / `!ikan nemo` / `!ikan vip` (cycles owned collection!)
+function wcAqTryHandleVipSelfSwitchCommand(rawArgs, userId, displayName, targetPlayer, userData) {
+  var cleaned = String(rawArgs || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return false;
+
+  var key = wcAqNormalizeVipKey(userId);
+  var rec = (key && wcAqVipMembers[key] && wcAqIsVipRecordActive(wcAqVipMembers[key])) ? wcAqVipMembers[key] : null;
+  var fxX = targetPlayer ? targetPlayer.x : (typeof WC_AQ_TANK !== 'undefined' ? (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5) : 180);
+  var fxY = targetPlayer ? targetPlayer.y : (typeof WC_AQ_WATER_TOP !== 'undefined' ? (WC_AQ_WATER_TOP + 42) : 100);
+
+  // 1) `!ikan vip` -> Cycle through this VIP member's owned VIP collection!
+  if (cleaned === 'vip' || cleaned === 'gantivip' || cleaned === 'koleksivip') {
+    if (!rec) return false;
+    var ownedList = wcAqGetVipOwnedPresets(rec);
+    if (ownedList.length === 0) return false;
+    var curIdx = (rec.mode === 'exclusive') ? ownedList.indexOf(rec.presetId) : -1;
+    var nextId = ownedList[(curIdx + 1) % ownedList.length];
+    wcAqEquipVipOwnedPreset(key, nextId, false);
+    if (typeof wcVipRenderMemberList === 'function') wcVipRenderMemberList();
+    return true;
+  }
+
+  // 2) `!ikan <vip_alias>` (e.g. `!ikan beluga`, `!ikan nemo`, `!ikan ubur`, `!ikan naga`)
+  var compact = cleaned.replace(/\s+/g, '');
+  if (!Object.prototype.hasOwnProperty.call(WC_AQ_VIP_PRESET_ALIASES, compact)) return false;
+  var targetVipId = WC_AQ_VIP_PRESET_ALIASES[compact];
+  if (!targetVipId || !WC_AQ_VIP_SPECS[targetVipId]) return false;
+
+  // If this alias is owned by the VIP member -> switch immediately!
+  if (rec) {
+    var owned = wcAqGetVipOwnedPresets(rec);
+    if (owned.indexOf(targetVipId) !== -1) {
+      wcAqEquipVipOwnedPreset(key, targetVipId, false);
+      if (typeof wcVipRenderMemberList === 'function') wcVipRenderMemberList();
+      return true;
+    }
+    // VIP member tried to pick a VIP species not in their collection
+    if (typeof wcAqSpawnFloatTag === 'function') {
+      wcAqSpawnFloatTag(fxX, fxY - 12, 'BELUM DI KOLEKSI VIP!', '#7f1d1d', '#fde047');
+    }
+    return true;
+  }
+
+  // Non-VIP user tried a VIP-exclusive alias -> politely block (Host can still use `!setvip`)
+  if (typeof wcAqSpawnFloatTag === 'function') {
+    wcAqSpawnFloatTag(fxX, fxY - 12, 'KHUSUS MEMBER VIP!', '#0f172a', '#fde047');
+  }
+  return true;
 }
 
 function wcAqDeleteVipMember(username) {
@@ -495,9 +1100,9 @@ function wcAqRenewVipMember(username, addDays) {
   return rec;
 }
 
-// Host quick chat commands: `!setvip @user naga [30d]` / `!setvip @user hitam merah emas` / `!delvip @user`
+// Host quick chat commands: `!setvip @user naga [30d]` / `!addvip @user beluga` / `!setvip @user hitam merah emas` / `!delvip @user`
 function wcAqHandleVipHostCommand(trimmed, userId, displayName, userData) {
-  var mSet = String(trimmed || '').match(/^!setvip\s+(@?[a-zA-Z0-9._-]+)(?:\s+(.*))?$/i);
+  var mSet = String(trimmed || '').match(/^!(?:setvip|addvip)\s+(@?[a-zA-Z0-9._-]+)(?:\s+(.*))?$/i);
   var mDel = !mSet ? String(trimmed || '').match(/^!delvip\s+(@?[a-zA-Z0-9._-]+)$/i) : null;
   if (!mSet && !mDel) return false;
 
@@ -1062,8 +1667,8 @@ function _wcAqDrawFerrariDoorWing3D(ctx, s, openFactor, isBack, lowDetail, tintP
 }
 
 function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
-  var scaleMul = Math.max(0.95, Math.min(1.42, Number(spec.scale) || 1.26));
-  var s = baseR * 0.68 * scaleMul;
+  var scaleMul = Math.max(1.0, Math.min(1.62, Number(spec.scale) || 1.52));
+  var s = baseR * 0.82 * scaleMul;
   var t = noAnim ? 0 : (phase * 0.36);
   var isTinted = !!(spec && spec.isCustomTinted && spec.pal);
   var tp = isTinted ? spec.pal : null;
@@ -1192,38 +1797,38 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   _wcAqDrawFerrariDoorWing3D(ctx, s * 1.00, openFactor, true, lowDetail, tp);
   ctx.restore();
 
-  // 2. WIDE LUSH CONTINUOUS TRANSLUCENT SHIMMERING ORGANZA SILK TAIL
+  // 2. GRAND IMPERIAL 3-LAYER TRANSLUCENT SHIMMERING ORGANZA SILK TAIL + CELESTIAL STREAMER RIBBONS
   var tipAng = Math.atan2(tip.y - prevTip.y, tip.x - prevTip.x);
-  var veilR = s * (2.32 + openFactor * 0.28);
+  var veilR = s * (3.15 + openFactor * 0.40);
 
   if (!lowDetail) {
     ctx.save();
     for (var side = -1; side <= 1; side += 2) {
-      var sA = spine[8], sM1 = spine[12], sM2 = spine[15], sE = spine[17];
+      var sA = spine[10], sM1 = spine[13], sM2 = spine[15], sE = spine[17];
       var w1 = noAnim ? 0 : Math.sin(t * 3.0 + side * 1.2) * s * 0.14;
-      var p0x = sA.x + side * sA.nx * sA.halfW * 0.65;
-      var p0y = sA.y + side * sA.ny * sA.halfW * 0.65;
-      var c1x = sM1.x + side * sM1.nx * (s * 0.72 + openFactor * 0.12 * s) + sM1.tx * s * 0.28;
-      var c1y = sM1.y + side * sM1.ny * (s * 0.72 + openFactor * 0.12 * s) + w1;
-      var c2x = sM2.x + side * sM2.nx * (s * 1.12 + openFactor * 0.16 * s) + sM2.tx * s * 0.52;
-      var c2y = sM2.y + side * sM2.ny * (s * 1.12 + openFactor * 0.16 * s) - w1 * 0.6;
-      var endX = tip.x + side * tip.nx * (s * 1.24 + openFactor * 0.18 * s) + tip.tx * s * 0.76;
-      var endY = tip.y + side * tip.ny * (s * 1.24 + openFactor * 0.18 * s);
+      var p0x = sA.x + side * sA.nx * sA.halfW * 0.55;
+      var p0y = sA.y + side * sA.ny * sA.halfW * 0.55;
+      var c1x = sM1.x + side * sM1.nx * (s * 0.68 + openFactor * 0.12 * s) + sM1.tx * s * 0.25;
+      var c1y = sM1.y + side * sM1.ny * (s * 0.68 + openFactor * 0.12 * s) + w1;
+      var c2x = sM2.x + side * sM2.nx * (s * 1.18 + openFactor * 0.16 * s) + sM2.tx * s * 0.55;
+      var c2y = sM2.y + side * sM2.ny * (s * 1.18 + openFactor * 0.16 * s) - w1 * 0.6;
+      var endX = tip.x + side * tip.nx * (s * 1.48 + openFactor * 0.20 * s) + tip.tx * s * 0.92;
+      var endY = tip.y + side * tip.ny * (s * 1.48 + openFactor * 0.20 * s);
 
       ctx.beginPath();
       ctx.moveTo(p0x, p0y);
       ctx.bezierCurveTo(c1x, c1y, c2x, c2y, endX, endY);
-      ctx.quadraticCurveTo(tip.x + side * tip.nx * s * 0.62 + tip.tx * s * 0.32, tip.y + side * tip.ny * s * 0.62, sE.x, sE.y);
+      ctx.quadraticCurveTo(tip.x + side * tip.nx * s * 0.68 + tip.tx * s * 0.36, tip.y + side * tip.ny * s * 0.68, sE.x, sE.y);
       ctx.closePath();
       var cg = ctx.createLinearGradient(p0x, p0y, endX, endY);
       if (isTinted) {
-        cg.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.30));
-        cg.addColorStop(0.50, _wcAqVipAlpha(tp.finMid, 0.22));
-        cg.addColorStop(1, _wcAqVipAlpha(tp.finTip, 0.06));
+        cg.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.36));
+        cg.addColorStop(0.55, _wcAqVipAlpha(tp.finMid, 0.24));
+        cg.addColorStop(1, _wcAqVipAlpha(tp.finTip, 0.04));
       } else {
-        cg.addColorStop(0, 'rgba(220, 38, 38, 0.26)');
-        cg.addColorStop(0.50, 'rgba(245, 158, 11, 0.20)');
-        cg.addColorStop(1, 'rgba(254, 240, 138, 0.04)');
+        cg.addColorStop(0, 'rgba(220, 38, 38, 0.36)');
+        cg.addColorStop(0.55, 'rgba(249, 115, 22, 0.24)');
+        cg.addColorStop(1, 'rgba(253, 224, 71, 0.04)');
       }
       ctx.fillStyle = cg; ctx.fill();
     }
@@ -1233,36 +1838,58 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
   ctx.save();
   ctx.translate(tip.x, tip.y);
   ctx.rotate(tipAng);
-  var veilSpan = Math.PI * 0.96;
+  var veilSpan = Math.PI * 1.10;
 
-  // 2B. Continuous Ruffled Translucent Organza Canopy + Soft Silk Pleat Folds + Delicate Rays
-  traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.042);
+  // 2A. Back Cathedral Organza Gown (luminous Rosso Corsa -> Amber Gold -> Pearl Champagne 3D parallax layer)
+  if (!lowDetail) {
+    traceRuffledOrganzaFan(veilR * 1.12, veilSpan * 1.05, 1.15, 0.052);
+    var backCanopyG = ctx.createRadialGradient(-0.12 * s, 0, 0.20 * s, 0.45 * veilR, 0, veilR * 1.18);
+    if (isTinted) {
+      backCanopyG.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.48));
+      backCanopyG.addColorStop(0.45, _wcAqVipAlpha(tp.finMid, 0.36));
+      backCanopyG.addColorStop(0.82, _wcAqVipAlpha(tp.finBlend || tp.finTip, 0.32));
+      backCanopyG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#fef08a', 0.56));
+    } else {
+      backCanopyG.addColorStop(0, 'rgba(220, 38, 38, 0.52)');
+      backCanopyG.addColorStop(0.40, 'rgba(239, 68, 68, 0.38)');
+      backCanopyG.addColorStop(0.74, 'rgba(245, 158, 11, 0.36)');
+      backCanopyG.addColorStop(1, 'rgba(254, 240, 138, 0.58)');
+    }
+    ctx.fillStyle = backCanopyG;
+    ctx.fill();
+    ctx.strokeStyle = isTinted ? _wcAqVipAlpha(tp.finTip || '#fef08a', 0.56) : 'rgba(254, 240, 138, 0.62)';
+    ctx.lineWidth = Math.max(0.85, s * 0.025);
+    ctx.stroke();
+  }
+
+  // 2B. Main Continuous Ruffled Translucent Organza Canopy + Deep 3D Silk Pleats + Golden Filigree Rays
+  traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.044);
   var canopyG = ctx.createRadialGradient(-0.10 * s, 0, 0.15 * s, 0.45 * veilR, 0, veilR * 1.06);
   if (isTinted) {
-    canopyG.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.48));
-    canopyG.addColorStop(0.36, _wcAqVipAlpha(tp.finMid, 0.34));
-    canopyG.addColorStop(0.72, _wcAqVipAlpha(tp.finBlend || tp.finTip, 0.26));
-    canopyG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#ffffff', 0.48));
+    canopyG.addColorStop(0, _wcAqVipAlpha(tp.bodyMid, 0.62));
+    canopyG.addColorStop(0.36, _wcAqVipAlpha(tp.finMid, 0.46));
+    canopyG.addColorStop(0.72, _wcAqVipAlpha(tp.finBlend || tp.finTip, 0.38));
+    canopyG.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#ffffff', 0.68));
   } else {
-    canopyG.addColorStop(0, 'rgba(220, 38, 38, 0.48)');
-    canopyG.addColorStop(0.34, 'rgba(249, 115, 22, 0.34)');
-    canopyG.addColorStop(0.66, 'rgba(250, 204, 21, 0.26)');
-    canopyG.addColorStop(0.88, 'rgba(254, 249, 195, 0.28)');
-    canopyG.addColorStop(1, 'rgba(255, 253, 240, 0.50)');
+    canopyG.addColorStop(0, 'rgba(220, 38, 38, 0.64)');
+    canopyG.addColorStop(0.32, 'rgba(249, 115, 22, 0.48)');
+    canopyG.addColorStop(0.64, 'rgba(250, 204, 21, 0.42)');
+    canopyG.addColorStop(0.88, 'rgba(254, 249, 195, 0.46)');
+    canopyG.addColorStop(1, 'rgba(255, 253, 240, 0.72)');
   }
   ctx.fillStyle = canopyG;
   ctx.fill();
 
   ctx.save();
   ctx.clip();
-  var foldCnt = lowDetail ? 7 : 15;
+  var foldCnt = lowDetail ? 9 : 19;
   for (var fi = 0; fi < foldCnt; fi++) {
     var a0 = -veilSpan * 0.48 + (fi / Math.max(1, foldCnt - 1)) * (veilSpan * 0.96);
-    var sh = noAnim ? 0.65 : (0.5 + 0.5 * Math.sin(t * 3.8 - fi * 0.68));
-    var fLen = veilR * 1.12;
-    var cAng = a0 + (noAnim ? 0 : Math.sin(t * 2.8 - fi * 0.7) * 0.04);
+    var sh = noAnim ? 0.68 : (0.5 + 0.5 * Math.sin(t * 3.8 - fi * 0.62));
+    var fLen = veilR * 1.14;
+    var cAng = a0 + (noAnim ? 0 : Math.sin(t * 2.8 - fi * 0.65) * 0.042);
     var fx = Math.cos(cAng) * fLen, fy = Math.sin(cAng) * fLen;
-    var fpx = -Math.sin(cAng) * (veilR * 0.075), fpy = Math.cos(cAng) * (veilR * 0.075);
+    var fpx = -Math.sin(cAng) * (veilR * 0.068), fpy = Math.cos(cAng) * (veilR * 0.068);
 
     ctx.beginPath();
     ctx.moveTo(-0.08 * s, 0);
@@ -1273,13 +1900,13 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
 
     var foldG = ctx.createLinearGradient(0, 0, fx, fy);
     if (fi % 2 === 0) {
-      foldG.addColorStop(0, 'rgba(255, 250, 220, 0.04)');
-      foldG.addColorStop(0.55, 'rgba(254, 240, 138, ' + (0.08 + sh * 0.18).toFixed(2) + ')');
-      foldG.addColorStop(1, 'rgba(255, 255, 255, ' + (0.16 + sh * 0.24).toFixed(2) + ')');
+      foldG.addColorStop(0, 'rgba(255, 250, 220, 0.08)');
+      foldG.addColorStop(0.55, 'rgba(254, 240, 138, ' + (0.16 + sh * 0.24).toFixed(2) + ')');
+      foldG.addColorStop(1, 'rgba(255, 255, 255, ' + (0.24 + sh * 0.30).toFixed(2) + ')');
     } else {
-      foldG.addColorStop(0, 'rgba(127, 29, 29, 0.14)');
-      foldG.addColorStop(0.60, 'rgba(180, 83, 9, 0.10)');
-      foldG.addColorStop(1, 'rgba(254, 243, 199, 0.06)');
+      foldG.addColorStop(0, 'rgba(185, 28, 28, 0.22)');
+      foldG.addColorStop(0.60, 'rgba(217, 119, 6, 0.14)');
+      foldG.addColorStop(1, 'rgba(254, 243, 199, 0.08)');
     }
     ctx.fillStyle = foldG;
     ctx.fill();
@@ -1287,53 +1914,108 @@ function _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, tota
     if (!lowDetail) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(fx * 0.48 + fpx * 0.28, fy * 0.48 + fpy * 0.28, fx * 0.96, fy * 0.96);
-      ctx.strokeStyle = 'rgba(254, 249, 195, ' + (0.14 + sh * 0.24).toFixed(2) + ')';
-      ctx.lineWidth = Math.max(0.45, s * 0.015);
+      ctx.quadraticCurveTo(fx * 0.48 + fpx * 0.26, fy * 0.48 + fpy * 0.26, fx * 0.96, fy * 0.96);
+      ctx.strokeStyle = 'rgba(254, 249, 195, ' + (0.24 + sh * 0.28).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(0.55, s * 0.017);
       ctx.stroke();
     }
   }
+  // Royal Gold Filigree Arcs across the mid-canopy (exclusive imperial embroidery motif)
+  if (!lowDetail) {
+    ctx.strokeStyle = isTinted ? _wcAqVipAlpha(tp.finTip || '#fef08a', 0.40) : 'rgba(254, 240, 138, 0.42)';
+    ctx.lineWidth = Math.max(0.75, s * 0.022);
+    ctx.beginPath();
+    ctx.arc(0, 0, veilR * 0.64, -veilSpan * 0.44, veilSpan * 0.44);
+    ctx.stroke();
+    ctx.strokeStyle = isTinted ? _wcAqVipAlpha(tp.finTip || '#ffffff', 0.34) : 'rgba(255, 253, 240, 0.36)';
+    ctx.lineWidth = Math.max(0.6, s * 0.015);
+    ctx.beginPath();
+    ctx.arc(0, 0, veilR * 0.80, -veilSpan * 0.46, veilSpan * 0.46);
+    ctx.stroke();
+  }
   ctx.restore();
 
-  var hemG = ctx.createRadialGradient(0, 0, veilR * 0.55, 0, 0, veilR * 1.06);
+  // Double-trimmed pearl-gold scalloped outer hem
+  var hemG = ctx.createRadialGradient(0, 0, veilR * 0.48, 0, 0, veilR * 1.06);
   hemG.addColorStop(0, 'rgba(254, 240, 138, 0)');
-  hemG.addColorStop(0.75, 'rgba(254, 240, 138, 0.25)');
-  hemG.addColorStop(1, 'rgba(255, 253, 240, 0.72)');
-  traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.042);
+  hemG.addColorStop(0.70, 'rgba(254, 240, 138, 0.42)');
+  hemG.addColorStop(1, 'rgba(255, 253, 240, 0.94)');
+  traceRuffledOrganzaFan(veilR, veilSpan, 0, 0.044);
   ctx.strokeStyle = hemG;
-  ctx.lineWidth = Math.max(0.85, s * 0.028);
+  ctx.lineWidth = Math.max(1.2, s * 0.040);
   ctx.stroke();
 
-  // 3. Eastern Dragon Liquid-Gold Flame-Tuft Core (framing inside the luminous organza veil!)
-  var plumeScale = s * (1.38 + openFactor * 0.15);
+  // 2C. 3 Long Flowing S-Curved Celestial Imperial Silk Streamer Ribbons trailing gracefully backward!
+  if (!lowDetail) {
+    var streamers = [
+      { ang: -0.34, len: veilR * 1.32, w: s * 0.16, curl: -0.26, phase: 0.4 },
+      { ang:  0.00, len: veilR * 1.44, w: s * 0.19, curl:  0.14, phase: 1.7 },
+      { ang:  0.34, len: veilR * 1.32, w: s * 0.16, curl:  0.26, phase: 3.0 }
+    ];
+    for (var sri = 0; sri < streamers.length; sri++) {
+      var sr = streamers[sri];
+      var sWave1 = noAnim ? 0 : Math.sin(t * 3.0 - sr.phase) * s * 0.22;
+      var sWave2 = noAnim ? 0 : Math.cos(t * 2.7 - sr.phase * 1.2) * s * 0.30;
+      var sdx = Math.cos(sr.ang), sdy = Math.sin(sr.ang);
+      var spx = -sdy, spy = sdx;
+      var sc1x = sdx * sr.len * 0.36 + spx * (sr.curl * sr.len * 0.22 + sWave1 * 0.6);
+      var sc1y = sdy * sr.len * 0.36 + spy * (sr.curl * sr.len * 0.22 + sWave1 * 0.6);
+      var sc2x = sdx * sr.len * 0.72 - spx * (sr.curl * sr.len * 0.16 - sWave2 * 0.7);
+      var sc2y = sdy * sr.len * 0.72 - spy * (sr.curl * sr.len * 0.16 - sWave2 * 0.7);
+      var stx = sdx * sr.len + spx * (sr.curl * sr.len * 0.10 + sWave2);
+      var sty = sdy * sr.len + spy * (sr.curl * sr.len * 0.10 + sWave2);
+
+      ctx.beginPath();
+      ctx.moveTo(spx * sr.w * 0.48, spy * sr.w * 0.48);
+      ctx.bezierCurveTo(sc1x + spx * sr.w * 0.62, sc1y + spy * sr.w * 0.62, sc2x + spx * sr.w * 0.30, sc2y + spy * sr.w * 0.30, stx, sty);
+      ctx.bezierCurveTo(sc2x - spx * sr.w * 0.30, sc2y - spy * sr.w * 0.30, sc1x - spx * sr.w * 0.62, sc1y - spy * sr.w * 0.62, -spx * sr.w * 0.48, -spy * sr.w * 0.48);
+      ctx.closePath();
+      var srg = ctx.createLinearGradient(0, 0, stx, sty);
+      if (isTinted) {
+        srg.addColorStop(0, _wcAqVipAlpha(tp.finMid || tp.bodyMid, 0.56));
+        srg.addColorStop(0.55, _wcAqVipAlpha(tp.finBlend || tp.finTip, 0.52));
+        srg.addColorStop(1, _wcAqVipAlpha(tp.finTip || '#ffffff', 0.90));
+      } else {
+        srg.addColorStop(0, 'rgba(220, 38, 38, 0.48)');
+        srg.addColorStop(0.45, 'rgba(245, 158, 11, 0.58)');
+        srg.addColorStop(0.80, 'rgba(254, 240, 138, 0.78)');
+        srg.addColorStop(1, 'rgba(255, 255, 255, 0.94)');
+      }
+      ctx.fillStyle = srg;
+      ctx.fill();
+    }
+  }
+
+  // 3. Eastern Dragon Liquid-Gold Flame-Tuft Core (grand imperial plume framing inside the luminous organza veil!)
+  var plumeScale = s * (1.92 + openFactor * 0.24);
   var strandSpecs = lowDetail ? [
-    { ang: -0.76, len: 0.96, w: 0.15, curl: -0.22, layer: 0 },
-    { ang: -0.34, len: 1.18, w: 0.16, curl: -0.14, layer: 0 },
-    { ang:  0.04, len: 1.24, w: 0.16, curl:  0.06, layer: 0 },
-    { ang:  0.42, len: 1.12, w: 0.15, curl:  0.16, layer: 0 },
-    { ang:  0.78, len: 0.92, w: 0.14, curl:  0.24, layer: 0 },
-    { ang: -0.40, len: 1.08, w: 0.13, curl: -0.12, layer: 1 },
-    { ang:  0.02, len: 1.18, w: 0.14, curl:  0.04, layer: 1 },
-    { ang:  0.42, len: 1.06, w: 0.13, curl:  0.14, layer: 1 },
-    { ang:  0.00, len: 0.96, w: 0.10, curl:  0.02, layer: 2 }
+    { ang: -0.96, len: 0.96, w: 0.16, curl: -0.24, layer: 0 },
+    { ang: -0.44, len: 1.22, w: 0.17, curl: -0.15, layer: 0 },
+    { ang:  0.02, len: 1.30, w: 0.17, curl:  0.06, layer: 0 },
+    { ang:  0.48, len: 1.18, w: 0.16, curl:  0.16, layer: 0 },
+    { ang:  0.96, len: 0.94, w: 0.15, curl:  0.25, layer: 0 },
+    { ang: -0.46, len: 1.12, w: 0.14, curl: -0.13, layer: 1 },
+    { ang:  0.02, len: 1.24, w: 0.15, curl:  0.04, layer: 1 },
+    { ang:  0.48, len: 1.10, w: 0.14, curl:  0.14, layer: 1 },
+    { ang:  0.00, len: 1.04, w: 0.11, curl:  0.02, layer: 2 }
   ] : [
-    { ang: -0.84, len: 0.92, w: 0.14, curl: -0.26, layer: 0 },
-    { ang: -0.60, len: 1.08, w: 0.15, curl: -0.20, layer: 0 },
-    { ang: -0.36, len: 1.18, w: 0.16, curl: -0.14, layer: 0 },
-    { ang: -0.12, len: 1.24, w: 0.16, curl: -0.06, layer: 0 },
-    { ang:  0.14, len: 1.22, w: 0.16, curl:  0.08, layer: 0 },
-    { ang:  0.40, len: 1.14, w: 0.15, curl:  0.16, layer: 0 },
-    { ang:  0.66, len: 1.02, w: 0.14, curl:  0.22, layer: 0 },
-    { ang:  0.86, len: 0.86, w: 0.13, curl:  0.26, layer: 0 },
-    { ang: -0.64, len: 0.96, w: 0.12, curl: -0.18, layer: 1 },
-    { ang: -0.38, len: 1.10, w: 0.13, curl: -0.12, layer: 1 },
-    { ang: -0.14, len: 1.18, w: 0.14, curl: -0.04, layer: 1 },
-    { ang:  0.12, len: 1.18, w: 0.14, curl:  0.06, layer: 1 },
-    { ang:  0.38, len: 1.08, w: 0.13, curl:  0.14, layer: 1 },
-    { ang:  0.64, len: 0.94, w: 0.12, curl:  0.20, layer: 1 },
-    { ang: -0.32, len: 0.88, w: 0.09, curl: -0.10, layer: 2 },
-    { ang:  0.00, len: 0.98, w: 0.10, curl:  0.02, layer: 2 },
-    { ang:  0.32, len: 0.88, w: 0.09, curl:  0.10, layer: 2 }
+    { ang: -1.06, len: 0.96, w: 0.15, curl: -0.28, layer: 0 },
+    { ang: -0.76, len: 1.14, w: 0.16, curl: -0.22, layer: 0 },
+    { ang: -0.46, len: 1.26, w: 0.17, curl: -0.15, layer: 0 },
+    { ang: -0.16, len: 1.32, w: 0.17, curl: -0.06, layer: 0 },
+    { ang:  0.16, len: 1.30, w: 0.17, curl:  0.08, layer: 0 },
+    { ang:  0.48, len: 1.22, w: 0.16, curl:  0.17, layer: 0 },
+    { ang:  0.78, len: 1.10, w: 0.15, curl:  0.23, layer: 0 },
+    { ang:  1.06, len: 0.94, w: 0.14, curl:  0.28, layer: 0 },
+    { ang: -0.78, len: 1.02, w: 0.13, curl: -0.20, layer: 1 },
+    { ang: -0.46, len: 1.18, w: 0.14, curl: -0.13, layer: 1 },
+    { ang: -0.16, len: 1.26, w: 0.15, curl: -0.04, layer: 1 },
+    { ang:  0.16, len: 1.26, w: 0.15, curl:  0.06, layer: 1 },
+    { ang:  0.46, len: 1.16, w: 0.14, curl:  0.15, layer: 1 },
+    { ang:  0.78, len: 1.00, w: 0.13, curl:  0.21, layer: 1 },
+    { ang: -0.38, len: 0.98, w: 0.10, curl: -0.11, layer: 2 },
+    { ang:  0.00, len: 1.10, w: 0.11, curl:  0.02, layer: 2 },
+    { ang:  0.38, len: 0.98, w: 0.10, curl:  0.11, layer: 2 }
   ];
 
   for (var si = 0; si < strandSpecs.length; si++) {
@@ -2117,13 +2799,2210 @@ function _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch,
   }
 }
 
+// ------------------------------------------------------------
+// SHARED STUDIO-3D REALISM ENGINE FOR VIP AQUATIC CREATURES (#8-#19)
+// Multi-pleated billowing organza silk fins + 3-point underwater studio lighting + imbricated metallic scales
+// ------------------------------------------------------------
+function _wcAqVipDrawPleatedVeilFan(ctx, ox, oy, angStart, angEnd, lenFn, strips, phase, cBase, cMid, cBlend, cTip, alpha, noAnim, lowDetail) {
+  var n = Math.max(4, strips || 10);
+  var span = angEnd - angStart;
+  ctx.save();
+  for (var i = 0; i < n; i++) {
+    var u0 = i / n;
+    var u1 = (i + 1) / n;
+    var um = (u0 + u1) * 0.5;
+    var a0 = angStart + span * u0;
+    var a1 = angStart + span * u1;
+    var am = angStart + span * um;
+    var l0 = lenFn(u0);
+    var l1 = lenFn(u1);
+    var lm = lenFn(um) * 1.05;
+    var w0 = noAnim ? 0 : Math.sin(phase * 1.65 + u0 * 5.2) * l0 * 0.085;
+    var w1 = noAnim ? 0 : Math.sin(phase * 1.65 + u1 * 5.2) * l1 * 0.085;
+    var wm = noAnim ? 0 : Math.sin(phase * 1.65 + um * 5.2 + 0.35) * lm * 0.105;
+
+    var x0 = ox + Math.cos(a0) * l0 - Math.sin(a0) * w0;
+    var y0 = oy + Math.sin(a0) * l0 + Math.cos(a0) * w0;
+    var x1 = ox + Math.cos(a1) * l1 - Math.sin(a1) * w1;
+    var y1 = oy + Math.sin(a1) * l1 + Math.cos(a1) * w1;
+    var xm = ox + Math.cos(am) * lm - Math.sin(am) * wm;
+    var ym = oy + Math.sin(am) * lm + Math.cos(am) * wm;
+
+    var c0x = ox + Math.cos(a0) * (l0 * 0.52) - Math.sin(a0) * (w0 * 0.45);
+    var c0y = oy + Math.sin(a0) * (l0 * 0.52) + Math.cos(a0) * (w0 * 0.45);
+    var c1x = ox + Math.cos(a1) * (l1 * 0.52) - Math.sin(a1) * (w1 * 0.45);
+    var c1y = oy + Math.sin(a1) * (l1 * 0.52) + Math.cos(a1) * (w1 * 0.45);
+
+    var pleatLight = 0.72 + 0.28 * Math.sin(um * Math.PI * (n * 0.5) + (noAnim ? 0 : phase * 0.9));
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.quadraticCurveTo(c0x, c0y, x0, y0);
+    ctx.quadraticCurveTo(xm, ym, x1, y1);
+    ctx.quadraticCurveTo(c1x, c1y, ox, oy);
+    ctx.closePath();
+
+    var g = ctx.createLinearGradient(ox, oy, xm, ym);
+    g.addColorStop(0, _wcAqVipAlpha(cBase, Math.min(0.95, alpha * 1.05)));
+    g.addColorStop(0.36, _wcAqVipAlpha(cMid, alpha * (0.82 * pleatLight)));
+    g.addColorStop(0.76, _wcAqVipAlpha(cBlend, alpha * (0.58 * pleatLight)));
+    g.addColorStop(1, _wcAqVipAlpha(cTip, alpha * 0.26));
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // Fine luminous fin ray bone + scalloped translucent organza rim
+    if (!lowDetail) {
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.quadraticCurveTo((c0x + c1x) * 0.5, (c0y + c1y) * 0.5, xm * 0.96 + ox * 0.04, ym * 0.96 + oy * 0.04);
+      ctx.strokeStyle = _wcAqVipAlpha(cTip, alpha * (i % 2 === 0 ? 0.52 : 0.28));
+      ctx.lineWidth = 0.62;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(xm, ym, x1, y1);
+      ctx.strokeStyle = _wcAqVipAlpha(cTip, alpha * 0.78);
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function _wcAqVipStudio3DShading(ctx, xMin, xMax, yMin, yMax, glossY, glossRx, glossRy, bellyAlpha) {
+  var w = xMax - xMin;
+  var h = yMax - yMin;
+  // Top caustic key-light rim
+  var topG = ctx.createLinearGradient(0, yMin, 0, yMin + h * 0.48);
+  topG.addColorStop(0, 'rgba(255,255,255,0.58)');
+  topG.addColorStop(0.45, 'rgba(255,255,255,0.14)');
+  topG.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = topG;
+  ctx.fillRect(xMin, yMin, w, h * 0.50);
+
+  // Sharp wet specular ridge
+  ctx.beginPath();
+  ctx.ellipse((xMin + xMax) * 0.5 + w * 0.08, glossY, glossRx, glossRy, -0.08, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.42)';
+  ctx.fill();
+
+  // Deep curved underside ambient occlusion shadow + subtle cyan bottom bounce
+  var botG = ctx.createLinearGradient(0, yMin + h * 0.54, 0, yMax);
+  botG.addColorStop(0, 'rgba(0,0,0,0)');
+  botG.addColorStop(0.78, 'rgba(6,14,28,' + (bellyAlpha || 0.42).toFixed(2) + ')');
+  botG.addColorStop(1, 'rgba(125,211,252,0.16)');
+  ctx.fillStyle = botG;
+  ctx.fillRect(xMin, yMin + h * 0.50, w, h * 0.52);
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #8: UBUR-UBUR SAKURA KRISTAL 3D (Chrysaora / Aurelia)
+// Photographic translucent glass dome bell + inner subumbrella depth + ruffled organic S-curve oral arms + floating sakura petals
+// ------------------------------------------------------------
+function _wcAqDrawVipSakuraJellyfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.24));
+  var s = baseR * 0.96 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.45;
+  var isClashJelly = (typeof wcPhase === 'string' && wcPhase === 'clash') || flare > 0.25;
+  var physPulse = (pl && typeof pl.aqJellyPulse === 'number') ? pl.aqJellyPulse : null;
+  var pulse = noAnim ? 0 : (physPulse !== null ? (physPulse * 2 - 1) : Math.sin(t * (isClashJelly ? 3.8 : 2.5)));
+  var jetPulse = noAnim ? 0 : (physPulse !== null ? Math.pow(physPulse, 1.5) : Math.pow(0.5 + 0.5 * Math.sin(t * (isClashJelly ? 3.8 : 2.5)), 2));
+  var bellRx = s * (1.02 - pulse * 0.09);
+  var bellRy = s * (0.94 + pulse * 0.11);
+
+  var cHi = tp.bodyHi || '#fff5f7';
+  var cMid = tp.bodyMid || '#f9a8d4';
+  var cDark = tp.bodyDark || '#be185d';
+  var cTip = tp.finTip || '#ffffff';
+
+  // Natural upright jellyfish orientation: crystal bell faces UPWARD (-90 deg) with graceful drift tilt!
+  ctx.save();
+  var driftTilt = noAnim ? 0 : Math.max(-0.34, Math.min(0.34, ((pl && typeof pl.vx === 'number') ? pl.vx * 0.34 : 0) * drawSign + Math.sin(t * 1.4) * 0.08));
+  ctx.translate(0, -0.18 * s);
+  ctx.rotate(-Math.PI * 0.5 + driftTilt);
+
+  // 1. Floating Translucent Sakura Petals drifting gently behind
+  if (!lowDetail && !noAnim) {
+    var petCnt = isClashJelly ? 5 : 3;
+    for (var fpi = 0; fpi < petCnt; fpi++) {
+      var pu = ((t * 0.38 + fpi * (1 / petCnt)) % 1);
+      var px = -0.40 * s - pu * (1.95 * s);
+      var py = Math.sin(t * 2.0 + fpi * 2.1) * (0.58 * s + pu * 0.36 * s);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(t * 1.6 + fpi * 1.5);
+      ctx.globalAlpha = Math.sin(pu * Math.PI) * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.08);
+      ctx.bezierCurveTo(s * 0.12, -s * 0.11, s * 0.16, s * 0.06, 0, s * 0.11);
+      ctx.bezierCurveTo(-s * 0.16, s * 0.06, -s * 0.12, -s * 0.11, 0, -s * 0.08);
+      ctx.fillStyle = _wcAqVipAlpha(cHi, 0.90); ctx.fill();
+      ctx.strokeStyle = _wcAqVipAlpha(cMid, 0.65); ctx.lineWidth = 0.55; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 2. Delicate Organic Curving Marginal Tentacles (8 fine S-wave silk threads)
+  var tentCnt = lowDetail ? 4 : 8;
+  for (var ti = 0; ti < tentCnt; ti++) {
+    var tf = (ti / Math.max(1, tentCnt - 1)) - 0.5;
+    var ty0 = tf * bellRy * 1.56;
+    var tLen = s * (1.75 + Math.cos(tf * 3.0) * 0.55);
+    var tw1 = noAnim ? 0 : Math.sin(t * 2.6 + ti * 0.9) * s * 0.24;
+    var tw2 = noAnim ? 0 : Math.cos(t * 2.1 + ti * 1.2) * s * 0.34;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0.08 * s, ty0);
+    ctx.bezierCurveTo(-0.36 * tLen, ty0 + tw1, -0.74 * tLen, ty0 - tw2, -tLen, ty0 + tw1 * 0.8 + tf * 0.22 * s);
+    var tg = ctx.createLinearGradient(0.08 * s, ty0, -tLen, ty0);
+    tg.addColorStop(0, _wcAqVipAlpha(cMid, 0.58));
+    tg.addColorStop(0.55, _wcAqVipAlpha(cHi, 0.42));
+    tg.addColorStop(1, _wcAqVipAlpha(cTip, 0.05));
+    ctx.strokeStyle = tg;
+    ctx.lineWidth = Math.max(0.65, s * 0.036);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3. 4 Organic Ruffled Silk Oral-Arm Ribbons (true undulating ruffled Chrysaora frills!)
+  var armCnt = lowDetail ? 2 : 4;
+  for (var ai = 0; ai < armCnt; ai++) {
+    var af = (ai / Math.max(1, armCnt - 1)) - 0.5;
+    var ay0 = af * bellRy * 0.72;
+    var aLen = s * (1.72 + (ai === 1 || ai === 2 ? 0.34 : 0));
+    var segs = lowDetail ? 6 : 10;
+    ctx.save();
+    var topPts = [], botPts = [];
+    for (var si = 0; si <= segs; si++) {
+      var u = si / segs;
+      var sx = 0.20 * s - u * aLen;
+      var sway = noAnim ? 0 : Math.sin(t * 2.5 - u * 4.2 + ai * 1.35) * s * (0.06 + u * 0.24);
+      var ruff = Math.sin(u * 14.0 - (noAnim ? 0 : t * 4.0) + ai) * s * 0.045 * (1 - u * 0.55);
+      var hw = s * (0.14 * (1 - u * 0.78) + 0.025) + ruff;
+      var sy = ay0 * (1 + u * 0.16) + sway;
+      topPts.push({ x: sx, y: sy - hw });
+      botPts.push({ x: sx, y: sy + hw });
+    }
+    ctx.beginPath();
+    ctx.moveTo(topPts[0].x, topPts[0].y);
+    for (var k = 1; k < topPts.length; k++) ctx.lineTo(topPts[k].x, topPts[k].y);
+    for (var k2 = botPts.length - 1; k2 >= 0; k2--) ctx.lineTo(botPts[k2].x, botPts[k2].y);
+    ctx.closePath();
+    var ag = ctx.createLinearGradient(0.20 * s, ay0, 0.20 * s - aLen, ay0);
+    ag.addColorStop(0, _wcAqVipAlpha(cDark, 0.52));
+    ag.addColorStop(0.28, _wcAqVipAlpha(cMid, 0.62));
+    ag.addColorStop(0.68, _wcAqVipAlpha(cHi, 0.44));
+    ag.addColorStop(1, _wcAqVipAlpha(cTip, 0.08));
+    ctx.fillStyle = ag; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(topPts[0].x, topPts[0].y);
+    for (var k3 = 1; k3 < topPts.length; k3++) ctx.lineTo(topPts[k3].x, topPts[k3].y);
+    ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.62); ctx.lineWidth = 0.75; ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. Inner 3D Subumbrella Cavity + Glowing 4-Leaf Sakura Gonad Heart
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0.14 * s, 0, bellRx * 0.26, bellRy * 0.88, 0, 0, Math.PI * 2);
+  var cavG = ctx.createRadialGradient(0.18 * s, 0, 0.06 * s, 0.14 * s, 0, bellRy * 0.90);
+  cavG.addColorStop(0, _wcAqVipAlpha(cDark, 0.56));
+  cavG.addColorStop(0.65, _wcAqVipAlpha(cMid, 0.34));
+  cavG.addColorStop(1, _wcAqVipAlpha(cTip, 0.08));
+  ctx.fillStyle = cavG; ctx.fill();
+  ctx.restore();
+
+  // 5. Outer 3D Crystal Glass Umbrella Dome (true refractive glass rim + radial canals!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.04 * s, -bellRy);
+  ctx.bezierCurveTo(bellRx * 0.68, -bellRy * 1.06, bellRx * 1.24, -bellRy * 0.68, bellRx * 1.24, 0);
+  ctx.bezierCurveTo(bellRx * 1.24, bellRy * 0.68, bellRx * 0.68, bellRy * 1.06, 0.04 * s, bellRy);
+  ctx.bezierCurveTo(-0.08 * s, bellRy * 0.66, 0.14 * s, bellRy * 0.32, 0.02 * s, 0);
+  ctx.bezierCurveTo(0.14 * s, -bellRy * 0.32, -0.08 * s, -bellRy * 0.66, 0.04 * s, -bellRy);
+  ctx.closePath();
+
+  var bellG = ctx.createRadialGradient(bellRx * 0.62, -bellRy * 0.28, s * 0.06, bellRx * 0.42, 0, bellRx * 1.18);
+  bellG.addColorStop(0, _wcAqVipAlpha('#ffffff', 0.86));
+  bellG.addColorStop(0.28, _wcAqVipAlpha(cHi, 0.64));
+  bellG.addColorStop(0.66, _wcAqVipAlpha(cMid, 0.50));
+  bellG.addColorStop(0.92, _wcAqVipAlpha(cDark, 0.42));
+  bellG.addColorStop(1, _wcAqVipAlpha(cTip, 0.68));
+  ctx.fillStyle = bellG; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  for (var pi = 0; pi < 4; pi++) {
+    var pang = (pi - 1.5) * 0.44;
+    ctx.beginPath();
+    ctx.ellipse(bellRx * 0.44, Math.sin(pang) * bellRy * 0.36, bellRx * (0.28 + jetPulse * 0.08), bellRy * (0.12 + jetPulse * 0.04), pang * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = _wcAqVipAlpha(cDark, 0.32 + jetPulse * 0.34);
+    ctx.fill();
+  }
+  if (!lowDetail) {
+    ctx.strokeStyle = _wcAqVipAlpha('#ffffff', 0.34);
+    ctx.lineWidth = 0.72;
+    for (var ci = -3; ci <= 3; ci++) {
+      ctx.beginPath();
+      ctx.moveTo(bellRx * 1.12, ci * bellRy * 0.08);
+      ctx.quadraticCurveTo(bellRx * 0.62, ci * bellRy * 0.30, 0.04 * s, ci * bellRy * 0.29);
+      ctx.stroke();
+    }
+  }
+  ctx.beginPath();
+  ctx.ellipse(bellRx * 0.68, -bellRy * 0.46, bellRx * 0.38, bellRy * 0.14, 0.36, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.84);
+  ctx.lineWidth = Math.max(1.0, s * 0.048);
+  ctx.stroke();
+  ctx.restore();
+
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.35 * s, 0, s * 1.65, bellRy + 0.18 * s, t, noAnim, lowDetail, isGhost, flare);
+  ctx.restore(); // end upright jellyfish rotation
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fbcfe8', finTip: spec.ringCol || '#f472b6', bodyMid: spec.tagBg || '#be185d' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0, -(bellRx * 1.32 + baseR * 0.52) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #9: MAS KOKI BUTTERFLY VEIL 3D (Oranda Butterfly-Tail Goldfish)
+// Sculpted tapering Oranda body + textured 3D raspberry wen crown + pleated billowing double butterfly silk tail + pearl bubbles
+// ------------------------------------------------------------
+function _wcAqDrawVipButterflyGoldfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.26));
+  var s = baseR * 0.96 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.50;
+  var fanBloom = noAnim ? 1.0 : (0.92 + 0.20 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.45), 1.6) + (flare > 0.2 ? 0.12 : 0));
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#fda4af';
+  var cDark = tp.bodyDark || '#e11d48';
+  var cFin = tp.finMid || '#fda4af';
+  var cBlend = tp.finBlend || '#fed7aa';
+  var cTip = tp.finTip || '#ffffff';
+
+  var tStrips = lowDetail ? 6 : 12;
+  if (!lowDetail) {
+    _wcAqVipDrawPleatedVeilFan(ctx, -0.78 * s, 0, Math.PI * 0.62, Math.PI * 1.38, function(u) {
+      var lobe = Math.sin(u * Math.PI * 2);
+      return s * (1.28 + Math.abs(lobe) * 0.54) * fanBloom;
+    }, 8, t * 2.4 - 0.8, cFin, cBlend, cTip, '#ffffff', 0.44, noAnim, true);
+  }
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.78 * s, 0, Math.PI * 0.58, Math.PI * 1.42, function(u) {
+    var centerDip = Math.abs(u - 0.5) * 2;
+    return s * (0.86 + Math.pow(Math.sin(centerDip * Math.PI * 0.82), 0.72) * 0.98) * fanBloom;
+  }, tStrips, t * 2.5, cFin, cMid, cBlend, cTip, 0.78, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.14 * s, -0.48 * s, -Math.PI * 0.88, -Math.PI * 0.36, function(u) {
+    return s * (0.62 + Math.sin(u * Math.PI) * 0.48);
+  }, lowDetail ? 5 : 8, t * 2.2, cFin, cBlend, cTip, '#ffffff', 0.72, noAnim, lowDetail);
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.26 * s, 0.44 * s, Math.PI * 0.42, Math.PI * 0.88, function(u) {
+    return s * (0.50 + Math.sin(u * Math.PI) * 0.36);
+  }, lowDetail ? 4 : 6, t * 2.1 + 0.6, cFin, cBlend, cTip, '#ffffff', 0.68, noAnim, lowDetail);
+
+  // Sculpted Organic 3D Oranda Goldfish Body
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.06 * s, 0.08 * s);
+  ctx.bezierCurveTo(1.00 * s, -0.28 * s, 0.68 * s, -0.58 * s, 0.14 * s, -0.58 * s);
+  ctx.bezierCurveTo(-0.32 * s, -0.58 * s, -0.58 * s, -0.24 * s, -0.84 * s, -0.14 * s);
+  ctx.lineTo(-0.84 * s, 0.14 * s);
+  ctx.bezierCurveTo(-0.58 * s, 0.24 * s, -0.36 * s, 0.64 * s, 0.16 * s, 0.62 * s);
+  ctx.bezierCurveTo(0.68 * s, 0.60 * s, 1.00 * s, 0.32 * s, 1.06 * s, 0.08 * s);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.32 * s, -0.26 * s, 0.08 * s, 0.10 * s, 0.04 * s, 1.05 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.46, '#fff5f7');
+  bg.addColorStop(0.78, cMid);
+  bg.addColorStop(1, cDark);
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(-0.34 * s, -0.62 * s);
+  ctx.bezierCurveTo(0.14 * s, -0.64 * s, 0.56 * s, -0.44 * s, 0.42 * s, -0.06 * s);
+  ctx.bezierCurveTo(0.18 * s, 0.08 * s, -0.22 * s, -0.06 * s, -0.34 * s, -0.62 * s);
+  ctx.fillStyle = _wcAqVipAlpha(cMid, 0.66); ctx.fill();
+  if (!lowDetail) {
+    ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.16);
+    ctx.lineWidth = 0.62;
+    for (var gr = -3; gr <= 3; gr++) {
+      for (var gc = -4; gc <= 3; gc++) {
+        ctx.beginPath();
+        ctx.arc(gc * 0.17 * s + (gr % 2 ? 0.08 * s : 0), gr * 0.14 * s, 0.095 * s, -Math.PI * 0.46, Math.PI * 0.46);
+        ctx.stroke();
+      }
+    }
+  }
+  _wcAqVipStudio3DShading(ctx, -0.90 * s, 1.12 * s, -0.64 * s, 0.66 * s, -0.32 * s, 0.46 * s, 0.13 * s, 0.36);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.58); ctx.lineWidth = 0.85; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0.46 * s, 0.08 * s, 0.29 * s, Math.PI * 0.64, Math.PI * 1.32);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.38); ctx.lineWidth = 1.05; ctx.stroke();
+
+  // Sculpted 3D Multi-Lobed Raspberry Oranda Wen Crown
+  var wenLobes = [
+    [0.64, -0.38, 0.14], [0.78, -0.32, 0.13], [0.88, -0.20, 0.11],
+    [0.52, -0.40, 0.11], [0.72, -0.22, 0.12]
+  ];
+  for (var wi = 0; wi < wenLobes.length; wi++) {
+    var wl = wenLobes[wi];
+    var wg = ctx.createRadialGradient((wl[0] + 0.03) * s, (wl[1] - 0.04) * s, 0.02 * s, wl[0] * s, wl[1] * s, wl[2] * s);
+    wg.addColorStop(0, '#ffe4e6');
+    wg.addColorStop(0.45, cDark);
+    wg.addColorStop(1, '#881337');
+    ctx.beginPath();
+    ctx.arc(wl[0] * s, wl[1] * s, wl[2] * s, 0, Math.PI * 2);
+    ctx.fillStyle = wg; ctx.fill();
+  }
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.72 * s, -0.06 * s, Math.max(2.4, s * 0.165), '#fb7185', '#ffffff', 0.54);
+  if (!lowDetail && !noAnim) {
+    for (var kbi = 0; kbi < 3; kbi++) {
+      var ku = ((t * 0.58 + kbi * 0.33) % 1);
+      var kbx = 1.08 * s + ku * 0.42 * s + Math.sin(t * 3.8 + kbi * 2) * 0.07 * s;
+      var kby = 0.06 * s - ku * 0.94 * s;
+      var kbr = s * (0.055 + ku * 0.070);
+      ctx.save();
+      ctx.globalAlpha = Math.sin(ku * Math.PI) * 0.86;
+      ctx.beginPath(); ctx.arc(kbx, kby, kbr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+      ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.86); ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(kbx - kbr * 0.32, kby - kbr * 0.32, kbr * 0.30, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  var pecAng = noAnim ? 0 : Math.sin(t * 6.0) * 0.28;
+  ctx.save();
+  ctx.translate(0.28 * s, 0.24 * s);
+  ctx.rotate(pecAng);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, Math.PI * 0.58, Math.PI * 0.96, function(u) {
+    return s * (0.52 + Math.sin(u * Math.PI) * 0.26);
+  }, lowDetail ? 3 : 5, t * 3.0, cFin, cBlend, cTip, '#ffffff', 0.72, noAnim, lowDetail);
+  ctx.restore();
+
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.35 * s, 0, s * 1.85, s * 1.25, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fed7aa', finTip: spec.ringCol || '#fb7185', bodyMid: spec.tagBg || '#e11d48' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.08 * s, -(s * 1.18 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #10: KUDA LAUT KRISTAL 3D (Hippocampus)
+// Sculpted 3D equine seahorse head + flared trumpet snout + organic coronet + 3D cylindrical armor plates + coiling spiral tail
+// ------------------------------------------------------------
+function _wcAqDrawVipCrystalSeahorse3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.22));
+  var s = baseR * 1.06 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.48;
+  var bob = noAnim ? 0 : Math.sin(t * 2.4) * 0.06 * s;
+  var coilShift = noAnim ? 0 : Math.sin(t * 2.1) * 0.14 * s;
+  var cHi = tp.bodyHi || '#fff7ed';
+  var cMid = tp.bodyMid || '#f4b6a6';
+  var cDark = tp.bodyDark || '#9d174d';
+  var cTip = tp.finTip || '#ffffff';
+
+  ctx.save();
+  ctx.translate(0, bob);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.34 * s, -0.08 * s, Math.PI * 0.72, Math.PI * 1.28, function(u) {
+    return s * (0.48 + Math.sin(u * Math.PI) * 0.24);
+  }, lowDetail ? 4 : 7, t * 7.5, cMid, tp.finBlend || '#e9d5ff', cTip, '#ffffff', 0.76, noAnim, lowDetail);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-0.04 * s, -0.94 * s);
+  ctx.quadraticCurveTo(-0.18 * s, -1.16 * s, 0.04 * s, -1.08 * s);
+  ctx.quadraticCurveTo(0.14 * s, -1.24 * s, 0.24 * s, -1.04 * s);
+  ctx.quadraticCurveTo(0.36 * s, -1.06 * s, 0.34 * s, -0.88 * s);
+  ctx.bezierCurveTo(0.56 * s, -0.86 * s, 0.78 * s, -0.78 * s, 1.02 * s, -0.76 * s);
+  ctx.quadraticCurveTo(1.08 * s, -0.68 * s, 1.02 * s, -0.58 * s);
+  ctx.bezierCurveTo(0.76 * s, -0.60 * s, 0.56 * s, -0.58 * s, 0.36 * s, -0.48 * s);
+  ctx.bezierCurveTo(0.28 * s, -0.34 * s, 0.66 * s, -0.16 * s, 0.60 * s, 0.22 * s);
+  ctx.bezierCurveTo(0.54 * s, 0.48 * s, 0.24 * s, 0.62 * s, 0.08 * s, 0.78 * s);
+  ctx.bezierCurveTo(-0.08 * s - coilShift * 0.3, 0.98 * s + coilShift * 0.4, 0.02 * s, 1.32 * s + coilShift * 0.4, 0.34 * s + coilShift * 0.3, 1.30 * s + coilShift * 0.3);
+  ctx.bezierCurveTo(0.58 * s + coilShift * 0.4, 1.28 * s + coilShift * 0.2, 0.62 * s + coilShift * 0.3, 0.98 * s + coilShift * 0.15, 0.38 * s + coilShift * 0.2, 0.96 * s + coilShift * 0.15);
+  ctx.bezierCurveTo(0.24 * s + coilShift * 0.1, 0.96 * s + coilShift * 0.15, 0.24 * s, 1.12 * s + coilShift * 0.2, 0.36 * s + coilShift * 0.1, 1.12 * s + coilShift * 0.2);
+  ctx.bezierCurveTo(0.14 * s, 1.18 * s + coilShift * 0.25, -0.26 * s - coilShift * 0.3, 1.04 * s + coilShift * 0.2, -0.22 * s, 0.66 * s);
+  ctx.bezierCurveTo(-0.46 * s, 0.28 * s, -0.44 * s, -0.22 * s, -0.22 * s, -0.56 * s);
+  ctx.bezierCurveTo(-0.28 * s, -0.74 * s, -0.22 * s, -0.90 * s, -0.04 * s, -0.94 * s);
+  ctx.closePath();
+
+  var shG = ctx.createRadialGradient(0.28 * s, -0.18 * s, 0.10 * s, 0.06 * s, 0.12 * s, 1.42 * s);
+  shG.addColorStop(0, cHi);
+  shG.addColorStop(0.42, cMid);
+  shG.addColorStop(0.84, cDark);
+  shG.addColorStop(1, '#4c0519');
+  ctx.fillStyle = shG; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  for (var ri = -3; ri <= 5; ri++) {
+    var ry = ri * 0.19 * s;
+    ctx.beginPath();
+    ctx.moveTo(-0.50 * s, ry);
+    ctx.quadraticCurveTo(0.12 * s, ry + 0.09 * s, 0.68 * s, ry - 0.05 * s);
+    ctx.strokeStyle = 'rgba(255,255,255,0.56)';
+    ctx.lineWidth = Math.max(1.1, s * 0.052);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-0.50 * s, ry + 0.045 * s);
+    ctx.quadraticCurveTo(0.12 * s, ry + 0.135 * s, 0.68 * s, ry - 0.005 * s);
+    ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.42);
+    ctx.lineWidth = Math.max(0.85, s * 0.038);
+    ctx.stroke();
+  }
+  var cylG = ctx.createLinearGradient(0.65 * s, 0, -0.48 * s, 0);
+  cylG.addColorStop(0, 'rgba(255,255,255,0.52)');
+  cylG.addColorStop(0.35, 'rgba(255,255,255,0.08)');
+  cylG.addColorStop(0.72, 'rgba(0,0,0,0)');
+  cylG.addColorStop(1, 'rgba(15,23,42,0.44)');
+  ctx.fillStyle = cylG; ctx.fillRect(-0.55 * s, -1.3 * s, 1.7 * s, 2.7 * s);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.68); ctx.lineWidth = 0.85; ctx.stroke();
+
+  if (!lowDetail && !noAnim) {
+    var crU = (t * 0.52) % 1;
+    ctx.beginPath();
+    ctx.ellipse(0.12 * s, -1.24 * s, s * (0.20 + crU * 0.34), s * (0.06 + crU * 0.10), 0, 0, Math.PI * 2);
+    ctx.strokeStyle = _wcAqVipAlpha('#fde68a', (1 - crU) * 0.72);
+    ctx.lineWidth = 0.95; ctx.stroke();
+  }
+  ctx.restore();
+
+  var earF = noAnim ? 0 : Math.sin(t * 11.0) * 0.25;
+  ctx.save();
+  ctx.translate(0.06 * s, -0.60 * s);
+  ctx.rotate(earF);
+  ctx.beginPath();
+  ctx.ellipse(-0.14 * s, 0, 0.16 * s, 0.10 * s, 0.2, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(cTip, 0.56); ctx.fill();
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.30 * s, -0.74 * s, Math.max(2.3, s * 0.145), '#fde68a', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, 0.05 * s, 0, s * 1.15, s * 1.42, t, noAnim, lowDetail, isGhost, flare);
+  ctx.restore();
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fde68a', finTip: spec.ringCol || '#f4b6a6', bodyMid: spec.tagBg || '#9d174d' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.08 * s, -(s * 1.48 + baseR * 0.34) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #11: MANFISH VEIL PLATINUM 3D (Pterophyllum scalare High-Fin Veil)
+// Sculpted teardrop-diamond angelfish + soft faded curved bands + pleated towering bridal-veil dorsal/anal/caudal sails
+// ------------------------------------------------------------
+function _wcAqDrawVipVeilAngelfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.32));
+  var s = baseR * 0.94 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.45;
+  var sway = noAnim ? 0 : Math.sin(t * 2.4) * 0.22 * s;
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#e0f2fe';
+  var cDark = tp.bodyDark || '#0f766e';
+  var cFin = tp.finMid || '#99f6e4';
+  var cBlend = tp.finBlend || '#bae6fd';
+  var cTip = tp.finTip || '#ffffff';
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.58 * s, 0, Math.PI * 0.68, Math.PI * 1.32, function(u) {
+    var edge = Math.abs(u - 0.5) * 2;
+    return s * (1.02 + Math.pow(edge, 1.3) * 0.58);
+  }, lowDetail ? 5 : 9, t * 2.3, cFin, cBlend, cTip, '#ffffff', 0.72, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.08 * s, -0.44 * s, -Math.PI * 0.92, -Math.PI * 0.46, function(u) {
+    return s * (0.82 + Math.sin(u * Math.PI * 0.85) * 1.05);
+  }, lowDetail ? 5 : 10, t * 2.1, cFin, cBlend, cTip, '#ffffff', 0.76, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.08 * s, 0.44 * s, Math.PI * 0.46, Math.PI * 0.92, function(u) {
+    return s * (0.82 + Math.sin(u * Math.PI * 0.85) * 1.05);
+  }, lowDetail ? 5 : 10, t * 2.1 + 0.7, cFin, cBlend, cTip, '#ffffff', 0.76, noAnim, lowDetail);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.32 * s, 0.40 * s);
+  ctx.bezierCurveTo(0.10 * s, 1.05 * s, -0.34 * s, 1.48 * s - sway * 0.6, -0.84 * s, 1.62 * s - sway);
+  ctx.moveTo(0.24 * s, 0.44 * s);
+  ctx.bezierCurveTo(0.02 * s, 1.02 * s, -0.42 * s, 1.38 * s - sway * 0.5, -0.96 * s, 1.50 * s - sway * 0.9);
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.80);
+  ctx.lineWidth = 1.15; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.96 * s, 0.04 * s);
+  ctx.quadraticCurveTo(0.76 * s, -0.14 * s, 0.64 * s, -0.22 * s);
+  ctx.bezierCurveTo(0.44 * s, -0.56 * s, 0.12 * s, -0.74 * s, -0.18 * s, -0.62 * s);
+  ctx.bezierCurveTo(-0.44 * s, -0.50 * s, -0.56 * s, -0.26 * s, -0.62 * s, -0.14 * s);
+  ctx.lineTo(-0.62 * s, 0.14 * s);
+  ctx.bezierCurveTo(-0.56 * s, 0.28 * s, -0.42 * s, 0.54 * s, -0.14 * s, 0.66 * s);
+  ctx.bezierCurveTo(0.18 * s, 0.74 * s, 0.66 * s, 0.44 * s, 0.96 * s, 0.04 * s);
+  ctx.closePath();
+
+  var abg = ctx.createRadialGradient(0.26 * s, -0.18 * s, 0.08 * s, 0.06 * s, 0.02 * s, 0.96 * s);
+  abg.addColorStop(0, cHi);
+  abg.addColorStop(0.52, cMid);
+  abg.addColorStop(0.86, cFin);
+  abg.addColorStop(1, cDark);
+  ctx.fillStyle = abg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  var barXs = [-0.26, 0.06, 0.42];
+  for (var bi = 0; bi < barXs.length; bi++) {
+    var bx = barXs[bi] * s;
+    var barG = ctx.createLinearGradient(bx - 0.12 * s, 0, bx + 0.12 * s, 0);
+    barG.addColorStop(0, _wcAqVipAlpha(cDark, 0));
+    barG.addColorStop(0.5, _wcAqVipAlpha(cDark, 0.24));
+    barG.addColorStop(1, _wcAqVipAlpha(cDark, 0));
+    ctx.fillStyle = barG;
+    ctx.beginPath();
+    ctx.moveTo(bx - 0.10 * s, -0.78 * s);
+    ctx.quadraticCurveTo(bx + 0.04 * s, 0, bx - 0.10 * s, 0.78 * s);
+    ctx.lineTo(bx + 0.12 * s, 0.78 * s);
+    ctx.quadraticCurveTo(bx + 0.24 * s, 0, bx + 0.12 * s, -0.78 * s);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (!noAnim) {
+    var prismX = (-1.1 + ((t * 0.55) % 2.4)) * s;
+    ctx.save();
+    ctx.translate(prismX, 0);
+    ctx.rotate(0.42);
+    var pSheen = ctx.createLinearGradient(-0.20 * s, 0, 0.20 * s, 0);
+    pSheen.addColorStop(0, 'rgba(255,255,255,0)');
+    pSheen.addColorStop(0.5, 'rgba(255,255,255,0.60)');
+    pSheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = pSheen; ctx.fillRect(-0.20 * s, -0.95 * s, 0.40 * s, 1.90 * s);
+    ctx.restore();
+  }
+  _wcAqVipStudio3DShading(ctx, -0.68 * s, 1.02 * s, -0.76 * s, 0.76 * s, -0.34 * s, 0.42 * s, 0.14 * s, 0.34);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.68); ctx.lineWidth = 0.85; ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0.40 * s, 0.04 * s, 0.28 * s, Math.PI * 0.62, Math.PI * 1.32);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.38); ctx.lineWidth = 1.0; ctx.stroke();
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.56 * s, -0.06 * s, Math.max(2.3, s * 0.155), '#5eead4', '#ffffff', 0.55);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.32 * s, 0, s * 1.65, s * 1.48, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#bae6fd', finTip: spec.ringCol || '#5eead4', bodyMid: spec.tagBg || '#0f766e' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.12 * s, -(s * 1.44 + baseR * 0.36) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #12: MALAIKAT LAUT CLIONE 3D (Clione limacina — Arctic Sea Angel)
+// Sculpted crystal-clear glass sculpture + double-layered gossamer fairy wings + lub-dub beating rose heart gem
+// ------------------------------------------------------------
+function _wcAqDrawVipSeaAngel3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.16));
+  var s = baseR * 1.08 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.52;
+  var flap = noAnim ? 0 : Math.sin(t * 3.6);
+  var cHi = tp.bodyHi || '#f0f9ff';
+  var cMid = tp.bodyMid || '#bae6fd';
+  var cDark = tp.bodyDark || '#0284c7';
+  var cHeart = tp.spot || '#fb7185';
+  var cTip = tp.finTip || '#ffffff';
+
+  ctx.save();
+  ctx.translate(0.20 * s, -0.16 * s);
+  ctx.rotate(-0.38 + flap * 0.48);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, -Math.PI * 0.92, -Math.PI * 0.28, function(u) {
+    return s * (0.72 + Math.sin(u * Math.PI) * 0.46);
+  }, lowDetail ? 4 : 7, t * 3.0, cHi, cMid, cTip, '#ffffff', 0.58, noAnim, lowDetail);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.98 * s, 0);
+  ctx.bezierCurveTo(0.96 * s, -0.40 * s, 0.58 * s, -0.44 * s, 0.36 * s, -0.32 * s);
+  ctx.bezierCurveTo(0.06 * s, -0.44 * s, -0.48 * s, -0.34 * s, -1.52 * s, flap * 0.09 * s);
+  ctx.bezierCurveTo(-0.48 * s, 0.34 * s, 0.06 * s, 0.44 * s, 0.36 * s, 0.32 * s);
+  ctx.bezierCurveTo(0.58 * s, 0.44 * s, 0.96 * s, 0.40 * s, 0.98 * s, 0);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.36 * s, -0.18 * s, 0.06 * s, 0.06 * s, 0, 1.48 * s);
+  bg.addColorStop(0, _wcAqVipAlpha('#ffffff', 0.74));
+  bg.addColorStop(0.32, _wcAqVipAlpha(cHi, 0.54));
+  bg.addColorStop(0.72, _wcAqVipAlpha(cMid, 0.42));
+  bg.addColorStop(1, _wcAqVipAlpha(cDark, 0.36));
+  ctx.fillStyle = bg; ctx.fill();
+
+  var hbCycle = noAnim ? 0 : ((t * 1.35) % 1);
+  var hbBeat = (hbCycle < 0.16)
+    ? Math.sin((hbCycle / 0.16) * Math.PI)
+    : ((hbCycle >= 0.24 && hbCycle < 0.38) ? Math.sin(((hbCycle - 0.24) / 0.14) * Math.PI) * 0.72 : 0);
+  ctx.save();
+  ctx.clip();
+  var hRad = s * (0.42 + hbBeat * 0.15);
+  var hG = ctx.createRadialGradient(0.14 * s, 0.02 * s, 0.04 * s, 0.04 * s, 0.02 * s, hRad);
+  hG.addColorStop(0, _wcAqVipAlpha('#fff1f2', 0.96));
+  hG.addColorStop(0.38, _wcAqVipAlpha(cHeart, 0.84 + hbBeat * 0.16));
+  hG.addColorStop(0.74, _wcAqVipAlpha('#fb923c', 0.44));
+  hG.addColorStop(1, _wcAqVipAlpha(cHeart, 0));
+  ctx.fillStyle = hG;
+  ctx.beginPath(); ctx.ellipse(0.04 * s, 0.02 * s, hRad * 1.15, hRad * 0.68, -0.06, 0, Math.PI * 2); ctx.fill();
+  if (!noAnim && hbBeat > 0.15) {
+    ctx.beginPath(); ctx.arc(0.08 * s, 0.02 * s, s * (0.34 + hbCycle * 0.88), 0, Math.PI * 2);
+    ctx.strokeStyle = _wcAqVipAlpha(cHeart, (1 - hbCycle) * 0.58); ctx.lineWidth = 1.05; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.ellipse(0.02 * s, -0.22 * s, 0.76 * s, 0.09 * s, -0.04, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.86); ctx.lineWidth = 1.0; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0.84 * s, -0.24 * s);
+  ctx.quadraticCurveTo(1.04 * s, -0.44 * s, 1.06 * s, -0.26 * s);
+  ctx.quadraticCurveTo(0.94 * s, -0.18 * s, 0.86 * s, -0.14 * s);
+  ctx.closePath();
+  ctx.moveTo(0.84 * s, 0.24 * s);
+  ctx.quadraticCurveTo(1.04 * s, 0.44 * s, 1.06 * s, 0.26 * s);
+  ctx.quadraticCurveTo(0.94 * s, 0.18 * s, 0.86 * s, 0.14 * s);
+  ctx.closePath();
+  ctx.fillStyle = _wcAqVipAlpha(cHeart, 0.56); ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.78); ctx.lineWidth = 0.65; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(0.24 * s, 0.16 * s);
+  ctx.rotate(0.38 - flap * 0.48);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, Math.PI * 0.28, Math.PI * 0.92, function(u) {
+    return s * (0.76 + Math.sin(u * Math.PI) * 0.48);
+  }, lowDetail ? 4 : 7, t * 3.0 + 0.5, cHi, cMid, cTip, '#ffffff', 0.72, noAnim, lowDetail);
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.74 * s, -0.06 * s, Math.max(2.0, s * 0.11), '#fbcfe8', '#ffffff', 0.58);
+  if (!lowDetail && !noAnim) {
+    for (var sdi = 0; sdi < 4; sdi++) {
+      var su = ((t * 0.55 + sdi * 0.25) % 1);
+      var sdx = -0.35 * s - su * 1.55 * s;
+      var sdy = (sdi % 2 === 0 ? -1 : 1) * (0.28 + su * 0.44) * s + Math.sin(t * 3 + sdi) * 0.08 * s;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(su * Math.PI) * 0.84;
+      ctx.beginPath(); ctx.arc(sdx, sdy, s * (0.045 + (1 - su) * 0.032), 0, Math.PI * 2);
+      ctx.fillStyle = (sdi % 2 === 0) ? '#ffffff' : _wcAqVipAlpha(cHeart, 0.88);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.16 * s, 0, s * 1.56, s * 1.12, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fbcfe8', finTip: spec.ringCol || '#7dd3fc', bodyMid: spec.tagBg || '#0284c7' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.12 * s, -(s * 1.12 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #13 (BESAR): KOI KUPU-KUPU SUTRA 3D (Longfin Butterfly Koi / Hire-Naga)
+// Sinuous muscular koi body + painterly irregular Kohaku markings + imbricated 3D scales + 3-layer pleated organza butterfly veil tail
+// ------------------------------------------------------------
+function _wcAqDrawVipButterflyKoi3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.40));
+  var s = baseR * 0.94 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.46;
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#fb7185';
+  var cDark = tp.bodyDark || '#9f1239';
+  var cFin = tp.finMid || '#fda4af';
+  var cBlend = tp.finBlend || '#fde68a';
+  var cTip = tp.finTip || '#ffffff';
+
+  if (!lowDetail) {
+    _wcAqVipDrawPleatedVeilFan(ctx, -0.92 * s, 0, Math.PI * 0.62, Math.PI * 1.38, function(u) {
+      var fork = Math.abs(u - 0.5) * 2;
+      return s * (1.12 + Math.pow(fork, 0.8) * 0.92);
+    }, 8, t * 2.3 - 0.9, cFin, cBlend, cTip, '#ffffff', 0.45, noAnim, true);
+  }
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.92 * s, 0, Math.PI * 0.58, Math.PI * 1.42, function(u) {
+    var fork = Math.abs(u - 0.5) * 2;
+    return s * (0.96 + Math.pow(Math.sin(fork * Math.PI * 0.78), 0.72) * 1.08);
+  }, lowDetail ? 6 : 12, t * 2.4, cFin, cMid, cBlend, cTip, 0.78, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.14 * s, -0.38 * s, -Math.PI * 0.90, -Math.PI * 0.42, function(u) {
+    return s * (0.68 + Math.sin(u * Math.PI) * 0.54);
+  }, lowDetail ? 5 : 9, t * 2.2, cFin, cBlend, cTip, '#ffffff', 0.72, noAnim, lowDetail);
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.38 * s, 0.32 * s, Math.PI * 0.48, Math.PI * 0.90, function(u) {
+    return s * (0.48 + Math.sin(u * Math.PI) * 0.34);
+  }, lowDetail ? 4 : 6, t * 2.1 + 0.5, cFin, cBlend, cTip, '#ffffff', 0.68, noAnim, lowDetail);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.24 * s, 0.04 * s);
+  ctx.bezierCurveTo(1.06 * s, -0.38 * s, 0.36 * s, -0.52 * s, -0.38 * s, -0.36 * s);
+  ctx.bezierCurveTo(-0.68 * s, -0.28 * s, -0.82 * s, -0.16 * s, -0.96 * s, -0.10 * s);
+  ctx.lineTo(-0.96 * s, 0.12 * s);
+  ctx.bezierCurveTo(-0.82 * s, 0.18 * s, -0.66 * s, 0.30 * s, -0.36 * s, 0.38 * s);
+  ctx.bezierCurveTo(0.36 * s, 0.52 * s, 1.06 * s, 0.40 * s, 1.24 * s, 0.04 * s);
+  ctx.closePath();
+
+  var bg = ctx.createLinearGradient(0, -0.50 * s, 0, 0.50 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.54, '#fff7f7');
+  bg.addColorStop(1, '#cbd5e1');
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(0.92 * s, -0.46 * s);
+  ctx.bezierCurveTo(0.98 * s, -0.14 * s, 0.72 * s, 0.06 * s, 0.54 * s, -0.06 * s);
+  ctx.bezierCurveTo(0.46 * s, -0.24 * s, 0.60 * s, -0.44 * s, 0.92 * s, -0.46 * s);
+  ctx.fillStyle = _wcAqVipAlpha(cMid, 0.88); ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(0.32 * s, -0.52 * s);
+  ctx.bezierCurveTo(0.42 * s, -0.12 * s, 0.16 * s, 0.18 * s, -0.18 * s, 0.12 * s);
+  ctx.bezierCurveTo(-0.36 * s, -0.04 * s, -0.24 * s, -0.46 * s, 0.32 * s, -0.52 * s);
+  ctx.fillStyle = _wcAqVipAlpha(cMid, 0.90); ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(-0.36 * s, -0.40 * s);
+  ctx.bezierCurveTo(-0.32 * s, -0.04 * s, -0.56 * s, 0.24 * s, -0.82 * s, 0.14 * s);
+  ctx.bezierCurveTo(-0.90 * s, -0.10 * s, -0.68 * s, -0.36 * s, -0.36 * s, -0.40 * s);
+  ctx.fillStyle = _wcAqVipAlpha(cDark, 0.86); ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(0.56 * s, 0.04 * s);
+  ctx.bezierCurveTo(0.42 * s, 0.34 * s, 0.06 * s, 0.34 * s, 0.14 * s, 0.08 * s);
+  ctx.closePath();
+  ctx.fillStyle = _wcAqVipAlpha(tp.spot || '#f59e0b', 0.72); ctx.fill();
+
+  if (!lowDetail) {
+    for (var kr = -3; kr <= 3; kr++) {
+      for (var kc = -5; kc <= 4; kc++) {
+        ctx.beginPath();
+        ctx.arc(kc * 0.17 * s + (kr % 2 ? 0.085 * s : 0), kr * 0.12 * s, 0.095 * s, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.strokeStyle = 'rgba(127,29,29,0.20)';
+        ctx.lineWidth = 0.68; ctx.stroke();
+      }
+    }
+  }
+  _wcAqVipStudio3DShading(ctx, -1.0 * s, 1.3 * s, -0.54 * s, 0.54 * s, -0.26 * s, 0.68 * s, 0.12 * s, 0.38);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.56); ctx.lineWidth = 0.85; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0.58 * s, 0.04 * s, 0.28 * s, Math.PI * 0.66, Math.PI * 1.32);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.44); ctx.lineWidth = 1.05; ctx.stroke();
+  var barbW = noAnim ? 0 : Math.sin(t * 4.0) * 0.10 * s;
+  ctx.beginPath();
+  ctx.moveTo(1.18 * s, 0.10 * s);
+  ctx.quadraticCurveTo(1.38 * s, 0.24 * s + barbW, 1.28 * s, 0.44 * s + barbW);
+  ctx.moveTo(1.14 * s, 0.14 * s);
+  ctx.quadraticCurveTo(1.28 * s, 0.28 * s - barbW, 1.14 * s, 0.46 * s - barbW);
+  ctx.strokeStyle = _wcAqVipAlpha(cBlend, 0.92); ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  var pFlap = noAnim ? 0 : Math.sin(t * 3.5) * 0.22;
+  ctx.save();
+  ctx.translate(0.46 * s, 0.24 * s);
+  ctx.rotate(pFlap);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, Math.PI * 0.56, Math.PI * 0.98, function(u) {
+    return s * (0.72 + Math.sin(u * Math.PI) * 0.34);
+  }, lowDetail ? 4 : 7, t * 2.8, cFin, cBlend, cTip, '#ffffff', 0.76, noAnim, lowDetail);
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.90 * s, -0.08 * s, Math.max(2.3, s * 0.145), '#fde68a', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.45 * s, 0, s * 2.10, s * 1.28, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fde68a', finTip: spec.ringCol || '#fb7185', bodyMid: spec.tagBg || '#be123c' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.12 * s, -(s * 1.18 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #14: GUPPY AURORA RIBBON 3D (Iridescent Ruffled Delta-Veil Ribbon Guppy)
+// Sculpted slender iridescent guppy body + massive billowing pleated aurora silk dress tail + flowing silk ribbons
+// ------------------------------------------------------------
+function _wcAqDrawVipAuroraGuppy3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var isTinted = !!(spec && spec._customTint && spec.pal);
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.18));
+  var s = baseR * 0.98 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.54;
+  var aurMix = noAnim ? 0.5 : (0.5 + 0.5 * Math.sin(t * 1.6));
+  var cHi = tp.bodyHi || '#f0fdfa';
+  var cMid = tp.bodyMid || '#67e8f9';
+  var cDark = tp.bodyDark || '#0e7490';
+  var cAur1 = isTinted ? (tp.finMid || '#67e8f9') : (aurMix > 0.5 ? '#67e8f9' : '#f472b6');
+  var cAur2 = isTinted ? (tp.finBlend || '#f472b6') : (aurMix > 0.5 ? '#f472b6' : '#c084fc');
+  var cTip = tp.finTip || '#fae8ff';
+
+  if (!lowDetail) {
+    _wcAqVipDrawPleatedVeilFan(ctx, -0.54 * s, 0, Math.PI * 0.58, Math.PI * 1.42, function(u) {
+      return s * (1.76 + Math.sin(u * Math.PI) * 0.42 + Math.sin(u * Math.PI * 5) * 0.08);
+    }, 9, t * 2.8 - 0.7, cAur1, cAur2, cTip, '#ffffff', 0.48, noAnim, true);
+  }
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.54 * s, 0, Math.PI * 0.62, Math.PI * 1.38, function(u) {
+    return s * (1.68 + Math.sin(u * Math.PI) * 0.36 + Math.sin(u * Math.PI * 7) * 0.07);
+  }, lowDetail ? 7 : 13, t * 3.0, cHi, cAur1, cAur2, cTip, 0.78, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.06 * s, -0.26 * s, -Math.PI * 0.90, -Math.PI * 0.42, function(u) {
+    return s * (0.76 + Math.sin(u * Math.PI) * 0.48);
+  }, lowDetail ? 4 : 8, t * 2.6, cAur1, cAur2, cTip, '#ffffff', 0.76, noAnim, lowDetail);
+
+  var rWave = noAnim ? 0 : Math.sin(t * 3.0 + 0.9) * 0.24 * s;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.14 * s, 0.26 * s);
+  ctx.bezierCurveTo(-0.22 * s, 0.86 * s, -0.98 * s, 1.14 * s + rWave, -1.72 * s, 0.94 * s - rWave);
+  ctx.moveTo(0.04 * s, 0.28 * s);
+  ctx.bezierCurveTo(-0.28 * s, 0.74 * s, -0.92 * s, 0.96 * s - rWave, -1.52 * s, 0.78 * s + rWave);
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.82); ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.98 * s, 0.02 * s);
+  ctx.bezierCurveTo(0.80 * s, -0.26 * s, 0.26 * s, -0.34 * s, -0.18 * s, -0.24 * s);
+  ctx.quadraticCurveTo(-0.42 * s, -0.16 * s, -0.58 * s, -0.12 * s);
+  ctx.lineTo(-0.58 * s, 0.14 * s);
+  ctx.quadraticCurveTo(-0.42 * s, 0.18 * s, -0.14 * s, 0.28 * s);
+  ctx.bezierCurveTo(0.28 * s, 0.38 * s, 0.80 * s, 0.28 * s, 0.98 * s, 0.02 * s);
+  ctx.closePath();
+
+  var bg = ctx.createLinearGradient(0.9 * s, -0.32 * s, -0.6 * s, 0.34 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.45, cMid);
+  bg.addColorStop(0.82, cAur2);
+  bg.addColorStop(1, cDark);
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  _wcAqVipStudio3DShading(ctx, -0.64 * s, 1.02 * s, -0.38 * s, 0.40 * s, -0.16 * s, 0.52 * s, 0.09 * s, 0.36);
+  ctx.restore();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.72); ctx.lineWidth = 0.85; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0.46 * s, 0.04 * s, 0.20 * s, Math.PI * 0.65, Math.PI * 1.32);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.40); ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.72 * s, -0.05 * s, Math.max(2.1, s * 0.135), '#f472b6', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.72 * s, 0, s * 2.02, s * 1.36, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#f5d0fe', finTip: spec.ringCol || '#67e8f9', bodyMid: spec.tagBg || '#0e7490' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.06 * s, -(s * 1.24 + baseR * 0.38) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #15 (BESAR): LIONFISH SUTRA MAWAR 3D (Pterois volitans Couture Rose-Pearl)
+// Sculpted lionfish head + curved organic rose-pearl zebra bands + lush rippled feathered silk plumes + peacock pectoral fan
+// ------------------------------------------------------------
+function _wcAqDrawVipRoseLionfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.36));
+  var s = baseR * 0.94 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.46;
+  var fanOpen = noAnim ? 1.0 : (0.90 + 0.22 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.35), 1.5) + (flare > 0.2 ? 0.12 : 0));
+  var cHi = tp.bodyHi || '#fff1f2';
+  var cMid = tp.bodyMid || '#e11d48';
+  var cDark = tp.bodyDark || '#4c0519';
+  var cFin = tp.finMid || '#fb7185';
+  var cBlend = tp.finBlend || '#fde68a';
+  var cTip = tp.finTip || '#ffffff';
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.78 * s, 0, Math.PI * 0.68, Math.PI * 1.32, function(u) {
+    return s * (0.96 + Math.sin(u * Math.PI) * 0.22);
+  }, lowDetail ? 5 : 8, t * 2.4, cFin, cHi, cTip, '#ffffff', 0.62, noAnim, lowDetail);
+
+  var dCnt = lowDetail ? 5 : 8;
+  for (var dri = 0; dri < dCnt; dri++) {
+    var df = dri / Math.max(1, dCnt - 1);
+    var bx = (0.44 - df * 1.08) * s;
+    var by = (-0.42 + df * 0.20) * s;
+    var pLen = (1.18 - df * 0.24) * s * fanOpen;
+    var ang = (-1.42 - df * 0.64) + (noAnim ? 0 : Math.sin(t * 2.3 + dri * 0.65) * 0.09);
+    var midX = bx + Math.cos(ang + 0.14) * pLen * 0.56;
+    var midY = by + Math.sin(ang + 0.14) * pLen * 0.56;
+    var tipX = bx + Math.cos(ang) * pLen;
+    var tipY = by + Math.sin(ang) * pLen;
+    var nx = -Math.sin(ang), ny = Math.cos(ang);
+    ctx.save();
+    ctx.globalAlpha *= 0.80;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(midX + nx * 0.16 * s, midY + ny * 0.16 * s, tipX, tipY);
+    ctx.quadraticCurveTo(midX - nx * 0.06 * s, midY - ny * 0.06 * s, bx - 0.10 * s, by + 0.05 * s);
+    ctx.closePath();
+    var fg = ctx.createLinearGradient(bx, by, tipX, tipY);
+    fg.addColorStop(0, _wcAqVipAlpha(cDark, 0.82));
+    fg.addColorStop(0.28, _wcAqVipAlpha(cHi, 0.78));
+    fg.addColorStop(0.56, _wcAqVipAlpha(cMid, 0.72));
+    fg.addColorStop(0.80, _wcAqVipAlpha(cBlend, 0.56));
+    fg.addColorStop(1, _wcAqVipAlpha(cTip, 0.30));
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+    ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.86); ctx.lineWidth = 0.85; ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.06 * s, 0.12 * s);
+  ctx.bezierCurveTo(0.92 * s, -0.36 * s, 0.44 * s, -0.56 * s, -0.14 * s, -0.46 * s);
+  ctx.bezierCurveTo(-0.52 * s, -0.38 * s, -0.72 * s, -0.22 * s, -0.84 * s, -0.14 * s);
+  ctx.lineTo(-0.84 * s, 0.16 * s);
+  ctx.bezierCurveTo(-0.66 * s, 0.34 * s, -0.24 * s, 0.54 * s, 0.34 * s, 0.48 * s);
+  ctx.bezierCurveTo(0.76 * s, 0.44 * s, 1.00 * s, 0.28 * s, 1.06 * s, 0.12 * s);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.26 * s, -0.18 * s, 0.08 * s, 0.08 * s, 0.02 * s, 1.06 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.56, '#ffe4e6');
+  bg.addColorStop(1, '#fda4af');
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  var zXs = [-0.56, -0.26, 0.06, 0.38, 0.68];
+  for (var zi = 0; zi < zXs.length; zi++) {
+    var zx = zXs[zi] * s;
+    var zw = (zi % 2 === 0 ? 0.14 : 0.09) * s;
+    ctx.beginPath();
+    ctx.moveTo(zx, -0.62 * s);
+    ctx.quadraticCurveTo(zx - 0.10 * s, 0, zx + 0.04 * s, 0.62 * s);
+    ctx.lineTo(zx + zw + 0.04 * s, 0.62 * s);
+    ctx.quadraticCurveTo(zx + zw - 0.10 * s, 0, zx + zw, -0.62 * s);
+    ctx.closePath();
+    ctx.fillStyle = _wcAqVipAlpha(zi % 2 === 0 ? cMid : cDark, 0.84);
+    ctx.fill();
+  }
+  _wcAqVipStudio3DShading(ctx, -0.90 * s, 1.12 * s, -0.58 * s, 0.56 * s, -0.26 * s, 0.54 * s, 0.12 * s, 0.42);
+  ctx.restore();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.64); ctx.lineWidth = 0.85; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0.68 * s, -0.28 * s);
+  ctx.quadraticCurveTo(0.82 * s, -0.58 * s, 0.66 * s, -0.66 * s);
+  ctx.strokeStyle = _wcAqVipAlpha(cFin, 0.88); ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(0.28 * s, 0.18 * s);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, Math.PI * 0.24, Math.PI * 0.88, function(u) {
+    return s * (0.92 + Math.sin(u * Math.PI) * 0.46) * fanOpen;
+  }, lowDetail ? 5 : 9, t * 2.4, cDark, cMid, cBlend, cTip, 0.78, noAnim, lowDetail);
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.72 * s, -0.08 * s, Math.max(2.3, s * 0.155), '#fde68a', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.18 * s, 0, s * 1.75, s * 1.50, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fecdd3', finTip: spec.ringCol || '#fda4af', bodyMid: spec.tagBg || '#881337' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.12 * s, -(s * 1.44 + baseR * 0.36) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #16 (JUMBO): PARI MANTA KRISTAL 3D (Mobula birostris — True 3/4 Soaring Perspective!)
+// Far arched wing behind + sweeping foreground cambered wing with ivory underbelly + rolled cephalic horns + lateral eye + whip tail
+// ------------------------------------------------------------
+function _wcAqDrawVipCrystalManta3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.68, Number(spec.scale) || 1.50));
+  var s = baseR * 1.32 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.36;
+  var glide = noAnim ? 0 : Math.sin(t * 2.0);
+  var glideLag = noAnim ? 0 : Math.sin(t * 2.0 - 0.65);
+  var cHi = tp.bodyHi || '#f0f9ff';
+  var cMid = tp.bodyMid || '#38bdf8';
+  var cDark = tp.bodyDark || '#0c4a6e';
+  var cTip = tp.finTip || '#ffffff';
+
+  var farTipY = (-1.18 + glide * 0.34) * s;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.84 * s, -0.14 * s);
+  ctx.bezierCurveTo(0.46 * s, -0.68 * s + glide * 0.16 * s, -0.06 * s, farTipY - 0.14 * s, -0.52 * s, farTipY);
+  ctx.bezierCurveTo(-0.48 * s, -0.64 * s + glideLag * 0.18 * s, -0.62 * s, -0.24 * s, -0.84 * s, -0.04 * s);
+  ctx.closePath();
+  var fwg = ctx.createLinearGradient(0.4 * s, -0.1 * s, -0.5 * s, farTipY);
+  fwg.addColorStop(0, cDark);
+  fwg.addColorStop(0.58, cMid);
+  fwg.addColorStop(1, _wcAqVipAlpha(cTip, 0.56));
+  ctx.fillStyle = fwg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.65); ctx.lineWidth = 0.85; ctx.stroke();
+  ctx.restore();
+
+  var tWhip = noAnim ? 0 : Math.sin(t * 2.2 - 0.9) * 0.22 * s;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-0.84 * s, 0.04 * s);
+  ctx.bezierCurveTo(-1.42 * s, 0.08 * s + tWhip * 0.5, -1.98 * s, -0.04 * s - tWhip * 0.7, -2.56 * s, 0.08 * s + tWhip);
+  ctx.strokeStyle = cDark; ctx.lineWidth = Math.max(1.8, s * 0.072); ctx.lineCap = 'round'; ctx.stroke();
+  ctx.strokeStyle = _wcAqVipAlpha(cHi, 0.72); ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.12 * s, 0.04 * s);
+  ctx.bezierCurveTo(0.84 * s, -0.34 * s, 0.08 * s, -0.44 * s, -0.92 * s, 0.02 * s);
+  ctx.bezierCurveTo(-0.24 * s, 0.34 * s, 0.58 * s, 0.36 * s, 1.12 * s, 0.04 * s);
+  ctx.closePath();
+  var tbg = ctx.createLinearGradient(0, -0.40 * s, 0, 0.36 * s);
+  tbg.addColorStop(0, cDark);
+  tbg.addColorStop(0.46, cMid);
+  tbg.addColorStop(0.68, cHi);
+  tbg.addColorStop(1, '#cbd5e1');
+  ctx.fillStyle = tbg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(0.68 * s, -0.22 * s);
+  ctx.quadraticCurveTo(0.32 * s, -0.06 * s, 0.08 * s, -0.24 * s);
+  ctx.quadraticCurveTo(0.36 * s, -0.28 * s, 0.68 * s, -0.22 * s);
+  ctx.fillStyle = 'rgba(255,255,255,0.52)'; ctx.fill();
+  if (!lowDetail) {
+    ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.34); ctx.lineWidth = 0.75;
+    for (var gsi = 0; gsi < 4; gsi++) {
+      ctx.beginPath();
+      ctx.moveTo((0.52 - gsi * 0.11) * s, 0.14 * s);
+      ctx.lineTo((0.46 - gsi * 0.11) * s, 0.24 * s);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.moveTo(0.94 * s, -0.06 * s);
+  ctx.bezierCurveTo(1.22 * s, -0.18 * s, 1.40 * s, -0.04 * s, 1.32 * s, 0.10 * s);
+  ctx.quadraticCurveTo(1.14 * s, 0.04 * s, 0.96 * s, 0.06 * s);
+  ctx.closePath();
+  ctx.fillStyle = cDark; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.75); ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.restore();
+
+  var nearTipY = (1.18 - glide * 0.38) * s;
+  var nearTipX = (-0.34 + glide * 0.12) * s;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.76 * s, 0.10 * s);
+  ctx.bezierCurveTo(0.42 * s, 0.54 * s - glide * 0.14 * s, 0.04 * s, nearTipY * 0.92, nearTipX, nearTipY);
+  ctx.bezierCurveTo(-0.56 * s, nearTipY * 0.66 + glideLag * 0.16 * s, -0.66 * s, 0.28 * s, -0.84 * s, 0.04 * s);
+  ctx.quadraticCurveTo(-0.14 * s, 0.18 * s, 0.76 * s, 0.10 * s);
+  ctx.closePath();
+  var nwg = ctx.createLinearGradient(0.4 * s, 0.12 * s, nearTipX, nearTipY);
+  nwg.addColorStop(0, cDark);
+  nwg.addColorStop(0.42, cMid);
+  nwg.addColorStop(0.84, cHi);
+  nwg.addColorStop(1, _wcAqVipAlpha(cTip, 0.74));
+  ctx.fillStyle = nwg; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0.74 * s, 0.12 * s);
+  ctx.bezierCurveTo(0.40 * s, 0.52 * s - glide * 0.14 * s, 0.04 * s, nearTipY * 0.90, nearTipX, nearTipY);
+  ctx.strokeStyle = _wcAqVipAlpha('#ffffff', 0.84); ctx.lineWidth = 1.35; ctx.stroke();
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.94 * s, 0.02 * s, Math.max(2.1, s * 0.105), '#7dd3fc', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.18 * s, 0, s * 1.98, s * 1.36, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#bae6fd', finTip: spec.ringCol || '#38bdf8', bodyMid: spec.tagBg || '#0369a1' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.08 * s, -(s * 1.12 + baseR * 0.30) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #17 (JUMBO): ARWANA PLATINUM SUTRA 3D (Scleropages formosus)
+// Sinuous S-curve platinum dragon body + large gleaming horseshoe scales + upturned jaw & barbels + pleated gold silk fins
+// ------------------------------------------------------------
+function _wcAqDrawVipPlatinumArowana3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.68, Number(spec.scale) || 1.48));
+  var s = baseR * 1.28 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.44;
+  var bend = noAnim ? 0 : Math.sin(t * 2.4) * 0.14 * s;
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#e2e8f0';
+  var cDark = tp.bodyDark || '#64748b';
+  var cGold = tp.finMid || '#fde047';
+  var cBlend = tp.finBlend || '#f59e0b';
+  var cTip = tp.finTip || '#ffffff';
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -1.20 * s, bend, Math.PI * 0.66, Math.PI * 1.34, function(u) {
+    return s * (1.06 + Math.sin(u * Math.PI) * 0.28);
+  }, lowDetail ? 6 : 10, t * 2.4, cBlend, cGold, '#fef9c3', cTip, 0.78, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.64 * s, -0.26 * s + bend * 0.4, -Math.PI * 0.90, -Math.PI * 0.56, function(u) {
+    return s * (0.58 + Math.sin(u * Math.PI) * 0.34);
+  }, lowDetail ? 4 : 7, t * 2.2, cBlend, cGold, cTip, '#ffffff', 0.74, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.52 * s, 0.28 * s + bend * 0.4, Math.PI * 0.56, Math.PI * 0.92, function(u) {
+    return s * (0.64 + Math.sin(u * Math.PI) * 0.38);
+  }, lowDetail ? 4 : 8, t * 2.2 + 0.5, cBlend, cGold, cTip, '#ffffff', 0.74, noAnim, lowDetail);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.56 * s, -0.14 * s);
+  ctx.bezierCurveTo(1.06 * s, -0.34 * s, 0.14 * s, -0.38 * s - bend * 0.3, -1.24 * s, -0.16 * s + bend);
+  ctx.lineTo(-1.24 * s, 0.16 * s + bend);
+  ctx.bezierCurveTo(-0.24 * s, 0.40 * s + bend * 0.3, 0.88 * s, 0.46 * s, 1.34 * s, 0.18 * s);
+  ctx.quadraticCurveTo(1.54 * s, 0.06 * s, 1.56 * s, -0.14 * s);
+  ctx.closePath();
+
+  var bg = ctx.createLinearGradient(0, -0.38 * s, 0, 0.44 * s);
+  bg.addColorStop(0, '#f8fafc');
+  bg.addColorStop(0.26, cHi);
+  bg.addColorStop(0.58, cMid);
+  bg.addColorStop(0.88, cDark);
+  bg.addColorStop(1, '#f1f5f9');
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  var waveX = (-1.5 + ((t * 0.95) % 3.4)) * s;
+  if (!lowDetail) {
+    for (var ar = -2; ar <= 2; ar++) {
+      for (var ac = -6; ac <= 4; ac++) {
+        var sx = ac * 0.21 * s + (ar % 2 !== 0 ? 0.105 * s : 0);
+        var sy = ar * 0.14 * s + (sx < 0 ? bend * (-sx / (1.3 * s)) : 0);
+        var distW = Math.abs(sx - waveX);
+        var glow = (!noAnim && distW < 0.48 * s) ? (1 - distW / (0.48 * s)) : 0;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 0.118 * s, -Math.PI * 0.46, Math.PI * 0.46);
+        ctx.fillStyle = glow > 0.1 ? _wcAqVipAlpha(cGold, glow * 0.62) : 'rgba(255,255,255,0.20)';
+        ctx.fill();
+        ctx.strokeStyle = glow > 0.2 ? _wcAqVipAlpha('#ffffff', 0.92) : 'rgba(100,116,139,0.46)';
+        ctx.lineWidth = 0.82; ctx.stroke();
+      }
+    }
+  }
+  _wcAqVipStudio3DShading(ctx, -1.3 * s, 1.6 * s, -0.42 * s, 0.48 * s, -0.22 * s, 0.92 * s, 0.10 * s, 0.36);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cGold, 0.72); ctx.lineWidth = 0.9; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0.84 * s, 0.04 * s, 0.28 * s, Math.PI * 0.62, Math.PI * 1.32);
+  ctx.strokeStyle = _wcAqVipAlpha(cGold, 0.72); ctx.lineWidth = 1.15; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(1.54 * s, -0.10 * s); ctx.lineTo(1.22 * s, 0.08 * s);
+  ctx.strokeStyle = 'rgba(30,41,59,0.52)'; ctx.lineWidth = 1.05; ctx.stroke();
+
+  var bw = noAnim ? 0 : Math.sin(t * 4.2) * 0.07 * s;
+  ctx.beginPath();
+  ctx.moveTo(1.54 * s, -0.06 * s);
+  ctx.quadraticCurveTo(1.76 * s, -0.22 * s + bw, 1.88 * s, -0.08 * s + bw);
+  ctx.moveTo(1.50 * s, 0.02 * s);
+  ctx.quadraticCurveTo(1.72 * s, 0.14 * s - bw, 1.84 * s, 0.04 * s - bw);
+  ctx.strokeStyle = cGold; ctx.lineWidth = 1.35; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  var pSw = noAnim ? 0 : Math.sin(t * 3.0) * 0.16;
+  ctx.save();
+  ctx.translate(0.76 * s, 0.26 * s);
+  ctx.rotate(pSw);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, Math.PI * 0.62, Math.PI * 0.88, function(u) {
+    return s * (0.72 + (1 - u) * 0.34);
+  }, lowDetail ? 3 : 5, t * 2.5, cBlend, cGold, cTip, '#ffffff', 0.80, noAnim, lowDetail);
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 1.24 * s, -0.10 * s, Math.max(2.3, s * 0.145), '#fde047', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.18 * s, 0, s * 2.25, s * 0.96, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fef08a', finTip: spec.ringCol || '#fde047', bodyMid: spec.tagBg || '#92400e' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.16 * s, -(s * 0.82 + baseR * 0.36) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #18 (JUMBO): PAUS BELUGA SAKURA 3D (Delphinapterus leucas)
+// Authentic cetacean anatomy: high bulging melon forehead + short smiling rostrum + neck contour + sculpted whale flukes + 3D Bubble Ring
+// ------------------------------------------------------------
+function _wcAqDrawVipSakuraBeluga3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.68, Number(spec.scale) || 1.52));
+  var s = baseR * 1.44 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.36;
+  var flukeSw = noAnim ? 0 : Math.sin(t * 2.2) * 0.24 * s;
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#fce7f3';
+  var cDark = tp.bodyDark || '#db2777';
+  var cTip = tp.finTip || '#ffffff';
+
+  ctx.save();
+  ctx.translate(0.46 * s, 0.34 * s);
+  ctx.rotate(0.18 + (noAnim ? 0 : Math.sin(t * 2.2 + 0.8) * 0.12));
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-0.18 * s, 0.26 * s, -0.44 * s, 0.36 * s, -0.46 * s, 0.22 * s);
+  ctx.bezierCurveTo(-0.44 * s, 0.08 * s, -0.22 * s, -0.04 * s, 0, 0);
+  ctx.fillStyle = _wcAqVipAlpha(cDark, 0.36); ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-1.12 * s, 0.02 * s + flukeSw * 0.4);
+  ctx.bezierCurveTo(-1.46 * s, -0.18 * s + flukeSw * 0.7, -1.86 * s, -0.78 * s + flukeSw * 1.2, -2.14 * s, -0.66 * s + flukeSw * 1.3);
+  ctx.bezierCurveTo(-1.98 * s, -0.34 * s + flukeSw * 0.9, -1.78 * s, -0.06 * s + flukeSw * 0.7, -1.72 * s, 0.04 * s + flukeSw * 0.7);
+  ctx.bezierCurveTo(-1.78 * s, 0.14 * s + flukeSw * 0.7, -1.96 * s, 0.42 * s + flukeSw * 0.9, -2.12 * s, 0.72 * s + flukeSw * 1.3);
+  ctx.bezierCurveTo(-1.84 * s, 0.82 * s + flukeSw * 1.2, -1.46 * s, 0.26 * s + flukeSw * 0.7, -1.12 * s, 0.12 * s + flukeSw * 0.4);
+  ctx.closePath();
+  var fg = ctx.createLinearGradient(-1.12 * s, -0.6 * s, -2.12 * s, 0.6 * s);
+  fg.addColorStop(0, cHi);
+  fg.addColorStop(0.55, cMid);
+  fg.addColorStop(1, _wcAqVipAlpha(cDark, 0.42));
+  ctx.fillStyle = fg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.80); ctx.lineWidth = 0.85; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.38 * s, 0.16 * s);
+  ctx.quadraticCurveTo(1.34 * s, 0.04 * s, 1.18 * s, -0.02 * s);
+  ctx.bezierCurveTo(1.26 * s, -0.42 * s, 0.94 * s, -0.64 * s, 0.62 * s, -0.54 * s);
+  ctx.quadraticCurveTo(0.46 * s, -0.50 * s, 0.34 * s, -0.54 * s);
+  ctx.bezierCurveTo(-0.18 * s, -0.64 * s, -0.78 * s, -0.28 * s, -1.24 * s, 0.02 * s + flukeSw * 0.4);
+  ctx.lineTo(-1.24 * s, 0.14 * s + flukeSw * 0.4);
+  ctx.bezierCurveTo(-0.76 * s, 0.36 * s, -0.18 * s, 0.56 * s, 0.42 * s, 0.48 * s);
+  ctx.bezierCurveTo(0.88 * s, 0.44 * s, 1.26 * s, 0.32 * s, 1.38 * s, 0.16 * s);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.48 * s, -0.32 * s, 0.12 * s, 0.12 * s, 0.04 * s, 1.56 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.52, '#fff5f8');
+  bg.addColorStop(0.82, cMid);
+  bg.addColorStop(1, _wcAqVipAlpha(cDark, 0.48));
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  _wcAqVipStudio3DShading(ctx, -1.3 * s, 1.44 * s, -0.66 * s, 0.58 * s, -0.36 * s, 0.64 * s, 0.14 * s, 0.34);
+  ctx.beginPath(); ctx.ellipse(0.92 * s, -0.36 * s, 0.24 * s, 0.12 * s, 0.35, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.74)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0.94 * s, 0.16 * s, 0.14 * s, 0.08 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(cDark, 0.24); ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.80); ctx.lineWidth = 0.88; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(1.36 * s, 0.16 * s);
+  ctx.quadraticCurveTo(1.14 * s, 0.24 * s, 0.96 * s, 0.14 * s);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.50); ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.stroke();
+
+  var flp = noAnim ? 0 : Math.sin(t * 2.2) * 0.16;
+  ctx.save();
+  ctx.translate(0.32 * s, 0.26 * s);
+  ctx.rotate(flp);
+  ctx.beginPath();
+  ctx.moveTo(0.06 * s, 0);
+  ctx.bezierCurveTo(-0.08 * s, 0.34 * s, -0.44 * s, 0.44 * s, -0.52 * s, 0.26 * s);
+  ctx.bezierCurveTo(-0.46 * s, 0.08 * s, -0.18 * s, -0.02 * s, 0.06 * s, 0);
+  ctx.closePath();
+  var flG = ctx.createLinearGradient(0, 0, -0.46 * s, 0.38 * s);
+  flG.addColorStop(0, cHi); flG.addColorStop(1, cMid);
+  ctx.fillStyle = flG; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.28); ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+
+  if (!lowDetail && !noAnim) {
+    var ringU = (t * 0.44) % 1;
+    var rbx = 1.24 * s + ringU * 0.46 * s;
+    var rby = -0.26 * s - ringU * 0.96 * s;
+    var rbRx = s * (0.12 + ringU * 0.26);
+    var rbRy = rbRx * 0.36;
+    ctx.save();
+    ctx.globalAlpha = Math.sin(ringU * Math.PI) * 0.88;
+    ctx.beginPath(); ctx.ellipse(rbx, rby, rbRx, rbRy, -0.14, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = Math.max(1.8, s * 0.075); ctx.stroke();
+    ctx.strokeStyle = _wcAqVipAlpha(tp.spot2 || '#7dd3fc', 0.65); ctx.lineWidth = 0.85; ctx.stroke();
+    ctx.restore();
+  }
+
+  _wcAqVipDomeEye(ctx, 0.98 * s, 0.02 * s, Math.max(2.0, s * 0.108), '#f9a8d4', '#ffffff', 0.58);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.18 * s, 0, s * 2.02, s * 1.06, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fce7f3', finTip: spec.ringCol || '#fbcfe8', bodyMid: spec.tagBg || '#be185d' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.12 * s, -(s * 0.82 + baseR * 0.36) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #19: IKAN NEMO ANEMON 3D (Photographic Amphiprion ocellaris)
+// Sculpted 3D clownfish body + soft natural charcoal-trimmed white bands + ribbed translucent fins + floating anemone petal aura (ZERO centipede legs!)
+// ------------------------------------------------------------
+function _wcAqDrawVipNemoAnemone3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.24));
+  var s = baseR * 0.98 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.54;
+  var waddle = noAnim ? 0 : Math.sin(t * 4.0) * 0.075;
+  var cHi = tp.bodyHi || '#ffedd5';
+  var cMid = tp.bodyMid || '#f97316';
+  var cDark = tp.bodyDark || '#c2410c';
+  var cBand = tp.spot || '#ffffff';
+  var cAnem = tp.spot2 || '#f472b6';
+
+  if (!lowDetail && !noAnim) {
+    ctx.save();
+    for (var ai = 0; ai < 4; ai++) {
+      var au = ((t * 0.42 + ai * 0.25) % 1);
+      var ax = -0.35 * s - au * 1.35 * s;
+      var ay = (0.34 + (ai % 2) * 0.24) * s + Math.sin(t * 2.6 + ai * 1.5) * 0.16 * s;
+      ctx.globalAlpha = Math.sin(au * Math.PI) * 0.62;
+      var ag = ctx.createRadialGradient(ax, ay, 0.02 * s, ax, ay, 0.18 * s);
+      ag.addColorStop(0, _wcAqVipAlpha(cAnem, 0.86));
+      ag.addColorStop(0.55, _wcAqVipAlpha('#fff1f2', 0.52));
+      ag.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = ag;
+      ctx.beginPath(); ctx.arc(ax, ay, 0.18 * s, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.rotate(waddle);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.82 * s, 0, Math.PI * 0.72, Math.PI * 1.28, function(u) {
+    return s * (0.76 + Math.sin(u * Math.PI) * 0.22);
+  }, lowDetail ? 5 : 8, t * 3.2, cMid, cMid, '#18181b', '#ffffff', 0.90, noAnim, lowDetail);
+
+  _wcAqVipDrawPleatedVeilFan(ctx, 0.14 * s, -0.44 * s, -Math.PI * 0.80, -Math.PI * 0.34, function(u) {
+    return s * (0.34 + Math.sin(u * Math.PI) * 0.22);
+  }, lowDetail ? 4 : 6, t * 2.8, cMid, cMid, '#18181b', '#ffffff', 0.90, noAnim, lowDetail);
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.42 * s, -0.34 * s, -Math.PI * 0.86, -Math.PI * 0.44, function(u) {
+    return s * (0.38 + Math.sin(u * Math.PI) * 0.24);
+  }, lowDetail ? 4 : 6, t * 2.9 + 0.5, cMid, cMid, '#18181b', '#ffffff', 0.90, noAnim, lowDetail);
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.38 * s, 0.34 * s, Math.PI * 0.44, Math.PI * 0.86, function(u) {
+    return s * (0.36 + Math.sin(u * Math.PI) * 0.22);
+  }, lowDetail ? 4 : 6, t * 2.9 + 0.8, cMid, cMid, '#18181b', '#ffffff', 0.90, noAnim, lowDetail);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.10 * s, 0.06 * s);
+  ctx.bezierCurveTo(0.98 * s, -0.36 * s, 0.56 * s, -0.58 * s, 0.04 * s, -0.54 * s);
+  ctx.bezierCurveTo(-0.42 * s, -0.50 * s, -0.68 * s, -0.26 * s, -0.88 * s, -0.14 * s);
+  ctx.lineTo(-0.88 * s, 0.16 * s);
+  ctx.bezierCurveTo(-0.68 * s, 0.28 * s, -0.42 * s, 0.52 * s, 0.06 * s, 0.54 * s);
+  ctx.bezierCurveTo(0.58 * s, 0.56 * s, 0.98 * s, 0.34 * s, 1.10 * s, 0.06 * s);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.32 * s, -0.24 * s, 0.08 * s, 0.08 * s, 0.02 * s, 1.14 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.24, cMid);
+  bg.addColorStop(0.78, cDark);
+  bg.addColorStop(1, '#7c2d12');
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(0.46 * s, -0.62 * s);
+  ctx.quadraticCurveTo(0.32 * s, 0, 0.46 * s, 0.62 * s);
+  ctx.lineTo(0.65 * s, 0.62 * s);
+  ctx.quadraticCurveTo(0.51 * s, 0, 0.65 * s, -0.62 * s);
+  ctx.closePath();
+  ctx.fillStyle = cBand; ctx.fill();
+  ctx.strokeStyle = 'rgba(15,23,42,0.72)'; ctx.lineWidth = Math.max(1.0, s * 0.048); ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-0.14 * s, -0.64 * s);
+  ctx.quadraticCurveTo(0.16 * s, -0.02 * s, -0.12 * s, 0.64 * s);
+  ctx.lineTo(-0.32 * s, 0.64 * s);
+  ctx.quadraticCurveTo(-0.12 * s, 0, -0.32 * s, -0.64 * s);
+  ctx.closePath();
+  ctx.fillStyle = cBand; ctx.fill();
+  ctx.strokeStyle = 'rgba(15,23,42,0.72)'; ctx.lineWidth = Math.max(1.0, s * 0.048); ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-0.76 * s, -0.34 * s);
+  ctx.quadraticCurveTo(-0.70 * s, 0, -0.76 * s, 0.34 * s);
+  ctx.lineTo(-0.62 * s, 0.34 * s);
+  ctx.quadraticCurveTo(-0.56 * s, 0, -0.62 * s, -0.34 * s);
+  ctx.closePath();
+  ctx.fillStyle = cBand; ctx.fill();
+  ctx.strokeStyle = 'rgba(15,23,42,0.68)'; ctx.lineWidth = Math.max(0.9, s * 0.042); ctx.stroke();
+
+  _wcAqVipStudio3DShading(ctx, -0.94 * s, 1.14 * s, -0.58 * s, 0.58 * s, -0.26 * s, 0.56 * s, 0.12 * s, 0.40);
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255,237,213,0.42)'; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(1.06 * s, 0.08 * s, 0.08 * s, 0.055 * s, 0.12, 0, Math.PI * 2);
+  ctx.fillStyle = '#fdba74'; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(1.08 * s, 0.09 * s); ctx.quadraticCurveTo(0.96 * s, 0.15 * s, 0.88 * s, 0.10 * s);
+  ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 0.95; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  var padAng = noAnim ? 0 : Math.sin(t * 7.2) * 0.36;
+  ctx.save();
+  ctx.translate(0.32 * s, 0.16 * s);
+  ctx.rotate(padAng);
+  _wcAqVipDrawPleatedVeilFan(ctx, 0, 0, Math.PI * 0.56, Math.PI * 1.12, function(u) {
+    return s * (0.44 + Math.sin(u * Math.PI) * 0.18);
+  }, lowDetail ? 4 : 6, t * 4.0, cMid, cMid, '#18181b', '#ffffff', 0.92, noAnim, lowDetail);
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.78 * s, -0.10 * s, Math.max(2.3, s * 0.155), '#fb923c', '#ffffff', 0.56);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.14 * s, 0, s * 1.56, s * 1.06, t, noAnim, lowDetail, isGhost, flare);
+  ctx.restore();
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fed7aa', finTip: spec.ringCol || '#fb923c', bodyMid: spec.tagBg || '#ea580c' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.10 * s, -(s * 1.08 + baseR * 0.40) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #20: AXOLOTL SAKURA 3D (Ambystoma mexicanum — Leucistic Pink Salamander)
+// Smooth 3D pearlescent amphibian body + translucent tail fin crest + 6 feathery twitching external gills + 4 paddling tiny feet + sweet smile
+// ------------------------------------------------------------
+function _wcAqDrawVipSakuraAxolotl3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.32));
+  var s = baseR * 0.94 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.50;
+  var tailSw = noAnim ? 0 : Math.sin(t * 2.8) * 0.24 * s;
+  // Signature periodic cute gill-feather twitch!
+  var twitchCycle = noAnim ? 0 : ((t * 0.85) % 1);
+  var gillTwitch = (twitchCycle < 0.18) ? Math.sin((twitchCycle / 0.18) * Math.PI * 2) * 0.24 : 0;
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#fce7f3';
+  var cDark = tp.bodyDark || '#f472b6';
+  var cGill = tp.spot || '#ec4899';
+  var cTip = tp.finTip || '#ffffff';
+
+  // 1. Far-side External Feathery Gills (3 branches behind head for 3D depth!)
+  var farGills = [[-0.58, -0.58], [-0.36, -0.70], [-0.14, -0.64]];
+  for (var fgi = 0; fgi < farGills.length; fgi++) {
+    var fa = farGills[fgi][0] + gillTwitch * 0.8;
+    var fl = 0.62 * s;
+    var bx = 0.62 * s, by = -0.22 * s;
+    var ex = bx + Math.cos(fa - Math.PI * 0.5) * fl;
+    var ey = by + Math.sin(fa - Math.PI * 0.5) * fl;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo((bx + ex) * 0.5 - 0.08 * s, (by + ey) * 0.5, ex, ey);
+    ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.72); ctx.lineWidth = Math.max(2.2, s * 0.10); ctx.lineCap = 'round'; ctx.stroke();
+    ctx.strokeStyle = _wcAqVipAlpha(cGill, 0.85); ctx.lineWidth = Math.max(1.2, s * 0.055); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2. Translucent Pearlescent Amphibian Tail Fin Crest (wraps top & bottom of tapering tail!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.08 * s, -0.32 * s);
+  ctx.bezierCurveTo(-0.56 * s, -0.56 * s + tailSw * 0.4, -1.42 * s, -0.44 * s + tailSw, -2.04 * s, tailSw * 1.15);
+  ctx.bezierCurveTo(-1.42 * s, 0.42 * s + tailSw, -0.56 * s, 0.44 * s + tailSw * 0.4, -0.18 * s, 0.24 * s);
+  ctx.closePath();
+  var tfg = ctx.createLinearGradient(0, -0.45 * s, -2.04 * s, 0.45 * s);
+  tfg.addColorStop(0, _wcAqVipAlpha(cMid, 0.72));
+  tfg.addColorStop(0.55, _wcAqVipAlpha(cDark, 0.46));
+  tfg.addColorStop(1, _wcAqVipAlpha(cTip, 0.22));
+  ctx.fillStyle = tfg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.78); ctx.lineWidth = 0.85; ctx.stroke();
+  ctx.restore();
+
+  // 3. Far-side Cute Tiny Paddling Legs
+  var legSw = noAnim ? 0 : Math.sin(t * 3.4) * 0.22;
+  ctx.save();
+  ctx.fillStyle = _wcAqVipAlpha(cDark, 0.46);
+  ctx.beginPath(); ctx.ellipse(0.32 * s, 0.34 * s, 0.18 * s, 0.09 * s, 0.65 - legSw, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-0.42 * s, 0.30 * s, 0.17 * s, 0.085 * s, 0.75 + legSw, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 4. Sculpted Smooth 3D Leucistic Axolotl Body + Broad Rounded Salamander Head + Tapered Tail Core
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1.24 * s, 0.06 * s);
+  ctx.bezierCurveTo(1.20 * s, -0.34 * s, 0.86 * s, -0.46 * s, 0.56 * s, -0.34 * s); // cute rounded head!
+  ctx.bezierCurveTo(0.22 * s, -0.38 * s, -0.42 * s, -0.30 * s, -1.84 * s, tailSw * 1.1);
+  ctx.bezierCurveTo(-0.56 * s, 0.24 * s, 0.16 * s, 0.38 * s, 0.58 * s, 0.34 * s);
+  ctx.bezierCurveTo(0.92 * s, 0.38 * s, 1.22 * s, 0.28 * s, 1.24 * s, 0.06 * s);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.46 * s, -0.18 * s, 0.10 * s, 0.12 * s, 0.02 * s, 1.48 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.55, cMid);
+  bg.addColorStop(1, _wcAqVipAlpha(cDark, 0.72));
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  _wcAqVipStudio3DShading(ctx, -1.9 * s, 1.3 * s, -0.48 * s, 0.44 * s, -0.20 * s, 0.78 * s, 0.10 * s, 0.28);
+  // Soft rosy blush cheek
+  ctx.beginPath(); ctx.ellipse(0.90 * s, 0.14 * s, 0.14 * s, 0.08 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(cGill, 0.32); ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.72); ctx.lineWidth = 0.85; ctx.stroke();
+
+  // Sweet wide Axolotl smile (periodically opens into a tiny cute yawn!)
+  var yawn = (!noAnim && twitchCycle > 0.62 && twitchCycle < 0.82) ? Math.sin(((twitchCycle - 0.62) / 0.20) * Math.PI) : 0;
+  if (yawn > 0.15) {
+    ctx.beginPath();
+    ctx.ellipse(1.16 * s, 0.14 * s, 0.08 * s, (0.04 + yawn * 0.07) * s, 0.1, 0, Math.PI * 2);
+    ctx.fillStyle = '#9d174d'; ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(1.22 * s, 0.12 * s);
+    ctx.quadraticCurveTo(1.06 * s, 0.22 * s, 0.90 * s, 0.12 * s);
+    ctx.strokeStyle = _wcAqVipAlpha(tp.spot2 || '#db2777', 0.72); ctx.lineWidth = 1.15; ctx.lineCap = 'round'; ctx.stroke();
+  }
+  ctx.restore();
+
+  // 5. Foreground Cute Paddling Legs with Delicate Tiny Toes!
+  var fLegs = [{ x: 0.36 * s, y: 0.24 * s, a: 0.48 + legSw }, { x: -0.36 * s, y: 0.22 * s, a: 0.56 - legSw }];
+  for (var li = 0; li < fLegs.length; li++) {
+    var lg = fLegs[li];
+    ctx.save();
+    ctx.translate(lg.x, lg.y);
+    ctx.rotate(lg.a);
+    ctx.beginPath();
+    ctx.ellipse(0.08 * s, 0.10 * s, 0.20 * s, 0.095 * s, 0.3, 0, Math.PI * 2);
+    ctx.fillStyle = cHi; ctx.fill();
+    ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.48); ctx.lineWidth = 0.75; ctx.stroke();
+    // 3 tiny cute toes
+    for (var ti = -1; ti <= 1; ti++) {
+      ctx.beginPath(); ctx.arc(0.24 * s, (0.14 + ti * 0.05) * s, 0.032 * s, 0, Math.PI * 2);
+      ctx.fillStyle = cMid; ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 6. Signature 3 Foreground Feathery Frilled Pink External Gills (with delicate fimbriae fronds!)
+  var nearGills = [{ a: -2.05, l: 0.72 }, { a: -2.42, l: 0.76 }, { a: -2.78, l: 0.66 }];
+  for (var ngi = 0; ngi < nearGills.length; ngi++) {
+    var ng = nearGills[ngi];
+    var ang = ng.a + gillTwitch * (ngi % 2 === 0 ? 1 : -0.7);
+    var gbx = 0.56 * s, gby = (-0.14 + ngi * 0.14) * s;
+    var gex = gbx + Math.cos(ang) * ng.l * s;
+    var gey = gby + Math.sin(ang) * ng.l * s;
+    var gmx = (gbx + gex) * 0.5, gmy = (gby + gey) * 0.5 - 0.06 * s;
+    ctx.save();
+    // Soft feathery gill halo fronds
+    ctx.beginPath(); ctx.moveTo(gbx, gby); ctx.quadraticCurveTo(gmx, gmy, gex, gey);
+    ctx.strokeStyle = _wcAqVipAlpha(cGill, 0.55); ctx.lineWidth = Math.max(4.0, s * 0.19); ctx.lineCap = 'round'; ctx.stroke();
+    // Core gill stem
+    ctx.strokeStyle = cGill; ctx.lineWidth = Math.max(1.8, s * 0.085); ctx.stroke();
+    ctx.strokeStyle = _wcAqVipAlpha('#fff1f2', 0.72); ctx.lineWidth = 0.75; ctx.stroke();
+    ctx.restore();
+  }
+
+  _wcAqVipDomeEye(ctx, 0.96 * s, -0.08 * s, Math.max(2.3, s * 0.145), '#f472b6', '#ffffff', 0.62);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.18 * s, 0, s * 1.95, s * 0.95, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fbcfe8', finTip: spec.ringCol || '#f472b6', bodyMid: spec.tagBg || '#db2777' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.14 * s, -(s * 0.96 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #21: GURITA DUMBO PASTEL 3D (Grimpoteuthis — Deep-Sea Dumbo Octopus)
+// Translucent gelatinous bell head + big flapping Dumbo ear-fins + pulsing webbed umbrella tentacle skirt + big sparkling eyes
+// ------------------------------------------------------------
+function _wcAqDrawVipDumboOctopus3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.24));
+  var s = baseR * 0.98 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.48;
+  var earFlap = noAnim ? 0 : Math.sin(t * 3.4);
+  var skirtPulse = noAnim ? 0 : Math.sin(t * 3.4 - 0.8) * 0.14;
+  var cHi = tp.bodyHi || '#fff5f7';
+  var cMid = tp.bodyMid || '#e9d5ff';
+  var cDark = tp.bodyDark || '#a855f7';
+  var cEar = tp.finMid || '#f9a8d4';
+  var cTip = tp.finTip || '#ffffff';
+
+  // 1. Far-side Flapping Translucent Dumbo Ear Fin (behind dome head!)
+  ctx.save();
+  ctx.translate(0.14 * s, -0.62 * s);
+  ctx.rotate(-0.48 + earFlap * 0.44);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-0.18 * s, -0.58 * s, -0.82 * s, -0.66 * s, -0.86 * s, -0.18 * s);
+  ctx.bezierCurveTo(-0.76 * s, 0.14 * s, -0.22 * s, 0.16 * s, 0, 0);
+  ctx.closePath();
+  var eg = ctx.createRadialGradient(-0.32 * s, -0.22 * s, 0.06 * s, -0.40 * s, -0.22 * s, 0.80 * s);
+  eg.addColorStop(0, _wcAqVipAlpha(cHi, 0.78));
+  eg.addColorStop(0.6, _wcAqVipAlpha(cEar, 0.56));
+  eg.addColorStop(1, _wcAqVipAlpha(cTip, 0.24));
+  ctx.fillStyle = eg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.72); ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.restore();
+
+  // 2. Sculpted Gelatinous 3D Dumbo Head + Pulsing Webbed Umbrella Skirt (6 cute rounded tentacle lobes!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-0.76 * s, 0.34 * s);
+  ctx.bezierCurveTo(-0.82 * s, -0.46 * s, -0.44 * s, -0.98 * s, 0.08 * s, -0.96 * s); // high rounded jeli dome!
+  ctx.bezierCurveTo(0.62 * s, -0.94 * s, 0.90 * s, -0.38 * s, 0.86 * s, 0.36 * s);
+  // Pulsing scalloped webbed tentacle skirt (6 adorable curled Dumbo arms!)
+  var lobes = 5;
+  var skirtW = (0.86 + skirtPulse) * s;
+  for (var li = lobes; li >= 0; li--) {
+    var lx = -skirtW + (li / lobes) * (skirtW * 2);
+    var lxNext = -skirtW + ((li - 1) / lobes) * (skirtW * 2);
+    if (li > 0) {
+      var mx = (lx + lxNext) * 0.5;
+      var dropY = (0.76 + (li % 2 === 0 ? 0.12 : 0.04) - skirtPulse * 0.5) * s;
+      ctx.quadraticCurveTo(mx, dropY, lxNext, 0.44 * s);
+    }
+  }
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.24 * s, -0.42 * s, 0.10 * s, 0.06 * s, -0.08 * s, 1.18 * s);
+  bg.addColorStop(0, _wcAqVipAlpha('#ffffff', 0.92));
+  bg.addColorStop(0.36, _wcAqVipAlpha(cHi, 0.84));
+  bg.addColorStop(0.72, _wcAqVipAlpha(cMid, 0.78));
+  bg.addColorStop(1, _wcAqVipAlpha(cDark, 0.68));
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  // Glossy gelatinous jelly dome highlight + inner warm lavender subsurface shadow
+  ctx.beginPath(); ctx.ellipse(0.24 * s, -0.56 * s, 0.42 * s, 0.18 * s, 0.24, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fill();
+  // Cute rosy blush cheeks
+  ctx.beginPath(); ctx.ellipse(0.56 * s, 0.12 * s, 0.15 * s, 0.085 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(tp.spot || '#fb7185', 0.42); ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.84); ctx.lineWidth = 0.95; ctx.stroke();
+
+  // Tiny cute Dumbo smiling mouth
+  ctx.beginPath();
+  ctx.arc(0.42 * s, 0.14 * s, 0.08 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.62); ctx.lineWidth = 1.05; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+
+  // 3. Foreground Large Flapping Translucent Dumbo Ear Fin!
+  ctx.save();
+  ctx.translate(-0.14 * s, -0.52 * s);
+  ctx.rotate(0.22 - earFlap * 0.48);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-0.22 * s, -0.58 * s, -0.92 * s, -0.58 * s, -0.92 * s, -0.06 * s);
+  ctx.bezierCurveTo(-0.78 * s, 0.28 * s, -0.22 * s, 0.22 * s, 0, 0.06 * s);
+  ctx.closePath();
+  ctx.fillStyle = eg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.86); ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.restore();
+
+  // Big adorable sparkling Dumbo eyes!
+  _wcAqVipDomeEye(ctx, 0.44 * s, -0.06 * s, Math.max(2.6, s * 0.185), '#c084fc', '#ffffff', 0.64);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, 0, -0.10 * s, s * 1.35, s * 1.25, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#f5d0fe', finTip: spec.ringCol || '#d8b4fe', bodyMid: spec.tagBg || '#9333ea' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.04 * s, -(s * 1.16 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #22: BAYI PENYU MUTIARA 3D (Baby Sea Turtle — 3/4 Underwater Flight!)
+// Sculpted 3D hexagonal mosaic pearl-turquoise carapace + flapping twin long front flippers + curious blinking head
+// ------------------------------------------------------------
+function _wcAqDrawVipPearlTurtle3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.34));
+  var s = baseR * 0.94 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.44;
+  var flap = noAnim ? 0 : Math.sin(t * 2.5);
+  var blinkCycle = noAnim ? 1 : ((t * 0.65) % 1);
+  var isBlinking = (blinkCycle > 0.92);
+  var cHi = tp.bodyHi || '#f0fdfa';
+  var cMid = tp.bodyMid || '#2dd4bf';
+  var cDark = tp.bodyDark || '#0f766e';
+  var cGold = tp.spot || '#fde68a';
+  var cTip = tp.finTip || '#ffffff';
+
+  // 1. Far-side Front Flipper (flying upward behind shell for 3/4 depth!)
+  ctx.save();
+  ctx.translate(0.36 * s, -0.18 * s);
+  ctx.rotate(-0.46 + flap * 0.46);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(0.22 * s, -0.54 * s, -0.34 * s, -0.96 * s, -0.64 * s, -0.78 * s);
+  ctx.bezierCurveTo(-0.52 * s, -0.38 * s, -0.22 * s, -0.06 * s, 0, 0);
+  ctx.closePath();
+  ctx.fillStyle = _wcAqVipAlpha(cDark, 0.78); ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.56); ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.restore();
+
+  // 2. Cute Trailing Rear Hind Flippers
+  var hindSw = noAnim ? 0 : Math.sin(t * 2.5 - 1.0) * 0.16;
+  ctx.save();
+  ctx.translate(-0.78 * s, 0.16 * s);
+  ctx.rotate(hindSw);
+  ctx.beginPath();
+  ctx.ellipse(-0.24 * s, 0.06 * s, 0.30 * s, 0.13 * s, 0.22, 0, Math.PI * 2);
+  ctx.fillStyle = cMid; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.55); ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.restore();
+
+  // 3. Cute Curious Baby Turtle Head stretching slightly forward!
+  var headPeek = noAnim ? 0 : Math.sin(t * 1.4) * 0.06 * s;
+  ctx.save();
+  ctx.translate(headPeek, 0);
+  ctx.beginPath();
+  ctx.moveTo(0.62 * s, -0.16 * s);
+  ctx.bezierCurveTo(0.92 * s, -0.34 * s, 1.32 * s, -0.26 * s, 1.34 * s, 0.02 * s);
+  ctx.bezierCurveTo(1.32 * s, 0.26 * s, 0.94 * s, 0.32 * s, 0.60 * s, 0.18 * s);
+  ctx.closePath();
+  var hg = ctx.createRadialGradient(1.02 * s, -0.10 * s, 0.06 * s, 0.96 * s, 0.02 * s, 0.46 * s);
+  hg.addColorStop(0, cHi); hg.addColorStop(0.55, cMid); hg.addColorStop(1, cDark);
+  ctx.fillStyle = hg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.65); ctx.lineWidth = 0.8; ctx.stroke();
+  // Sweet baby turtle smile
+  ctx.beginPath();
+  ctx.moveTo(1.32 * s, 0.08 * s); ctx.quadraticCurveTo(1.16 * s, 0.16 * s, 1.04 * s, 0.10 * s);
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.72); ctx.lineWidth = 1.0; ctx.lineCap = 'round'; ctx.stroke();
+  if (isBlinking) {
+    ctx.beginPath();
+    ctx.arc(1.06 * s, -0.06 * s, 0.11 * s, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.stroke();
+  } else {
+    _wcAqVipDomeEye(ctx, 1.06 * s, -0.06 * s, Math.max(2.5, s * 0.165), '#5eead4', '#ffffff', 0.62);
+  }
+  ctx.restore();
+
+  // 4. Sculpted 3D Domed Pearl-Turquoise Mosaic Carapace Shell!
+  ctx.save();
+  // Warm cream plastron belly visible underneath shell rim
+  ctx.beginPath();
+  ctx.ellipse(-0.06 * s, 0.22 * s, 0.78 * s, 0.24 * s, 0.04, 0, Math.PI * 2);
+  ctx.fillStyle = '#fef9c3'; ctx.fill();
+
+  // Main domed 3D turtle carapace
+  ctx.beginPath();
+  ctx.moveTo(0.76 * s, 0.08 * s);
+  ctx.bezierCurveTo(0.66 * s, -0.52 * s, 0.12 * s, -0.74 * s, -0.44 * s, -0.52 * s);
+  ctx.bezierCurveTo(-0.78 * s, -0.38 * s, -0.96 * s, -0.10 * s, -0.92 * s, 0.12 * s);
+  ctx.quadraticCurveTo(-0.08 * s, 0.34 * s, 0.76 * s, 0.08 * s);
+  ctx.closePath();
+
+  var sg = ctx.createRadialGradient(0.06 * s, -0.34 * s, 0.10 * s, -0.08 * s, -0.12 * s, 0.98 * s);
+  sg.addColorStop(0, cHi);
+  sg.addColorStop(0.40, cMid);
+  sg.addColorStop(0.82, cDark);
+  sg.addColorStop(1, '#115e59');
+  ctx.fillStyle = sg; ctx.fill();
+
+  // Sculpted Golden-Edged Hexagonal Carapace Scutes!
+  ctx.save();
+  ctx.clip();
+  var scutes = [
+    [0.24, -0.26, 0.24, 0.18], [-0.14, -0.34, 0.26, 0.19], [-0.52, -0.22, 0.22, 0.16],
+    [0.42, -0.04, 0.22, 0.15], [0.02, -0.06, 0.25, 0.16], [-0.38, 0.02, 0.22, 0.15]
+  ];
+  for (var sci = 0; sci < scutes.length; sci++) {
+    var sc = scutes[sci];
+    ctx.beginPath();
+    ctx.ellipse(sc[0] * s, sc[1] * s, sc[2] * s, sc[3] * s, -0.08, 0, Math.PI * 2);
+    ctx.fillStyle = _wcAqVipAlpha(cDark, 0.22); ctx.fill();
+    ctx.strokeStyle = _wcAqVipAlpha(cGold, 0.76); ctx.lineWidth = 1.05; ctx.stroke();
+  }
+  _wcAqVipStudio3DShading(ctx, -1.0 * s, 0.84 * s, -0.76 * s, 0.34 * s, -0.44 * s, 0.48 * s, 0.14 * s, 0.38);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cGold, 0.86); ctx.lineWidth = 1.15; ctx.stroke();
+  ctx.restore();
+
+  // 5. Foreground Sweeping Long Paddle Flipper (graceful underwater flight stroke!)
+  ctx.save();
+  ctx.translate(0.32 * s, 0.18 * s);
+  ctx.rotate(0.28 - flap * 0.46);
+  ctx.beginPath();
+  ctx.moveTo(0.08 * s, 0);
+  ctx.bezierCurveTo(0.18 * s, 0.56 * s, -0.28 * s, 1.02 * s, -0.68 * s, 0.86 * s);
+  ctx.bezierCurveTo(-0.56 * s, 0.42 * s, -0.22 * s, 0.08 * s, 0.08 * s, 0);
+  ctx.closePath();
+  var flg = ctx.createLinearGradient(0, 0, -0.62 * s, 0.86 * s);
+  flg.addColorStop(0, cHi); flg.addColorStop(0.50, cMid); flg.addColorStop(1, cDark);
+  ctx.fillStyle = flg; ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cGold, 0.78); ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.restore();
+
+  _wcAqDrawVipSignatureShimmer(ctx, spec, 0.04 * s, -0.06 * s, s * 1.65, s * 1.15, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#99f6e4', finTip: spec.ringCol || '#5eead4', bodyMid: spec.tagBg || '#0f766e' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.12 * s, -(s * 1.04 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #23: IKAN KOTAK POLKADOT 3D (Yellow Cubed Boxfish — Ostracion cubicus)
+// Authentic 3D beveled rounded-cube carapace + polka-dot cocoa spots + puckered kissy lips + ultra-fast mini propeller fins
+// ------------------------------------------------------------
+function _wcAqDrawVipPolkaBoxfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.18));
+  var s = baseR * 0.98 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.56;
+  var kissPulse = noAnim ? 0 : Math.pow(0.5 + 0.5 * Math.sin(t * 2.8), 3);
+  var cHi = tp.bodyHi || '#fef9c3';
+  var cMid = tp.bodyMid || '#facc15';
+  var cDark = tp.bodyDark || '#ca8a04';
+  var cDot = tp.spot || '#713f12';
+  var cTip = tp.finTip || '#ffffff';
+
+  // 1. Ultra-Fast Fluttering Tiny Translucent Tail, Dorsal & Anal Propeller Fins!
+  var propW = noAnim ? 0 : Math.sin(t * 14.0) * 0.24;
+  ctx.save();
+  ctx.translate(-0.76 * s, 0.02 * s);
+  ctx.rotate(propW);
+  ctx.beginPath();
+  ctx.moveTo(0, -0.08 * s);
+  ctx.quadraticCurveTo(-0.36 * s, -0.32 * s, -0.46 * s, 0);
+  ctx.quadraticCurveTo(-0.36 * s, 0.32 * s, 0, 0.08 * s);
+  ctx.closePath();
+  ctx.fillStyle = _wcAqVipAlpha(cHi, 0.68); ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.82); ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha *= 0.72;
+  ctx.beginPath(); ctx.ellipse(-0.46 * s, -0.66 * s, 0.16 * s, 0.22 * s, -0.4 + propW, 0, Math.PI * 2);
+  ctx.ellipse(-0.44 * s, 0.66 * s, 0.15 * s, 0.20 * s, 0.4 - propW, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(cHi, 0.74); ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.80); ctx.lineWidth = 0.7; ctx.stroke();
+  ctx.restore();
+
+  // 2. Sculpted 3D Beveled Rounded-Cube Boxfish Carapace (distinct bright top facet + warm side + shaded belly!)
+  ctx.save();
+  if (typeof wcAqRoundRectPath === 'function') {
+    wcAqRoundRectPath(ctx, -0.80 * s, -0.62 * s, 1.58 * s, 1.24 * s, 0.38 * s);
+  } else {
+    ctx.beginPath(); ctx.rect(-0.80 * s, -0.62 * s, 1.58 * s, 1.24 * s);
+  }
+  var bg = ctx.createLinearGradient(0, -0.62 * s, 0, 0.62 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.28, cMid);
+  bg.addColorStop(0.78, cMid);
+  bg.addColorStop(1, cDark);
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  // Distinct 3D top cube bevel facet & bottom cube ridge!
+  ctx.fillStyle = 'rgba(255,255,255,0.42)';
+  ctx.fillRect(-0.84 * s, -0.64 * s, 1.68 * s, 0.28 * s);
+  ctx.fillStyle = 'rgba(113,63,18,0.28)';
+  ctx.fillRect(-0.84 * s, 0.38 * s, 1.68 * s, 0.28 * s);
+
+  // Cute Polka-Dot Cocoa Spots with Soft Cream Halo Rings!
+  var dots = [
+    [-0.46, -0.30, 0.095], [-0.08, -0.34, 0.105], [0.28, -0.28, 0.090],
+    [-0.56, 0.06, 0.090],  [-0.18, 0.04, 0.110],  [0.18, 0.14, 0.095],
+    [-0.36, 0.36, 0.085],  [0.04, 0.38, 0.088],   [0.44, 0.30, 0.080]
+  ];
+  for (var di = 0; di < dots.length; di++) {
+    var dt = dots[di];
+    ctx.beginPath(); ctx.arc(dt[0] * s, dt[1] * s, dt[2] * s * 1.24, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(dt[0] * s, dt[1] * s, dt[2] * s, 0, Math.PI * 2);
+    ctx.fillStyle = cDot; ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.72); ctx.lineWidth = 0.95; ctx.stroke();
+
+  // 3. Adorable Puckered Kissy Lips (pulsing out + blowing tiny kiss bubble!)
+  var lipX = (0.82 + kissPulse * 0.08) * s;
+  ctx.beginPath(); ctx.ellipse(lipX, 0.08 * s, 0.13 * s, 0.085 * s, 0.12, 0, Math.PI * 2);
+  ctx.ellipse(lipX, 0.20 * s, 0.12 * s, 0.080 * s, -0.12, 0, Math.PI * 2);
+  ctx.fillStyle = '#fb923c'; ctx.fill();
+  ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.restore();
+
+  // Kissy bubble floating from lips
+  if (!lowDetail && !noAnim) {
+    var bu = (t * 0.65) % 1;
+    var bx = 0.96 * s + bu * 0.42 * s;
+    var by = 0.12 * s - bu * 0.78 * s;
+    ctx.save();
+    ctx.globalAlpha = Math.sin(bu * Math.PI) * 0.85;
+    ctx.beginPath(); ctx.arc(bx, by, s * (0.05 + bu * 0.06), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Ultra-fast fluttering tiny transparent helicopter side fin
+  ctx.save();
+  ctx.translate(0.18 * s, 0.16 * s);
+  ctx.rotate(propW * 1.4);
+  ctx.beginPath(); ctx.ellipse(-0.14 * s, 0.08 * s, 0.22 * s, 0.12 * s, -0.3, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha('#ffffff', 0.66); ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.86); ctx.lineWidth = 0.7; ctx.stroke();
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.54 * s, -0.18 * s, Math.max(2.5, s * 0.18), '#facc15', '#ffffff', 0.60);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, 0, 0, s * 1.32, s * 0.96, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fef08a', finTip: spec.ringCol || '#facc15', bodyMid: spec.tagBg || '#ca8a04' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.04 * s, -(s * 0.92 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #24: RANCHU MOCHI PIPI TEMBEM 3D (Japanese Sakura Ranchu)
+// Smooth dorsal-less mochi-round back + chubby sculpted 3D blush wen cheeks + short pleated translucent tail + fast wiggle-waggle!
+// ------------------------------------------------------------
+function _wcAqDrawVipMochiRanchu3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var tp = spec.pal;
+  var scaleMul = Math.max(0.95, Math.min(1.65, Number(spec.scale) || 1.22));
+  var s = baseR * 0.98 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.64;
+  // Signature energetic Ranchu wiggle-waggle sway!
+  var wiggle = noAnim ? 0 : Math.sin(t * 5.2) * 0.11;
+  var cHi = tp.bodyHi || '#ffffff';
+  var cMid = tp.bodyMid || '#ffe4e6';
+  var cDark = tp.bodyDark || '#fb7185';
+  var cCheek = tp.spot || '#f43f5e';
+  var cTip = tp.finTip || '#ffffff';
+
+  ctx.save();
+  ctx.rotate(wiggle);
+
+  // 1. Short Cute Pleated Translucent Double Tail (angled downward slightly like authentic Show Ranchu!)
+  _wcAqVipDrawPleatedVeilFan(ctx, -0.78 * s, 0.08 * s, Math.PI * 0.68, Math.PI * 1.32, function(u) {
+    var fork = Math.abs(u - 0.5) * 2;
+    return s * (0.64 + fork * 0.34);
+  }, lowDetail ? 5 : 9, t * 4.4, cDark, cMid, cTip, '#ffffff', 0.80, noAnim, lowDetail);
+
+  // 2. Plump Dorsal-Less Mochi-Smooth 3D Ranchu Body (ZERO dorsal fin — iconic curved mochi back!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0.96 * s, 0.08 * s);
+  ctx.bezierCurveTo(0.86 * s, -0.52 * s, 0.24 * s, -0.74 * s, -0.34 * s, -0.54 * s); // smooth rounded mochi arch!
+  ctx.bezierCurveTo(-0.62 * s, -0.42 * s, -0.76 * s, -0.14 * s, -0.82 * s, 0.04 * s);
+  ctx.lineTo(-0.82 * s, 0.22 * s);
+  ctx.bezierCurveTo(-0.56 * s, 0.62 * s, 0.14 * s, 0.72 * s, 0.64 * s, 0.54 * s);
+  ctx.bezierCurveTo(0.88 * s, 0.44 * s, 0.98 * s, 0.26 * s, 0.96 * s, 0.08 * s);
+  ctx.closePath();
+
+  var bg = ctx.createRadialGradient(0.24 * s, -0.28 * s, 0.10 * s, 0.06 * s, 0.06 * s, 1.02 * s);
+  bg.addColorStop(0, cHi);
+  bg.addColorStop(0.56, cMid);
+  bg.addColorStop(0.90, _wcAqVipAlpha(cDark, 0.62));
+  bg.addColorStop(1, _wcAqVipAlpha(cCheek, 0.74));
+  ctx.fillStyle = bg; ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  // Soft Sakura-blush mochi saddle spot on upper back
+  ctx.beginPath(); ctx.ellipse(-0.14 * s, -0.44 * s, 0.46 * s, 0.26 * s, -0.14, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(cDark, 0.56); ctx.fill();
+  _wcAqVipStudio3DShading(ctx, -0.88 * s, 1.02 * s, -0.76 * s, 0.74 * s, -0.40 * s, 0.48 * s, 0.15 * s, 0.34);
+  ctx.restore();
+
+  ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.74); ctx.lineWidth = 0.85; ctx.stroke();
+
+  // 3. Chubby Sculpted 3D Blush Wen Cheeks (Pipi Tembem Mochi!)
+  var cheekPuffs = [
+    [0.74, -0.18, 0.17], [0.84, 0.04, 0.16], [0.68, 0.22, 0.18], [0.54, -0.22, 0.14]
+  ];
+  for (var ci = 0; ci < cheekPuffs.length; ci++) {
+    var cp = cheekPuffs[ci];
+    var cg = ctx.createRadialGradient((cp[0] + 0.03) * s, (cp[1] - 0.04) * s, 0.02 * s, cp[0] * s, cp[1] * s, cp[2] * s);
+    cg.addColorStop(0, '#fff1f2');
+    cg.addColorStop(0.55, cDark);
+    cg.addColorStop(1, _wcAqVipAlpha(cCheek, 0.90));
+    ctx.beginPath(); ctx.arc(cp[0] * s, cp[1] * s, cp[2] * s, 0, Math.PI * 2);
+    ctx.fillStyle = cg; ctx.fill();
+  }
+  ctx.restore();
+
+  // Cute tiny fluttering translucent pectoral fin
+  var pecF = noAnim ? 0 : Math.sin(t * 7.8) * 0.34;
+  ctx.save();
+  ctx.translate(0.24 * s, 0.30 * s);
+  ctx.rotate(pecF);
+  ctx.beginPath(); ctx.ellipse(-0.18 * s, 0.14 * s, 0.26 * s, 0.14 * s, -0.42, 0, Math.PI * 2);
+  ctx.fillStyle = _wcAqVipAlpha(cTip, 0.76); ctx.fill();
+  ctx.strokeStyle = _wcAqVipAlpha(cDark, 0.55); ctx.lineWidth = 0.75; ctx.stroke();
+  ctx.restore();
+
+  _wcAqVipDomeEye(ctx, 0.64 * s, -0.04 * s, Math.max(2.4, s * 0.155), '#fb7185', '#ffffff', 0.60);
+  _wcAqDrawVipSignatureShimmer(ctx, spec, -0.06 * s, 0, s * 1.48, s * 1.05, t, noAnim, lowDetail, isGhost, flare);
+  ctx.restore();
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = { border: spec.bubbleBorder || '#fecdd3', finTip: spec.ringCol || '#fda4af', bodyMid: spec.tagBg || '#e11d48' };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.06 * s, -(s * 1.02 + baseR * 0.42) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
+// ------------------------------------------------------------
+// BESPOKE VIP 3D #25: PATRICK STAR 3D (Bikini Bottom 16-Frame Articulated Swim Sprite Sheet)
+// Baked 5-bone articulated swim cycle (alternating arm strokes, leg flutter-kicks, conical head bounce) at 60fps!
+// ------------------------------------------------------------
+var _wcAqVipPatrickSheet = null;
+var _wcAqVipPatrickSheetReady = false;
+var _wcAqVipPatrickImg = null;
+var _wcAqVipPatrickReady = false;
+var WC_AQ_PATRICK_COLS = 4;
+var WC_AQ_PATRICK_ROWS = 4;
+var WC_AQ_PATRICK_FRAMES = 16;
+
+function _wcAqEnsurePatrickSprite() {
+  if (typeof Image === 'undefined') return null;
+  var base = (typeof window !== 'undefined' && window.WC_AQ_ASSET_BASE) ? window.WC_AQ_ASSET_BASE : '';
+  if (!_wcAqVipPatrickSheet) {
+    var sheet = new Image();
+    sheet.onload = function() {
+      if (sheet.naturalWidth > 0 && sheet.naturalHeight > 0) _wcAqVipPatrickSheetReady = true;
+    };
+    sheet.src = base + 'assets/vip_patrick_3d_swim.png';
+    _wcAqVipPatrickSheet = sheet;
+  }
+  if (!_wcAqVipPatrickImg) {
+    var img = new Image();
+    img.onload = function() {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) _wcAqVipPatrickReady = true;
+    };
+    img.src = base + 'assets/vip_patrick_3d.png';
+    _wcAqVipPatrickImg = img;
+  }
+  return _wcAqVipPatrickSheetReady ? _wcAqVipPatrickSheet : _wcAqVipPatrickImg;
+}
+
+function _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail) {
+  var scaleMul = Math.max(0.95, Math.min(1.62, Number(spec.scale) || 1.38));
+  var s = baseR * 1.18 * scaleMul;
+  var t = noAnim ? 0 : phase * 0.42;
+  var flareBoost = 1 + (flare > 0.1 ? Math.min(1, flare) * 0.14 : 0);
+
+  _wcAqEnsurePatrickSprite();
+
+  // Inner body footprint matches base sprite; padded 16% cell scales by 1/0.68 so limbs never clip
+  var bodyW = s * 3.10 * flareBoost;
+  var bodyH = bodyW * 0.93;
+
+  ctx.save();
+  if (_wcAqVipPatrickSheetReady && _wcAqVipPatrickSheet) {
+    var sw = _wcAqVipPatrickSheet.naturalWidth / WC_AQ_PATRICK_COLS;
+    var sh = _wcAqVipPatrickSheet.naturalHeight / WC_AQ_PATRICK_ROWS;
+    // Speed scales naturally with swim phase & attack flare!
+    var swimSpeed = flare > 0.15 ? 3.2 : 2.15;
+    var frameIdx = noAnim ? 0 : (Math.floor((phase * swimSpeed) % WC_AQ_PATRICK_FRAMES + WC_AQ_PATRICK_FRAMES) % WC_AQ_PATRICK_FRAMES);
+    var col = frameIdx % WC_AQ_PATRICK_COLS;
+    var row = Math.floor(frameIdx / WC_AQ_PATRICK_COLS);
+    var cellDrawW = bodyW / 0.68;
+    var cellDrawH = cellDrawW * (sh / sw);
+
+    if (!lowDetail && !isGhost) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowBlur = Math.max(4, s * 0.22);
+      ctx.shadowOffsetY = Math.max(2, s * 0.10);
+      ctx.drawImage(_wcAqVipPatrickSheet, col * sw, row * sh, sw, sh, -cellDrawW * 0.50, -cellDrawH * 0.52, cellDrawW, cellDrawH);
+      ctx.restore();
+    } else {
+      ctx.drawImage(_wcAqVipPatrickSheet, col * sw, row * sh, sw, sh, -cellDrawW * 0.50, -cellDrawH * 0.52, cellDrawW, cellDrawH);
+    }
+  } else if (_wcAqVipPatrickReady && _wcAqVipPatrickImg) {
+    ctx.drawImage(_wcAqVipPatrickImg, -bodyW * 0.50, -bodyH * 0.52, bodyW, bodyH);
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.95, 0, Math.PI * 2);
+    ctx.fillStyle = '#f48c9e';
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Playful underwater bubbles: kick-trail bubbles behind his feet + rising smile bubbles!
+  if (!lowDetail && !noAnim && !isGhost) {
+    for (var bi = 0; bi < 4; bi++) {
+      var bu = (t * 0.58 + bi * 0.25) % 1;
+      var isFootBubble = (bi < 2);
+      var bx = isFootBubble
+        ? (-s * (1.28 + bu * 0.85))
+        : (s * (0.48 + (bi - 2) * 0.18) + Math.sin(t * 3.4 + bi * 2.1) * s * 0.09);
+      var by = isFootBubble
+        ? (s * (0.28 + (bi === 0 ? -0.18 : 0.26)) - bu * s * 0.45)
+        : (-s * (0.10 + bu * 1.15));
+      var br = Math.max(1.2, s * (0.055 + (bi % 2) * 0.025) * (0.65 + bu * 0.5));
+      ctx.save();
+      ctx.globalAlpha = Math.sin(bu * Math.PI) * 0.78;
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)'; ctx.lineWidth = 0.85; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  _wcAqDrawVipSignatureShimmer(ctx, spec, 0, -s * 0.05, bodyW * 0.58, bodyH * 0.56, t, noAnim, lowDetail, isGhost, flare);
+
+  if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
+    var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
+    var bubPal = {
+      border: (spec.isCustomTinted && spec.pal && spec.pal.border) ? spec.pal.border : (spec.bubbleBorder || '#f472b6'),
+      finTip: (spec.isCustomTinted && spec.pal && spec.pal.finTip) ? spec.pal.finTip : (spec.ringCol || '#a3e635'),
+      bodyMid: (spec.isCustomTinted && spec.pal && spec.pal.bodyMid) ? spec.pal.bodyMid : (spec.tagBg || '#db2777')
+    };
+    wcAqDrawCrystalAvatarBubble(ctx, pl, bubPal, 0.22 * s, -(bodyH * 0.56 + baseR * 0.44) + bubBob, baseR * 0.54, drawSign, totalPitch, isGhost, isSafeState, Math.max(tier || 0, 2), isKingPlayer, isLowPower);
+  }
+}
+
 function wcAqDrawVipBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim) {
   var id = spec.id;
   var crowded = (typeof wcPlayers !== 'undefined' && wcPlayers.length > 16);
   var lowDetail = isLowPower || crowded;
   var phase = noAnim ? 0 : tWave;
 
-  // Dispatch bespoke 3D VIP creatures (Naga Timur & Pintu Ferrari, Cumi-Cumi 3D, Ikan Buntal 3D)
+  // Dispatch bespoke 3D VIP creatures (11 bespoke sea & mythical creatures + 4 Grand Betta VIPs)
   if (id === 'vip_ferrari_dragon') {
     _wcAqDrawVipFerrariDragon3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
     return;
@@ -2134,6 +5013,78 @@ function wcAqDrawVipBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isG
   }
   if (id === 'vip_puffer_3d') {
     _wcAqDrawVipPuffer3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_sakura_jellyfish') {
+    _wcAqDrawVipSakuraJellyfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_butterfly_goldfish') {
+    _wcAqDrawVipButterflyGoldfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_crystal_seahorse') {
+    _wcAqDrawVipCrystalSeahorse3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_veil_angelfish') {
+    _wcAqDrawVipVeilAngelfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_sea_angel') {
+    _wcAqDrawVipSeaAngel3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_butterfly_koi_3d') {
+    _wcAqDrawVipButterflyKoi3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_aurora_guppy_3d') {
+    _wcAqDrawVipAuroraGuppy3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_rose_lionfish_3d') {
+    _wcAqDrawVipRoseLionfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_crystal_manta_3d') {
+    _wcAqDrawVipCrystalManta3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_platinum_arowana_3d') {
+    _wcAqDrawVipPlatinumArowana3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_sakura_beluga_3d') {
+    _wcAqDrawVipSakuraBeluga3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_nemo_anemone_3d') {
+    _wcAqDrawVipNemoAnemone3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_sakura_axolotl_3d') {
+    _wcAqDrawVipSakuraAxolotl3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_dumbo_octopus_3d') {
+    _wcAqDrawVipDumboOctopus3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_pearl_turtle_3d') {
+    _wcAqDrawVipPearlTurtle3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_polka_boxfish_3d') {
+    _wcAqDrawVipPolkaBoxfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_mochi_ranchu_3d') {
+    _wcAqDrawVipMochiRanchu3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_patrick_star_3d') {
+    _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
     return;
   }
 
@@ -2450,9 +5401,10 @@ function wcVipStartPreviewLoop() {
         var prevAv = (typeof wcAqShowAvatar !== 'undefined') ? wcAqShowAvatar : true;
         wcAqShowAvatar = false;
         ctx.save();
-        var prevR = (spec.id === 'vip_ferrari_dragon') ? 18.5 : ((spec.id === 'vip_puffer_3d') ? 23 : 26);
-        var prevX = (spec.id === 'vip_ferrari_dragon') ? (w * 0.62) : (w * 0.56);
-        var prevY = (spec.id === 'vip_ferrari_dragon') ? (h * 0.54) : (h * 0.52);
+        var isJumboPreview = (spec.id === 'vip_sakura_beluga_3d' || spec.id === 'vip_crystal_manta_3d' || spec.id === 'vip_platinum_arowana_3d');
+        var prevR = (spec.id === 'vip_ferrari_dragon') ? 13.5 : (spec.id === 'vip_patrick_star_3d' ? 23 : (isJumboPreview ? 21 : ((spec.id === 'vip_puffer_3d') ? 23 : 26)));
+        var prevX = (spec.id === 'vip_ferrari_dragon') ? (w * 0.65) : (spec.id === 'vip_patrick_star_3d' ? (w * 0.50) : (isJumboPreview ? (w * 0.54) : (w * 0.56)));
+        var prevY = (spec.id === 'vip_ferrari_dragon') ? (h * 0.52) : (h * 0.52);
         ctx.translate(prevX, prevY + Math.sin(t * 0.7) * 3.5);
         if (spec.isVipExclusive || spec.isVipCustom) {
           wcAqDrawVipBetta(ctx, { id: draft.username, name: draft.username }, spec, prevR, t, 1, 0, false, 0, false, 2, false, false, false);
@@ -2498,15 +5450,38 @@ function wcVipRenderMemberList() {
       }
     }
     var safeU = String(rec.username).replace(/[&<>"']/g, '');
+    var ownedList = wcAqGetVipOwnedPresets(rec);
+    var chipsHtml = '';
+    if (ownedList.length > 0) {
+      chipsHtml = '<div class="wc-vip-owned-chips">';
+      for (var ci = 0; ci < ownedList.length; ci++) {
+        var pid = ownedList[ci];
+        var pSpec = WC_AQ_VIP_SPECS[pid];
+        if (!pSpec) continue;
+        var isCur = (rec.mode === 'exclusive' && rec.presetId === pid);
+        chipsHtml += '<span class="wc-vip-chip' + (isCur ? ' is-active' : '') + '">'
+          + '<button type="button" class="wc-vip-chip-btn" title="Aktifkan ' + pSpec.label + '" onclick="wcVipEquipOwnedPreset(\'' + safeU + '\', \'' + pid + '\')">'
+          + (isCur ? '<i class="fa-solid fa-check"></i> ' : '') + pSpec.shortLabel
+          + '</button>'
+          + (ownedList.length > 1
+            ? '<button type="button" class="wc-vip-chip-x" title="Hapus dari koleksi" onclick="wcVipRemoveOwnedPreset(\'' + safeU + '\', \'' + pid + '\')"><i class="fa-solid fa-xmark"></i></button>'
+            : '')
+          + '</span>';
+      }
+      chipsHtml += '</div>';
+    }
     html += '<div class="wc-vip-row' + (active ? '' : ' is-expired') + '">'
       + '<div class="wc-vip-row-info">'
-      + '<div class="wc-vip-row-name">@' + safeU + ' <span class="wc-vip-badge ' + durCls + '">' + durTxt + '</span></div>'
+      + '<div class="wc-vip-row-name">@' + safeU + ' <span class="wc-vip-badge ' + durCls + '">' + durTxt + '</span>'
+      + (ownedList.length > 1 ? ' <span class="wc-vip-badge is-col">' + ownedList.length + ' VIP</span>' : '')
+      + '</div>'
       + '<div class="wc-vip-row-sub">' + fishLabel + '</div>'
+      + chipsHtml
       + '</div>'
       + '<div class="wc-vip-row-actions">'
-      + '<button type="button" class="wc-vip-act-btn" title="Edit" onclick="wcVipEditMember(\'' + safeU + '\')"><i class="fa-solid fa-pen"></i></button>'
+      + '<button type="button" class="wc-vip-act-btn" title="Tambah / Edit VIP" onclick="wcVipEditMember(\'' + safeU + '\')"><i class="fa-solid fa-pen"></i></button>'
       + '<button type="button" class="wc-vip-act-btn is-renew" title="Perpanjang +30 Hari" onclick="wcVipRenewMember(\'' + safeU + '\', 30)"><i class="fa-solid fa-rotate-right"></i></button>'
-      + '<button type="button" class="wc-vip-act-btn is-del" title="Hapus VIP" onclick="wcVipRemoveMember(\'' + safeU + '\')"><i class="fa-solid fa-trash"></i></button>'
+      + '<button type="button" class="wc-vip-act-btn is-del" title="Hapus Semua VIP" onclick="wcVipRemoveMember(\'' + safeU + '\')"><i class="fa-solid fa-trash"></i></button>'
       + '</div></div>';
   }
   listEl.innerHTML = html;
@@ -2541,11 +5516,24 @@ function wcVipSaveFromModal(e) {
     return;
   }
   var draft = wcVipBuildDraftRecordFromForm();
-  wcAqSetVipMember(key, draft, false);
+  var savedRec = wcAqSetVipMember(key, draft, false);
+  var ownedCnt = savedRec ? wcAqGetVipOwnedPresets(savedRec).length : 1;
   _wcVipEditingKey = '';
   if (userEl) userEl.value = '';
   wcVipRenderMemberList();
-  if (typeof showToast === 'function') showToast('VIP @' + key + ' disimpan permanen!', 2200);
+  if (typeof showToast === 'function') {
+    showToast('VIP @' + key + ' tersimpan' + (ownedCnt > 1 ? (' (Koleksi: ' + ownedCnt + ' VIP)!') : ' permanen!'), 2200);
+  }
+}
+
+function wcVipEquipOwnedPreset(username, presetId) {
+  wcAqEquipVipOwnedPreset(username, presetId, false);
+  wcVipRenderMemberList();
+}
+
+function wcVipRemoveOwnedPreset(username, presetId) {
+  wcAqRemoveVipOwnedPreset(username, presetId);
+  wcVipRenderMemberList();
 }
 
 function wcVipEditMember(username) {
@@ -2612,16 +5600,301 @@ if (typeof window !== 'undefined') {
 
 window.WC_AQ_VIP_SPECS = WC_AQ_VIP_SPECS;
 window.wcAqVipMembers = wcAqVipMembers;
+// ------------------------------------------------------------
+// VIP 3D SHOWCASE ENGINE (Auto-Loop on Empty Lobby + Manual On-Demand Promo)
+// Displays 6-7 VIP 3D species per page rotating every 12s across all 19 VIPs,
+// with Smart Owner Nameplates (@username if claimed, or SHORTNAME · VIP if available!)
+// ------------------------------------------------------------
+var WC_AQ_VIP_SHOWCASE_KEY = 'wc_aq_vip_showcase_mode';
+var wcAqVipShowcaseMode = (function() {
+  try {
+    var v = localStorage.getItem(WC_AQ_VIP_SHOWCASE_KEY);
+    if (v === 'auto' || v === 'on' || v === 'off') return v;
+  } catch (e) {}
+  return 'auto';
+})();
+
+var _wcAqShowcaseState = {
+  active: false,
+  pageIdx: 0,
+  pageAge: 0,
+  pageDuration: 12.0,
+  fishes: []
+};
+
+function wcAqGetVipOwnersForPreset(presetId) {
+  var owners = [];
+  if (!presetId || !wcAqVipMembers) return owners;
+  var keys = Object.keys(wcAqVipMembers);
+  for (var i = 0; i < keys.length; i++) {
+    var rec = wcAqVipMembers[keys[i]];
+    if (!rec || !wcAqIsVipRecordActive(rec)) continue;
+    var owned = wcAqGetVipOwnedPresets(rec);
+    if (owned.indexOf(presetId) !== -1) {
+      owners.push(rec.username || keys[i]);
+    }
+  }
+  return owners;
+}
+
+function _wcAqShowcaseSpawnPage(pageIdx) {
+  var allIds = WC_AQ_VIP_SPEC_IDS || [];
+  var total = allIds.length;
+  if (total === 0) {
+    _wcAqShowcaseState.fishes = [];
+    return;
+  }
+  var pageSize = 6;
+  var numPages = Math.max(1, Math.ceil(total / pageSize));
+  var pIdx = ((pageIdx % numPages) + numPages) % numPages;
+  _wcAqShowcaseState.pageIdx = pIdx;
+  _wcAqShowcaseState.pageAge = 0;
+
+  var start = pIdx * pageSize;
+  var end = (pIdx === numPages - 1) ? total : Math.min(total, start + pageSize);
+  var slice = allIds.slice(start, end);
+
+  var tX = (typeof WC_AQ_TANK !== 'undefined') ? WC_AQ_TANK.x : 3;
+  var tW = (typeof WC_AQ_TANK !== 'undefined') ? WC_AQ_TANK.w : 354;
+  var wTop = (typeof WC_AQ_WATER_TOP !== 'undefined') ? WC_AQ_WATER_TOP : 24;
+  var wBot = (typeof WC_AQ_SAND_Y !== 'undefined') ? WC_AQ_SAND_Y : 334;
+  var waterH = Math.max(120, wBot - wTop);
+
+  var list = [];
+  var cols = 2;
+  var rows = Math.max(1, Math.ceil(slice.length / cols));
+  for (var i = 0; i < slice.length; i++) {
+    var pid = slice[i];
+    var sp = WC_AQ_VIP_SPECS[pid];
+    if (!sp) continue;
+    var r = Math.floor(i / cols);
+    var c = i % cols;
+    var laneX = tX + tW * (0.24 + c * 0.52) + (Math.random() - 0.5) * 28;
+    var laneY = wTop + 34 + ((r + 0.5) / rows) * (waterH - 68) + (Math.random() - 0.5) * 14;
+    var dir = (i % 2 === 0) ? 1 : -1;
+    list.push({
+      specId: pid,
+      spec: sp,
+      x: laneX,
+      y: laneY,
+      vx: dir * (0.38 + Math.random() * 0.24),
+      vy: (Math.random() - 0.5) * 0.16,
+      facing: dir,
+      turnX: dir,
+      pitch: 0,
+      phase: Math.random() * Math.PI * 2,
+      bobPhase: Math.random() * Math.PI * 2,
+      targetY: laneY,
+      aqJellyPulse: 0
+    });
+  }
+  _wcAqShowcaseState.fishes = list;
+}
+
+function wcAqStepAndDrawVipShowcase(ctx, dt, now, alivePlayerCount, isLightTheme, isLowPower, noAnim) {
+  var isLobby = (typeof wcPhase === 'string') ? (wcPhase === 'lobby') : true;
+  var shouldShow = (wcAqVipShowcaseMode === 'on')
+    || (wcAqVipShowcaseMode === 'auto' && isLobby && (!alivePlayerCount || alivePlayerCount === 0));
+
+  if (!shouldShow) {
+    if (_wcAqShowcaseState.active) {
+      _wcAqShowcaseState.active = false;
+      _wcAqShowcaseState.fishes = [];
+    }
+    return false;
+  }
+
+  var allIds = WC_AQ_VIP_SPEC_IDS || [];
+  var numPages = Math.max(1, Math.ceil(allIds.length / 6));
+  if (!_wcAqShowcaseState.active || _wcAqShowcaseState.fishes.length === 0) {
+    _wcAqShowcaseState.active = true;
+    _wcAqShowcaseSpawnPage(_wcAqShowcaseState.pageIdx || 0);
+  }
+
+  var safeDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+  _wcAqShowcaseState.pageAge += safeDt;
+  if (_wcAqShowcaseState.pageAge >= _wcAqShowcaseState.pageDuration) {
+    _wcAqShowcaseSpawnPage((_wcAqShowcaseState.pageIdx + 1) % numPages);
+  }
+
+  // Smooth 0.65s fade-in and fade-out at page boundaries
+  var fadeIn = Math.min(1, _wcAqShowcaseState.pageAge / 0.65);
+  var fadeOut = Math.min(1, Math.max(0, (_wcAqShowcaseState.pageDuration - _wcAqShowcaseState.pageAge) / 0.65));
+  var pageAlpha = noAnim ? 1 : Math.min(fadeIn, fadeOut);
+
+  var tX = (typeof WC_AQ_TANK !== 'undefined') ? WC_AQ_TANK.x : 3;
+  var tW = (typeof WC_AQ_TANK !== 'undefined') ? WC_AQ_TANK.w : 354;
+  var wTop = (typeof WC_AQ_WATER_TOP !== 'undefined') ? WC_AQ_WATER_TOP : 24;
+  var wBot = (typeof WC_AQ_SAND_Y !== 'undefined') ? WC_AQ_SAND_Y : 334;
+  var softL = tX + 38, softR = tX + tW - 38;
+  var softT = wTop + 34, softB = wBot - 30;
+  var dtScale = safeDt * 60;
+
+  var fishes = _wcAqShowcaseState.fishes;
+  var prevShowAv = (typeof wcAqShowAvatar !== 'undefined') ? wcAqShowAvatar : true;
+  if (typeof wcAqShowAvatar !== 'undefined') wcAqShowAvatar = false;
+
+  ctx.save();
+  ctx.globalAlpha *= pageAlpha;
+
+  for (var i = 0; i < fishes.length; i++) {
+    var f = fishes[i];
+    var sp = f.spec;
+    if (!sp) continue;
+
+    // Authentic species locomotion inside Showcase!
+    if (f.specId === 'vip_sakura_jellyfish') {
+      var jWave = Math.sin(now * 0.0028 + f.bobPhase);
+      var jPulse = Math.max(0, jWave);
+      f.aqJellyPulse = jPulse;
+      var tVy = (f.y < softT + 18) ? 0.34 : ((f.y > softB - 18) ? -0.74 : (jPulse > 0.25 ? -0.68 * jPulse : 0.30));
+      var tVx = f.facing * (0.14 + jPulse * 0.22);
+      f.vx += (tVx - f.vx) * 0.06;
+      f.vy += (tVy - f.vy) * 0.06;
+    } else if (f.specId === 'vip_squid_3d') {
+      var sqJet = Math.pow(Math.max(0, Math.sin(now * 0.0032 + f.bobPhase)), 3);
+      var dyS = f.targetY - f.y;
+      if (Math.abs(dyS) < 12) {
+        f.targetY = softT + Math.random() * Math.max(20, softB - softT);
+        dyS = f.targetY - f.y;
+      }
+      f.vx += (f.facing * (0.34 + sqJet * 0.95) - f.vx) * (sqJet > 0.25 ? 0.10 : 0.03);
+      f.vy += (Math.max(-0.85, Math.min(0.85, dyS * 0.025)) * (0.45 + sqJet * 0.95) - f.vy) * 0.06;
+    } else {
+      var dy = f.targetY - f.y;
+      if (Math.abs(dy) < 8 && Math.random() < 0.015) {
+        f.targetY = softT + Math.random() * Math.max(20, softB - softT);
+      }
+      f.vx += (f.facing * 0.52 - f.vx) * 0.04;
+      f.vy += (Math.max(-0.34, Math.min(0.34, dy * 0.014)) - f.vy) * 0.04;
+    }
+
+    f.x += f.vx * dtScale;
+    f.y += f.vy * dtScale;
+    if (f.x < softL) { f.x = softL; f.facing = 1; }
+    else if (f.x > softR) { f.x = softR; f.facing = -1; }
+    if (f.y < softT) { f.y = softT; f.vy = Math.abs(f.vy) * 0.5; }
+    else if (f.y > softB) { f.y = softB; f.vy = -Math.abs(f.vy) * 0.5; }
+
+    f.turnX += (f.facing - f.turnX) * Math.min(1, safeDt * 6.5);
+    var maxP = (f.specId === 'vip_squid_3d') ? 0.85 : ((f.specId === 'vip_sakura_jellyfish' || f.specId === 'vip_crystal_seahorse') ? 0.14 : 0.34);
+    var rawP = Math.atan2(f.vy, Math.abs(f.vx) + 0.55) * 0.65;
+    f.pitch += (Math.max(-maxP, Math.min(maxP, rawP)) - f.pitch) * Math.min(1, safeDt * 6.0);
+    f.phase = (f.phase + safeDt * 5.2) % (Math.PI * 200);
+
+    var drawScaleX = Math.abs(f.turnX) < 0.28 ? (f.turnX >= 0 ? 0.28 : -0.28) : f.turnX;
+    var drawSign = drawScaleX >= 0 ? 1 : -1;
+    var baseR = 14.5;
+
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.save();
+    ctx.rotate(drawSign * f.pitch);
+    ctx.scale(drawScaleX, 1);
+    wcAqDrawVipBetta(ctx, f, sp, baseR, f.phase, drawSign, f.pitch, false, 0.25, true, 3, false, isLowPower, noAnim);
+    ctx.restore();
+
+    // Smart Satin Owner Nameplate Pill under each Showcase VIP fish (matches live match satin style!)
+    var owners = wcAqGetVipOwnersForPreset(f.specId);
+    var isClaimed = owners.length > 0;
+    var pillTxt = isClaimed
+      ? ('@' + String(owners[0]).slice(0, 10) + (owners.length > 1 ? (' +' + (owners.length - 1)) : ''))
+      : (sp.shortLabel + ' · VIP');
+    ctx.font = '800 9px Outfit, sans-serif';
+    var tw = ctx.measureText(pillTxt).width;
+    var crownPad = isClaimed ? 12 : 0;
+    var pw = Math.max(52, tw + crownPad + 16);
+    var ph = 13.5;
+    var py = baseR * (sp.scale || 1.18) + (sp.nameplatePad ? sp.nameplatePad * 0.55 : 7);
+    var px0 = -pw * 0.5;
+    if (!isLowPower) {
+      ctx.save();
+      if (typeof wcAqRoundRectPath === 'function') wcAqRoundRectPath(ctx, px0, py + 1.2, pw, ph, ph * 0.5);
+      else { ctx.beginPath(); ctx.rect(px0, py + 1.2, pw, ph); }
+      ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.24)' : 'rgba(0, 0, 0, 0.36)';
+      ctx.fill();
+      ctx.restore();
+    }
+    if (typeof wcAqRoundRectPath === 'function') wcAqRoundRectPath(ctx, px0, py, pw, ph, ph * 0.5);
+    else { ctx.beginPath(); ctx.rect(px0, py, pw, ph); }
+    var spg = ctx.createLinearGradient(px0, py, px0, py + ph);
+    if (isClaimed) {
+      spg.addColorStop(0, isLightTheme ? '#16a34a' : '#22c55e');
+      spg.addColorStop(1, isLightTheme ? '#14532d' : '#15803d');
+    } else if (isLightTheme) {
+      spg.addColorStop(0, '#5c4028'); spg.addColorStop(1, '#362314');
+    } else {
+      spg.addColorStop(0, 'rgba(30, 27, 46, 0.94)'); spg.addColorStop(1, 'rgba(13, 18, 32, 0.96)');
+    }
+    ctx.fillStyle = spg;
+    ctx.fill();
+    ctx.lineWidth = 1.15;
+    ctx.strokeStyle = isClaimed ? '#fde047' : 'rgba(253, 224, 71, 0.65)';
+    ctx.stroke();
+
+    if (isClaimed) {
+      var mcx = px0 + 7.5, mcy = py + ph * 0.54;
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(mcx - 3.4, mcy + 2.1); ctx.lineTo(mcx - 3.8, mcy - 1.5);
+      ctx.lineTo(mcx - 1.4, mcy + 0.2); ctx.lineTo(mcx, mcy - 2.4);
+      ctx.lineTo(mcx + 1.4, mcy + 0.2); ctx.lineTo(mcx + 3.8, mcy - 1.5);
+      ctx.lineTo(mcx + 3.4, mcy + 2.1); ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = isClaimed ? '#ffffff' : '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillTxt, isClaimed ? (px0 + crownPad + (pw - crownPad) * 0.5) : 0, py + ph * 0.54);
+    ctx.restore();
+  }
+
+  // Subtle top-center Showcase Page Pill Banner inside the aquarium
+  var bannerTxt = 'PAMERAN VIP 3D · ' + (_wcAqShowcaseState.pageIdx + 1) + '/' + numPages;
+  ctx.font = '800 8.5px Outfit, sans-serif';
+  var btw = ctx.measureText(bannerTxt).width;
+  var bpw = btw + 18;
+  var bph = 16;
+  var bx = tX + (tW - bpw) * 0.5;
+  var by = wTop + 6;
+  if (typeof wcAqRoundRectPath === 'function') {
+    wcAqRoundRectPath(ctx, bx, by, bpw, bph, 8);
+  } else {
+    ctx.beginPath(); ctx.rect(bx, by, bpw, bph);
+  }
+  ctx.fillStyle = isLightTheme ? 'rgba(239, 230, 214, 0.90)' : 'rgba(15, 23, 42, 0.82)';
+  ctx.fill();
+  ctx.lineWidth = 1.0;
+  ctx.strokeStyle = isLightTheme ? 'rgba(180, 83, 9, 0.55)' : 'rgba(253, 224, 71, 0.52)';
+  ctx.stroke();
+  ctx.fillStyle = isLightTheme ? '#78350f' : '#fef08a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(bannerTxt, tX + tW * 0.5, by + bph * 0.53);
+
+  ctx.restore();
+  if (typeof wcAqShowAvatar !== 'undefined') wcAqShowAvatar = prevShowAv;
+  return true;
+}
+
 window.wcAqGetVipBettaSpec = wcAqGetVipBettaSpec;
 window.wcAqGetVipAttackStyle = wcAqGetVipAttackStyle;
 window.wcAqHasActiveVipMember = wcAqHasActiveVipMember;
 window.wcAqSetVipTempBypass = wcAqSetVipTempBypass;
 window.wcAqIsVipTempBypassed = wcAqIsVipTempBypassed;
 window.wcAqSetVipMember = wcAqSetVipMember;
+window.wcAqGetVipOwnedPresets = wcAqGetVipOwnedPresets;
+window.wcAqEquipVipOwnedPreset = wcAqEquipVipOwnedPreset;
+window.wcAqRemoveVipOwnedPreset = wcAqRemoveVipOwnedPreset;
+window.wcAqTryHandleVipSelfSwitchCommand = wcAqTryHandleVipSelfSwitchCommand;
+window.wcVipEquipOwnedPreset = wcVipEquipOwnedPreset;
+window.wcVipRemoveOwnedPreset = wcVipRemoveOwnedPreset;
 window.wcAqDeleteVipMember = wcAqDeleteVipMember;
 window.wcAqRenewVipMember = wcAqRenewVipMember;
 window.wcAqHandleVipHostCommand = wcAqHandleVipHostCommand;
 window.wcAqDrawVipBetta = wcAqDrawVipBetta;
+window.wcAqGetVipOwnersForPreset = wcAqGetVipOwnersForPreset;
+window.wcAqStepAndDrawVipShowcase = wcAqStepAndDrawVipShowcase;
 window.wcAqUpdateVipCountBadge = wcAqUpdateVipCountBadge;
 window.openWordClashVipModal = openWordClashVipModal;
 window.closeWordClashVipModal = closeWordClashVipModal;

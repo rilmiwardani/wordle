@@ -3,8 +3,8 @@
    Reclaim ~42px vertical chrome so the circular arena stays spacious & above TikTok Danger Zone
    ============================================================================ */
 .wc-container.has-mini-w500 {
-  gap: 4px;
-  padding: 1px 4px 4px;
+  gap: 3px;
+  padding: 1px 4px 3px;
 }
 
 .wc-container.has-mini-w500 .wc-hof-bar {
@@ -12,19 +12,19 @@
 }
 
 .wc-container.has-mini-w500 .wc-rule-card {
-  padding: 6px 10px 7px 11px !important;
+  padding: 5px 10px 6px 11px !important;
 }
 
 .wc-container.has-mini-w500 .wc-ko-marquee-bar {
-  height: 24px !important;
+  height: 22px !important;
 }
 
 .wc-container.has-mini-w500 .wc-m500-card {
-  padding: 5px 8px;
+  padding: 4px 8px;
 }
 
 .wc-container.has-mini-w500 .wc-m500-card.is-layout-b {
-  padding: 4px 7px 5px;
+  padding: 3px 7px 4px;
 }
 
 .wc-container.has-mini-w500 .wc-arena-box {
@@ -32,9 +32,19 @@
   min-height: 268px;
 }
 
+.wc-container.has-mini-w500 .wc-arena-box.is-aquarium-arena {
+  max-height: 378px;
+  min-height: 296px;
+}
+
 .wc-container.has-mini-w500-c .wc-arena-box {
   max-height: 324px;
   min-height: 260px;
+}
+
+.wc-container.has-mini-w500-c .wc-arena-box.is-aquarium-arena {
+  max-height: 366px;
+  min-height: 286px;
 }
 
 @media (max-height: 780px) {
@@ -42,9 +52,17 @@
     max-height: 288px;
     min-height: 234px;
   }
+  .wc-container.has-mini-w500 .wc-arena-box.is-aquarium-arena {
+    max-height: 328px;
+    min-height: 256px;
+  }
   .wc-container.has-mini-w500-c .wc-arena-box {
     max-height: 278px;
     min-height: 226px;
+  }
+  .wc-container.has-mini-w500-c .wc-arena-box.is-aquarium-arena {
+    max-height: 316px;
+    min-height: 248px;
   }
 }
 
@@ -53,9 +71,17 @@
     max-height: 252px;
     min-height: 206px;
   }
+  .wc-container.has-mini-w500 .wc-arena-box.is-aquarium-arena {
+    max-height: 288px;
+    min-height: 226px;
+  }
   .wc-container.has-mini-w500-c .wc-arena-box {
     max-height: 242px;
     min-height: 198px;
+  }
+  .wc-container.has-mini-w500-c .wc-arena-box.is-aquarium-arena {
+    max-height: 278px;
+    min-height: 218px;
   }
 }
 

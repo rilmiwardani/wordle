@@ -1,7 +1,7 @@
 ================================================================================
 PANDUAN LENGKAP KUSTOMISASI IKAN CUPANG (WORD CLASH — AKUARIUM CUPANG)
 ================================================================================
-Sumber kode : js/modes/wordclash/themes.js
+Sumber kode : js/modes/wordclash/themes.js, show-bettas.js, vip-bettas.js
 Berlaku di  : Mode Word Clash reguler (bukan Team War), Tema Arena "Akuarium Cupang"
 Fase aktif  : Semua fase (lobby, rolling, playing, lag_grace, clash, ko_overlay, champion)
 
@@ -27,8 +27,13 @@ Ganti jenis cupang instan (tanpa hafal nama):
      -> Slayer) tanpa mengubah warna cupang saat ini.
   !ikan 1 .. 13    (bisa digabung ekor/dumbo, misal: !ikan 6 halfmoon dumbo)
   -> Memilih cepat nomor preset 1-13 di bawah ini.
-  !ikan kontes 1 .. 8 (atau: !ikan vip 1 .. 8)
-  -> Memilih cepat nomor 1-8 Cupang Kontes Premium (untuk VIP / mode Gratis / Host).
+  !ikan kontes 1 .. 16 (atau: !ikan show 1 .. 16)
+  -> Memilih cepat nomor 1-16 Cupang Kontes Premium (untuk Gifter 5c+ / mode Gratis / VIP / Host).
+  !ikan vip        (khusus Member VIP 3D)
+  -> Menggilir ke wujud VIP berikutnya jika memiliki lebih dari 1 koleksi VIP (Multi-VIP),
+     atau mengembalikan warna asli wujud VIP yang sedang dipakai (bebas cooldown).
+  !ikan <nama_vip> (contoh: !ikan ferrari, !ikan beluga, !ikan nemo, !ikan axolotl)
+  -> Ganti cepat ke wujud VIP 3D tertentu yang sudah dimiliki akun tersebut.
 
 Reset ke warna bawaan/acak (menghapus kustomisasi tersimpan):
   !cupang reset
@@ -111,21 +116,37 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
      - Alias        : hellboy
      - Ekor bawaan  : Plakat | Tampilan: Merah gelap dengan kilau armor tembaga-oranye
 
-  [8 Strain Cupang Kontes Premium — 1c Gacha + VIP Pilih (Atur di Panel Akuarium)]
+  [16 Strain Cupang Kontes Premium — 1c Gacha + Tap-Tap Like + VIP Pilih]
   * Mode Default (1c Gacha + VIP) & Durasi Adil Stackable (Default 2M/koin):
-    - 1–4 koin  : Gacha acak 1 dari 8 strain, bertahan 2 Match per koin (1c = 2 Match, stackable!).
-    - 5–9 koin  : Bonus +20% durasi (5c = 12 Match!) + buka bebas pilih 8 strain (!ikan kontes 1-8).
+    - 1–4 koin  : Gacha acak 1 dari 16 strain, bertahan 2 Match per koin (1c = 2 Match, stackable!).
+    - 5–9 koin  : Bonus +20% durasi (5c = 12 Match!) + buka bebas pilih 16 strain (!ikan kontes 1-16).
     - >= 10 koin: Unlimited 1 Sesi Penuh sampai live ditutup (ambang bisa diubah di Panel Akuarium).
     - Hanya berkurang 1 match saat pemain ikut bermain di match tersebut (AFK tidak memotong jatah).
     - Member VIP Permanen & Host kebal dari timpaan Gacha Gift (ikan VIP tidak ketimpa saat VIP kirim gift).
-  1) Multicolor Koi Galaxy  : multicolor, multikolor, koimulti, fancykoi, hmpk
-  2) Avatar Gordon Starlight: avatargordon, gordon, starlight, blackgalaxy
-  3) Emerald Copper Alien   : alien, copperalien, mahachai, wildalien
-  4) Black Orchid Crowntail : blackorchid, orchid, anggrek, anggrekhitam
-  5) Dumbo Lavender Butterfly: salamander, dumbosalamander, lavenderdumbo
-  6) Nemo Candy Fancy       : nemocandy, nemofancy, candyfancy
-  7) Black Samurai Armor    : samuraiarmor, dragonarmor, zirah
-  8) Red-Gold Tancho HM     : tancho, koiemas, redgold
+  * Jalur Tap-Tap / Like Gacha Per User (Berlaku Kelipatan — Atur di Panel Akuarium):
+    - Default target: 150 Like per user (pilihan host: OFF / 100 / 150 / 200 / 300 / 500).
+    - Tiap kelipatan target like -> Gacha acak 1 dari 16 Cupang Kontes +1 Match (maksimal 3 Match).
+    - Kelipatan berikutnya setelah mencapai 3 Match tetap melakukan reroll strain baru (durasi tetap maks 3M).
+    - Sisa like yang berlebih otomatis terbawa ke perhitungan kelipatan berikutnya.
+    - Tidak pernah menimpa ikan Member VIP Permanen, Host, atau Gifter dengan sisa match lebih tinggi.
+  * 8 Strain Klasik & Juara Kontes:
+    1) Multicolor Koi Galaxy    : multicolor, multikolor, multicolour, multicolorkoi, koimulti, fancykoi, hmpk
+    2) Avatar Gordon Starlight  : avatargordon, gordon, starlight, blackgalaxy, avatarvip
+    3) Emerald Copper Alien     : alien, copperalien, emeraldalien, mahachai, wildalien
+    4) Black Orchid Crowntail   : blackorchid, orchid, anggrek, anggrekhitam, orchidserit
+    5) Dumbo Lavender Butterfly : salamander, dumbosalamander, lavenderdumbo, dumbolavender
+    6) Nemo Candy Fancy         : nemocandy, nemofancy, candyfancy, candynemo
+    7) Black Samurai Armor      : samuraiarmor, dragonarmor, samurai3d, zirah
+    8) Red-Gold Tancho HM       : tancho, koiemas, tanchohm, redgold
+  * 8 Strain Estetik Ekor Transparan (Cellophane / Glass Veil):
+    9) Blue Rim Cellophane HM   : bluerim, rim, birurim
+   10) Sakura Glass Veil HM     : sakura, blossom, sakuraveil, pinkglass
+   11) Rose Gold Champagne HM   : rosegold, champagne, mawaremas
+   12) Cotton Candy Pastel HM   : cottoncandy, permenkapas, pastel
+   13) Pearl Opal Dumbo         : opal, pearl, mutiara, platinum, snowwhite
+   14) Peach Coral Silk HM      : peach, coral, peachcoral, aprikot
+   15) Mint Tiffany Glass HM    : tiffany, mint, minttiffany, tosca
+   16) Lilac Butterfly Veil HM  : lilac, lilacveil, ungupastel
 
   [9 Cupang 3D Absurd Khusus Host — Host Only (Tidak Bisa Dipakai Penonton)]
   * Hanya dapat dipakai oleh akun Host (bebas gift, bisa dipilih langsung dari
@@ -141,35 +162,59 @@ Bentuk ekor, dumbo, atau pola tetap bisa ditimpa di perintah yang sama
   8) Bos Mafia Tuxedo       : bos, bosmafia, mafia, kacamata, tuxedo
   9) Sketsa Kertas Buku     : kertas, sketsa, gambar, doodle, bukutulis
 
-  [Sistem Member VIP Permanen — Ikan Default per @username]
+  [Sistem Member VIP Permanen & Multi-VIP — 25 Wujud Eksklusif 3D]
   * Kelola via Panel Akuarium -> "Kelola Ikan Member VIP (3D Builder)", tersimpan
     permanen di localStorage & vip_bettas.json (sinkron ke OBS Browser Source).
   * Setiap kali member VIP masuk lobi, ikannya otomatis lahir sebagai wujud VIP
     default miliknya (bisa diatur Permanen / 7 / 30 / 90 Hari).
-  * 7 Wujud Eksklusif VIP 3D bawaan (tidak keluar di Gacha reguler):
-    1) Naga Emas Imperial 3D        : naga, dragon, imperial, nagaemas
-    2) Malaikat Seraphim 3D         : malaikat, seraphim, angel, sayap
-    3) Titanium Cyber Armor 3D      : cyber, titan, mecha, robot
-    4) Phoenix Api Abadi 3D         : phoenix, api, feniks
-    5) Naga Timur & Pintu Ferrari 3D: ferrari, nagaferrari, nagatimur, pintuferrari
-       (Jurus Clash: Tembak Bola Api Emas Hit #1 -> Semburan Api 3D Finisher KO!)
-    6) Cumi-Cumi 3D Realistis       : cumi, cumicumi, squid
-       (Jurus Clash: Tembak Tinta Hitam Hit #1 -> Ledakan Awan Tinta Finisher KO!)
-    7) Ikan Buntal 3D Realistis     : buntal, ikanbuntal, puffer
+  * Mendukung Multi-VIP: 1 akun bisa memiliki lebih dari 1 wujud VIP 3D sekaligus
+    (tampil sebagai chip koleksi di modal VIP dan bisa diganti sendiri di chat).
+  * Pameran VIP 3D (Showcase): bisa diatur di Panel Akuarium (Auto Lobi / Pamerkan / OFF)
+    untuk memamerkan 25 ikan VIP (6 per halaman, bergilir otomatis tiap 12 detik)
+    lengkap dengan nameplate pemilik (@username) jika sudah diklaim, atau tag VIP.
+  * 25 Wujud Eksklusif VIP 3D (tidak keluar di Gacha reguler/tap-tap):
+    1) Naga Emas Imperial 3D                : naga, dragon, imperial, nagaemas
+    2) Malaikat Seraphim 3D                 : malaikat, seraphim, angel, sayap
+    3) Titanium Cyber Armor 3D              : cyber, titan, mecha, robot
+    4) Phoenix Api Abadi 3D                 : phoenix, api, feniks
+    5) Naga Timur & Pintu Ferrari 3D (Jumbo): ferrari, nagaferrari, nagatimur, pintuferrari
+       (Ekor Imperial Organza 3-Lapis + 3 Pita Sutra; Jurus Clash: Bola Api -> Semburan Api 3D KO!)
+    6) Cumi-Cumi 3D Realistis               : cumi, cumicumi, squid
+       (Gerak jet-propulsi alami; Jurus Clash: Tembak Tinta -> Awan Tinta Finisher KO!)
+    7) Ikan Buntal 3D Realistis             : buntal, ikanbuntal, puffer
        (Jurus Clash: Mengembang 100% Bola Duri Puff -> Buntal Puff & Duri KO!)
+    8) Ubur-Ubur Sakura Kristal 3D          : ubur, uburubur, jellyfish, jelly, sakurajelly
+    9) Mas Koki Butterfly Veil 3D           : koki, maskoki, goldfish, oranda, butterflykoki
+   10) Kuda Laut Kristal 3D                 : kudalaut, seahorse, kuda
+   11) Manfish Veil Platinum 3D             : manfish, manfis, angelfish, scalare
+   12) Malaikat Laut Clione 3D              : clione, seaangel, perilaut, malaikatlaut
+   13) Koi Kupu-Kupu Sutra 3D               : koikupu, butterflykoi, koisutra, hirenaga
+   14) Guppy Aurora Ribbon 3D               : guppy, aurora, guppyaurora, ribbon
+   15) Lionfish Sutra Mawar 3D              : lionfish, singalaut, lion
+   16) Pari Manta Kristal 3D (Jumbo)        : manta, parimanta, pari, mantaray
+   17) Arwana Platinum Sutra 3D (Jumbo)     : arwana, arowana, arwanaplatinum
+   18) Paus Beluga Sakura 3D (Jumbo)        : beluga, paus, pausbeluga, whale
+   19) Ikan Nemo Anemon 3D                  : nemo, ikannemo, clownfish, badut, ikanbadut, anemon
+   20) Axolotl Sakura 3D (Insang+Menguap)   : axolotl, aksolotl, lotl, salamander
+   21) Gurita Dumbo Pastel 3D (Kepak Kuping): dumbo, gurita, guritadumbo, octopus
+   22) Bayi Penyu Mutiara 3D (Berkedip)     : penyu, kura, kurakura, turtle
+   23) Ikan Kotak Polkadot 3D (Kissy Lips)  : boxfish, ikankotak, kotak, polkadot
+   24) Ranchu Mochi Pipi Tembem 3D (Gemoy)  : ranchu, mochi, tembem
+   25) Patrick Star 3D (Bikini Bottom)      : patrick, patrik, patrickstar, bintanglaut, bikinibottom
   * Perintah cepat khusus Host di chat:
-    !setvip @username ferrari      -> jadikan permanen Naga Timur & Pintu Ferrari 3D
+    !setvip @username ferrari      -> set & aktifkan Naga Timur & Pintu Ferrari 3D (koleksi lama tetap disimpan)
+    !addvip @username beluga       -> tambahkan Paus Beluga Jumbo ke koleksi Multi-VIP akun tersebut
     !setvip @username cumi 30d     -> jadikan VIP Cumi-Cumi 3D aktif 30 hari
-    !setvip @username buntal       -> jadikan permanen Ikan Buntal 3D Realistis
-    !setvip @username naga         -> jadikan permanen Naga Emas Imperial 3D
     !setvip @username hitam emas   -> jadikan VIP Custom 3D warna hitam-emas
     !delvip @username              -> hapus dari daftar Member VIP
   * Perintah Member VIP di chat:
-    !ikan <warna>                  -> ganti warna ikan VIP (termasuk Naga Ferrari, Cumi, Buntal) TANPA menghilangkan wujud 3D, kilauan VIP, maupun jurus Clash-nya!
-    !ikan vip / !ikan reset        -> langsung kembalikan warna asli ikan VIP (bebas cooldown)
+    !ikan <warna>                  -> ganti warna ikan VIP (termasuk Naga Ferrari, Beluga, Nemo, dll.) TANPA menghilangkan wujud 3D, kilauan VIP, maupun jurus Clash-nya!
+    !ikan <nama_vip>               -> ganti wujud antar koleksi Multi-VIP milik sendiri (mis. !ikan beluga / !ikan ferrari; ditolak jika belum dimiliki)
+    !ikan vip                      -> gilir ke koleksi VIP berikutnya / balik ke wujud VIP & warna asli (bebas cooldown)
+    !ikan reset                    -> kembalikan warna asli ikan VIP (bebas cooldown)
     !ikan custom                   -> lepas sementara ke cupang reguler custom (ketik !ikan vip untuk balik lagi)
-  * Catatan Cupang Kontes Gift (Opsi 1):
-    Saat baru dapat dari Gift Gacha, tampil dengan warna asli kontes; jika penonton mengetik !ikan <warna>, wujud 3D & ekor lebar kontes tetap bertahan dengan warna barunya! Ketik !ikan kontes atau !ikan reset (tahap 1) untuk mengembalikan warna asli kontes.
+  * Catatan Cupang Kontes Gift/Tap (Opsi 1):
+    Saat baru dapat dari Gift/Tap Gacha, tampil dengan warna asli kontes; jika penonton mengetik !ikan <warna>, wujud 3D & ekor lebar/transparan kontes tetap bertahan dengan warna barunya! Ketik !ikan kontes atau !ikan reset (tahap 1) untuk mengembalikan warna asli kontes.
 
 --------------------------------------------------------------------------------
 3. DAFTAR LENGKAP WARNA SATUAN & KOMBINASI 2–3 WARNA
@@ -299,7 +344,7 @@ Tanda baca yang otomatis dianggap spasi:
 Aturan penting parser:
   - Urutan argumen BEBAS (misal: "!cupang serit merah dumbo" = "!cupang merah dumbo serit").
   - Maksimal 7 token (setelah frasa 2 kata seperti "biru muda" digabung).
-  - Maksimal 2 warna per perintah.
+  - Maksimal 3 warna per perintah.
   - Jika ada kata asing/typo di luar daftar di atas, perintah diabaikan.
   - Update parsial:
       * Hanya ganti bentuk/pola (contoh: !cupang serit) -> warna lama dipertahankan.
@@ -309,9 +354,16 @@ Aturan penting parser:
         bawaan strain kecuali ikut ditimpa di perintah yang sama.
 
 --------------------------------------------------------------------------------
-8. COOLDOWN, PENYIMPANAN, HOST INPUT & EVOLUSI WIN STREAK
+8. COOLDOWN, PENYIMPANAN, AVATAR, HOST INPUT & EVOLUSI WIN STREAK
 --------------------------------------------------------------------------------
-  - Cooldown ganti ikan : 60 detik per akun/user.
+  - Cooldown ganti warna: 60 detik (1 menit) per akun/user (juga ditampilkan di
+                          bar INFO berjalan di akuarium). Perintah !ikan reset
+                          dan !ikan vip bebas cooldown.
+  - Gaya Avatar di Ikan : Bisa diatur di Panel Akuarium:
+                          * Gelembung Atas (Default): avatar tampil di gelembung
+                            kaca kristal yang melayang natural di atas ikan.
+                          * Di Badan: avatar ditempel di badan ikan.
+                          * Ikan Polos: tanpa avatar (fokus penuh ke ikan).
   - Penyimpanan         : Otomatis tersimpan di browser (localStorage key:
                           wordclash_aq_custom_betta_v1), kapasitas 600 user terakhir.
   - Belum join arena    : Perintah tetap diterima & disimpan; langsung dipakai saat

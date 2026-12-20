@@ -1864,6 +1864,9 @@ function setupSocketListeners() {
   socket.on('like', (data) => {
     if (data && typeof data === 'object') normalizeIncomingUserAvatar(data);
     const addedLikes = (typeof data.likeCount === 'number') ? data.likeCount : 1;
+    if (addedLikes > 0 && typeof window.wcAqHandleLikeEvent === 'function') {
+      window.wcAqHandleLikeEvent(data, addedLikes);
+    }
     const username = data.nickname || data.uniqueId;
     if (username) {
       recordActivity(username, data.profilePictureUrl, data.uniqueId);

@@ -920,23 +920,27 @@
 
                       <div class="wc-set-row-head">
                         <span><i class="fa-solid fa-fish-fins" style="color: #25f4ee; margin-right: 4px;"></i> Foto di Ikan Akuarium</span>
-                        <span id="wcAqAvatarLabel" class="wc-set-val">Tampil</span>
+                        <span id="wcAqAvatarLabel" class="wc-set-val">Gelembung Atas</span>
                       </div>
                       <div class="wc-set-pill-row is-segmented">
-                        <button type="button" class="wc-set-pill active" data-wc-aqavatar="on"
-                          onclick="setWordClashAqAvatar(true, event)">
-                          <i class="fa-solid fa-circle-user"></i> Tampil
+                        <button type="button" class="wc-set-pill active" data-wc-aqavatar="bubble"
+                          onclick="setWordClashAqAvatar('bubble', event)">
+                          <i class="fa-solid fa-circle-dot"></i> Gelembung
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-aqavatar="body"
+                          onclick="setWordClashAqAvatar('body', event)">
+                          <i class="fa-solid fa-circle-user"></i> Di Badan
                         </button>
                         <button type="button" class="wc-set-pill" data-wc-aqavatar="off"
-                          onclick="setWordClashAqAvatar(false, event)">
-                          <i class="fa-solid fa-fish"></i> Ikan Polos
+                          onclick="setWordClashAqAvatar('off', event)">
+                          <i class="fa-solid fa-fish"></i> Polos
                         </button>
                       </div>
 
                       <div class="wc-set-divider"></div>
 
                       <div class="wc-set-row-head">
-                        <span><i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 4px;"></i> Cupang Kontes (8 Strain)</span>
+                        <span><i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 4px;"></i> Cupang Kontes (16 Strain)</span>
                         <span id="wcAqShowModeLabel" class="wc-set-val">1c Gacha + VIP</span>
                       </div>
                       <div class="wc-set-pill-row is-segmented">
@@ -982,6 +986,23 @@
                           Stackable per match (hanya berkurang saat ikut main). Member VIP Permanen &amp; Host kebal/unlimited.
                         </div>
                       </div>
+                      <div id="wcAqLikeGachaRow" style="margin-top: 8px;">
+                        <div class="wc-set-row-head" style="margin-bottom: 5px;">
+                          <span><i class="fa-solid fa-heart" style="color: #fe2c55; margin-right: 4px;"></i> Tap-Tap Like Gacha (Kelipatan)</span>
+                          <span id="wcAqLikeGachaLabel" class="wc-set-val">150 Like · Maks 3M</span>
+                        </div>
+                        <div class="wc-set-pill-row is-segmented">
+                          <button type="button" class="wc-set-pill" data-wc-likegacha="0" onclick="setWordClashLikeGacha(0, event)">OFF</button>
+                          <button type="button" class="wc-set-pill" data-wc-likegacha="100" onclick="setWordClashLikeGacha(100, event)">100</button>
+                          <button type="button" class="wc-set-pill active" data-wc-likegacha="150" onclick="setWordClashLikeGacha(150, event)">150</button>
+                          <button type="button" class="wc-set-pill" data-wc-likegacha="200" onclick="setWordClashLikeGacha(200, event)">200</button>
+                          <button type="button" class="wc-set-pill" data-wc-likegacha="300" onclick="setWordClashLikeGacha(300, event)">300</button>
+                          <button type="button" class="wc-set-pill" data-wc-likegacha="500" onclick="setWordClashLikeGacha(500, event)">500</button>
+                        </div>
+                        <div class="wc-set-hint" style="margin-top: 4px; font-size: 10px; opacity: 0.78; line-height: 1.35;">
+                          Berlaku kelipatan per user: tiap target like = Gacha acak 16 Cupang Kontes +1 Match (maks 3 Match, kelipatan berikutnya reroll strain). Tidak menimpa VIP / Gift.
+                        </div>
+                      </div>
                       <button type="button" class="toprank-preview-btn" style="margin-top: 7px;"
                         onclick="testWordClashShowGacha(event)">
                         <i class="fa-solid fa-dice"></i> Uji Gacha Cupang Kontes
@@ -1021,7 +1042,26 @@
                         <i class="fa-solid fa-sliders"></i> Kelola Ikan Member VIP (3D Builder)
                       </button>
                       <div class="wc-set-hint" style="margin-top: 5px; font-size: 10px; opacity: 0.78; line-height: 1.35;">
-                        Ikan default permanen per <strong>@username</strong> (tersimpan antar sesi). Chat cepat Host: <strong>!setvip @user naga</strong> / <strong>!delvip @user</strong>.
+                        Ikan default permanen per <strong>@username</strong> (tersimpan antar sesi). Chat cepat Host: <strong>!setvip @user naga</strong> / <strong>!addvip @user beluga</strong> / <strong>!delvip @user</strong>.
+                      </div>
+
+                      <div class="wc-set-row-head" style="margin-top: 8px;">
+                        <span><i class="fa-solid fa-star" style="color: #ffd54f; margin-right: 4px;"></i> Pameran VIP 3D (Etalase)</span>
+                        <span id="wcAqVipShowcaseLabel" class="wc-set-val">Auto Lobi</span>
+                      </div>
+                      <div class="wc-set-pill-row is-segmented">
+                        <button type="button" class="wc-set-pill active" data-wc-vipshowcase="auto"
+                          onclick="setWordClashVipShowcaseMode('auto', event)">
+                          Auto Lobi
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-vipshowcase="on"
+                          onclick="setWordClashVipShowcaseMode('on', event)">
+                          Pamerkan
+                        </button>
+                        <button type="button" class="wc-set-pill" data-wc-vipshowcase="off"
+                          onclick="setWordClashVipShowcaseMode('off', event)">
+                          OFF
+                        </button>
                       </div>
 
                       <div class="wc-set-divider"></div>
@@ -5212,9 +5252,9 @@
           <div class="wc-vip-field">
             <label for="wcVipModeSelect"><i class="fa-solid fa-wand-magic-sparkles"></i> Sumber Wujud Ikan</label>
             <select id="wcVipModeSelect" class="wc-vip-select" onchange="wcVipSyncFormUI()">
-              <option value="exclusive" selected>7 Wujud Eksklusif VIP 3D</option>
+              <option value="exclusive" selected>25 Wujud Eksklusif VIP 3D</option>
               <option value="custom">Racik Sendiri 3D (Custom Warna &amp; Aksesori)</option>
-              <option value="show">8 Cupang Kontes Premium 3D</option>
+              <option value="show">16 Cupang Kontes Premium 3D</option>
             </select>
           </div>
 
@@ -5238,6 +5278,24 @@
               <option value="vip_ferrari_dragon">5. Naga Timur &amp; Pintu Ferrari 3D (Bola Api + Semburan Api)</option>
               <option value="vip_squid_3d">6. Cumi-Cumi 3D Realistis (Tembak Tinta Clash)</option>
               <option value="vip_puffer_3d">7. Ikan Buntal 3D Realistis (Mengembang Duri Puff)</option>
+              <option value="vip_sakura_jellyfish">8. Ubur-Ubur Sakura Kristal 3D (Berdenyut + Kelopak Sakura)</option>
+              <option value="vip_butterfly_goldfish">9. Mas Koki Butterfly Veil 3D (Ekor Mekar + Tiup Gelembung Mutiara)</option>
+              <option value="vip_crystal_seahorse">10. Kuda Laut Kristal 3D (Ekor Spiral Menggulung + Riak Mahkota)</option>
+              <option value="vip_veil_angelfish">11. Manfish Veil Platinum 3D (Pita Gaun + Sapuan Kilau Prisma)</option>
+              <option value="vip_sea_angel">12. Malaikat Laut Clione 3D (Detak Jantung Mawar + Embun Peri)</option>
+              <option value="vip_butterfly_koi_3d">13. Koi Kupu-Kupu Sutra 3D [BESAR] (Sungut + Ekor Organza 3 Lapis)</option>
+              <option value="vip_aurora_guppy_3d">14. Guppy Aurora Ribbon 3D (Ekor Kipas Aurora Rimbun + Pita)</option>
+              <option value="vip_rose_lionfish_3d">15. Lionfish Sutra Mawar 3D [BESAR] (Kipas Bulu Merak Transparan)</option>
+              <option value="vip_crystal_manta_3d">16. Pari Manta Kristal 3D [JUMBO] (Sayap Lebar Melayang + Riak Arus)</option>
+              <option value="vip_platinum_arowana_3d">17. Arwana Platinum Sutra 3D [JUMBO] (Sisik Emas Mengalir + Sungut)</option>
+              <option value="vip_sakura_beluga_3d">18. Paus Beluga Sakura 3D [JUMBO] (Senyum Manis + Cincin Gelembung)</option>
+              <option value="vip_nemo_anemone_3d">19. Ikan Nemo Anemon 3D (Renang Waddle + Tentakel Anemon Sakura)</option>
+              <option value="vip_sakura_axolotl_3d">20. Axolotl Sakura 3D (Insang Bulu Berkedut + Senyum Menguap)</option>
+              <option value="vip_dumbo_octopus_3d">21. Gurita Dumbo Pastel 3D (Kepak Kuping Besar + Rok Jeli)</option>
+              <option value="vip_pearl_turtle_3d">22. Bayi Penyu Mutiara 3D (Kepak Dayung Terbang + Berkedip)</option>
+              <option value="vip_polka_boxfish_3d">23. Ikan Kotak Polkadot 3D (Bentuk Dadu Lucu + Kissy Lips)</option>
+              <option value="vip_mochi_ranchu_3d">24. Ranchu Mochi Pipi Tembem 3D (Punggung Mochi + Goyang Gemoy)</option>
+              <option value="vip_patrick_star_3d">25. Patrick Star 3D (Bikini Bottom — Renang Gemoy + Gelembung)</option>
             </select>
           </div>
 
@@ -5252,6 +5310,14 @@
               <option value="nemo_candy">6. Nemo Candy Fancy</option>
               <option value="black_samurai">7. Black Samurai Armor</option>
               <option value="tancho_butterfly">8. Red-Gold Tancho HM</option>
+              <option value="blue_rim">9. Blue Rim Cellophane HM</option>
+              <option value="sakura_blossom">10. Sakura Glass Veil HM</option>
+              <option value="rose_gold">11. Rose Gold Champagne HM</option>
+              <option value="cotton_candy">12. Cotton Candy Pastel HM</option>
+              <option value="pearl_opal">13. Pearl Opal Dumbo</option>
+              <option value="peach_coral">14. Peach Coral Silk HM</option>
+              <option value="mint_tiffany">15. Mint Tiffany Glass HM</option>
+              <option value="lilac_velvet">16. Lilac Butterfly Veil HM</option>
             </select>
           </div>
 

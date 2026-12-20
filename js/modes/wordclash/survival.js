@@ -1537,13 +1537,59 @@ function wcDrawClashHunterBlades(ctx, drawX, drawY, rad, spec, now, seed, noAnim
   ctx.restore();
 }
 
+function wcBuildAquariumCommandTickerHtml() {
+  var showMode = (typeof wcAqShowMode === 'string') ? wcAqShowMode : 'gacha_vip';
+  var vipCoins = (typeof wcAqVipCoinThreshold === 'number' && wcAqVipCoinThreshold > 0) ? wcAqVipCoinThreshold : 5;
+  var giftTip = '';
+  if (showMode === 'free') {
+    giftTip = '<i class="fa-solid fa-crown"></i> 16 Cupang Kontes Gratis: <span class="wc-cmd-pill">!ikan sakura</span> <span class="wc-cmd-pill">!ikan opal</span> <span class="wc-cmd-pill">!ikan rosegold</span>';
+  } else if (showMode === 'vip_only') {
+    giftTip = '<i class="fa-solid fa-gift"></i> Gift ' + vipCoins + 'c = Pilih 16 Cupang Kontes: <span class="wc-cmd-pill">!ikan sakura</span> <span class="wc-cmd-pill">!ikan opal</span>';
+  } else {
+    giftTip = '<i class="fa-solid fa-gift"></i> Gift 1c = Gacha 16 Cupang Kontes &bull; Gift ' + vipCoins + 'c = Pilih <span class="wc-cmd-pill">!ikan sakura</span> <span class="wc-cmd-pill">!ikan opal</span>';
+  }
+
+  var cdMs = (typeof WC_AQ_CUSTOM_COOLDOWN_MS === 'number' && WC_AQ_CUSTOM_COOLDOWN_MS > 0) ? WC_AQ_CUSTOM_COOLDOWN_MS : 60000;
+  var cdLabel = (cdMs >= 60000 && cdMs % 60000 === 0) ? ((cdMs / 60000) + ' Menit') : (Math.round(cdMs / 1000) + ' Detik');
+  var likeThr = (typeof wcAqLikeGachaThreshold === 'number') ? wcAqLikeGachaThreshold : 150;
+  var likeMax = (typeof wcAqLikeGachaMaxMatches === 'number' && wcAqLikeGachaMaxMatches > 0) ? wcAqLikeGachaMaxMatches : 3;
+  var tips = [
+    '<i class="fa-solid fa-palette"></i> Ganti Warna Ikan: <span class="wc-cmd-pill">!ikan pink putih</span> / <span class="wc-cmd-pill">!ikan ganti</span> (Cooldown ' + cdLabel + ')',
+    '<i class="fa-solid fa-wand-magic-sparkles"></i> Ubah Bentuk Ekor: <span class="wc-cmd-pill">!ikan ekor</span>',
+    giftTip
+  ];
+  if (showMode !== 'free' && likeThr > 0) {
+    tips.push('<i class="fa-solid fa-heart"></i> Tap-Tap <span class="wc-cmd-pill">' + likeThr + ' Like</span> = Gacha 16 Cupang Kontes (Kelipatan, maks ' + likeMax + ' Match)');
+  }
+  tips.push('<i class="fa-solid fa-gem"></i> Member VIP 3D: <span class="wc-cmd-pill">!ikan vip</span> / <span class="wc-cmd-pill">!ikan beluga</span> / <span class="wc-cmd-pill">!ikan nemo</span>');
+  tips.push('<i class="fa-solid fa-rotate-left"></i> Balik Warna Asli: <span class="wc-cmd-pill">!ikan reset</span>');
+  return tips.map(function(t) {
+    return '<span class="wc-ko-marquee-item is-info-item">' + t + '</span>';
+  }).join('<span class="wc-ko-sep">&bull;</span>') + '<span class="wc-ko-sep">&bull;</span>';
+}
+
 function renderWordClashKoMarquee() {
+  var bar = document.getElementById('wcKoMarqueeBar');
   var badge = document.getElementById('wcKoMarqueeBadge');
   var vp = document.getElementById('wcKoMarqueeViewport');
   if (!badge || !vp) return;
+
+  var isAq = (typeof wcIsAquariumTheme === 'function') && wcIsAquariumTheme();
+  if (isAq) {
+    if (bar) bar.classList.add('is-info-ticker');
+    badge.innerHTML = '<i class="fa-solid fa-fish-fins"></i> INFO';
+    var unitInfo = wcBuildAquariumCommandTickerHtml();
+    if (vp.dataset && vp.dataset.infoSig === unitInfo) return; // keep smooth scroll uninterrupted!
+    if (vp.dataset) vp.dataset.infoSig = unitInfo;
+    vp.innerHTML = '<div class="wc-ko-marquee-track" style="animation-duration:36s;">' + unitInfo + unitInfo + '</div>';
+    return;
+  }
+
+  if (bar) bar.classList.remove('is-info-ticker');
+  if (vp.dataset) vp.dataset.infoSig = '';
   badge.innerHTML = '<i class="fa-solid fa-skull"></i> KO ' + wcKnockedOut.length;
   if (wcKnockedOut.length === 0) {
-    vp.innerHTML = '<span class="wc-ko-marquee-empty">Belum ada pemain gugur • Bertahan di arena!</span>';
+    vp.innerHTML = '<span class="wc-ko-marquee-empty">Belum ada pemain gugur &bull; Bertahan di arena!</span>';
     return;
   }
   var itemsHtml = wcKnockedOut.map(function(k) {
@@ -1555,9 +1601,9 @@ function renderWordClashKoMarquee() {
       + '<span class="wc-ko-strike">' + wcEscapeHtml(k.name) + '</span>'
       + '<span class="wc-ko-rtag">R' + k.round + '</span>'
       + '</span>';
-  }).join('<span class="wc-ko-sep">•</span>');
+  }).join('<span class="wc-ko-sep">&bull;</span>');
 
-  var unit = itemsHtml + '<span class="wc-ko-sep">•</span>';
+  var unit = itemsHtml + '<span class="wc-ko-sep">&bull;</span>';
   var repeatUnit = wcKnockedOut.length < 4 ? (unit + unit) : unit;
   var dur = Math.max(12, Math.min(36, wcKnockedOut.length * 2.5));
   vp.innerHTML = '<div class="wc-ko-marquee-track" style="animation-duration:' + dur + 's;">' + repeatUnit + repeatUnit + '</div>';
@@ -1697,6 +1743,7 @@ function wcApplyRuleLenDisplay(rule) {
   if (!rule) {
     if (card) card.classList.remove('has-len-badge');
     if (blk) blk.style.display = 'none';
+    if (titleEl) titleEl.classList.remove('has-visual-slots');
     return null;
   }
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
@@ -1718,7 +1765,10 @@ function wcApplyRuleLenDisplay(rule) {
     numEl.classList.toggle('is-compact', spec.num.length >= 3);
   }
   if (showBlk && lblEl) lblEl.textContent = spec.lbl;
-  if (titleEl) titleEl.innerHTML = wcFormatRuleTitleHtml(deduped.title);
+  if (titleEl) {
+    titleEl.innerHTML = rule.titleHtml ? rule.titleHtml : wcFormatRuleTitleHtml(deduped.title);
+    titleEl.classList.toggle('has-visual-slots', !!rule.titleHtml);
+  }
   if (subEl) {
     if (rule.subHtml) subEl.innerHTML = rule.subHtml;
     else subEl.textContent = deduped.sub;
@@ -2273,7 +2323,8 @@ function wcSetupRound(roundNum) {
     spinIdx++;
 
     if (shown && titleEl && subEl) {
-      titleEl.innerHTML = wcFormatRuleTitleHtml(shown.title);
+      titleEl.innerHTML = shown.titleHtml ? shown.titleHtml : wcFormatRuleTitleHtml(shown.title);
+      titleEl.classList.toggle('has-visual-slots', !!shown.titleHtml);
       if (shown.subHtml) subEl.innerHTML = shown.subHtml; else subEl.textContent = shown.sub;
       titleEl.classList.remove('wc-roll-tick');
       void titleEl.offsetWidth;
@@ -2349,7 +2400,10 @@ function wcStartLobbyPhase() {
       ? (initJoined < WC_MIN_PLAYERS_TO_START ? ('MIN ' + initJoined + '/' + WC_MIN_PLAYERS_TO_START + ' · ' + lobbySec + 's') : ('MULAI ' + lobbySec + 's'))
       : ('MAKS ' + wcSettings.maxPlayers + ' PEMAIN');
   }
-  if (titleEl) titleEl.innerHTML = wcFormatRuleTitleHtml('KETIK ' + wcFormatJoinKeywordsTitle() + ' UNTUK IKUT');
+  if (titleEl) {
+    titleEl.innerHTML = wcFormatRuleTitleHtml('KETIK ' + wcFormatJoinKeywordsTitle() + ' UNTUK IKUT');
+    titleEl.classList.remove('has-visual-slots');
+  }
   if (subEl) {
     wcRefreshLobbySubText();
   }

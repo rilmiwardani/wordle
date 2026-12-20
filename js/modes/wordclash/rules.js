@@ -58,6 +58,112 @@ function wcEscapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function wcBuildRuleVisualSlotsHtml(d) {
+  if (!d || !d.type) return '';
+  var t = d.type;
+  var p = Array.isArray(d.params) ? d.params : [];
+  var ex = Number(d.exactL) || 0;
+  var parts = [];
+
+  function addEmpty(n) {
+    for (var i = 0; i < n; i++) parts.push('<span class="wc-rslot empty" aria-hidden="true"></span>');
+  }
+  function addFilled(str) {
+    var s = String(str || '').toUpperCase();
+    for (var i = 0; i < s.length; i++) {
+      parts.push('<span class="wc-rslot filled">' + wcEscapeHtml(s[i]) + '</span>');
+    }
+  }
+  function addDots() {
+    parts.push('<span class="wc-rslot-dots" aria-hidden="true">&middot;&middot;&middot;</span>');
+  }
+
+  var tileCount = 0;
+  switch (t) {
+    case 'EXACT_LENGTH_MIDDLE': {
+      if (ex < 3 || !p[0]) return '';
+      var mid = Math.floor(ex / 2);
+      addEmpty(mid);
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - mid - String(p[0]).length));
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_STARTS': {
+      if (ex < 3 || !p[0]) return '';
+      var sLen = String(p[0]).length;
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - sLen));
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_ENDS': {
+      if (ex < 3 || !p[0]) return '';
+      var eLen = String(p[0]).length;
+      addEmpty(Math.max(0, ex - eLen));
+      addFilled(p[0]);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_STARTS_AND_ENDS': {
+      if (ex < 3 || !p[0] || !p[1]) return '';
+      var seStartLen = String(p[0]).length;
+      var seEndLen = String(p[1]).length;
+      var seMid = Math.max(0, ex - seStartLen - seEndLen);
+      addFilled(p[0]);
+      addEmpty(seMid);
+      addFilled(p[1]);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_SECOND_LETTER': {
+      if (ex < 3 || !p[0]) return '';
+      addEmpty(1);
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - 1 - String(p[0]).length));
+      tileCount = ex;
+      break;
+    }
+    case 'SECOND_LETTER': {
+      if (!p[0]) return '';
+      addEmpty(1);
+      addFilled(p[0]);
+      addDots();
+      tileCount = 4;
+      break;
+    }
+    case 'THIRD_LETTER': {
+      if (!p[0]) return '';
+      addEmpty(2);
+      addFilled(p[0]);
+      addDots();
+      tileCount = 5;
+      break;
+    }
+    case 'SECOND_TO_LAST_LETTER': {
+      if (!p[0]) return '';
+      addDots();
+      addFilled(p[0]);
+      addEmpty(1);
+      tileCount = 4;
+      break;
+    }
+    case 'STARTS_AND_ENDS': {
+      if (!p[0] || !p[1]) return '';
+      addFilled(p[0]);
+      addDots();
+      addFilled(p[1]);
+      tileCount = String(p[0]).length + String(p[1]).length + 2;
+      break;
+    }
+    default:
+      return '';
+  }
+
+  var cls = 'wc-rule-slots' + (tileCount >= 8 ? ' is-compact' : '');
+  return '<span class="' + cls + '">' + parts.join('') + '</span>';
+}
+
 function wcFormatRuleTitleHtml(rawTitle) {
   var safe = wcEscapeHtml(rawTitle);
   var hitCount = 0;
@@ -737,6 +843,117 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_inf_SKR', 3, 'INFIX', '-SKR-', ['SKR'], 5, 99, 0, 0, 'id');
   add('sf_id_inf_KHA', 3, 'INFIX', '-KHA-', ['KHA'], 5, 99, 0, 0, 'id');
   add('sf_id_inf_SPR', 3, 'INFIX', '-SPR-', ['SPR'], 5, 99, 0, 0, 'id');
+
+  // Expanded 3-Letter Everyday INFIX Pack (Tier 1 & Tier 2 — verified 930..2,450 KBBI words each)
+  ['ARA', 'ALA', 'AKA', 'ALI', 'ATA', 'ANA', 'AMA', 'ASA'].forEach(function(p) {
+    add('sf_id_inf3_t1_' + p, 1, 'INFIX', '-' + p + '-', [p], 5, 99, 0, 0, 'id');
+  });
+  ['NGG', 'EMB', 'END', 'RAN', 'ENT', 'ING', 'ANT', 'LAN', 'EMP', 'AND', 'ARI', 'ONG'].forEach(function(p) {
+    add('sf_id_inf3_t2_' + p, 2, 'INFIX', '-' + p + '-', [p], 5, 99, 0, 0, 'id');
+  });
+
+  // Expanded 4-Letter Everyday INFIX Pack (Tier 2 & Tier 3 — verified 290..1,396 KBBI words each)
+  ['ENGA', 'NGKA', 'ENGG', 'ANGK', 'ANGA', 'NGGA', 'EMBA', 'ANGG', 'ERAN', 'ENDA', 'ANTA', 'ANDA'].forEach(function(p) {
+    add('sf_id_inf4_t2_' + p, 2, 'INFIX', '-' + p + '-', [p], 6, 99, 0, 0, 'id');
+  });
+  ['ENTA', 'NGGU', 'ELAN', 'ENDE', 'NGKU', 'LANG', 'AMBA', 'EMBU', 'UNGA', 'RANG', 'INGA', 'ENCA'].forEach(function(p) {
+    add('sf_id_inf4_t3_' + p, 3, 'INFIX', '-' + p + '-', [p], 6, 99, 0, 0, 'id');
+  });
+
+  // Expanded Exact-Length + Condition Pack (Tier 1 / Tier 2 / Tier 3 — verified against KBBI 103k)
+  // Tier 1 (R1–2 Mudah, stageFloor 3, exactL 4–5): 36 rules
+  ['B', 'K', 'M', 'P', 'S', 'T'].forEach(function(p) {
+    add('sf_id_ex_t1_4sw_' + p, 1, 'EXACT_LENGTH_STARTS', '4H · ' + p, [p], 4, 4, 4, 0, 'id');
+  });
+  ['A', 'I', 'K', 'N', 'R', 'S'].forEach(function(p) {
+    add('sf_id_ex_t1_4ew_' + p, 1, 'EXACT_LENGTH_ENDS', '4H · ' + p, [p], 4, 4, 4, 0, 'id');
+  });
+  ['A', 'K', 'M', 'N', 'R', 'S'].forEach(function(p) {
+    add('sf_id_ex_t1_4c_' + p, 1, 'EXACT_LENGTH_CONTAINS', '4H · ' + p, [p], 4, 4, 4, 0, 'id');
+  });
+  ['A', 'K', 'M', 'T'].forEach(function(p) {
+    add('sf_id_ex_t1_5sw_' + p, 1, 'EXACT_LENGTH_STARTS', '5H · ' + p, [p], 5, 5, 5, 0, 'id');
+  });
+  ['A', 'I', 'K', 'N', 'R', 'S', 'T'].forEach(function(p) {
+    add('sf_id_ex_t1_5ew_' + p, 1, 'EXACT_LENGTH_ENDS', '5H · ' + p, [p], 5, 5, 5, 0, 'id');
+  });
+  ['K', 'L', 'M', 'N', 'P', 'S', 'T'].forEach(function(p) {
+    add('sf_id_ex_t1_5c_' + p, 1, 'EXACT_LENGTH_CONTAINS', '5H · ' + p, [p], 5, 5, 5, 0, 'id');
+  });
+
+  // Tier 2 (R3–4 Sedang, stageFloor 5, exactL 5–6): 50 rules
+  [['M','N'], ['K','N'], ['R','N'], ['S','T'], ['B','R'], ['P','R'], ['L','N'], ['T','R']].forEach(function(pr) {
+    add('sf_id_ex_t2_5both_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_CONTAINS_BOTH', '5H · ' + pr[0] + '&' + pr[1], pr, 5, 5, 5, 0, 'id');
+  });
+  [['M','N'], ['K','N'], ['B','R'], ['P','N'], ['S','R'], ['D','N'], ['G','N'], ['M','R']].forEach(function(pr) {
+    add('sf_id_ex_t2_6both_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_CONTAINS_BOTH', '6H · ' + pr[0] + '&' + pr[1], pr, 6, 6, 6, 0, 'id');
+  });
+  [['B','N'], ['K','N'], ['S','A'], ['K','A']].forEach(function(pr) {
+    add('sf_id_ex_t2_5se_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_STARTS_AND_ENDS', '5H · ' + pr[0] + '..' + pr[1], pr, 5, 5, 5, 0, 'id');
+  });
+  [['B','N'], ['K','N'], ['M','N'], ['P','N'], ['S','N'], ['T','N']].forEach(function(pr) {
+    add('sf_id_ex_t2_6se_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_STARTS_AND_ENDS', '6H · ' + pr[0] + '..' + pr[1], pr, 6, 6, 6, 0, 'id');
+  });
+  ['BA', 'BE', 'KA', 'ME', 'PE', 'SE'].forEach(function(p) {
+    add('sf_id_ex_t2_6sw2_' + p, 2, 'EXACT_LENGTH_STARTS', '6H · ' + p, [p], 6, 6, 6, 0, 'id');
+  });
+  ['AN', 'NG', 'AR', 'AT', 'AH', 'IN'].forEach(function(p) {
+    add('sf_id_ex_t2_6ew2_' + p, 2, 'EXACT_LENGTH_ENDS', '6H · ' + p, [p], 6, 6, 6, 0, 'id');
+  });
+  ['I', 'U'].forEach(function(p) {
+    add('sf_id_ex_t2_5_2nd_' + p, 2, 'EXACT_LENGTH_SECOND_LETTER', '5H · KE-2 ' + p, [p], 5, 5, 5, 0, 'id');
+  });
+  ['A', 'E'].forEach(function(p) {
+    add('sf_id_ex_t2_6_2nd_' + p, 2, 'EXACT_LENGTH_SECOND_LETTER', '6H · KE-2 ' + p, [p], 6, 6, 6, 0, 'id');
+  });
+  add('sf_id_ex_t2_5swno_KA', 2, 'EXACT_LENGTH_STARTS_NO_LETTER', '5H · K NO A', ['K', 'A'], 5, 5, 5, 0, 'id');
+  add('sf_id_ex_t2_5swno_SA', 2, 'EXACT_LENGTH_STARTS_NO_LETTER', '5H · S NO A', ['S', 'A'], 5, 5, 5, 0, 'id');
+  add('sf_id_ex_t2_6swno_MA', 2, 'EXACT_LENGTH_STARTS_NO_LETTER', '6H · M NO A', ['M', 'A'], 6, 6, 6, 0, 'id');
+  add('sf_id_ex_t2_6ewno_NA', 2, 'EXACT_LENGTH_ENDS_NO_LETTER', '6H · N NO A', ['N', 'A'], 6, 6, 6, 0, 'id');
+  add('sf_id_ex_t2_6c_NG', 2, 'EXACT_LENGTH_CONTAINS', '6H · NG', ['NG'], 6, 6, 6, 0, 'id');
+  add('sf_id_ex_t2_6c_AN', 2, 'EXACT_LENGTH_CONTAINS', '6H · AN', ['AN'], 6, 6, 6, 0, 'id');
+  add('sf_id_ex_t2_5uniq', 2, 'EXACT_LENGTH_UNIQUE', '5H · UNIK', [], 5, 5, 5, 0, 'id');
+  add('sf_id_ex_t2_6uniq', 2, 'EXACT_LENGTH_UNIQUE', '6H · UNIK', [], 6, 6, 6, 0, 'id');
+
+  // Tier 3 (R5–6 Sulit stageFloor 7 & R7+ Ekstrem stageFloor 8, exactL 7–9): 59 rules
+  [['M','N'], ['B','R'], ['K','M'], ['P','S'], ['G','R'], ['D','L'], ['H','N'], ['C','N']].forEach(function(pr) {
+    add('sf_id_ex_t3_7both_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_CONTAINS_BOTH', '7H · ' + pr[0] + '&' + pr[1], pr, 7, 7, 7, 0, 'id');
+  });
+  [['M','N'], ['K','M'], ['B','T'], ['P','L'], ['G','S'], ['D','R'], ['C','N'], ['H','M']].forEach(function(pr) {
+    add('sf_id_ex_t3_8both_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_CONTAINS_BOTH', '8H · ' + pr[0] + '&' + pr[1], pr, 8, 8, 8, 0, 'id');
+  });
+  [['M','N'], ['K','R'], ['B','M'], ['G','M']].forEach(function(pr) {
+    add('sf_id_ex_t3_9both_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_CONTAINS_BOTH', '9H · ' + pr[0] + '&' + pr[1], pr, 9, 9, 9, 0, 'id');
+  });
+  [['B','N'], ['K','N'], ['M','N'], ['P','N'], ['S','N'], ['T','N']].forEach(function(pr) {
+    add('sf_id_ex_t3_7se_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '7H · ' + pr[0] + '..' + pr[1], pr, 7, 7, 7, 0, 'id');
+  });
+  [['B','N'], ['K','N'], ['M','N'], ['P','N'], ['S','N'], ['T','N']].forEach(function(pr) {
+    add('sf_id_ex_t3_8se_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '8H · ' + pr[0] + '..' + pr[1], pr, 8, 8, 8, 0, 'id');
+  });
+  [['M','N'], ['P','N'], ['K','N']].forEach(function(pr) {
+    add('sf_id_ex_t3_9se_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '9H · ' + pr[0] + '..' + pr[1], pr, 9, 9, 9, 0, 'id');
+  });
+  ['BER', 'MEN', 'PER', 'TER'].forEach(function(p) {
+    add('sf_id_ex_t3_7sw3_' + p, 3, 'EXACT_LENGTH_STARTS', '7H · ' + p, [p], 7, 7, 7, 0, 'id');
+    add('sf_id_ex_t3_8sw3_' + p, 3, 'EXACT_LENGTH_STARTS', '8H · ' + p, [p], 8, 8, 8, 0, 'id');
+  });
+  ['KAN', 'ANG', 'ASI'].forEach(function(p) {
+    add('sf_id_ex_t3_7ew3_' + p, 3, 'EXACT_LENGTH_ENDS', '7H · ' + p, [p], 7, 7, 7, 0, 'id');
+  });
+  ['KAN', 'ANG', 'NGAN'].forEach(function(p) {
+    add('sf_id_ex_t3_8ew3_' + p, 3, 'EXACT_LENGTH_ENDS', '8H · ' + p, [p], 8, 8, 8, 0, 'id');
+  });
+  add('sf_id_ex_t3_7swno_BA', 3, 'EXACT_LENGTH_STARTS_NO_LETTER', '7H · B NO A', ['B', 'A'], 7, 7, 7, 0, 'id');
+  add('sf_id_ex_t3_7swno_MA', 3, 'EXACT_LENGTH_STARTS_NO_LETTER', '7H · M NO A', ['M', 'A'], 7, 7, 7, 0, 'id');
+  add('sf_id_ex_t3_7ewno_NA', 3, 'EXACT_LENGTH_ENDS_NO_LETTER', '7H · N NO A', ['N', 'A'], 7, 7, 7, 0, 'id');
+  add('sf_id_ex_t3_8swno_MA', 3, 'EXACT_LENGTH_STARTS_NO_LETTER', '8H · M NO A', ['M', 'A'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_t3_8swno_PA', 3, 'EXACT_LENGTH_STARTS_NO_LETTER', '8H · P NO A', ['P', 'A'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_t3_8ewno_NA', 3, 'EXACT_LENGTH_ENDS_NO_LETTER', '8H · N NO A', ['N', 'A'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_t3_7_2nd_I', 3, 'EXACT_LENGTH_SECOND_LETTER', '7H · KE-2 I', ['I'], 7, 7, 7, 0, 'id');
+  add('sf_id_ex_t3_7_2nd_R', 3, 'EXACT_LENGTH_SECOND_LETTER', '7H · KE-2 R', ['R'], 7, 7, 7, 0, 'id');
+  add('sf_id_ex_t3_8_2nd_U', 3, 'EXACT_LENGTH_SECOND_LETTER', '8H · KE-2 U', ['U'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_t3_8_2nd_R', 3, 'EXACT_LENGTH_SECOND_LETTER', '8H · KE-2 R', ['R'], 8, 8, 8, 0, 'id');
 
   // Anti-Dictionary Elite Tier 3 Rules (Indonesia — genuinely tough even with a KBBI dictionary in hand!)
   add('sf_id_t3_pal3', 3, 'PURE_PALINDROME', 'PALINDROM', [], 3, 99, 0, 0, 'all');
@@ -1733,7 +1950,8 @@ function wcEvalSfRule(w, d) {
     case 'CONTAINS_MIN_LENGTH':
     case 'EXACT_LENGTH_CONTAINS': return w.indexOf(p[0]) !== -1;
     case 'CONTAINS_ANY': return p.some(function(x) { return w.indexOf(x) !== -1; });
-    case 'CONTAINS_BOTH': return w.indexOf(p[0]) !== -1 && w.indexOf(p[1]) !== -1;
+    case 'CONTAINS_BOTH':
+    case 'EXACT_LENGTH_CONTAINS_BOTH': return w.indexOf(p[0]) !== -1 && w.indexOf(p[1]) !== -1;
     case 'CONTAINS_ALL_THREE': return p.every(function(x) { return w.indexOf(x) !== -1; });
     case 'STARTS_WITH':
     case 'MIN_LENGTH_STARTS':
@@ -1741,7 +1959,11 @@ function wcEvalSfRule(w, d) {
     case 'ENDS_WITH':
     case 'ENDS_WITH_MIN_LENGTH':
     case 'EXACT_LENGTH_ENDS': return w.slice(-p[0].length) === p[0];
-    case 'STARTS_AND_ENDS': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1];
+    case 'STARTS_AND_ENDS':
+    case 'EXACT_LENGTH_STARTS_AND_ENDS': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1];
+    case 'EXACT_LENGTH_STARTS_NO_LETTER': return w.indexOf(p[0]) === 0 && w.indexOf(p[1]) === -1;
+    case 'EXACT_LENGTH_ENDS_NO_LETTER': return w.slice(-p[0].length) === p[0] && w.indexOf(p[1]) === -1;
+    case 'EXACT_LENGTH_SECOND_LETTER': return w.length >= 2 && w[1] === p[0];
     case 'INFIX': return w.length >= (p[0].length + 2) && w.slice(1, -1).indexOf(p[0]) !== -1;
     case 'EXACT_LENGTH':
     case 'MAX_LENGTH':
@@ -2709,6 +2931,26 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       title = isEn ? (d.exactL + ' LETTERS · HAS "' + p[0] + '"') : (d.exactL + ' HURUF · ADA "' + p[0] + '"');
       sub = isEn ? ('Exactly ' + d.exactL + ' letters containing ' + p[0]) : ('Pas ' + d.exactL + ' huruf dan memuat huruf ' + p[0]);
       break;
+    case 'EXACT_LENGTH_CONTAINS_BOTH':
+      title = isEn ? (d.exactL + ' LETTERS · HAS "' + p[0] + '" & "' + p[1] + '"') : (d.exactL + ' HURUF · ADA "' + p[0] + '" & "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters containing both ' + p[0] + ' and ' + p[1]) : ('Pas ' + d.exactL + ' huruf dan memuat huruf ' + p[0] + ' serta ' + p[1]);
+      break;
+    case 'EXACT_LENGTH_STARTS_AND_ENDS':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '"…"' + p[1] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" AKHIR "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters starting "' + p[0] + '" & ending "' + p[1] + '"') : ('Pas ' + d.exactL + ' huruf, diawali "' + p[0] + '" dan diakhiri "' + p[1] + '"');
+      break;
+    case 'EXACT_LENGTH_STARTS_NO_LETTER':
+      title = isEn ? (d.exactL + ' LETTERS · STARTS "' + p[0] + '" NO "' + p[1] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" TANPA "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters starting "' + p[0] + '" without "' + p[1] + '"') : ('Pas ' + d.exactL + ' huruf, diawali "' + p[0] + '" tanpa huruf ' + p[1]);
+      break;
+    case 'EXACT_LENGTH_ENDS_NO_LETTER':
+      title = isEn ? (d.exactL + ' LETTERS · ENDS "' + p[0] + '" NO "' + p[1] + '"') : (d.exactL + ' HURUF · AKHIR "' + p[0] + '" TANPA "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters ending "' + p[0] + '" without "' + p[1] + '"') : ('Pas ' + d.exactL + ' huruf, diakhiri "' + p[0] + '" tanpa huruf ' + p[1]);
+      break;
+    case 'EXACT_LENGTH_SECOND_LETTER':
+      title = isEn ? (d.exactL + ' LETTERS · 2ND "' + p[0] + '"') : (d.exactL + ' HURUF · HURUF KE-2 "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters with "' + p[0] + '" as 2nd letter') : ('Pas ' + d.exactL + ' huruf dengan huruf ke-2 "' + p[0] + '"');
+      break;
     case 'STARTS_WITH_NO_LETTER':
       title = isEn ? ('STARTS "' + p[0] + '" · NO "' + p[1] + '"') : ('AWAL "' + p[0] + '" · TANPA "' + p[1] + '"');
       sub = isEn ? (d.minL + '+ letters starting ' + p[0] + ' & zero ' + p[1]) : ('Min. ' + d.minL + ' huruf, awalan ' + p[0] + ' tanpa huruf ' + p[1]);
@@ -2880,6 +3122,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
     id: d.id,
     tier: tierLabel,
     title: title,
+    titleHtml: wcBuildRuleVisualSlotsHtml(d),
     sub: sub,
     subHtml: subHtml,
     token: tok,
@@ -3237,6 +3480,15 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_stno8_G_A':3, 'sf_id_stno8_D_A':3, 'sf_id_stno8_F_A':3, 'sf_id_stno8_L_A':3, 'sf_id_stno8_O_A':3, 'sf_id_stno8_I_A':3, 'sf_id_stno8_J_E':3, 'sf_id_stno8_H_I':3, 'sf_id_stno8_C_N':3, 'sf_id_stno8_W_E':3, 'sf_id_stno8_E_I':3, 'sf_id_stno8_V_N':3, 'sf_id_st3_KOL':3, 'sf_id_st3_SIN':3, 'sf_id_st3_HID':3, 'sf_id_st3_TAK':3, 'sf_id_st3_SEN':3, 'sf_id_st3_GER':3, 'sf_id_st3_ELE':3, 'sf_id_st3_SAN':3,
   'sf_id_st1_vdiff':1, 'sf_id_st1_vclust':1, 'sf_id_st1_vgt':1, 'sf_id_st3_onlyAU':3, 'sf_id_st3_onlyAO':3, 'sf_id_st3_onlyIU':3, 'sf_id_st3_onlyEI':3, 'sf_id_st3_onlyEU':3, 'sf_id_st3_onlyEO':3, 'sf_id_st3_onlyIO':3, 'sf_id_st3_onlyOU':3, 'sf_id_st3_onlyAOU':3, 'sf_id_st3_onlyEIU':3, 'sf_id_vis1_nodesc':1, 'sf_id_vis1_hole2':1, 'sf_id_vis1_hole3':1, 'sf_id_vis2_noasc':2, 'sf_id_vis2_desc2':2, 'sf_id_vis2_hole6':2, 'sf_id_vis3_nohole8':3, 'sf_id_vis3_str8':3, 'sf_id_vis3_hole7':3, 'sf_id_vis3_noasc10':3, 'sf_id_vis3_noasc11':3, 'sf_id_vis3_nodesc14':3, 'sf_id_vis3_desc4':3, 'sf_id_pos1_2A':1, 'sf_id_pos1_2E':1, 'sf_id_pos1_2I':1, 'sf_id_pos1_2lA':1, 'sf_id_pos1_2lN':1, 'sf_id_pos3_befGB':3, 'sf_id_pos3_befHK':3, 'sf_id_pos3_befBJ':3, 'sf_id_pos3_befDG':3, 'sf_id_pos3_befFT':3, 'sf_id_pos3_befCK':3, 'sf_id_pos3_befWR':3, 'sf_id_pos3_befJN':3, 'sf_id_pos3_befVT':3, 'sf_id_pos3_befZA':3, 'sf_id_pos3_2K':3, 'sf_id_pos3_2S':3, 'sf_id_pos3_2T':3, 'sf_id_pos3_2lK':3, 'sf_id_ab3_FZ':3, 'sf_id_ab3_BP':3, 'sf_id_ab3_AD_TZ':3, 'sf_id_ab3_SZ_AD':3, 'sf_id_kb3_noBot11':3, 'sf_id_kb3_noBot12':3, 'sf_id_kb3_noBotAE8':3, 'sf_id_aa2_noPre':2, 'sf_id_aa2_noSuf':2, 'sf_id_aa2_pure7':2, 'sf_id_aa2_pure9':2, 'sf_id_aa2_pure11':2, 'sf_id_aa2_pure14':2, 'sf_id_aa3_pure15':3, 'sf_id_aa3_pure16':3, 'sf_id_aa3_H':3, 'sf_id_aa3_C':3, 'sf_id_aa3_J':3, 'sf_id_aa3_W':3, 'sf_id_aa3_Y':3, 'sf_id_aa3_V':3, 'sf_id_aa3_Z':3, 'sf_id_aa3_F11':3, 'sf_id_aa3_B11':3, 'sf_id_syl1_ex2':1, 'sf_id_syl1_ex3':1, 'sf_id_syl1_min3':1, 'sf_id_syl2_ex4':2, 'sf_id_syl2_ex5':2, 'sf_id_syl2_ex6':2, 'sf_id_syl2_4noA':2, 'sf_id_syl3_ex7':3, 'sf_id_syl3_min7':3, 'sf_id_syl3_2syl8':3, 'sf_id_syl3_5noA':3, 'sf_id_syl3_5noI':2, 'sf_id_syl3_6noA':3, 'sf_id_syl3_6noE':3, 'sf_id_syl3_6noI':3, 'sf_id_syl3_ex8':3, 'sf_id_syl3_6noN':3
 };
+(function() {
+  for (var i = 0; i < WC_SF_CATALOG.length; i++) {
+    var d = WC_SF_CATALOG[i];
+    if (!d || !d.id || WC_ID_CALIBRATED_TIER[d.id] !== undefined) continue;
+    if (d.id.indexOf('sf_id_inf3_t') === 0 || d.id.indexOf('sf_id_inf4_t') === 0 || d.id.indexOf('sf_id_ex_') === 0) {
+      WC_ID_CALIBRATED_TIER[d.id] = d.tier;
+    }
+  }
+})();
 var WC_EN_CALIBRATED_TIER = {"sf_t1_c_ER":1,"sf_t1_c_AN":1,"sf_t1_c_IN":1,"sf_t1_c_ST":1,"sf_t1_c_ON":1,"sf_t1_c_AR":1,"sf_t1_c_OR":1,"sf_t1_c_AL":1,"sf_t1_c_EN":1,"sf_t1_c_EA":1,"sf_t1_c_OU":1,"sf_t1_c_AT":1,"sf_t2_c_QU":1,"sf_t2_c_CH":1,"sf_t2_c_TH":1,"sf_t2_c_SH":1,"sf_t2_c_CK":1,"sf_t2_c_NG":1,"sf_t2_c_ND":1,"sf_t2_c_TR":1,"sf_t2_c_PR":1,"sf_t2_c_GR":1,"sf_t2_c_BR":1,"sf_t2_c_CR":1,"sf_t2_c_SP":1,"sf_t3_c_STR":1,"sf_t3_c_TCH":1,"sf_t3_c_ACK":1,"sf_t3_c_IGH":1,"sf_t3_c_EAR":1,"sf_t3_c_OUT":1,"sf_t1_sw_B":1,"sf_t1_sw_S":1,"sf_t1_sw_T":1,"sf_t1_sw_M":1,"sf_t1_sw_P":1,"sf_t1_sw_A":1,"sf_t1_sw_C":1,"sf_t1_sw_D":1,"sf_t1_sw_F":2,"sf_t1_sw_G":2,"sf_t1_sw_H":2,"sf_t1_sw_L":2,"sf_t1_sw_R":2,"sf_t1_sw_W":2,"sf_t1_sw_ST":2,"sf_t1_ew_ED":1,"sf_t1_ew_LY":1,"sf_t1_ew_ER":1,"sf_t1_ew_ING":1,"sf_t1_ew_ES":1,"sf_t1_ew_AL":1,"sf_t2_ew_ING7":2,"sf_t2_ew_LE":2,"sf_t2_se_SE":2,"sf_t2_sw_CH":2,"sf_t2_sw_SH":2,"sf_t2_sw_TR":2,"sf_t2_sw_PR":2,"sf_t2_sw_BR":2,"sf_t2_sw_RE":2,"sf_t2_sw_SP":2,"sf_t2_ew_EN":2,"sf_t2_ew_OR":2,"sf_t2_ew_IC":2,"sf_t2_ew_NT":2,"sf_t2_ew_ST":2,"sf_t2_ew_ER7":2,"sf_t2_se_CE":2,"sf_t2_se_BR":2,"sf_t2_se_TR":2,"sf_t2_se_AE":2,"sf_t3_ew_TION":2,"sf_t3_ew_MENT":2,"sf_t3_ew_NESS":2,"sf_t3_ew_ABLE":2,"sf_t3_ew_OUS":2,"sf_t3_se_MN":2,"sf_t3_se_PT":2,"sf_t1_ex3":1,"sf_t1_ex4":1,"sf_t1_ex5":2,"sf_t1_max4":1,"sf_t1_max5":1,"sf_t1_r45":1,"sf_t1_r56":1,"sf_t1_min5":1,"sf_t1_min6":1,"sf_t1_even":1,"sf_t1_odd":1,"sf_t2_6sw_C":2,"sf_t2_6sw_S":2,"sf_t2_6sw_M":2,"sf_t2_6sw_P":2,"sf_t2_ex6":2,"sf_t2_min7":2,"sf_t2_r67":1,"sf_t3_ex7":2,"sf_t3_ex8":2,"sf_t3_ex9":2,"sf_t3_min8":2,"sf_t3_min9":2,"sf_t3_min10":2,"sf_t3_r78":1,"sf_t3_7sw_R":2,"sf_t2_no_E":2,"sf_t2_no_A":2,"sf_t2_no_S":2,"sf_t2_no_O":2,"sf_t2_no_I":2,"sf_t2_no_R":2,"sf_t2_no_T":2,"sf_t2_no_N":2,"sf_t2_no_IO":2,"sf_t3_7no_E":2,"sf_t3_7no_A":2,"sf_t3_7no_S":2,"sf_t3_no_EA":2,"sf_t3_no_ES":2,"sf_t3_no_AO":2,"sf_t3_no_RT":2,"sf_t3_no_EAI":2,"sf_t3_no_RST":3,"sf_t1_sv":1,"sf_t1_ev":1,"sf_t1_vv":2,"sf_t1_m2v":1,"sf_t1_e2v":2,"sf_t2_m3v":1,"sf_t2_e1v":3,"sf_t2_e3v":2,"sf_t2_d3v":2,"sf_t2_sev":2,"sf_t2_dv":2,"sf_t2_eqvc":2,"sf_t2_novv":2,"sf_t3_m4v":1,"sf_t3_e4v":2,"sf_t3_d4v":2,"sf_t3_1vt":2,"sf_t3_vgtc":2,"sf_t1_s2c":2,"sf_t1_sec":2,"sf_t1_e3c":2,"sf_t2_e2c":2,"sf_t2_m4c":1,"sf_t2_m5c":1,"sf_t2_ex4c":2,"sf_t2_nocc":2,"sf_t3_dc":2,"sf_t3_ccc":2,"sf_t3_m6c":1,"sf_t3_ex5c":2,"sf_t3_altvc":2,"sf_t1_2nd_A":2,"sf_t1_2nd_O":2,"sf_t1_2nd_E":2,"sf_t1_2nd_I":2,"sf_t1_rep2":1,"sf_t2_uniq5":2,"sf_t2_2nd_R":2,"sf_t2_2nd_U":2,"sf_t2_2nd_L":2,"sf_t2_2nd_H":2,"sf_t2_3rd_A":2,"sf_t2_3rd_R":2,"sf_t2_3rd_N":2,"sf_t2_2last_E":2,"sf_t2_2last_R":2,"sf_t2_mid_A":3,"sf_t2_mid_E":3,"sf_t2_mid_O":3,"sf_t2_two_E":2,"sf_t2_two_A":2,"sf_t2_two_S":2,"sf_t2_two_O":2,"sf_t2_two_T":2,"sf_t2_two_L":2,"sf_t3_uniq6":2,"sf_t3_uniq7":2,"sf_t3_rep3":1,"sf_t3_mid_R":3,"sf_t1_both_RT":2,"sf_t1_both_SN":2,"sf_t1_both_DN":2,"sf_t1_both_GR":2,"sf_t1_both_HT":2,"sf_t2_both_CL":2,"sf_t2_both_PR":2,"sf_t2_both_FR":2,"sf_t2_both_WR":2,"sf_t2_both_BL":2,"sf_t2_all_STR":2,"sf_t2_all_CAR":2,"sf_t2_all_PLE":2,"sf_t2_all_MAN":2,"sf_t2_bef_AE":2,"sf_t2_bef_CT":2,"sf_t2_bef_SP":2,"sf_t3_both_MN":2,"sf_t3_both_BR":2,"sf_t3_all_BER":2,"sf_t3_all_GRN":2,"sf_t3_bef_BR":2,"sf_t1_c_W5":2,"sf_t1_c_Y5":2,"sf_t2_c_K5":2,"sf_t2_c_V5":2,"sf_t3_c_Z4":2,"sf_t3_c_X4":2,"sf_t2_abcpair":2,"sf_t2_scr10":2,"sf_t3_dbl":2,"sf_t3_same4":1,"sf_t3_2dbl":3,"sf_t3_am":2,"sf_t3_nz":2,"sf_t3_qwerty":2,"sf_t3_scr14":2,"sf_t3_same5":2,"sf_t1_4_2v":1,"sf_t2_5sw_S":2,"sf_t2_5sw_C":2,"sf_t2_5sw_B":2,"sf_t2_5sw_P":2,"sf_t2_5ew_E":2,"sf_t2_5ew_Y":2,"sf_t2_5_2v":2,"sf_t2_6_2v":2,"sf_t2_5_dbl":2,"sf_t2_5_noE":2,"sf_t2_5_noA":2,"sf_t2_5_cR":2,"sf_t2_swS_noE":2,"sf_t2_cR_3v":2,"sf_t3_5_3v":2,"sf_t3_6_3v":2,"sf_t3_7_3v":2,"sf_t3_6sw_T":2,"sf_t3_6sw_M":2,"sf_t3_6ew_R":2,"sf_t3_6_dbl":2,"sf_t3_6_noE":2,"sf_t3_swC_noE":2,"sf_t3_cS_3v":2,"sf_id_t3_pal3":1,"sf_id_t3_pal4":1,"sf_id_t3_uniq8":3,"sf_id_t3_uniq9":3,"sf_id_t3_uniq10":3,"sf_id_t3_rep4":3,"sf_id_t3_rep5":3,"sf_id_t3_midkb":1,"sf_id_t3_am6":2,"sf_id_t3_am7":3,"sf_id_t3_nz5":3,"sf_id_t3_noAEI":3,"sf_id_t3_noAEO":3,"sf_id_t3_noAUE":3,"sf_id_t3_1vt7":3,"sf_id_t3_1vt8":3,"sf_id_t3_all5v":3,"sf_id_t3_same7":3,"sf_id_t3_same8":3,"sf_id_t3_asc4":2,"sf_id_t3_7noA":3,"sf_id_t3_8noA":3,"sf_id_t3_8noE":3,"sf_id_t3_8noAE":3,"sf_id_t3_7noAI":3,"sf_id_t3_7dbl":3,"sf_id_t3_8dbl":3,"sf_id_t3_7_2v":3,"sf_id_t3_8_2v":3,"sf_id_t3_7uniq":3,"sf_id_t3_8uniq":3,"sf_id_t3_9uniq":3,"sf_id_t3_7same":3,"sf_id_t3_8same":3,"sf_id_t3_7midK":3,"sf_id_t3_7midN":3,"sf_id_t3_7midR":3,"sf_id_t3_7midS":3,"sf_id_t3_7midT":3,"sf_id_t3_3E":3,"sf_id_t3_3I":3,"sf_id_t3_3N":3,"sf_id_t3_3K":3,"sf_id_t3_3R":3,"sf_id_t3_3S":3,"sf_id_t3_3T":3,"sf_id_t3_4cons":3,"sf_id_t3_3vow":3,"sf_id_t3_lhand6":2,"sf_id_t3_rhand5":2,"sf_id_t3_topkb6":3,"sf_id_t3_midkb5":2,"sf_id_t3_desc4":2,"sf_id_t3_onlyVA":3,"sf_id_t3_onlyVI":3,"sf_id_t3_onlyVE":3,"sf_id_t3_onlyVO":3,"sf_id_t3_onlyVU":3,"sf_id_t3_ex16":3,"sf_id_t3_ex17":3,"sf_id_t3_ex18":3,"sf_id_t3_8eqvc":3,"sf_id_t3_10eqvc":3,"sf_id_t3_9_2v":3,"sf_id_t3_9_3v":3,"sf_id_t3_10_3v":3,"sf_id_t3_7noAE":3,"sf_id_t3_7noAO":3,"sf_id_t3_7noEI":3,"sf_id_t3_7noNR":3,"sf_id_t3_7noST":3,"sf_id_t3_8noAI":3,"sf_id_t3_8noEI":3,"sf_id_t3_8noNS":3,"sf_id_t3_8noRT":3,"sf_id_t3_9noAE":3,"sf_id_t3_9noAI":3,"sf_id_t3_10uniq":3,"sf_id_t3_9dbl":3,"sf_id_t3_10dbl":3,"sf_id_t3_6same":2,"sf_id_t3_9same":3,"sf_id_t3_10same":3,"sf_id_t3_5midK":2,"sf_id_t3_5midM":2,"sf_id_t3_5midN":2,"sf_id_t3_5midR":2,"sf_id_t3_5midS":2,"sf_id_t3_5midT":2,"sf_id_t3_5midL":2,"sf_id_t3_7midB":3,"sf_id_t3_7midD":3,"sf_id_t3_7midG":3,"sf_id_t3_7midL":3,"sf_id_t3_7midM":3,"sf_id_t3_7midP":3,"sf_id_t3_9midA":3,"sf_id_t3_9midE":3,"sf_id_t3_9midI":3,"sf_id_t3_9midN":3,"sf_id_t3_9midR":3,"sf_id_t3_9midS":3,"sf_id_t3_9midT":3,"sf_id_t3_pos13":3,"sf_id_t3_pos14":3,"sf_id_t3_pos25":3,"sf_id_t3_pos2end":3,"sf_id_t3_altvc8":3,"sf_id_t3_altvc9":3,"sf_id_t3_4repTypes":3,"sf_id_t3_3L":3,"sf_id_t3_3M":3,"sf_id_t3_3P":3,"sf_id_t3_3G":3,"sf_id_t3_3O":3,"sf_id_t3_3U":3,"sf_id_t3_4A":3,"sf_id_t3_4E":3,"sf_id_t3_4I":3,"sf_id_t3_4N":3,"sf_id_t3_no4AEIN":3,"sf_id_t3_no4AIOR":3,"sf_id_t3_no4AENT":3,"sf_id_t3_pairZK":3,"sf_id_t3_pairZM":3,"sf_id_t3_pairZT":3,"sf_id_t3_pairZB":3,"sf_id_t3_pairZL":3,"sf_id_t3_pairZP":3,"sf_id_t3_pairZD":3,"sf_id_t3_pairZG":3,"sf_id_t3_pairZH":3,"sf_id_t3_pairVB":3,"sf_id_t3_pairVG":3,"sf_id_t3_pairVD":3,"sf_id_t3_pairVH":3,"sf_id_t3_pairFW":3,"sf_id_t3_pairFY":3,"sf_id_t3_pairJW":3,"sf_id_t3_pairJY":3,"sf_id_t3_pairCW":3,"sf_id_t3_pairCY":3,"sf_id_t3_pairWY":3,"sf_id_t3_triZAR":3,"sf_id_t3_triZIN":3,"sf_id_t3_triZAT":3,"sf_id_t3_triZAN":3,"sf_id_t3_triJMP":3,"sf_id_t3_triJDL":3,"sf_id_t3_triCPT":3,"sf_id_t3_triCDR":3,"sf_id_t3_triWKT":3,"sf_id_t3_triWBR":3,"sf_id_t3_triWSP":3,"sf_id_t3_triYBR":3,"sf_id_t3_triHDP":3,"sf_id_t3_triHCR":3,"sf_id_t3_triBJK":3,"sf_id_t3_qCMPR":3,"sf_id_t3_qCNTK":3,"sf_id_t3_qDLMP":3,"sf_id_t3_qJLNG":3,"sf_id_t3_qWNTR":3,"sf_id_t3_qBCRT":3,"sf_id_t3_qBHSR":3,"sf_id_t3_qBJRN":3,"sf_id_t3_qGHRS":3,"sf_id_t3_qHPST":3,"sf_id_t3_qWRNG":3,"sf_id_t3_cZnoA":3,"sf_id_t3_cZnoAI":3,"sf_id_t3_cZnoAE":3,"sf_id_t3_cVnoAI":3,"sf_id_t3_cVnoAE":3,"sf_id_t3_cFnoAEI":3,"sf_id_t3_cJnoAEI":3,"sf_id_t3_cWnoAEI":3,"sf_id_t3_cCnoAEI":3,"sf_id_t3_cYnoAEI":3,"sf_id_t3_pal5":2,"sf_id_t3_subpal4":3,"sf_id_t3_subpal5":3,"sf_id_t3_anadrom4":1,"sf_id_t3_anadrom5":2,"sf_id_t3_anadrom6":3,"sf_id_t3_mir2_6":3,"sf_id_t3_mir2_8":3,"sf_id_t3_mir3_6":3,"sf_id_t3_rep2_6":3,"sf_id_t3_rep2_8":3,"sf_id_t3_rep3_6":3,"sf_id_t3_halves6":3,"sf_id_t3_vpal4":3,"sf_id_t3_vpal5":3,"sf_id_t3_cpal4":3,"sf_id_t3_cpal5":3,"sf_id_t1_2repTypes":1,"sf_id_t1_3repTypes":1,"sf_id_t1_vowRep":1,"sf_id_t1_consRep":1,"sf_id_t1_uniq4":1,"sf_id_t1_startCons":1,"sf_id_t1_min3c":1,"sf_id_t1_min7c":1,"sf_id_t1_consGtVow":1,"sf_id_t1_adj2c":1,"sf_id_t1_2distV":1,"sf_id_t1_min5v":1,"sf_id_t1_evenV":1,"sf_id_t1_oddV":1,"sf_id_t1_startLtEnd":1,"sf_id_t1_startGtEnd":1,"sf_id_t1_vowEven5":2,"sf_id_t1_vowOdd5":2,"sf_id_t2_noTopKb":2,"sf_id_t2_noMidKb":2,"sf_id_t2_noBotKb5":2,"sf_id_t2_altHand5":2,"sf_id_t2_lhand4":2,"sf_id_t2_rhand4":1,"sf_id_t2_adjEnds5":2,"sf_id_t2_revPair5":2,"sf_id_t2_2consecPair":2,"sf_id_t2_onlyKZ5":2,"sf_id_t2_vowAsc3":2,"sf_id_t2_ex2c":2,"sf_id_t2_ex6c":2,"sf_id_t2_ex7c":2,"sf_id_t2_2cClust":2,"sf_id_t2_uniqC5":2,"sf_id_t2_start3c":2,"sf_id_t2_uniqV3":2,"sf_id_t2_vowDesc3":2,"sf_id_t2_firstMid5":2,"sf_id_t2_lastMid5":2,"sf_id_t2_2ndEq2ndLast5":2,"sf_id_t2_3rdEq3rdLast6":2,"sf_id_t3_ex8c":3,"sf_id_t3_ex9c":3,"sf_id_t3_ex10c":3,"sf_id_t3_min11c":3,"sf_id_t3_3cClust":3,"sf_id_t3_uniqC6":3,"sf_id_t3_uniqC7":3,"sf_id_t3_consAsc4":3,"sf_id_t3_consDesc4":3,"sf_id_t3_noTopKb6":3,"sf_id_t3_noMidKb6":3,"sf_id_t3_noBotKb10":3,"sf_id_t3_altHand7":3,"sf_id_t3_altHand8":3,"sf_id_t3_lhand7":3,"sf_id_t3_rhand6":3,"sf_id_t3_3consecAlpha":3,"sf_id_t3_onlyAJ5":3,"sf_id_t3_onlyKZ7":3,"sf_id_t3_adjEnds7":3,"sf_id_t3_vowEven7":3,"sf_id_t3_vowOdd7":3,"sf_id_t3_uniqV4":3,"sf_id_t3_vowAsc4":3,"sf_id_t3_vowDesc4":3,"sf_id_t3_firstMid7":3,"sf_id_t3_lastMid7":3,"sf_id_t3_2ndEq2ndLast8":3,"sf_id_t3_no5AEIRS":3,"sf_id_t3_no5AENRT":3,"wg_length_max_7":1,"wg_length_min_4":1,"wg_contains_A":1,"wg_contains_E":1,"wg_contains_I":1,"wg_contains_O":1,"wg_contains_U":1,"wg_contains_OB":1,"wg_contains_IM":1,"wg_contains_multiple_AI":2,"wg_contains_multiple_AE":2,"wg_ends_with_E":1,"wg_ends_with_S":1,"wg_ends_with_D":1,"wg_ends_with_Y":1,"wg_ends_with_T":1,"wg_ends_with_N":1,"wg_ends_consonant_true":1,"wg_length_max_6":1,"wg_contains_D":1,"wg_contains_F":1,"wg_contains_G":1,"wg_contains_K":1,"wg_contains_L":1,"wg_contains_N":1,"wg_contains_P":1,"wg_contains_T":1,"wg_contains_X":1,"wg_contains_Y":1,"wg_ends_with_G":1,"wg_ends_with_H":2,"wg_ends_with_K":2,"wg_ends_with_L":2,"wg_ends_with_P":2,"wg_ends_with_R":1,"wg_starts_with_E":2,"wg_starts_with_I":2,"wg_starts_with_J":2,"wg_starts_with_K":2,"wg_starts_with_N":2,"wg_starts_with_O":2,"wg_starts_with_U":1,"wg_starts_with_V":2,"wg_starts_with_Z":2,"wg_length_10":3,"wg_length_11":3,"wg_length_range_4_6":1,"wg_length_range_5_7":1,"wg_not_contains_U":1,"wg_not_contains_multiple_IO":2,"wg_not_contains_multiple_GSU":2,"wg_contains_GHT":1,"wg_contains_STA":1,"wg_contains_REA":1,"wg_contains_TER":1,"wg_contains_AIN":1,"wg_contains_ING":1,"wg_contains_TION":1,"wg_contains_ATE":1,"wg_contains_PRO":1,"wg_contains_PRE":1,"wg_contains_CON":1,"wg_contains_multiple_KN":2,"wg_contains_multiple_AU":2,"wg_multiple_letter_I":2,"wg_no_repeat_letter_true":2,"wg_contains_multiple_AO":2,"wg_contains_AB":1,"wg_contains_AD":1,"wg_contains_AM":1,"wg_contains_AP":1,"wg_contains_AS":1,"wg_contains_multiple_BI":2,"wg_contains_multiple_BP":2,"wg_contains_BL":1,"wg_contains_BO":1,"wg_contains_multiple_CK":2,"wg_contains_multiple_DT":2,"wg_contains_multiple_EG":2,"wg_contains_multiple_EI":2,"wg_contains_multiple_EL":2,"wg_contains_multiple_EU":2,"wg_contains_ED":1,"wg_contains_EE":1,"wg_contains_EG":1,"wg_contains_EL":1,"wg_contains_EM":1,"wg_contains_EP":1,"wg_contains_ES":1,"wg_contains_ET":1,"wg_contains_EX":1,"wg_contains_multiple_FE":2,"wg_contains_multiple_FL":2,"wg_contains_multiple_HR":2,"wg_contains_multiple_HS":2,"wg_contains_multiple_HY":2,"wg_contains_ID":1,"wg_contains_IG":1,"wg_contains_IL":1,"wg_contains_IS":1,"wg_contains_multiple_KT":2,"wg_contains_multiple_LI":2,"wg_contains_multiple_LM":2,"wg_contains_multiple_LR":2,"wg_contains_multiple_LT":2,"wg_contains_LI":1,"wg_contains_multiple_MO":2,"wg_contains_multiple_NP":2,"wg_contains_multiple_OD":2,"wg_contains_multiple_OP":2,"wg_contains_multiple_OU":2,"wg_contains_multiple_OR":2,"wg_contains_OG":1,"wg_contains_OL":1,"wg_contains_OM":1,"wg_contains_OO":1,"wg_contains_OS":1,"wg_contains_OT":1,"wg_contains_multiple_PH":2,"wg_contains_PH":1,"wg_contains_PL":1,"wg_contains_RI":1,"wg_contains_multiple_ST":2,"wg_contains_multiple_SZ":2,"wg_contains_SL":1,"wg_contains_SM":1,"wg_contains_SU":1,"wg_contains_multiple_UG":2,"wg_contains_multiple_UY":2,"wg_contains_UL":1,"wg_contains_UM":1,"wg_contains_UN":1,"wg_contains_UP":1,"wg_contains_UR":1,"wg_contains_US":1,"wg_contains_UT":1,"wg_contains_multiple_WA":2,"wg_not_contains_multiple_AN":2,"wg_not_contains_multiple_AP":2,"wg_not_contains_multiple_AS":2,"wg_not_contains_multiple_AU":2,"wg_not_contains_multiple_EG":2,"wg_not_contains_multiple_EI":2,"wg_not_contains_multiple_EN":2,"wg_not_contains_multiple_EP":2,"wg_not_contains_multiple_ER":2,"wg_not_contains_multiple_ES":2,"wg_not_contains_multiple_ET":2,"wg_not_contains_multiple_IP":2,"wg_not_contains_multiple_IR":2,"wg_not_contains_multiple_IT":2,"wg_not_contains_multiple_PU":2,"wg_not_contains_multiple_TU":2,"wg_not_contains_multiple_UL":2,"wg_ends_with_AR":2,"wg_ends_with_AS":2,"wg_ends_with_ID":2,"wg_ends_with_IS":2,"wg_ends_with_ON":2,"wg_ends_with_OS":2,"wg_ends_with_US":2,"wg_multiple_letter_C":2,"wg_multiple_letter_M":2,"wg_multiple_letter_N":2,"wg_multiple_letter_R":2,"wg_starts_with_BA":2,"wg_starts_with_BE":2,"wg_starts_with_BO":2,"wg_starts_with_CA":2,"wg_starts_with_CL":2,"wg_starts_with_CO":2,"wg_starts_with_CR":2,"wg_starts_with_DE":2,"wg_starts_with_DO":2,"wg_starts_with_DR":2,"wg_starts_with_FO":2,"wg_starts_with_GL":2,"wg_starts_with_HE":2,"wg_starts_with_IN":2,"wg_starts_with_MA":2,"wg_starts_with_MI":2,"wg_starts_with_MO":2,"wg_starts_with_PA":2,"wg_starts_with_RA":2,"wg_starts_with_SA":2,"wg_starts_with_SC":2,"wg_starts_with_SE":2,"wg_starts_with_SL":2,"wg_starts_with_UN":2,"wg_starts_with_WA":2,"wg_length_12":3,"wg_length_13":3,"wg_length_14":3,"wg_length_15":3,"wg_length_range_7_9":1,"wg_not_contains_multiple_UOA":2,"wg_not_contains_multiple_STR":2,"wg_not_contains_multiple_LNE":2,"wg_not_contains_multiple_CHP":2,"wg_not_contains_multiple_MDG":2,"wg_not_contains_multiple_EOT":2,"wg_contains_J":1,"wg_contains_Q":1,"wg_contains_Z":1,"wg_contains_V":1,"wg_contains_W":1,"wg_contains_BB":1,"wg_contains_ZZ":1,"wg_contains_multiple_NG":2,"wg_starts_with_Q":2,"wg_starts_with_Y":2,"wg_ends_with_M":2,"wg_ends_with_Z":2,"wg_ends_with_X":2,"wg_ends_with_W":2,"wg_multiple_letter_U":2,"wg_contains_CL":1,"wg_not_contains_multiple_ACE":2,"wg_not_contains_multiple_ACR":2,"wg_not_contains_multiple_ACU":2,"wg_not_contains_multiple_ADS":2,"wg_not_contains_multiple_AEO":2,"wg_not_contains_multiple_AEP":2,"wg_not_contains_multiple_AES":2,"wg_not_contains_multiple_AET":2,"wg_not_contains_multiple_AGR":2,"wg_not_contains_multiple_AIL":2,"wg_not_contains_multiple_AIM":2,"wg_not_contains_multiple_AIO":2,"wg_not_contains_multiple_ALN":2,"wg_not_contains_multiple_ALP":2,"wg_not_contains_multiple_ALR":2,"wg_not_contains_multiple_AMD":2,"wg_not_contains_multiple_AMO":2,"wg_not_contains_multiple_AMS":2,"wg_not_contains_multiple_AND":2,"wg_not_contains_multiple_ANSR":2,"wg_not_contains_multiple_APS":2,"wg_not_contains_multiple_ARS":2,"wg_not_contains_multiple_AST":2,"wg_not_contains_multiple_ATSN":2,"wg_not_contains_multiple_CES":2,"wg_not_contains_multiple_CGI":2,"wg_not_contains_multiple_COP":2,"wg_not_contains_multiple_CTU":2,"wg_not_contains_multiple_DEN":2,"wg_not_contains_multiple_DGI":2,"wg_not_contains_multiple_DIM":2,"wg_not_contains_multiple_DIS":2,"wg_not_contains_multiple_DOS":2,"wg_not_contains_multiple_EGI":2,"wg_not_contains_multiple_EIL":2,"wg_not_contains_multiple_EIN":2,"wg_not_contains_multiple_EIS":2,"wg_not_contains_multiple_EIT":2,"wg_not_contains_multiple_EMN":2,"wg_not_contains_multiple_EMO":2,"wg_not_contains_multiple_ENA":2,"wg_not_contains_multiple_EOP":2,"wg_not_contains_multiple_EOS":2,"wg_not_contains_multiple_ERT":2,"wg_not_contains_multiple_GIA":2,"wg_not_contains_multiple_GIR":2,"wg_not_contains_multiple_GNU":2,"wg_not_contains_multiple_GOA":2,"wg_not_contains_multiple_GPU":2,"wg_not_contains_multiple_ICNG":2,"wg_not_contains_multiple_INO":2,"wg_not_contains_multiple_INT":2,"wg_not_contains_multiple_IRU":2,"wg_not_contains_multiple_LOR":2,"wg_not_contains_multiple_LPU":2,"wg_not_contains_multiple_MANGO":2,"wg_not_contains_multiple_MERG":2,"wg_not_contains_multiple_MOP":2,"wg_not_contains_multiple_MOS":2,"wg_not_contains_multiple_NBS":2,"wg_not_contains_multiple_OEDM":2,"wg_not_contains_multiple_OPR":2,"wg_not_contains_multiple_RAN":2,"wg_not_contains_multiple_RDE":2,"wg_not_contains_multiple_REM":2,"wg_not_contains_multiple_SAOD":2,"wg_not_contains_multiple_SDRT":2,"wg_not_contains_multiple_SGIN":2,"wg_not_contains_multiple_TMRE":2,"wg_not_contains_multiple_TSLO":2,"wg_not_contains_multiple_USD":2,"wg_not_contains_multiple_USDLCM":2,"sf_id_t1_end2v4":1,"sf_id_t1_abab4":2,"sf_id_t1_behead5":2,"sf_id_t1_v2_ai":1,"sf_id_t1_v2_au":1,"sf_id_t2_vis_straight5":2,"sf_id_t2_vis_nohole5":2,"sf_id_t2_kvvk4":2,"sf_id_t2_midalpha5":2,"sf_id_t2_max3u5":2,"sf_id_t2_1constype4":2,"sf_id_t2_vratio60":2,"sf_id_t3_2rare":2,"sf_id_t3_vis_mirror4":3,"sf_id_t3_vis_curved4":3,"sf_id_t3_vkkv4":2,"sf_id_t3_2ng":3,"sf_id_t3_nosingle4":3,"sf_en_az_c_B":1,"sf_en_az_c_C":1,"sf_en_az_c_H":1,"sf_en_az_c_M":1,"sf_en_az_c_R":1,"sf_en_az_c_S":1,"sf_en_az_sw_X":3,"sf_en_az_ew_A":1,"sf_en_az_ew_C":1,"sf_en_az_ew_I":2,"sf_en_az_ew_O":2,"sf_en_az_ew_F":2,"sf_en_az_ew_U":2,"sf_en_az_ew_B":2,"sf_en_az_ew_V":2,"sf_en_az_2B":2,"sf_en_az_2D":2,"sf_en_az_2F":2,"sf_en_az_2G":2,"sf_en_az_2H":2,"sf_en_az_2K":2,"sf_en_az_2P":2,"sf_en_az_2V":2,"sf_en_az_2W":2,"sf_en_az_2Y":2,"sf_en_az_2Z":2,"sf_en_az_2Q":3,"sf_en_az_2J":3,"sf_en_az_2X":3,"sf_en_az_3A":2,"sf_en_az_3C":2,"sf_en_az_3D":2,"sf_en_az_3H":3,"sf_en_az_3B":3,"sf_en_az_3Y":3,"sf_en_az_3F":3};
 
 // Sudden Death (Round 7+, floor 8+) exclusions verified against KBBI (114k) & EN (369k):

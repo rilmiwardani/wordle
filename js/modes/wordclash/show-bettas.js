@@ -1,11 +1,13 @@
 // ============================================================
-// WORD CLASH AKUARIUM — 8 SHOW-GRADE CONTEST BETTAS + 1c GACHA / VIP SYSTEM
+// WORD CLASH AKUARIUM — 16 SHOW-GRADE CONTEST BETTAS + 1c GACHA / VIP SYSTEM
 // Offscreen body+scale sprite cache for 60fps performance with 25-40 fish!
 // ============================================================
 
 var WC_AQ_SHOW_MODE_KEY = 'wc_aq_show_mode';
 var WC_AQ_VIP_COINS_KEY = 'wc_aq_vip_coins';
 var WC_AQ_SHOW_MATCHES_KEY = 'wc_aq_show_matches_per_coin';
+var WC_AQ_LIKE_THRESHOLD_KEY = 'wc_aq_like_gacha_threshold';
+var WC_AQ_LIKE_MAX_MATCHES_KEY = 'wc_aq_like_gacha_max_matches';
 var WC_AQ_HOST_BETTA_KEY = 'wc_aq_host_betta';
 
 var wcAqShowMode = (function() {
@@ -36,6 +38,29 @@ var wcAqShowMatchesPerCoin = (function() {
   return 2;
 })();
 
+// Per-user Tap-Tap / Like Gacha trigger: default 150 likes per trigger (0 = OFF), applies in multiples, capped at 3 matches so Gift 1c/5c stays superior.
+var wcAqLikeGachaThreshold = (function() {
+  try {
+    var raw = localStorage.getItem(WC_AQ_LIKE_THRESHOLD_KEY);
+    if (raw !== null && raw !== '') {
+      var n = parseInt(raw, 10);
+      if ([0, 50, 100, 150, 200, 300, 500].indexOf(n) !== -1) return n;
+    }
+  } catch (e) {}
+  return 150;
+})();
+
+var wcAqLikeGachaMaxMatches = (function() {
+  try {
+    var raw = localStorage.getItem(WC_AQ_LIKE_MAX_MATCHES_KEY);
+    if (raw !== null && raw !== '') {
+      var n = parseInt(raw, 10);
+      if ([1, 2, 3, 5].indexOf(n) !== -1) return n;
+    }
+  } catch (e) {}
+  return 3;
+})();
+
 var wcAqHostBettaPref = (function() {
   try {
     var v = localStorage.getItem(WC_AQ_HOST_BETTA_KEY);
@@ -45,6 +70,8 @@ var wcAqHostBettaPref = (function() {
 })();
 
 var wcAqSessionGiftCoins = {};
+var wcAqUserLikeProgress = {}; // key -> accumulated likes toward next Tap-Tap Gacha milestone
+var wcAqUserLikeTotal = {}; // key -> total session likes counted for Tap-Tap Gacha
 var wcAqUserShowBetta = {};
 var wcAqUserLastShowBetta = {};
 var wcAqShowMatchesLeft = {}; // key -> remaining matches (number or Infinity for Unlimited Session)
@@ -211,6 +238,174 @@ var WC_AQ_SHOW_SPECS = {
       finBase: '#9f1239', finMid: '#e11d48', finBlend: '#f59e0b', finTip: '#fef08a',
       spot: '#dc2626', spot2: '#f59e0b', isTriTone: true,
       ray: 'rgba(254,240,138,0.68)', border: '#fde047'
+    }
+  },
+  blue_rim: {
+    id: 'blue_rim',
+    label: 'Blue Rim Cellophane HM',
+    shortLabel: 'BLUE RIM',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 28.53,
+    nameplatePad: 11,
+    tagBg: '#1d4ed8',
+    tagFg: '#ffffff',
+    ringCol: '#60a5fa',
+    bubbleBorder: '#bfdbfe',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#f8fafc', bodyDark: '#cbd5e1',
+      finBase: '#f8fafc', finMid: '#e0f2fe', finBlend: '#60a5fa', finTip: '#2563eb',
+      spot: '#3b82f6', spot2: '#1d4ed8', finRim: true, isTriTone: true,
+      ray: 'rgba(147,197,253,0.78)', border: '#93c5fd'
+    }
+  },
+  sakura_blossom: {
+    id: 'sakura_blossom',
+    label: 'Sakura Glass Veil HM',
+    shortLabel: 'SAKURA VEIL',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 31.70,
+    nameplatePad: 11,
+    tagBg: '#db2777',
+    tagFg: '#fff1f2',
+    ringCol: '#f472b6',
+    bubbleBorder: '#fbcfe8',
+    pal: {
+      bodyHi: '#fff5f7', bodyMid: '#fbcfe8', bodyDark: '#db2777',
+      finBase: '#fce7f3', finMid: '#f9a8d4', finBlend: '#f472b6', finTip: '#fff1f2',
+      spot: '#f472b6', spot2: '#be185d', isTriTone: true,
+      ray: 'rgba(255,241,242,0.82)', border: '#fbcfe8'
+    }
+  },
+  rose_gold: {
+    id: 'rose_gold',
+    label: 'Rose Gold Champagne HM',
+    shortLabel: 'ROSE GOLD',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 34.87,
+    nameplatePad: 11,
+    tagBg: '#be185d',
+    tagFg: '#fef3c7',
+    ringCol: '#fb7185',
+    bubbleBorder: '#fecdd3',
+    pal: {
+      bodyHi: '#fff7ed', bodyMid: '#f4b6a6', bodyDark: '#9f4a4f',
+      finBase: '#fde2d4', finMid: '#f5a998', finBlend: '#e89588', finTip: '#fef3c7',
+      spot: '#fde68a', spot2: '#be6a6d', finRim: true, isTriTone: true,
+      ray: 'rgba(254,243,199,0.84)', border: '#fed7aa'
+    }
+  },
+  cotton_candy: {
+    id: 'cotton_candy',
+    label: 'Cotton Candy Pastel HM',
+    shortLabel: 'COTTON CANDY',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 38.04,
+    nameplatePad: 11,
+    tagBg: '#ec4899',
+    tagFg: '#f0f9ff',
+    ringCol: '#f9a8d4',
+    bubbleBorder: '#bae6fd',
+    pal: {
+      bodyHi: '#fff1f2', bodyMid: '#f9a8d4', bodyDark: '#60a5fa',
+      finBase: '#fce7f3', finMid: '#f472b6', finBlend: '#93c5fd', finTip: '#e0f2fe',
+      spot: '#7dd3fc', spot2: '#f472b6', isTriTone: true,
+      ray: 'rgba(255,255,255,0.80)', border: '#bae6fd'
+    }
+  },
+  pearl_opal: {
+    id: 'pearl_opal',
+    label: 'Pearl Opal Dumbo',
+    shortLabel: 'PEARL OPAL',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: true,
+    translucentFin: true,
+    seed: 41.21,
+    nameplatePad: 11,
+    tagBg: '#475569',
+    tagFg: '#ffffff',
+    ringCol: '#e0f2fe',
+    bubbleBorder: '#f8fafc',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#f1f5f9', bodyDark: '#94a3b8',
+      finBase: '#f8fafc', finMid: '#e0f2fe', finBlend: '#f5d0fe', finTip: '#ffffff',
+      spot: '#bae6fd', spot2: '#e9d5ff', isTriTone: true,
+      ray: 'rgba(255,255,255,0.88)', border: '#e0f2fe'
+    }
+  },
+  peach_coral: {
+    id: 'peach_coral',
+    label: 'Peach Coral Silk HM',
+    shortLabel: 'PEACH CORAL',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 44.38,
+    nameplatePad: 11,
+    tagBg: '#ea580c',
+    tagFg: '#fff7ed',
+    ringCol: '#fdba74',
+    bubbleBorder: '#fed7aa',
+    pal: {
+      bodyHi: '#fff7ed', bodyMid: '#fdba74', bodyDark: '#e15b48',
+      finBase: '#ffedd5', finMid: '#fda481', finBlend: '#fb7185', finTip: '#fff7ed',
+      spot: '#fb923c', spot2: '#f43f5e', isTriTone: true,
+      ray: 'rgba(255,247,237,0.82)', border: '#fed7aa'
+    }
+  },
+  mint_tiffany: {
+    id: 'mint_tiffany',
+    label: 'Mint Tiffany Glass HM',
+    shortLabel: 'MINT TIFFANY',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 47.55,
+    nameplatePad: 11,
+    tagBg: '#0d9488',
+    tagFg: '#f0fdfa',
+    ringCol: '#5eead4',
+    bubbleBorder: '#99f6e4',
+    pal: {
+      bodyHi: '#f0fdfa', bodyMid: '#5eead4', bodyDark: '#0f766e',
+      finBase: '#ccfbf1', finMid: '#5eead4', finBlend: '#67e8f9', finTip: '#f0fdfa',
+      spot: '#99f6e4', spot2: '#0d9488', finRim: true, isTriTone: true,
+      ray: 'rgba(240,253,250,0.84)', border: '#99f6e4'
+    }
+  },
+  lilac_velvet: {
+    id: 'lilac_velvet',
+    label: 'Lilac Butterfly Veil HM',
+    shortLabel: 'LILAC VEIL',
+    finStyle: 'halfmoon',
+    variant: 'butterfly',
+    dumbo: false,
+    translucentFin: true,
+    seed: 50.72,
+    nameplatePad: 11,
+    tagBg: '#7e22ce',
+    tagFg: '#faf5ff',
+    ringCol: '#d8b4fe',
+    bubbleBorder: '#e9d5ff',
+    pal: {
+      bodyHi: '#faf5ff', bodyMid: '#d8b4fe', bodyDark: '#7e22ce',
+      finBase: '#f3e8ff', finMid: '#c084fc', finBlend: '#e9d5ff', finTip: '#ffffff',
+      spot: '#e9d5ff', spot2: '#9333ea', isTriTone: true,
+      ray: 'rgba(255,255,255,0.82)', border: '#e9d5ff'
     }
   }
 };
@@ -409,7 +604,36 @@ var WC_AQ_SHOW_ALIASES = {
   tancho: 'tancho_butterfly',
   koiemas: 'tancho_butterfly',
   tanchohm: 'tancho_butterfly',
-  redgold: 'tancho_butterfly'
+  redgold: 'tancho_butterfly',
+  bluerim: 'blue_rim',
+  rim: 'blue_rim',
+  birurim: 'blue_rim',
+  sakura: 'sakura_blossom',
+  blossom: 'sakura_blossom',
+  sakuraveil: 'sakura_blossom',
+  pinkglass: 'sakura_blossom',
+  rosegold: 'rose_gold',
+  champagne: 'rose_gold',
+  mawaremas: 'rose_gold',
+  cottoncandy: 'cotton_candy',
+  permenkapas: 'cotton_candy',
+  pastel: 'cotton_candy',
+  opal: 'pearl_opal',
+  pearl: 'pearl_opal',
+  mutiara: 'pearl_opal',
+  platinum: 'pearl_opal',
+  snowwhite: 'pearl_opal',
+  peach: 'peach_coral',
+  coral: 'peach_coral',
+  peachcoral: 'peach_coral',
+  aprikot: 'peach_coral',
+  tiffany: 'mint_tiffany',
+  mint: 'mint_tiffany',
+  minttiffany: 'mint_tiffany',
+  tosca: 'mint_tiffany',
+  lilac: 'lilac_velvet',
+  lilacveil: 'lilac_velvet',
+  ungupastel: 'lilac_velvet'
 };
 
 function wcAqShowRand(seed) {
@@ -540,11 +764,14 @@ function wcAqResolveShowSpecimenFromArgs(rawArgs) {
   var cleaned = String(rawArgs || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!cleaned) return null;
 
-  // Quick numbered Contest Betta picker: `!ikan kontes 1`..`8`, `!ikan gacha 1`..`8`, `!ikan vip 1`..`8`
-  var numMatch = cleaned.match(/^(?:kontes|gacha|show|vip)\s*([1-8])$/);
+  // Quick numbered Contest Betta picker: `!ikan kontes 1`..`16`, `!ikan gacha 1`..`16`, `!ikan vip 1`..`16`
+  var numMatch = cleaned.match(/^(?:kontes|gacha|show|vip)\s*(\d{1,2})$/);
   if (numMatch) {
-    var numId = WC_AQ_SHOW_SPEC_IDS[parseInt(numMatch[1], 10) - 1];
-    if (numId && WC_AQ_SHOW_SPECS[numId]) return WC_AQ_SHOW_SPECS[numId];
+    var numIdx = parseInt(numMatch[1], 10) - 1;
+    if (numIdx >= 0 && numIdx < WC_AQ_SHOW_SPEC_IDS.length) {
+      var numId = WC_AQ_SHOW_SPEC_IDS[numIdx];
+      if (numId && WC_AQ_SHOW_SPECS[numId]) return WC_AQ_SHOW_SPECS[numId];
+    }
   }
 
   var compact = cleaned.replace(/\s+/g, '');
@@ -979,6 +1206,92 @@ function wcAqHandleGiftEvent(data, coins) {
   return true;
 }
 
+// Handles incoming TikTok Live Like/Tap-Tap per user for Aquarium Contest Betta Gacha (applies in multiples, capped at wcAqLikeGachaMaxMatches).
+function wcAqHandleLikeEvent(data, addedLikes) {
+  if (typeof currentGameMode === 'undefined' || currentGameMode !== 'wordclash') return false;
+  if (typeof wcIsAquariumTheme !== 'function' || !wcIsAquariumTheme()) return false;
+  var threshold = Math.max(0, Math.floor(Number(wcAqLikeGachaThreshold) || 0));
+  if (threshold <= 0) return false;
+  if (wcAqShowMode === 'free') return false;
+
+  var inc = Math.max(0, Math.floor(Number(addedLikes) || 0));
+  if (inc <= 0 || !data) return false;
+
+  var rawId = data.uniqueId || data.userId || data.nickname || '';
+  var key = String(rawId).replace(/^@+/, '').trim().toLowerCase();
+  if (!key) return false;
+
+  wcAqUserLikeTotal[key] = (wcAqUserLikeTotal[key] || 0) + inc;
+  var acc = (wcAqUserLikeProgress[key] || 0) + inc;
+  var triggers = Math.floor(acc / threshold);
+  if (triggers <= 0) {
+    wcAqUserLikeProgress[key] = acc;
+    return false;
+  }
+  wcAqUserLikeProgress[key] = acc % threshold;
+
+  var displayName = String(data.nickname || data.uniqueId || 'Penonton').replace(/^@+/, '').trim() || 'Penonton';
+  var targetPlayer = (typeof wcPlayers !== 'undefined' && Array.isArray(wcPlayers))
+    ? wcPlayers.find(function(p) { return p && p.alive && String(p.id || '').replace(/^@+/, '').trim().toLowerCase() === key; })
+    : null;
+  var fxX = targetPlayer ? targetPlayer.x : (WC_AQ_TANK.x + WC_AQ_TANK.w * 0.5);
+  var fxY = targetPlayer ? targetPlayer.y : (WC_AQ_WATER_TOP + 46);
+  var safeDisp = (typeof sanitizeDisplayNickname === 'function')
+    ? sanitizeDisplayNickname(displayName, key, { maxLen: 10, maxEmojis: 1 })
+    : displayName.slice(0, 10);
+
+  // Permanent VIP Shield: never overwrite an active Permanent VIP Member's 3D fish
+  if (typeof wcAqHasActiveVipMember === 'function' && wcAqHasActiveVipMember(key)) {
+    var permVipSpec = (typeof wcAqGetVipBettaSpec === 'function') ? wcAqGetVipBettaSpec(key) : null;
+    if (permVipSpec && targetPlayer) {
+      wcAqApplyShowEffects(permVipSpec, targetPlayer, 'VIP TAP +' + (triggers * threshold) + '!', fxX, fxY);
+    }
+    return true;
+  }
+
+  // Host Shield: never overwrite custom Host fish
+  if (wcAqIsHostUser(key, data)) return false;
+
+  var cap = Math.max(1, Math.floor(Number(wcAqLikeGachaMaxMatches) || 3));
+  var prevMatches = wcAqGetUserShowMatchesLeft(key);
+  var isActiveGifter = ((wcAqSessionGiftCoins[key] || 0) > 0) && (prevMatches === Infinity || prevMatches >= cap);
+
+  // Protect active Giftees with higher/unlimited duration: do not downgrade or overwrite their gifted fish
+  if (isActiveGifter) {
+    var curSpec = wcAqLookupAnyShowSpec(wcAqUserShowBetta[key]);
+    if (curSpec && targetPlayer) {
+      wcAqApplyShowEffects(curSpec, targetPlayer, 'TAP +' + (triggers * threshold) + ' LIKE!', fxX, fxY);
+    }
+    return true;
+  }
+
+  // Roll a fresh random Contest Betta from the 16 strains; stack +1 match per multiple up to cap
+  var hadShow = !!wcAqUserShowBetta[key] && prevMatches > 0;
+  var rolled = wcAqPickRandomShowSpec(wcAqUserShowBetta[key] || wcAqUserLastShowBetta[key]);
+  wcAqUserShowBetta[key] = rolled.id;
+  wcAqUserLastShowBetta[key] = rolled.id;
+  wcAqClearShowColorTint(key);
+
+  var newMatches = (prevMatches === Infinity)
+    ? Infinity
+    : Math.min(cap, Math.max(prevMatches, 0) + triggers);
+  wcAqShowMatchesLeft[key] = newMatches;
+
+  var durBadge = (newMatches === Infinity)
+    ? '1 SESI'
+    : (newMatches >= cap && prevMatches >= cap
+      ? ('MAX ' + cap + 'M')
+      : (prevMatches > 0 && newMatches > prevMatches
+        ? ('+' + (newMatches - prevMatches) + 'M -> ' + newMatches + 'M')
+        : (newMatches + ' MATCH')));
+  var prefix = hadShow ? 'TAP REROLL! ' : 'TAP GACHA! ';
+  var tagTxt = targetPlayer
+    ? (prefix + rolled.shortLabel + ' (' + durBadge + ')')
+    : (safeDisp + ': ' + rolled.shortLabel + ' (' + durBadge + ')');
+  wcAqApplyShowEffects(rolled, targetPlayer, tagTxt, fxX, fxY);
+  return true;
+}
+
 // ─── ANATOMICALLY REALISTIC BETTA BODY + OFFSCREEN SPRITE CACHE (60FPS ZERO-LAG!) ───
 
 function _wcAqTraceShowBody(ctx, s, isAlien) {
@@ -1020,6 +1333,22 @@ function _wcAqPaintShowBodyInto(ctx, spec, s) {
     bg.addColorStop(0.74, '#dc2626'); bg.addColorStop(1, '#991b1b');
   } else if (id === 'black_samurai') {
     bg.addColorStop(0, '#334155'); bg.addColorStop(0.38, '#0f172a'); bg.addColorStop(1, '#020617');
+  } else if (id === 'blue_rim') {
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.58, '#f8fafc'); bg.addColorStop(1, '#dbeafe');
+  } else if (id === 'sakura_blossom') {
+    bg.addColorStop(0, '#fff5f7'); bg.addColorStop(0.45, '#fbcfe8'); bg.addColorStop(1, '#db2777');
+  } else if (id === 'rose_gold') {
+    bg.addColorStop(0, '#fff7ed'); bg.addColorStop(0.42, '#f4b6a6'); bg.addColorStop(1, '#9f4a4f');
+  } else if (id === 'cotton_candy') {
+    bg.addColorStop(0, '#fff1f2'); bg.addColorStop(0.48, '#f9a8d4'); bg.addColorStop(1, '#60a5fa');
+  } else if (id === 'pearl_opal') {
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, '#f1f5f9'); bg.addColorStop(1, '#cbd5e1');
+  } else if (id === 'peach_coral') {
+    bg.addColorStop(0, '#fff7ed'); bg.addColorStop(0.44, '#fdba74'); bg.addColorStop(1, '#e15b48');
+  } else if (id === 'mint_tiffany') {
+    bg.addColorStop(0, '#f0fdfa'); bg.addColorStop(0.46, '#5eead4'); bg.addColorStop(1, '#0f766e');
+  } else if (id === 'lilac_velvet') {
+    bg.addColorStop(0, '#faf5ff'); bg.addColorStop(0.46, '#d8b4fe'); bg.addColorStop(1, '#7e22ce');
   } else {
     bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, '#f1f5f9'); bg.addColorStop(1, '#cbd5e1');
   }
@@ -1068,6 +1397,33 @@ function _wcAqPaintShowBodyInto(ctx, spec, s) {
     ctx.beginPath();
     ctx.ellipse(-0.56 * s, 0, 0.50 * s, 0.28 * s, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(245,158,11,0.34)'; ctx.fill();
+  } else if (id === 'blue_rim') {
+    // Crisp cobalt-blue tail-base rim accent on snow-white satin body
+    ctx.beginPath();
+    ctx.ellipse(-0.82 * s, 0, 0.34 * s, 0.34 * s, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(37,99,235,0.28)'; ctx.fill();
+  } else if (id === 'cotton_candy') {
+    // Soft pastel sky-blue & blush-pink watercolor clouds on body
+    ctx.beginPath();
+    ctx.ellipse(-0.44 * s, -0.06 * s, 0.56 * s, 0.32 * s, 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(125,211,252,0.52)'; ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0.38 * s, 0.08 * s, 0.44 * s, 0.28 * s, -0.14, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(249,168,212,0.58)'; ctx.fill();
+  } else if (id === 'pearl_opal') {
+    // Soft opalescent mint-lavender mother-of-pearl blush
+    ctx.beginPath();
+    ctx.ellipse(-0.22 * s, -0.10 * s, 0.58 * s, 0.26 * s, -0.08, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(186,230,253,0.42)'; ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0.24 * s, 0.12 * s, 0.44 * s, 0.22 * s, 0.10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(245,208,254,0.40)'; ctx.fill();
+  } else if (id === 'sakura_blossom' || id === 'peach_coral') {
+    // Soft rosy cheek & petal blush gradient along dorsal ridge
+    ctx.beginPath();
+    ctx.ellipse(0.32 * s, -0.10 * s, 0.46 * s, 0.24 * s, -0.10, 0, Math.PI * 2);
+    ctx.fillStyle = id === 'sakura_blossom' ? 'rgba(255,255,255,0.48)' : 'rgba(255,247,237,0.46)';
+    ctx.fill();
   }
 
   // Imbricated overlapping fish scales (baked once into offscreen sprite!)
@@ -1105,8 +1461,25 @@ function _wcAqPaintShowBodyInto(ctx, spec, s) {
           ctx.fill();
           ctx.strokeStyle = 'rgba(15,23,42,0.72)'; ctx.lineWidth = Math.max(0.75, s * 0.020); ctx.stroke();
         }
+      } else if (id === 'rose_gold') {
+        ctx.fillStyle = ((row + col) % 2 === 0) ? 'rgba(254,243,199,0.46)' : 'rgba(251,113,133,0.26)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(159,74,79,0.30)'; ctx.lineWidth = Math.max(0.55, s * 0.015); ctx.stroke();
+      } else if (id === 'pearl_opal') {
+        if (rv < 0.45) {
+          ctx.fillStyle = rv < 0.24 ? 'rgba(224,242,254,0.52)' : 'rgba(250,232,255,0.48)';
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(148,163,184,0.26)'; ctx.lineWidth = Math.max(0.52, s * 0.014); ctx.stroke();
+      } else if (id === 'mint_tiffany' || id === 'lilac_velvet' || id === 'sakura_blossom') {
+        if (rv < 0.34) {
+          ctx.fillStyle = 'rgba(255,255,255,0.34)';
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = Math.max(0.52, s * 0.014); ctx.stroke();
       } else {
-        ctx.strokeStyle = id === 'tancho_butterfly' ? 'rgba(148,163,184,0.28)' : 'rgba(255,255,255,0.18)';
+        ctx.strokeStyle = (id === 'tancho_butterfly' || id === 'blue_rim')
+          ? 'rgba(148,163,184,0.28)' : 'rgba(255,255,255,0.18)';
         ctx.lineWidth = Math.max(0.55, s * 0.015); ctx.stroke();
       }
     }
@@ -2371,22 +2744,30 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
   var strips = lowDetail ? 6 : (spec.finStyle === 'halfmoon' ? 12 : 11);
 
   var hasNextGenFins = (typeof wcAqDrawNextGenSilkTail === 'function' && typeof wcAqDrawNextGenDorsalAnal === 'function');
+  var isTranslucent = !!(spec && spec.translucentFin);
 
   // 1. Back Silk Tail Veil (Z = -1)
   if (hasNextGenFins && !lowDetail) {
+    ctx.save();
+    if (isTranslucent) ctx.globalAlpha *= 0.56;
     wcAqDrawNextGenSilkTail(ctx, tailAnchor, tailSpan, tailLen, strips, phase, pal, variant, 0, flareScale);
+    ctx.restore();
   }
 
   // 2. Wide 2-Layer Sweeping Dorsal & Anal Silk Sails
   if (hasNextGenFins) {
+    ctx.save();
+    if (isTranslucent) ctx.globalAlpha *= 0.68;
     wcAqDrawNextGenDorsalAnal(ctx, spine, L * 1.08, phase, pal, variant, true, flareScale, lowDetail);
     wcAqDrawNextGenDorsalAnal(ctx, spine, L * 1.08, phase, pal, variant, false, flareScale, lowDetail);
+    ctx.restore();
   }
 
   // 3. Long Graceful Flowing Ventral (Pelvic) Ribbon Fins under throat
   var ventAnchor = spine[3];
   var vWave = noAnim ? 0 : Math.sin(phase * 1.25) * L * 0.055;
   ctx.save();
+  if (isTranslucent) ctx.globalAlpha *= 0.72;
   ctx.beginPath();
   ctx.moveTo(ventAnchor.x + L * 0.03, ventAnchor.y + ventAnchor.halfW * 0.86);
   ctx.quadraticCurveTo(ventAnchor.x - L * 0.02, ventAnchor.y + L * 0.44, ventAnchor.x - L * 0.16 + vWave, ventAnchor.y + L * 0.62);
@@ -2403,12 +2784,16 @@ function wcAqDrawShowGradeBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitc
   ctx.stroke();
   ctx.restore();
 
-  // 4. Primary 3D Pleated Silk Tail + Iridescent Highlight Crest Pass
+  // 4. Primary 3D Pleated Silk Tail + Iridescent Highlight Crest Pass (Sheer Cellophane Veil when translucentFin)
   if (hasNextGenFins) {
+    ctx.save();
+    if (isTranslucent) ctx.globalAlpha *= 0.70;
     wcAqDrawNextGenSilkTail(ctx, tailAnchor, tailSpan, tailLen, strips, phase, pal, variant, 1, flareScale);
     if (!lowDetail) {
+      if (isTranslucent) ctx.globalAlpha *= 0.78;
       wcAqDrawNextGenSilkTail(ctx, tailAnchor, tailSpan * 0.90, tailLen * 0.93, strips, phase, pal, variant, 2, flareScale);
     }
+    ctx.restore();
   }
 
   // Strain-signature shimmering accents layered over the wide 3D silk tail (harmonized if custom tinted!)
@@ -2716,4 +3101,5 @@ window.wcAqClearHostBettaPref = wcAqClearHostBettaPref;
 window.wcAqClearUserShowBetta = wcAqClearUserShowBetta;
 window.wcAqTryHandleShowBettaCommand = wcAqTryHandleShowBettaCommand;
 window.wcAqHandleGiftEvent = wcAqHandleGiftEvent;
+window.wcAqHandleLikeEvent = wcAqHandleLikeEvent;
 window.wcAqDrawShowGradeBetta = wcAqDrawShowGradeBetta;

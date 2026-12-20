@@ -805,7 +805,8 @@ function wcTwStepRouletteVisual(isInitial) {
     }
     wcTw.rollingTickIdx++;
     if (shown) {
-      titleEl.innerHTML = wcFormatRuleTitleHtml(shown.title);
+      titleEl.innerHTML = shown.titleHtml ? shown.titleHtml : wcFormatRuleTitleHtml(shown.title);
+      titleEl.classList.toggle('has-visual-slots', !!shown.titleHtml);
       if (shown.subHtml) subEl.innerHTML = shown.subHtml; else subEl.textContent = shown.sub;
       titleEl.classList.remove('wc-roll-tick');
       void titleEl.offsetWidth;

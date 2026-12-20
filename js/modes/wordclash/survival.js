@@ -1561,10 +1561,14 @@ function wcBuildAquariumCommandTickerHtml() {
   if (showMode !== 'free' && likeThr > 0) {
     tips.push('<i class="fa-solid fa-heart"></i> Tap-Tap <span class="wc-cmd-pill">' + likeThr + ' Like</span> = Gacha 16 Cupang Kontes (Kelipatan, maks ' + likeMax + ' Match)');
   }
+  if (typeof wcIsDuoActive === 'function' && wcIsDuoActive()) {
+    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: <span class="wc-cmd-pill">!duo @teman</span> pilih pasangan &bull; 1 Jawab = Gendong &bull; 2 Jawab = +Perisai Kompak');
+  }
   tips.push('<i class="fa-solid fa-gem"></i> Member VIP 3D: <span class="wc-cmd-pill">!ikan vip</span> / <span class="wc-cmd-pill">!ikan beluga</span> / <span class="wc-cmd-pill">!ikan nemo</span>');
   tips.push('<i class="fa-solid fa-rotate-left"></i> Balik Warna Asli: <span class="wc-cmd-pill">!ikan reset</span>');
   return tips.map(function(t) {
-    return '<span class="wc-ko-marquee-item is-info-item">' + t + '</span>';
+    var crisp = t.replace(/<span class="wc-cmd-pill">!/g, '<span class="wc-cmd-pill"><span class="wc-cmd-bang">!</span>');
+    return '<span class="wc-ko-marquee-item is-info-item">' + crisp + '</span>';
   }).join('<span class="wc-ko-sep">&bull;</span>') + '<span class="wc-ko-sep">&bull;</span>';
 }
 
@@ -1801,10 +1805,24 @@ function wcUpdateHud() {
   var hintTxt = document.getElementById('wcLobbyHintText');
   var priLabel = document.getElementById('wcQuickPrimaryLabel');
 
+  var isDuoHud = (typeof wcIsDuoActive === 'function') && wcIsDuoActive();
+  var duoAlivePairs = (isDuoHud && typeof wcDuoGetAlivePairs === 'function') ? wcDuoGetAlivePairs() : [];
+  var duoSafePairsCnt = isDuoHud ? duoAlivePairs.filter(function(pr) {
+    var ms = wcDuoGetPairMembers(pr);
+    return ms.some(function(m) { return m && m.alive && m.safe; });
+  }).length : 0;
+  var duoDangerPairsCnt = isDuoHud ? Math.max(0, duoAlivePairs.length - duoSafePairsCnt) : 0;
+
   if (safeEl) {
-    safeEl.innerHTML = (wcPhase === 'lobby' || wcPhase === 'rolling')
-      ? ('<i class="fa-solid fa-users"></i> ' + alive.length + '/' + wcSettings.maxPlayers + ' Siap')
-      : ('<i class="fa-solid fa-check"></i> ' + safeCnt + ' Aman');
+    if (isDuoHud) {
+      safeEl.innerHTML = (wcPhase === 'lobby' || wcPhase === 'rolling')
+        ? ('<i class="fa-solid fa-user-group"></i> ' + duoAlivePairs.length + ' Duo (' + alive.length + '/' + wcSettings.maxPlayers + ')')
+        : ('<i class="fa-solid fa-user-group"></i> ' + duoSafePairsCnt + ' Duo Aman');
+    } else {
+      safeEl.innerHTML = (wcPhase === 'lobby' || wcPhase === 'rolling')
+        ? ('<i class="fa-solid fa-users"></i> ' + alive.length + '/' + wcSettings.maxPlayers + ' Siap')
+        : ('<i class="fa-solid fa-check"></i> ' + safeCnt + ' Aman');
+    }
   }
   if (dangerEl) {
     if (wcPaused) {
@@ -1818,13 +1836,15 @@ function wcUpdateHud() {
         ? '<i class="fa-solid fa-lock"></i> SIAP!'
         : '<i class="fa-solid fa-shuffle"></i> ACAK RULE';
     } else if (wcPhase === 'lag_grace') {
-      dangerEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> LAG · ' + dangerCnt + ' Bahaya';
+      dangerEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> LAG · ' + (isDuoHud ? (duoDangerPairsCnt + ' Duo') : (dangerCnt + ' Bahaya'));
     } else if (wcPhase === 'clash') {
       dangerEl.innerHTML = '<i class="fa-solid fa-burst"></i> ' + dangerCnt + ' Target';
     } else if (wcPhase === 'ko_overlay') {
       dangerEl.innerHTML = '<i class="fa-solid fa-skull"></i> MEMORIAL';
     } else {
-      dangerEl.innerHTML = '<i class="fa-solid fa-skull"></i> ' + dangerCnt + ' Bahaya';
+      dangerEl.innerHTML = isDuoHud
+        ? ('<i class="fa-solid fa-skull"></i> ' + duoDangerPairsCnt + ' Duo Bahaya')
+        : ('<i class="fa-solid fa-skull"></i> ' + dangerCnt + ' Bahaya');
     }
   }
   if (langEl) {
@@ -1939,7 +1959,11 @@ function wcSpawnFloatingPill(player, word, rejectReason) {
 }
 
 function wcMarkPlayerSafe(player, word) {
-  if (!player || !player.alive || player.safe || (wcPhase !== 'playing' && wcPhase !== 'lag_grace')) return;
+  if (!player || !player.alive || (wcPhase !== 'playing' && wcPhase !== 'lag_grace')) return;
+  if (typeof wcIsDuoActive === 'function' && wcIsDuoActive() && typeof wcDuoHandlePlayerAnswer === 'function') {
+    if (wcDuoHandlePlayerAnswer(player, word)) return;
+  }
+  if (player.safe) return;
   player.safe = true;
   player.word = word;
   player.popScale = 1.42;
@@ -2196,6 +2220,7 @@ function wcSetupRound(roundNum) {
   wcRouletteDurationMs = (roundNum === 1) ? 2500 : 6000;
 
   // Reset alive player states visually for upcoming round
+  if (typeof wcDuoOnRoundSetup === 'function') wcDuoOnRoundSetup(roundNum);
   wcAqResetTransientFx(true);
   wcRescaleAliveRadii();
   if (typeof wcAqSyncTankBounds === 'function') wcAqSyncTankBounds();
@@ -2352,7 +2377,13 @@ function wcRefreshLobbySubText() {
   var lobbySec = Math.max(5, parseInt(wcSettings.lobbyDuration, 10) || 15);
   var kwPlain = wcFormatJoinKeywordsPlain();
   var joinedCnt = wcPlayers.filter(function(p) { return p.alive; }).length;
-  if (wcSettings.joinMode === 'lobby') {
+  var isDuoL = (typeof wcIsDuoActive === 'function') && wcIsDuoActive();
+  var minReqL = isDuoL ? 4 : WC_MIN_PLAYERS_TO_START;
+  if (isDuoL) {
+    subEl.textContent = joinedCnt < minReqL
+      ? ('Ketik ' + kwPlain + ' atau !duo @teman · Minimal ' + minReqL + ' pemain / 2 Duo (' + joinedCnt + '/' + minReqL + ')')
+      : ('Ketik ' + kwPlain + ' atau !duo @teman · ' + joinedCnt + ' pemain siap · 1 Jawab = Gendong, 2 Jawab = +Perisai!');
+  } else if (wcSettings.joinMode === 'lobby') {
     subEl.textContent = joinedCnt < WC_MIN_PLAYERS_TO_START
       ? ('Ketik ' + kwPlain + ' di chat · Minimal ' + WC_MIN_PLAYERS_TO_START + ' pemain (' + joinedCnt + '/' + WC_MIN_PLAYERS_TO_START + ')')
       : ('Ketik ' + kwPlain + ' di chat · ' + joinedCnt + ' pemain siap, tunggu host Mulai Match');
@@ -2393,7 +2424,10 @@ function wcStartLobbyPhase() {
   var arenaBox = document.getElementById('wcArenaBox');
   var rollFill = document.getElementById('wcRollProgressFill');
 
-  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-door-open"></i> LOBBY TERBUKA';
+  var isDuoStart = (typeof wcIsDuoActive === 'function') && wcIsDuoActive();
+  if (tierEl) tierEl.innerHTML = isDuoStart
+    ? '<i class="fa-solid fa-user-group"></i> LOBBY DUO BERPASANGAN'
+    : '<i class="fa-solid fa-door-open"></i> LOBBY TERBUKA';
   if (scopeEl) {
     var initJoined = wcPlayers.filter(function(p) { return p.alive; }).length;
     scopeEl.textContent = (wcSettings.joinMode === 'auto')
@@ -2467,6 +2501,13 @@ function wcShatterPlayer(loser) {
       window.sounds.playWordClashKo();
     } else if (window.sounds && typeof window.sounds.playDelete === 'function') {
       window.sounds.playDelete();
+    }
+    // In Space Orbit / Classic Duo Twin Pod mode, shattering the Pod Leader shatters its partner in sync!
+    if (typeof wcDuoUseClassicTwinPod === 'function' && wcDuoUseClassicTwinPod() && typeof wcDuoGetPartner === 'function') {
+      var twinPartner = wcDuoGetPartner(loser);
+      if (twinPartner && twinPartner.alive && !twinPartner.safe) {
+        wcShatterPlayer(twinPartner);
+      }
     }
   }
   var cont = document.getElementById('wordclashContainer');
@@ -2545,10 +2586,16 @@ function wcFinishBattlePhase() {
   }
 
   var remaining = wcPlayers.filter(function(p) { return p.alive; });
+  var isDuoFin = (typeof wcIsDuoActive === 'function') && wcIsDuoActive();
+  var aliveDuoPairsFin = (isDuoFin && typeof wcDuoGetAlivePairs === 'function') ? wcDuoGetAlivePairs() : [];
+  var winningDuoObj = (isDuoFin && aliveDuoPairsFin.length === 1) ? { __isDuoPair: true, pair: aliveDuoPairsFin[0] } : null;
+
   // Short Fuse Flow: ALWAYS show 3s Memorial (ko_overlay) first when KOs occurred — even before crowning Champion!
   if (wcClashLosersSnapshot && wcClashLosersSnapshot.length > 0) {
-    var pendingChamp = (remaining.length === 1) ? remaining[0] : null;
+    var pendingChamp = winningDuoObj || ((remaining.length === 1) ? remaining[0] : null);
     wcShowKoOverlay(wcClashLosersSnapshot, remaining.length, false, false, pendingChamp);
+  } else if (winningDuoObj && typeof wcShowDuoChampionOverlay === 'function') {
+    wcShowDuoChampionOverlay(winningDuoObj.pair);
   } else if (remaining.length === 1) {
     wcShowChampionOverlay(remaining[0]);
   } else if (remaining.length === 0) {
@@ -2565,6 +2612,11 @@ function wcStartBattlePhase() {
 
   var arenaBox = document.getElementById('wcArenaBox');
   if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag');
+
+  // Duo Mode: Perisai Kompak breaks to save 0/2 failed Duos before Clash begins (unless Final 2 Sudden Death!)
+  if (typeof wcDuoApplyShieldSavesBeforeBattle === 'function') {
+    wcDuoApplyShieldSavesBeforeBattle();
+  }
 
   var alive = wcPlayers.filter(function(p) { return p.alive; });
   var safeOnes = alive.filter(function(p) { return p.safe; });
@@ -2709,7 +2761,11 @@ function wcAdvanceFromMemorial() {
   wcMemorialNextAction = 'next_round';
 
   if (action === 'champion' && champ) {
-    wcShowChampionOverlay(champ);
+    if (champ.__isDuoPair && champ.pair && typeof wcShowDuoChampionOverlay === 'function') {
+      wcShowDuoChampionOverlay(champ.pair);
+    } else {
+      wcShowChampionOverlay(champ);
+    }
   } else if (action === 'reset') {
     if (typeof wcAqOnMatchCompleted === 'function') wcAqOnMatchCompleted(wcPlayers);
     resetWordClashArena();

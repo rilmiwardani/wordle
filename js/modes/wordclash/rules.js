@@ -77,6 +77,10 @@ function wcBuildRuleVisualSlotsHtml(d) {
   function addDots() {
     parts.push('<span class="wc-rslot-dots" aria-hidden="true">&middot;&middot;&middot;</span>');
   }
+  function addMod(kind, ch) {
+    var sym = kind === 'no' ? '&#x2715;' : '+';
+    parts.push('<span class="wc-rslot-mod is-' + kind + '">' + sym + wcEscapeHtml(String(ch || '').toUpperCase()) + '</span>');
+  }
 
   var tileCount = 0;
   switch (t) {
@@ -122,6 +126,108 @@ function wcBuildRuleVisualSlotsHtml(d) {
       addFilled(p[0]);
       addEmpty(Math.max(0, ex - 1 - String(p[0]).length));
       tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_3RD_LETTER': {
+      if (ex < 4 || !p[0]) return '';
+      addEmpty(2);
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - 2 - String(p[0]).length));
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_2ND_LAST': {
+      if (ex < 4 || !p[0]) return '';
+      addEmpty(Math.max(0, ex - 2));
+      addFilled(p[0]);
+      addEmpty(1);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_START_MID': {
+      if (ex < 5 || !p[0] || !p[1]) return '';
+      var smMid = Math.floor(ex / 2);
+      addFilled(p[0]);
+      addEmpty(Math.max(0, smMid - String(p[0]).length));
+      addFilled(p[1]);
+      addEmpty(Math.max(0, ex - smMid - String(p[1]).length));
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_MID_END': {
+      if (ex < 5 || !p[0] || !p[1]) return '';
+      var meMid = Math.floor(ex / 2);
+      var meEndL = String(p[1]).length;
+      addEmpty(meMid);
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - meMid - String(p[0]).length - meEndL));
+      addFilled(p[1]);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_2ND_AND_END': {
+      if (ex < 4 || !p[0] || !p[1]) return '';
+      var aeEndL = String(p[1]).length;
+      addEmpty(1);
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - 2 - aeEndL));
+      addFilled(p[1]);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_START_2ND_LAST': {
+      if (ex < 5 || !p[0] || !p[1]) return '';
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - 2 - String(p[0]).length));
+      addFilled(p[1]);
+      addEmpty(1);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_TRIPLE_POS': {
+      if (ex < 5 || !p[0] || !p[1] || !p[2]) return '';
+      var tpMid = Math.floor(ex / 2);
+      var tpEndL = String(p[2]).length;
+      addFilled(p[0]);
+      addEmpty(Math.max(0, tpMid - String(p[0]).length));
+      addFilled(p[1]);
+      addEmpty(Math.max(0, ex - tpMid - String(p[1]).length - tpEndL));
+      addFilled(p[2]);
+      tileCount = ex;
+      break;
+    }
+    case 'EXACT_LENGTH_STARTS_NO_LETTER': {
+      if (ex < 4 || !p[0] || !p[1]) return '';
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - String(p[0]).length));
+      addMod('no', p[1]);
+      tileCount = ex + 2;
+      break;
+    }
+    case 'EXACT_LENGTH_ENDS_NO_LETTER': {
+      if (ex < 4 || !p[0] || !p[1]) return '';
+      addEmpty(Math.max(0, ex - String(p[0]).length));
+      addFilled(p[0]);
+      addMod('no', p[1]);
+      tileCount = ex + 2;
+      break;
+    }
+    case 'EXACT_LENGTH_SE_CONTAINS': {
+      if (ex < 5 || !p[0] || !p[1] || !p[2]) return '';
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - String(p[0]).length - String(p[1]).length));
+      addFilled(p[1]);
+      addMod('has', p[2]);
+      tileCount = ex + 2;
+      break;
+    }
+    case 'EXACT_LENGTH_SE_NO_LETTER': {
+      if (ex < 5 || !p[0] || !p[1] || !p[2]) return '';
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - String(p[0]).length - String(p[1]).length));
+      addFilled(p[1]);
+      addMod('no', p[2]);
+      tileCount = ex + 2;
       break;
     }
     case 'SECOND_LETTER': {
@@ -954,6 +1060,89 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_ex_t3_7_2nd_R', 3, 'EXACT_LENGTH_SECOND_LETTER', '7H · KE-2 R', ['R'], 7, 7, 7, 0, 'id');
   add('sf_id_ex_t3_8_2nd_U', 3, 'EXACT_LENGTH_SECOND_LETTER', '8H · KE-2 U', ['U'], 8, 8, 8, 0, 'id');
   add('sf_id_ex_t3_8_2nd_R', 3, 'EXACT_LENGTH_SECOND_LETTER', '8H · KE-2 R', ['R'], 8, 8, 8, 0, 'id');
+
+  // Expanded Multi-Clue Visual-Slot Puzzle Rules (104 KBBI-verified rules across Tier 1 / Tier 2 / Tier 3 & Sudden Death)
+  // Tier 1 (R1–2 Mudah, exactL 4–5): 18 visual-slot rules
+  ['A', 'E', 'I', 'U', 'O'].forEach(function(p) {
+    add('sf_id_ex_sl_t1_4_2nd_' + p, 1, 'EXACT_LENGTH_SECOND_LETTER', '4H · KE-2 ' + p, [p], 4, 4, 4, 0, 'id');
+  });
+  ['N', 'R', 'L', 'S', 'T'].forEach(function(p) {
+    add('sf_id_ex_sl_t1_5_3rd_' + p, 1, 'EXACT_LENGTH_3RD_LETTER', '5H · KE-3 ' + p, [p], 5, 5, 5, 0, 'id');
+  });
+  ['A', 'I', 'U'].forEach(function(p) {
+    add('sf_id_ex_sl_t1_5_2last_' + p, 1, 'EXACT_LENGTH_2ND_LAST', '5H · 2L ' + p, [p], 5, 5, 5, 0, 'id');
+  });
+  [['K','A'], ['B','A'], ['P','A'], ['S','A']].forEach(function(pr) {
+    add('sf_id_ex_sl_t1_5s2l_' + pr[0] + pr[1], 1, 'EXACT_LENGTH_START_2ND_LAST', '5H · ' + pr[0] + '..' + pr[1] + '.', pr, 5, 5, 5, 0, 'id');
+  });
+  add('sf_id_ex_sl_t1_5_2e_AN', 1, 'EXACT_LENGTH_2ND_AND_END', '5H · .A..N', ['A', 'N'], 5, 5, 5, 0, 'id');
+
+  // Tier 2 (R3–4 Sedang, exactL 5–6): 38 multi-clue visual-slot rules
+  [['K','R'], ['K','N'], ['P','N'], ['S','N'], ['T','N'], ['M','N'], ['B','N'], ['P','R'], ['S','R']].forEach(function(pr) {
+    add('sf_id_ex_sl_t2_5sm_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_START_MID', '5H · ' + pr[0] + '.' + pr[1] + '..', pr, 5, 5, 5, 0, 'id');
+  });
+  [['N','A'], ['R','A'], ['L','A'], ['K','N'], ['R','N'], ['L','N']].forEach(function(pr) {
+    add('sf_id_ex_sl_t2_5me_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_MID_END', '5H · ..' + pr[0] + '.' + pr[1], pr, 5, 5, 5, 0, 'id');
+  });
+  [['A','R'], ['A','K'], ['E','N'], ['I','A'], ['U','A']].forEach(function(pr) {
+    add('sf_id_ex_sl_t2_5_2e_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_2ND_AND_END', '5H · .' + pr[0] + '..' + pr[1], pr, 5, 5, 5, 0, 'id');
+  });
+  [['A','N'], ['E','N'], ['A','G'], ['E','G'], ['I','N'], ['U','N']].forEach(function(pr) {
+    add('sf_id_ex_sl_t2_6_2e_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_2ND_AND_END', '6H · .' + pr[0] + '...' + pr[1], pr, 6, 6, 6, 0, 'id');
+  });
+  [['M','A'], ['P','A'], ['K','A'], ['B','A']].forEach(function(pr) {
+    add('sf_id_ex_sl_t2_6s2l_' + pr[0] + pr[1], 2, 'EXACT_LENGTH_START_2ND_LAST', '6H · ' + pr[0] + '...' + pr[1] + '.', pr, 6, 6, 6, 0, 'id');
+  });
+  ['N', 'R', 'L'].forEach(function(p) {
+    add('sf_id_ex_sl_t2_6_3rd_' + p, 2, 'EXACT_LENGTH_3RD_LETTER', '6H · KE-3 ' + p, [p], 6, 6, 6, 0, 'id');
+  });
+  ['A', 'I'].forEach(function(p) {
+    add('sf_id_ex_sl_t2_6_2last_' + p, 2, 'EXACT_LENGTH_2ND_LAST', '6H · 2L ' + p, [p], 6, 6, 6, 0, 'id');
+  });
+  [['B','N','A'], ['K','N','A'], ['P','N','A']].forEach(function(tr) {
+    add('sf_id_ex_sl_t2_6sec_' + tr[0] + tr[1] + tr[2], 2, 'EXACT_LENGTH_SE_CONTAINS', '6H · ' + tr[0] + '..' + tr[1] + ' +' + tr[2], tr, 6, 6, 6, 0, 'id');
+  });
+
+  // Tier 3 (R5–6 Sulit exactL 7 & R7+ Sudden Death exactL 8–9): 48 challenging multi-clue visual-slot rules
+  [['M','A'], ['P','A'], ['B','A'], ['K','A'], ['T','A'], ['S','A']].forEach(function(pr) {
+    add('sf_id_ex_sl_t3_7sm_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_START_MID', '7H · ' + pr[0] + '..' + pr[1] + '...', pr, 7, 7, 7, 0, 'id');
+  });
+  [['A','N'], ['N','N'], ['I','N'], ['U','N']].forEach(function(pr) {
+    add('sf_id_ex_sl_t3_7me_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_MID_END', '7H · ...' + pr[0] + '..' + pr[1], pr, 7, 7, 7, 0, 'id');
+  });
+  [['P','A','N'], ['K','A','N'], ['B','A','N'], ['S','A','N'], ['T','A','N']].forEach(function(tr) {
+    add('sf_id_ex_sl_t3_7tri_' + tr[0] + tr[1] + tr[2], 3, 'EXACT_LENGTH_TRIPLE_POS', '7H · ' + tr[0] + '·' + tr[1] + '·' + tr[2], tr, 7, 7, 7, 0, 'id');
+  });
+  add('sf_id_ex_sl_t3_9tri_PAN', 3, 'EXACT_LENGTH_TRIPLE_POS', '9H · P·A·N', ['P', 'A', 'N'], 9, 9, 9, 0, 'id');
+  [['E','N'], ['A','N'], ['E','I']].forEach(function(pr) {
+    add('sf_id_ex_sl_t3_7_2e_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_2ND_AND_END', '7H · .' + pr[0] + '....' + pr[1], pr, 7, 7, 7, 0, 'id');
+  });
+  [['E','N'], ['A','N'], ['I','N'], ['U','N']].forEach(function(pr) {
+    add('sf_id_ex_sl_t3_8_2e_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_2ND_AND_END', '8H · .' + pr[0] + '.....' + pr[1], pr, 8, 8, 8, 0, 'id');
+  });
+  [['M','A'], ['P','A']].forEach(function(pr) {
+    add('sf_id_ex_sl_t3_7s2l_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_START_2ND_LAST', '7H · ' + pr[0] + '....' + pr[1] + '.', pr, 7, 7, 7, 0, 'id');
+  });
+  [['P','A'], ['M','A'], ['K','A']].forEach(function(pr) {
+    add('sf_id_ex_sl_t3_8s2l_' + pr[0] + pr[1], 3, 'EXACT_LENGTH_START_2ND_LAST', '8H · ' + pr[0] + '.....' + pr[1] + '.', pr, 8, 8, 8, 0, 'id');
+  });
+  add('sf_id_ex_sl_t3_7se2_KE_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '7H · KE..AN', ['KE', 'AN'], 7, 7, 7, 0, 'id');
+  add('sf_id_ex_sl_t3_8se2_KE_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '8H · KE..AN', ['KE', 'AN'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_sl_t3_8se2_PE_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '8H · PE..AN', ['PE', 'AN'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_sl_t3_8se3_BER_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '8H · BER..AN', ['BER', 'AN'], 8, 8, 8, 0, 'id');
+  add('sf_id_ex_sl_t3_9se3_PEN_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '9H · PEN..AN', ['PEN', 'AN'], 9, 9, 9, 0, 'id');
+  add('sf_id_ex_sl_t3_9se3_PER_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '9H · PER..AN', ['PER', 'AN'], 9, 9, 9, 0, 'id');
+  add('sf_id_ex_sl_t3_9se3_BER_AN', 3, 'EXACT_LENGTH_STARTS_AND_ENDS', '9H · BER..AN', ['BER', 'AN'], 9, 9, 9, 0, 'id');
+  [['P','N','R'], ['K','N','R'], ['B','N','R']].forEach(function(tr) {
+    add('sf_id_ex_sl_t3_7sec_' + tr[0] + tr[1] + tr[2], 3, 'EXACT_LENGTH_SE_CONTAINS', '7H · ' + tr[0] + '..' + tr[1] + ' +' + tr[2], tr, 7, 7, 7, 0, 'id');
+    add('sf_id_ex_sl_t3_8sec_' + tr[0] + tr[1] + tr[2], 3, 'EXACT_LENGTH_SE_CONTAINS', '8H · ' + tr[0] + '..' + tr[1] + ' +' + tr[2], tr, 8, 8, 8, 0, 'id');
+  });
+  [['P','N','E'], ['K','N','E'], ['B','N','E']].forEach(function(tr) {
+    add('sf_id_ex_sl_t3_7seno_' + tr[0] + tr[1] + tr[2], 3, 'EXACT_LENGTH_SE_NO_LETTER', '7H · ' + tr[0] + '..' + tr[1] + ' -' + tr[2], tr, 7, 7, 7, 0, 'id');
+  });
+  [['P','N','I'], ['K','N','I'], ['M','N','I'], ['B','N','I']].forEach(function(tr) {
+    add('sf_id_ex_sl_t3_8seno_' + tr[0] + tr[1] + tr[2], 3, 'EXACT_LENGTH_SE_NO_LETTER', '8H · ' + tr[0] + '..' + tr[1] + ' -' + tr[2], tr, 8, 8, 8, 0, 'id');
+  });
 
   // Anti-Dictionary Elite Tier 3 Rules (Indonesia — genuinely tough even with a KBBI dictionary in hand!)
   add('sf_id_t3_pal3', 3, 'PURE_PALINDROME', 'PALINDROM', [], 3, 99, 0, 0, 'all');
@@ -1964,6 +2153,15 @@ function wcEvalSfRule(w, d) {
     case 'EXACT_LENGTH_STARTS_NO_LETTER': return w.indexOf(p[0]) === 0 && w.indexOf(p[1]) === -1;
     case 'EXACT_LENGTH_ENDS_NO_LETTER': return w.slice(-p[0].length) === p[0] && w.indexOf(p[1]) === -1;
     case 'EXACT_LENGTH_SECOND_LETTER': return w.length >= 2 && w[1] === p[0];
+    case 'EXACT_LENGTH_3RD_LETTER': return w.length >= 3 && w[2] === p[0];
+    case 'EXACT_LENGTH_2ND_LAST': return w.length >= 2 && w[w.length - 2] === p[0];
+    case 'EXACT_LENGTH_START_MID': return w.indexOf(p[0]) === 0 && w[Math.floor(w.length / 2)] === p[1];
+    case 'EXACT_LENGTH_MID_END': return w[Math.floor(w.length / 2)] === p[0] && w.slice(-p[1].length) === p[1];
+    case 'EXACT_LENGTH_2ND_AND_END': return w.length >= 3 && w[1] === p[0] && w.slice(-p[1].length) === p[1];
+    case 'EXACT_LENGTH_START_2ND_LAST': return w.indexOf(p[0]) === 0 && w.length >= 3 && w[w.length - 2] === p[1];
+    case 'EXACT_LENGTH_TRIPLE_POS': return w.indexOf(p[0]) === 0 && w[Math.floor(w.length / 2)] === p[1] && w.slice(-p[2].length) === p[2];
+    case 'EXACT_LENGTH_SE_CONTAINS': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1] && w.indexOf(p[2]) !== -1;
+    case 'EXACT_LENGTH_SE_NO_LETTER': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1] && w.indexOf(p[2]) === -1;
     case 'INFIX': return w.length >= (p[0].length + 2) && w.slice(1, -1).indexOf(p[0]) !== -1;
     case 'EXACT_LENGTH':
     case 'MAX_LENGTH':
@@ -2950,6 +3148,42 @@ function wcFormatSfRule(d, tierLabel, isEn) {
     case 'EXACT_LENGTH_SECOND_LETTER':
       title = isEn ? (d.exactL + ' LETTERS · 2ND "' + p[0] + '"') : (d.exactL + ' HURUF · HURUF KE-2 "' + p[0] + '"');
       sub = isEn ? ('Exactly ' + d.exactL + ' letters with "' + p[0] + '" as 2nd letter') : ('Pas ' + d.exactL + ' huruf dengan huruf ke-2 "' + p[0] + '"');
+      break;
+    case 'EXACT_LENGTH_3RD_LETTER':
+      title = isEn ? (d.exactL + ' LETTERS · 3RD "' + p[0] + '"') : (d.exactL + ' HURUF · HURUF KE-3 "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters with "' + p[0] + '" as 3rd letter') : ('Pas ' + d.exactL + ' huruf dengan huruf ke-3 "' + p[0] + '"');
+      break;
+    case 'EXACT_LENGTH_2ND_LAST':
+      title = isEn ? (d.exactL + ' LETTERS · 2ND LAST "' + p[0] + '"') : (d.exactL + ' HURUF · KE-2 AKHIR "' + p[0] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters with "' + p[0] + '" as 2nd-to-last') : ('Pas ' + d.exactL + ' huruf dengan huruf ke-2 dari akhir "' + p[0] + '"');
+      break;
+    case 'EXACT_LENGTH_START_MID':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '" & MID "' + p[1] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" TENGAH "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters starting "' + p[0] + '" with "' + p[1] + '" dead center') : ('Pas ' + d.exactL + ' huruf, awalan "' + p[0] + '" & huruf tengah "' + p[1] + '"');
+      break;
+    case 'EXACT_LENGTH_MID_END':
+      title = isEn ? (d.exactL + ' LETTERS · MID "' + p[0] + '" END "' + p[1] + '"') : (d.exactL + ' HURUF · TENGAH "' + p[0] + '" AKHIR "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters with "' + p[0] + '" center & ending "' + p[1] + '"') : ('Pas ' + d.exactL + ' huruf, huruf tengah "' + p[0] + '" & akhiran "' + p[1] + '"');
+      break;
+    case 'EXACT_LENGTH_2ND_AND_END':
+      title = isEn ? (d.exactL + ' LETTERS · 2ND "' + p[0] + '" END "' + p[1] + '"') : (d.exactL + ' HURUF · KE-2 "' + p[0] + '" AKHIR "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters, 2nd "' + p[0] + '" & ending "' + p[1] + '"') : ('Pas ' + d.exactL + ' huruf, huruf ke-2 "' + p[0] + '" & akhiran "' + p[1] + '"');
+      break;
+    case 'EXACT_LENGTH_START_2ND_LAST':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '" & 2ND LAST "' + p[1] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" & KE-2 AKHIR "' + p[1] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters starting "' + p[0] + '" & 2nd-to-last "' + p[1] + '"') : ('Pas ' + d.exactL + ' huruf, awalan "' + p[0] + '" & huruf ke-2 dari akhir "' + p[1] + '"');
+      break;
+    case 'EXACT_LENGTH_TRIPLE_POS':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '"·"' + p[1] + '"·"' + p[2] + '"') : (d.exactL + ' HURUF · "' + p[0] + '" · "' + p[1] + '" · "' + p[2] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters: start "' + p[0] + '", center "' + p[1] + '", end "' + p[2] + '"') : ('Pas ' + d.exactL + ' huruf: awal "' + p[0] + '", tengah "' + p[1] + '", akhir "' + p[2] + '"');
+      break;
+    case 'EXACT_LENGTH_SE_CONTAINS':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '"…"' + p[1] + '" + "' + p[2] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" AKHIR "' + p[1] + '" + "' + p[2] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters, "' + p[0] + '" to "' + p[1] + '" and contains "' + p[2] + '"') : ('Pas ' + d.exactL + ' huruf, awal "' + p[0] + '", akhir "' + p[1] + '", wajib ada "' + p[2] + '"');
+      break;
+    case 'EXACT_LENGTH_SE_NO_LETTER':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '"…"' + p[1] + '" NO "' + p[2] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" AKHIR "' + p[1] + '" TANPA "' + p[2] + '"');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters, "' + p[0] + '" to "' + p[1] + '" without "' + p[2] + '"') : ('Pas ' + d.exactL + ' huruf, awal "' + p[0] + '", akhir "' + p[1] + '", tanpa huruf "' + p[2] + '"');
       break;
     case 'STARTS_WITH_NO_LETTER':
       title = isEn ? ('STARTS "' + p[0] + '" · NO "' + p[1] + '"') : ('AWAL "' + p[0] + '" · TANPA "' + p[1] + '"');

@@ -1070,11 +1070,52 @@ body.theme-sepia .wc-rule-len-block.is-free {
   padding: 0 1px;
 }
 
+.wc-rslot-mod {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 7px;
+  margin-left: 4px;
+  border-radius: 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.wc-rslot-mod.is-has {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1.5px solid #f59e0b;
+  color: #fef08a;
+}
+.wc-rslot-mod.is-no {
+  background: rgba(254, 44, 85, 0.20);
+  border: 1.5px solid #fe2c55;
+  color: #fecdd3;
+}
+.wc-rule-slots.is-compact .wc-rslot-mod {
+  height: 21px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  margin-left: 3px;
+}
+
 /* Daylight Sepia overrides for Visual Positional Rule Slots */
 body.theme-sepia .wc-rslot.empty {
   background: rgba(66, 52, 40, 0.08);
   border-color: rgba(66, 52, 40, 0.36);
   border-bottom-color: rgba(66, 52, 40, 0.64);
+}
+body.theme-sepia .wc-rslot-mod.is-has {
+  background: rgba(180, 83, 9, 0.16);
+  border-color: #b45309;
+  color: #78350f;
+}
+body.theme-sepia .wc-rslot-mod.is-no {
+  background: rgba(185, 28, 28, 0.15);
+  border-color: #b91c1c;
+  color: #7f1d1d;
 }
 
 body.theme-sepia .wc-rslot.filled {
@@ -1820,6 +1861,7 @@ body.theme-sepia .wc-ko-card-name {
 }
 .wc-ko-marquee-item.is-info-item {
   color: #e2e8f0;
+  font-size: 10.5px;
   font-weight: 700;
   gap: 5px;
 }
@@ -1829,14 +1871,20 @@ body.theme-sepia .wc-ko-card-name {
 }
 .wc-cmd-pill {
   display: inline-block;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #fef08a;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  line-height: 1.35;
+}
+.wc-cmd-bang {
+  color: #38bdf8;
   font-weight: 900;
-  font-size: 9.5px;
-  letter-spacing: 0.2px;
+  margin-right: 1.5px;
 }
 
 /* Collapsible Host Control Floating Glass Icon Dock (Gaya B: 1-Row 34px Overlay, 0px Layout Shift) */
@@ -2516,6 +2564,111 @@ body.theme-sepia .wc-cmd-pill {
   background: rgba(66, 52, 40, 0.14);
   border-color: rgba(66, 52, 40, 0.34);
   color: #422006;
+}
+body.theme-sepia .wc-cmd-bang {
+  color: #b91c1c;
+}
+
+/* Mode Duo Berpasangan — Dual Champion Stage & Quick Format Pill (Dark & Sepia) */
+.wc-qbtn.is-duo {
+  background: rgba(236, 72, 153, 0.22);
+  border-color: rgba(236, 72, 153, 0.55);
+  color: #fbcfe8;
+}
+body.theme-sepia .wc-qbtn.is-duo {
+  background: rgba(190, 24, 93, 0.14);
+  border-color: rgba(190, 24, 93, 0.42);
+  color: #831843;
+}
+.wc-duo-champ-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+}
+.wc-duo-champ-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 112px;
+  min-width: 0;
+}
+.wc-duo-champ-av-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid #f59e0b;
+  padding: 2px;
+  background: rgba(15, 23, 42, 0.72);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+}
+.wc-duo-champ-av-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.wc-duo-champ-crown {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffd54f;
+  font-size: 16px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+.wc-duo-champ-link {
+  align-self: center;
+  margin-top: -18px;
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1.5px solid currentColor;
+  flex-shrink: 0;
+}
+.wc-duo-champ-pname {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  max-width: 108px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wc-duo-champ-role {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fde047;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.20);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  white-space: nowrap;
+}
+body.theme-sepia .wc-duo-champ-av-wrap {
+  background: #f2e8d7;
+  box-shadow: 0 5px 14px rgba(66, 52, 40, 0.24);
+}
+body.theme-sepia .wc-duo-champ-link {
+  background: #efe6d6;
+}
+body.theme-sepia .wc-duo-champ-pname {
+  color: #2c2117;
+}
+body.theme-sepia .wc-duo-champ-role {
+  color: #78350f;
+  background: rgba(180, 83, 9, 0.14);
+  border-color: rgba(180, 83, 9, 0.36);
 }
 
 body.theme-sepia .wc-host-dock-toggle {

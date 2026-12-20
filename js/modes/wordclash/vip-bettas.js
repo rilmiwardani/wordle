@@ -4885,16 +4885,16 @@ function _wcAqDrawVipMochiRanchu3D(ctx, pl, spec, baseR, phase, drawSign, totalP
 }
 
 // ------------------------------------------------------------
-// BESPOKE VIP 3D #25: PATRICK STAR 3D (Bikini Bottom 16-Frame Articulated Swim Sprite Sheet)
-// Baked 5-bone articulated swim cycle (alternating arm strokes, leg flutter-kicks, conical head bounce) at 60fps!
+// BESPOKE VIP 3D #25: PATRICK STAR 3D (Bikini Bottom 32-Frame Progressive-Bend Swim Sheet + Dynamic 3D Blink)
+// Baked 32-frame rubber-starfish curved arm/leg swim wave + pelvis wiggle + squash-stretch + dynamic 3D eye blink & water ripples
 // ------------------------------------------------------------
 var _wcAqVipPatrickSheet = null;
 var _wcAqVipPatrickSheetReady = false;
 var _wcAqVipPatrickImg = null;
 var _wcAqVipPatrickReady = false;
-var WC_AQ_PATRICK_COLS = 4;
+var WC_AQ_PATRICK_COLS = 8;
 var WC_AQ_PATRICK_ROWS = 4;
-var WC_AQ_PATRICK_FRAMES = 16;
+var WC_AQ_PATRICK_FRAMES = 32;
 
 function _wcAqEnsurePatrickSprite() {
   if (typeof Image === 'undefined') return null;
@@ -4926,21 +4926,46 @@ function _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalP
 
   _wcAqEnsurePatrickSprite();
 
-  // Inner body footprint matches base sprite; padded 16% cell scales by 1/0.68 so limbs never clip
+  // Inner body footprint matches base sprite; padded 17.5% cell scales by 1/0.65 so curved limbs never clip
   var bodyW = s * 3.10 * flareBoost;
   var bodyH = bodyW * 0.93;
+  var frameIdx = 0;
+  var cellDrawW = bodyW / 0.65;
+  var cellDrawH = bodyH / 0.65;
+
+  // Subtle translucent water-curl paddle ripples right behind hands & kicking feet
+  if (!lowDetail && !noAnim && !isGhost) {
+    var phW = ((phase * (flare > 0.15 ? 5.6 : 3.9)) / WC_AQ_PATRICK_FRAMES) * Math.PI * 2;
+    var rAlpha1 = Math.max(0, Math.sin(phW + 0.6)) * 0.42;
+    var rAlpha2 = Math.max(0, Math.sin(phW + Math.PI + 0.6)) * 0.42;
+    ctx.save();
+    ctx.lineCap = 'round';
+    if (rAlpha1 > 0.06) {
+      ctx.strokeStyle = 'rgba(224, 242, 254, ' + rAlpha1.toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1.0, s * 0.042);
+      ctx.beginPath();
+      ctx.arc(-s * 1.42, s * 0.36, s * (0.28 + (1 - rAlpha1) * 0.18), Math.PI * 0.72, Math.PI * 1.28);
+      ctx.stroke();
+    }
+    if (rAlpha2 > 0.06) {
+      ctx.strokeStyle = 'rgba(224, 242, 254, ' + rAlpha2.toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1.0, s * 0.040);
+      ctx.beginPath();
+      ctx.arc(-s * 1.18, s * 0.86, s * (0.24 + (1 - rAlpha2) * 0.16), Math.PI * 0.65, Math.PI * 1.20);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   ctx.save();
   if (_wcAqVipPatrickSheetReady && _wcAqVipPatrickSheet) {
     var sw = _wcAqVipPatrickSheet.naturalWidth / WC_AQ_PATRICK_COLS;
     var sh = _wcAqVipPatrickSheet.naturalHeight / WC_AQ_PATRICK_ROWS;
-    // Speed scales naturally with swim phase & attack flare!
-    var swimSpeed = flare > 0.15 ? 3.2 : 2.15;
-    var frameIdx = noAnim ? 0 : (Math.floor((phase * swimSpeed) % WC_AQ_PATRICK_FRAMES + WC_AQ_PATRICK_FRAMES) % WC_AQ_PATRICK_FRAMES);
+    var swimSpeed = flare > 0.15 ? 5.6 : 3.9;
+    frameIdx = noAnim ? 0 : (Math.floor((phase * swimSpeed) % WC_AQ_PATRICK_FRAMES + WC_AQ_PATRICK_FRAMES) % WC_AQ_PATRICK_FRAMES);
     var col = frameIdx % WC_AQ_PATRICK_COLS;
     var row = Math.floor(frameIdx / WC_AQ_PATRICK_COLS);
-    var cellDrawW = bodyW / 0.68;
-    var cellDrawH = cellDrawW * (sh / sw);
+    cellDrawH = cellDrawW * (sh / sw);
 
     if (!lowDetail && !isGhost) {
       ctx.save();
@@ -4951,6 +4976,62 @@ function _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalP
       ctx.restore();
     } else {
       ctx.drawImage(_wcAqVipPatrickSheet, col * sw, row * sh, sw, sh, -cellDrawW * 0.50, -cellDrawH * 0.52, cellDrawW, cellDrawH);
+    }
+
+    // Dynamic natural 3D eye blink every ~3.8s (pixel-locked to current frame's bodyTilt, bobY & squash-stretch!)
+    if (!noAnim && !isGhost) {
+      var idSeed = (pl && pl.id) ? (String(pl.id).charCodeAt(0) * 0.37) : 0;
+      var blinkCycle = ((Date.now() * 0.001 + idSeed) % 3.85);
+      var blinkAmt = 0;
+      if (blinkCycle < 0.085) blinkAmt = blinkCycle / 0.085;
+      else if (blinkCycle < 0.125) blinkAmt = 1;
+      else if (blinkCycle < 0.235) blinkAmt = 1 - ((blinkCycle - 0.125) / 0.110);
+
+      if (blinkAmt > 0.04) {
+        var phF = (frameIdx / WC_AQ_PATRICK_FRAMES) * Math.PI * 2;
+        var bTilt = Math.sin(phF + 0.25) * 0.080;
+        var bBobY = Math.sin(phF * 2.0 - 0.4) * 0.020;
+        var sqX = 1.0 + Math.sin(phF * 2.0) * 0.042;
+        var sqY = 1.0 - Math.sin(phF * 2.0) * 0.036;
+        var cosT = Math.cos(bTilt), sinT = Math.sin(bTilt);
+        var padF = 0.175, inS = 0.65;
+        var patEyes = [
+          { nx: 0.676, ny: 0.340, rx: 0.045, ry: 0.072 },
+          { nx: 0.746, ny: 0.354, rx: 0.037, ry: 0.066 }
+        ];
+        for (var ei = 0; ei < 2; ei++) {
+          var pe = patEyes[ei];
+          var rx0 = pe.nx - 0.50, ry0 = pe.ny - 0.56;
+          var rtx = 0.50 + (rx0 * cosT - ry0 * sinT) * sqX;
+          var rty = 0.56 + (rx0 * sinT + ry0 * cosT) * sqY + bBobY;
+          var ex = -cellDrawW * 0.50 + (rtx * inS + padF) * cellDrawW;
+          var ey = -cellDrawH * 0.52 + (rty * inS + padF) * cellDrawH;
+          var erx = pe.rx * inS * cellDrawW * sqX;
+          var ery = pe.ry * inS * cellDrawH * sqY;
+          var lidY = -ery * 1.08 + ery * 2.16 * blinkAmt;
+
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(bTilt);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, erx * 1.04, ery * 1.04, 0, 0, Math.PI * 2);
+          ctx.clip();
+          var lidG = ctx.createLinearGradient(0, -ery * 1.1, 0, lidY + ery * 0.2);
+          lidG.addColorStop(0, '#fba295');
+          lidG.addColorStop(0.68, '#ea7e74');
+          lidG.addColorStop(1, '#c75d56');
+          ctx.fillStyle = lidG;
+          ctx.fillRect(-erx * 1.25, -ery * 1.25, erx * 2.5, (lidY + ery * 1.25));
+          ctx.beginPath();
+          ctx.moveTo(-erx * 0.92, lidY - ery * 0.08);
+          ctx.quadraticCurveTo(0, lidY + ery * 0.25, erx * 0.92, lidY - ery * 0.08);
+          ctx.strokeStyle = 'rgba(84, 26, 28, 0.86)';
+          ctx.lineWidth = Math.max(1.15, erx * 0.20);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
     }
   } else if (_wcAqVipPatrickReady && _wcAqVipPatrickImg) {
     ctx.drawImage(_wcAqVipPatrickImg, -bodyW * 0.50, -bodyH * 0.52, bodyW, bodyH);

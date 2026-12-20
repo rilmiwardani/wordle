@@ -34,8 +34,11 @@ function processWordClashChat(rawComment, userData) {
   // Exact Mini Word 500 win works for ANYONE in ANY phase (even Lobby / Playing!)
   var miniExactWin = wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, false);
 
-  // Lobby Phase (and R1 Rolling grace window): ONLY accept configured join keyword(s) so casual chat never joins accidentally
+  // Lobby Phase (and R1 Rolling grace window): ONLY accept configured join keyword(s) (or `!duo @teman` in Duo mode)
   if (wcPhase === 'lobby' || (wcPhase === 'rolling' && wcRouletteRoundNum === 1)) {
+    if (typeof wcDuoTryHandleLobbyCommand === 'function' && wcDuoTryHandleLobbyCommand(trimmed, userId, displayName, avatarUrl)) {
+      return;
+    }
     if (!wcMatchesJoinKeyword(trimmed)) {
       if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
       return;
@@ -50,6 +53,7 @@ function processWordClashChat(rawComment, userData) {
     }
     var newP = wcSpawnPlayerObj(userId, displayName, avatarUrl, false);
     wcPlayers.push(newP);
+    if (typeof wcDuoOnPlayerJoined === 'function') wcDuoOnPlayerJoined(newP);
     wcRescaleAliveRadii();
     wcSpawnBurst(newP.x, newP.y, '#38bdf8', 8, 2.8);
     if (window.sounds && typeof window.sounds.playKey === 'function') window.sounds.playKey();
@@ -119,6 +123,7 @@ function processWordClashChat(rawComment, userData) {
       }
       player = wcSpawnPlayerObj(userId, displayName, avatarUrl, false);
       wcPlayers.push(player);
+      if (typeof wcDuoOnPlayerJoined === 'function') wcDuoOnPlayerJoined(player);
       wcRescaleAliveRadii();
       if (isDupAuto) {
         wcTriggerDuplicateReject(player, cleanWord);
@@ -133,8 +138,9 @@ function processWordClashChat(rawComment, userData) {
     return;
   }
 
-  // Already knocked out or already safe this round -> let their 5-letter comment play Mini Word 500!
-  if (!player.alive || player.safe) {
+  // Already knocked out or already safe this round (in Duo mode, carried partner can still answer to earn 2/2 KOMPAK +Perisai!)
+  var canDuoKompakAnswer = (typeof wcIsDuoActive === 'function') && wcIsDuoActive() && player.alive && player.safe && !player.duoAnsweredSelf;
+  if (!player.alive || (player.safe && !canDuoKompakAnswer)) {
     if (!miniExactWin) wcTryHandleMiniW500Comment(trimmed, userId, displayName, avatarUrl, true);
     return;
   }
@@ -1145,17 +1151,22 @@ function wcRenderLoop(now) {
   }
 
   // Soft damped circle-circle collisions (bounce ONLY when approaching, vn < 0)
+  var useDuoClassicPodNow = (typeof wcDuoUseClassicTwinPod === 'function') && wcDuoUseClassicTwinPod();
   for (var aIdx = 0; !isAqHitStop && aIdx < alive.length; aIdx++) {
+    var a = alive[aIdx];
+    if (useDuoClassicPodNow && typeof wcDuoIsClassicPodFollower === 'function' && wcDuoIsClassicPodFollower(a)) continue;
     for (var bIdx = aIdx + 1; bIdx < alive.length; bIdx++) {
-      var a = alive[aIdx];
       var b = alive[bIdx];
+      if (useDuoClassicPodNow && typeof wcDuoIsClassicPodFollower === 'function' && wcDuoIsClassicPodFollower(b)) continue;
       if (useAqDivider && (a.safe !== b.safe) && ((a.safe && !a.aqInSafeZone) || (b.safe && !b.aqInSafeZone))) continue;
       var dx = b.x - a.x;
       var dy = b.y - a.y;
       var dist = Math.hypot(dx, dy);
       var minDist = isAquariumNow && wcPhase !== 'clash'
         ? (wcAqGetFishRadius(a.r) + wcAqGetFishRadius(b.r) + 14)
-        : (a.r + b.r + (wcPhase === 'clash' ? 6 : 12));
+        : (useDuoClassicPodNow
+          ? ((a.r + b.r) * 1.48 + (wcPhase === 'clash' ? 6 : 12))
+          : (a.r + b.r + (wcPhase === 'clash' ? 6 : 12)));
       if (dist < minDist) {
         var nx, ny;
         if (dist < 0.5) {
@@ -1338,6 +1349,9 @@ function wcRenderLoop(now) {
       }
     }
   }
+  if (useDuoClassicPodNow && typeof wcDuoSyncClassicPodFollowers === 'function') {
+    wcDuoSyncClassicPodFollowers();
+  }
 
   // Sync HiDPI backing-store resolution using cached rect (zero per-frame layout reflow!)
   var isLowPowerMode = document.body.classList.contains('low-power-mode');
@@ -1420,6 +1434,9 @@ function wcRenderLoop(now) {
           return sa - sb;
         })
       : alive;
+
+    if (typeof wcDuoApplyPartnerCohesion === 'function') wcDuoApplyPartnerCohesion(dt);
+    if (typeof wcDuoDrawTethers === 'function') wcDuoDrawTethers(ctx, now, isLightTheme, isLowPowerMode);
 
     for (var api = 0; api < renderListAq.length; api++) {
       var apl = renderListAq[api];
@@ -1636,8 +1653,20 @@ function wcRenderLoop(now) {
       })
     : alive;
 
+  var useDuoClassicPodDraw = (typeof wcDuoUseClassicTwinPod === 'function') && wcDuoUseClassicTwinPod();
+  if (useDuoClassicPodDraw && typeof wcDuoSyncClassicPodFollowers === 'function') {
+    wcDuoSyncClassicPodFollowers();
+  }
+
   for (var pi = 0; pi < renderList.length; pi++) {
     var pl = renderList[pi];
+    var noAnimAv = document.body.classList.contains('no-animations');
+    if (useDuoClassicPodDraw) {
+      if (typeof wcDuoIsClassicPodFollower === 'function' && wcDuoIsClassicPodFollower(pl)) continue;
+      if (typeof wcDuoDrawClassicTwinPod === 'function' && wcDuoDrawClassicTwinPod(ctx, pl, now, isActiveRound, isUrgentWindow, isPanicWindow, isLightTheme, isLowPower, noAnimAv, topWinId)) {
+        continue;
+      }
+    }
     var rad = pl.r * pl.popScale;
     var plIdStr = String(pl.id || '');
     var isKingPlayer = !!(topWinId && plIdStr === topWinId);
@@ -1647,7 +1676,6 @@ function wcRenderLoop(now) {
     var shakeOffX = pl.dupShakeTime > 0 ? Math.sin(pl.dupShakeTime * 58) * 5.5 : 0;
     var panicX = (isDangerState && isPanicWindow && !isLowPower) ? Math.sin(now * 0.048 + pi * 2.1) * 1.15 : 0;
     var panicY = (isDangerState && isPanicWindow && !isLowPower) ? Math.cos(now * 0.043 + pi * 1.7) * 0.95 : 0;
-    var noAnimAv = document.body.classList.contains('no-animations');
     var bobY = (!isLowPower && !noAnimAv && wcPhase !== 'clash') ? Math.sin(now * 0.0032 + (pl.bobPhase || 0)) * 1.35 : 0;
     var drawX = pl.x + shakeOffX + panicX;
     var drawY = pl.y + panicY + bobY;
@@ -2175,6 +2203,32 @@ function wcScheduleBotRoundActions() {
   wcClearBotTimers();
   if (!wcBotDemoActive || wcPhase !== 'playing' || !wcCurrentRule) return;
 
+  // Duo Bot Demo: pick ~60% of alive Duos to survive (with ~45% scoring 2/2 KOMPAK +Perisai!) so battles & shield saves shine!
+  if (typeof wcIsDuoActive === 'function' && wcIsDuoActive() && typeof wcDuoGetAlivePairs === 'function') {
+    var alivePairsB = wcDuoGetAlivePairs();
+    if (alivePairsB.length === 0) return;
+    var pairTarget = alivePairsB.length <= 2 ? 1 : Math.max(1, Math.floor(alivePairsB.length * 0.62));
+    var shufPairs = alivePairsB.slice().sort(function() { return Math.random() - 0.5; });
+    var winPairs = shufPairs.slice(0, pairTarget);
+    var botPickList = [];
+    for (var wp = 0; wp < winPairs.length; wp++) {
+      var memsB = wcDuoGetPairMembers(winPairs[wp]).filter(function(m) { return m && m.alive && m.isBot && !m.duoAnsweredSelf; });
+      if (memsB.length > 0) botPickList.push(memsB[0]);
+      if (memsB.length > 1 && Math.random() < 0.48) botPickList.push(memsB[1]);
+    }
+    var duoWords = wcFindSampleWordsForRule(wcCurrentRule.check, botPickList.length + 5);
+    botPickList.forEach(function(botD, idxD) {
+      var delayD = 1100 + idxD * 740 + Math.floor(Math.random() * 550);
+      var tidD = setTimeout(function() {
+        if (!wcBotDemoActive || wcPaused || wcPhase !== 'playing' || !botD.alive || botD.duoAnsweredSelf) return;
+        var wD = duoWords[idxD] || ('DUO' + (idxD + 1));
+        if (!wcUsedWords.has(wD)) wcMarkPlayerSafe(botD, wD);
+      }, delayD);
+      wcBotTimers.push(tidD);
+    });
+    return;
+  }
+
   var unsafeBots = wcPlayers.filter(function(p) { return p.alive && !p.safe && p.isBot; });
   if (unsafeBots.length === 0) return;
 
@@ -2501,6 +2555,7 @@ function resetWordClashArena(e) {
   wcKnockedOut = [];
   wcParticles = [];
   wcShockwaves = [];
+  if (typeof wcDuoResetState === 'function') wcDuoResetState();
   wcAqResetTransientFx(true);
   wcUsedWords.clear();
   // Keep wcUsedRuleIds, wcLastRuleGroup & wcLastRuleType across matches so rules never repeat during a live session
@@ -2512,9 +2567,11 @@ function resetWordClashArena(e) {
 
   if (wcBotDemoActive) {
     var count = Math.min(wcSettings.maxPlayers, 12);
+    if (typeof wcIsDuoActive === 'function' && wcIsDuoActive() && count % 2 === 1) count = Math.max(4, count - 1);
     for (var i = 0; i < count && i < WC_BOT_ROSTER.length; i++) {
       wcPlayers.push(wcSpawnPlayerObj('bot_' + WC_BOT_ROSTER[i].toLowerCase(), WC_BOT_ROSTER[i], '', true));
     }
+    if (typeof wcDuoFinalizePairsForMatch === 'function') wcDuoFinalizePairsForMatch();
   }
 
   renderWordClashHof();
@@ -2572,11 +2629,13 @@ function wcSyncSelectValue(id, val, suffix) {
 
 function syncWordClashSettingsUI() {
   var isTw = wcIsTeamWarActive();
+  var isDuo = (typeof wcIsDuoActive === 'function') && wcIsDuoActive();
+  var curFmt = isTw ? 'teamwar' : (isDuo ? 'duo' : 'survival');
   var twShieldsMax = wcGetTeamWarMaxShields();
   var fmtLbl = document.getElementById('wcBattleFormatLabel');
-  if (fmtLbl) fmtLbl.textContent = isTw ? ('Team War · ' + twShieldsMax + ' HP') : 'Survival';
+  if (fmtLbl) fmtLbl.textContent = isTw ? ('Team War · ' + twShieldsMax + ' HP') : (isDuo ? 'Duo Berpasangan' : 'Survival');
   document.querySelectorAll('[data-wc-format]').forEach(function(btn) {
-    btn.classList.toggle('active', btn.getAttribute('data-wc-format') === (isTw ? 'teamwar' : 'survival'));
+    btn.classList.toggle('active', btn.getAttribute('data-wc-format') === curFmt);
   });
   var twShLbl = document.getElementById('wcTwShieldsLabel');
   if (twShLbl) twShLbl.textContent = twShieldsMax + ' Perisai';
@@ -2606,13 +2665,19 @@ function syncWordClashSettingsUI() {
   });
 
   var wcCont = document.getElementById('wordclashContainer');
-  if (wcCont) wcCont.classList.toggle('wc-is-teamwar', isTw);
+  if (wcCont) {
+    wcCont.classList.toggle('wc-is-teamwar', isTw);
+    wcCont.classList.toggle('wc-is-duo', isDuo);
+  }
   var qFmtBtn = document.getElementById('wcQuickFormatBtn');
   var qFmtIcon = document.getElementById('wcQuickFormatIcon');
   var qFmtLbl = document.getElementById('wcQuickFormatLabel');
-  if (qFmtBtn) qFmtBtn.classList.toggle('is-teamwar', isTw);
-  if (qFmtIcon) qFmtIcon.className = isTw ? 'fa-solid fa-skull' : 'fa-solid fa-shield-halved';
-  if (qFmtLbl) qFmtLbl.textContent = isTw ? 'Ke Survival' : 'Team War';
+  if (qFmtBtn) {
+    qFmtBtn.classList.toggle('is-teamwar', isTw);
+    qFmtBtn.classList.toggle('is-duo', isDuo);
+  }
+  if (qFmtIcon) qFmtIcon.className = isTw ? 'fa-solid fa-skull' : (isDuo ? 'fa-solid fa-shield-halved' : 'fa-solid fa-user-group');
+  if (qFmtLbl) qFmtLbl.textContent = isTw ? 'Ke Survival' : (isDuo ? 'Ke Team War' : 'Mode Duo');
 
   var joinLbl = document.getElementById('wcJoinModeLabel');
   if (joinLbl) joinLbl.textContent = wcSettings.joinMode === 'lobby' ? 'Lobby JOIN' : 'Auto-Join R1';

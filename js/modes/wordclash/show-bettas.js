@@ -774,30 +774,35 @@ function wcAqResolveShowSpecimenFromArgs(rawArgs) {
     }
   }
 
-  var compact = cleaned.replace(/\s+/g, '');
+  var explicitShowPrefix = /^(?:kontes|gacha|show)\s+/.test(cleaned);
+  var targetCleaned = explicitShowPrefix ? cleaned.replace(/^(?:kontes|gacha|show)\s+/, '').trim() : cleaned;
+  var compact = targetCleaned.replace(/\s+/g, '');
   if (Object.prototype.hasOwnProperty.call(WC_AQ_HOST_ALIASES, compact)) {
     return WC_AQ_HOST_SPECS[WC_AQ_HOST_ALIASES[compact]];
   }
   if (Object.prototype.hasOwnProperty.call(WC_AQ_SHOW_ALIASES, compact)) {
     return WC_AQ_SHOW_SPECS[WC_AQ_SHOW_ALIASES[compact]];
   }
-  // Check two-word phrases or single token match
-  var tokens = cleaned.split(' ');
-  for (var i = 0; i < tokens.length; i++) {
-    if (i + 1 < tokens.length) {
-      var pair = tokens[i] + tokens[i + 1];
-      if (Object.prototype.hasOwnProperty.call(WC_AQ_HOST_ALIASES, pair)) {
-        return WC_AQ_HOST_SPECS[WC_AQ_HOST_ALIASES[pair]];
+  // Only scan sub-tokens when the user explicitly prefixed with kontes/show/gacha (prevents 2–3 color combos like
+  // "!ikan putih pink lilac" or "!ikan hitam emas mint" from being hijacked into Contest Bettas!)
+  if (explicitShowPrefix) {
+    var tokens = targetCleaned.split(' ');
+    for (var i = 0; i < tokens.length; i++) {
+      if (i + 1 < tokens.length) {
+        var pair = tokens[i] + tokens[i + 1];
+        if (Object.prototype.hasOwnProperty.call(WC_AQ_HOST_ALIASES, pair)) {
+          return WC_AQ_HOST_SPECS[WC_AQ_HOST_ALIASES[pair]];
+        }
+        if (Object.prototype.hasOwnProperty.call(WC_AQ_SHOW_ALIASES, pair)) {
+          return WC_AQ_SHOW_SPECS[WC_AQ_SHOW_ALIASES[pair]];
+        }
       }
-      if (Object.prototype.hasOwnProperty.call(WC_AQ_SHOW_ALIASES, pair)) {
-        return WC_AQ_SHOW_SPECS[WC_AQ_SHOW_ALIASES[pair]];
+      if (Object.prototype.hasOwnProperty.call(WC_AQ_HOST_ALIASES, tokens[i])) {
+        return WC_AQ_HOST_SPECS[WC_AQ_HOST_ALIASES[tokens[i]]];
       }
-    }
-    if (Object.prototype.hasOwnProperty.call(WC_AQ_HOST_ALIASES, tokens[i])) {
-      return WC_AQ_HOST_SPECS[WC_AQ_HOST_ALIASES[tokens[i]]];
-    }
-    if (Object.prototype.hasOwnProperty.call(WC_AQ_SHOW_ALIASES, tokens[i])) {
-      return WC_AQ_SHOW_SPECS[WC_AQ_SHOW_ALIASES[tokens[i]]];
+      if (Object.prototype.hasOwnProperty.call(WC_AQ_SHOW_ALIASES, tokens[i])) {
+        return WC_AQ_SHOW_SPECS[WC_AQ_SHOW_ALIASES[tokens[i]]];
+      }
     }
   }
   return null;

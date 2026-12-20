@@ -2307,7 +2307,7 @@ function wcTwRenderFrame(canvas, ctx, now, dt) {
 
 function setWordClashBattleFormat(fmt, e) {
   if (e) e.stopPropagation();
-  var target = (fmt === 'teamwar') ? 'teamwar' : 'survival';
+  var target = (fmt === 'teamwar') ? 'teamwar' : ((fmt === 'duo') ? 'duo' : 'survival');
   if (wcSettings.battleFormat === target) {
     syncWordClashSettingsUI();
     return;
@@ -2317,6 +2317,7 @@ function setWordClashBattleFormat(fmt, e) {
   wcClearTimers();
   wcClearBotTimers();
   wcTwStopAll();
+  if (typeof wcDuoResetState === 'function') wcDuoResetState();
   wcCanvasRectFrame = 0;
   if (wcConfettiRafId) {
     cancelAnimationFrame(wcConfettiRafId);
@@ -2348,13 +2349,19 @@ function setWordClashBattleFormat(fmt, e) {
     }
   }
   if (typeof showToast === 'function') {
-    showToast(target === 'teamwar' ? 'Format Word Clash: Team War (3 Perisai)' : 'Format Word Clash: Survival', 1700);
+    var toastMsg = target === 'teamwar'
+      ? 'Format Word Clash: Team War (3 Perisai)'
+      : (target === 'duo'
+        ? 'Format Word Clash: Duo Berpasangan (Saling Gendong + Perisai)'
+        : 'Format Word Clash: Survival');
+    showToast(toastMsg, 1900);
   }
 }
 
 function toggleWordClashBattleFormat(e) {
   if (e) e.stopPropagation();
-  setWordClashBattleFormat(wcIsTeamWarActive() ? 'survival' : 'teamwar', e);
+  var nextFmt = wcIsTeamWarActive() ? 'survival' : ((typeof wcIsDuoActive === 'function' && wcIsDuoActive()) ? 'teamwar' : 'duo');
+  setWordClashBattleFormat(nextFmt, e);
 }
 
 function setWordClashTeamWarContrib(mode, e) {

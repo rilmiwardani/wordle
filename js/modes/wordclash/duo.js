@@ -305,6 +305,13 @@ function wcDuoOnRoundSetup(roundNum) {
   }
 }
 
+// Perisai Kompak earning window (strict): ONLY Round 3–4 (Tier 2 Sedang, 5+ letters) while > 2 alive pairs remain.
+// Round 1–2 (Tier 1 Mudah) is warm-up / Saling Gendong only; Round 5+ or <= 2 pairs is Sudden Death (no new shields).
+function wcDuoCanEarnShield() {
+  if (!wcIsDuoActive()) return false;
+  return (wcRoundNumber >= 3 && wcRoundNumber <= 4) && (wcDuoGetAlivePairs().length > 2);
+}
+
 // Sudden Death in Duo Mode: <= 2 alive pairs OR Round >= 5 (no new shields granted, shields don't auto-save final 2 duos)
 function wcDuoIsSuddenDeath() {
   if (!wcIsDuoActive()) return false;
@@ -365,9 +372,9 @@ function wcDuoHandlePlayerAnswer(player, word) {
     wcSpawnBurst(player.x, player.y, '#22c55e', 14, 3.8);
     wcSpawnFloatingPill(player, word, false);
   } else {
-    // SECOND ANSWER (2/2): DUO KOMPAK! Grant +1 Perisai Kompak (max 1, unless Sudden Death)
+    // SECOND ANSWER (2/2): DUO KOMPAK! Grant +1 Perisai Kompak (max 1, strictly Round 3–4 while >2 Duos remain)
     var grantedShield = false;
-    if (pair.shield < 1 && !wcDuoIsSuddenDeath()) {
+    if (pair.shield < 1 && wcDuoCanEarnShield()) {
       pair.shield = 1;
       grantedShield = true;
     }
@@ -402,10 +409,19 @@ function wcDuoHandlePlayerAnswer(player, word) {
 
   wcUpdateHud();
 
-  // Fast-forward ONLY when EVERY alive player has personally answered (gives carried partner time to earn 2/2 KOMPAK shield!)
+  // Smart fast-forward:
+  // - Outside Round 3–4 (when shields cannot be earned), fast-forward as soon as every alive player is safe.
+  // - Inside Round 3–4 (shield window), wait only if any alive player is unsafe OR still able to earn a 2/2 shield.
   var aliveAll = wcPlayers.filter(function(p) { return p && p.alive; });
-  var anyoneUnanswered = aliveAll.some(function(p) { return !p.duoAnsweredSelf; });
-  if (!anyoneUnanswered && aliveAll.length >= 2) {
+  var canEarnNow = wcDuoCanEarnShield();
+  var anyonePending = aliveAll.some(function(p) {
+    if (!p.safe) return true;
+    if (!canEarnNow) return false;
+    if (p.duoAnsweredSelf) return false;
+    var pPair = wcDuoGetPlayerPair(p);
+    return !!(pPair && pPair.shield < 1);
+  });
+  if (!anyonePending && aliveAll.length >= 2) {
     if (wcPhase === 'playing' && wcTimeLeft > 0.5) {
       wcTimeLeft = 0.5;
     } else if (wcPhase === 'lag_grace') {
@@ -1053,6 +1069,8 @@ window.wcDuoOnPlayerJoined = wcDuoOnPlayerJoined;
 window.wcDuoTryHandleLobbyCommand = wcDuoTryHandleLobbyCommand;
 window.wcDuoFinalizePairsForMatch = wcDuoFinalizePairsForMatch;
 window.wcDuoOnRoundSetup = wcDuoOnRoundSetup;
+window.wcDuoCanEarnShield = wcDuoCanEarnShield;
+window.wcDuoIsSuddenDeath = wcDuoIsSuddenDeath;
 window.wcDuoHandlePlayerAnswer = wcDuoHandlePlayerAnswer;
 window.wcDuoApplyShieldSavesBeforeBattle = wcDuoApplyShieldSavesBeforeBattle;
 window.wcDuoGetAlivePairs = wcDuoGetAlivePairs;

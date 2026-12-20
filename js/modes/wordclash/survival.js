@@ -1562,7 +1562,7 @@ function wcBuildAquariumCommandTickerHtml() {
     tips.push('<i class="fa-solid fa-heart"></i> Tap-Tap <span class="wc-cmd-pill">' + likeThr + ' Like</span> = Gacha 16 Cupang Kontes (Kelipatan, maks ' + likeMax + ' Match)');
   }
   if (typeof wcIsDuoActive === 'function' && wcIsDuoActive()) {
-    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: <span class="wc-cmd-pill">!duo @teman</span> pilih pasangan &bull; 1 Jawab = Gendong &bull; 2 Jawab = +Perisai Kompak');
+    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: <span class="wc-cmd-pill">!duo @teman</span> pilih pasangan &bull; 1 Jawab = Gendong &bull; 2 Jawab (R3–4) = +Perisai Kompak');
   }
   tips.push('<i class="fa-solid fa-gem"></i> Member VIP 3D: <span class="wc-cmd-pill">!ikan vip</span> / <span class="wc-cmd-pill">!ikan beluga</span> / <span class="wc-cmd-pill">!ikan nemo</span>');
   tips.push('<i class="fa-solid fa-rotate-left"></i> Balik Warna Asli: <span class="wc-cmd-pill">!ikan reset</span>');
@@ -2382,7 +2382,7 @@ function wcRefreshLobbySubText() {
   if (isDuoL) {
     subEl.textContent = joinedCnt < minReqL
       ? ('Ketik ' + kwPlain + ' atau !duo @teman · Minimal ' + minReqL + ' pemain / 2 Duo (' + joinedCnt + '/' + minReqL + ')')
-      : ('Ketik ' + kwPlain + ' atau !duo @teman · ' + joinedCnt + ' pemain siap · 1 Jawab = Gendong, 2 Jawab = +Perisai!');
+      : ('Ketik ' + kwPlain + ' atau !duo @teman · ' + joinedCnt + ' pemain siap · 1 Jawab = Gendong, 2 Jawab (R3–4) = +Perisai!');
   } else if (wcSettings.joinMode === 'lobby') {
     subEl.textContent = joinedCnt < WC_MIN_PLAYERS_TO_START
       ? ('Ketik ' + kwPlain + ' di chat · Minimal ' + WC_MIN_PLAYERS_TO_START + ' pemain (' + joinedCnt + '/' + WC_MIN_PLAYERS_TO_START + ')')

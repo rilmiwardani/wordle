@@ -230,6 +230,27 @@ function wcBuildRuleVisualSlotsHtml(d) {
       tileCount = ex + 2;
       break;
     }
+    case 'EXACT_LENGTH_TTS_MASK': {
+      if (ex < 4 || !p[0]) return '';
+      var maskStr = String(p[0]).toUpperCase();
+      for (var mi = 0; mi < maskStr.length; mi++) {
+        var mch = maskStr[mi];
+        if (mch === '_') addEmpty(1);
+        else addFilled(mch);
+      }
+      tileCount = maskStr.length;
+      break;
+    }
+    case 'EXACT_LENGTH_SE_DUAL_MOD': {
+      if (ex < 5 || !p[0] || !p[1] || !p[2] || !p[3]) return '';
+      addFilled(p[0]);
+      addEmpty(Math.max(0, ex - String(p[0]).length - String(p[1]).length));
+      addFilled(p[1]);
+      addMod('has', p[2]);
+      addMod('no', p[3]);
+      tileCount = ex + 4;
+      break;
+    }
     case 'SECOND_LETTER': {
       if (!p[0]) return '';
       addEmpty(1);
@@ -404,6 +425,18 @@ function wcFindSampleWordsForRule(checkFn, limitCount) {
         if (allArr.length >= poolCap) break;
       }
       step = iter.next();
+    }
+    if (allArr.length < maxWant) {
+      var iter2 = fullValidDictionary.values();
+      var step2 = iter2.next();
+      while (!step2.done) {
+        var w2 = step2.value;
+        if (w2 && (w2.length < 4 || w2.length > 9) && w2.length >= 3 && w2.length <= 22 && !wcUsedWords.has(w2) && checkFn(w2)) {
+          allArr.push(w2);
+          if (allArr.length >= poolCap) break;
+        }
+        step2 = iter2.next();
+      }
     }
     for (var i = allArr.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -950,20 +983,27 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_inf_KHA', 3, 'INFIX', '-KHA-', ['KHA'], 5, 99, 0, 0, 'id');
   add('sf_id_inf_SPR', 3, 'INFIX', '-SPR-', ['SPR'], 5, 99, 0, 0, 'id');
 
-  // Expanded 3-Letter Everyday INFIX Pack (Tier 1 & Tier 2 — verified 930..2,450 KBBI words each)
-  ['ARA', 'ALA', 'AKA', 'ALI', 'ATA', 'ANA', 'AMA', 'ASA'].forEach(function(p) {
+  // Expanded 3-Letter Everyday INFIX Pack (Tier 1, Tier 2 & Tier 3 — non-affix clusters verified against KBBI 114k)
+  ['ARA', 'ALA', 'AKA', 'ALI', 'ATA', 'ANA', 'AMA', 'ASA', 'ITA', 'ISA', 'ATI', 'AWA', 'INA', 'URA'].forEach(function(p) {
     add('sf_id_inf3_t1_' + p, 1, 'INFIX', '-' + p + '-', [p], 5, 99, 0, 0, 'id');
   });
-  ['NGG', 'EMB', 'END', 'RAN', 'ENT', 'ING', 'ANT', 'LAN', 'EMP', 'AND', 'ARI', 'ONG'].forEach(function(p) {
+  ['NGG', 'EMB', 'END', 'RAN', 'ENT', 'ING', 'ANT', 'LAN', 'EMP', 'AND', 'ARI', 'ONG',
+   'STA', 'STI', 'STO', 'TRI', 'TRO', 'KTI', 'KTO', 'KSI', 'KSA', 'PRO', 'PRA', 'PLA'].forEach(function(p) {
     add('sf_id_inf3_t2_' + p, 2, 'INFIX', '-' + p + '-', [p], 5, 99, 0, 0, 'id');
   });
+  ['KST', 'KSO', 'KTE', 'PSI', 'SMO', 'NKR'].forEach(function(p) {
+    add('sf_id_inf3_t3_' + p, 3, 'INFIX', '-' + p + '-', [p], 7, 99, 0, 0, 'id');
+  });
 
-  // Expanded 4-Letter Everyday INFIX Pack (Tier 2 & Tier 3 — verified 290..1,396 KBBI words each)
+  // Expanded 4-Letter Everyday & Non-Affix INFIX Pack (Tier 2 & Tier 3 — verified against KBBI 114k)
   ['ENGA', 'NGKA', 'ENGG', 'ANGK', 'ANGA', 'NGGA', 'EMBA', 'ANGG', 'ERAN', 'ENDA', 'ANTA', 'ANDA'].forEach(function(p) {
     add('sf_id_inf4_t2_' + p, 2, 'INFIX', '-' + p + '-', [p], 6, 99, 0, 0, 'id');
   });
   ['ENTA', 'NGGU', 'ELAN', 'ENDE', 'NGKU', 'LANG', 'AMBA', 'EMBU', 'UNGA', 'RANG', 'INGA', 'ENCA'].forEach(function(p) {
     add('sf_id_inf4_t3_' + p, 3, 'INFIX', '-' + p + '-', [p], 6, 99, 0, 0, 'id');
+  });
+  ['GRAF', 'TERI', 'METR', 'TROP', 'LOGI', 'STER', 'KTRO', 'STRO', 'TORI', 'NTRI', 'NTRO', 'PLAS', 'STRI', 'STRU'].forEach(function(p) {
+    add('sf_id_inf4_t3_' + p, 3, 'INFIX', '-' + p + '-', [p], 7, 99, 0, 0, 'id');
   });
 
   // Expanded Exact-Length + Condition Pack (Tier 1 / Tier 2 / Tier 3 — verified against KBBI 103k)
@@ -1421,6 +1461,58 @@ function wcBuildShortFuseCatalog() {
     [14, 'se', [["UN","LY"],["P","S"],["S","S"],["C","S"],["P","Y"],["S","Y"]]],
     [14, 'sec', [["P","S","R"],["C","S","R"],["S","S","T"],["S","Y","I"]]],
     [14, 'seno', [["S","S","A"]]],
+  ]);
+
+  // ── TTS Multi-Kunci (Pure Green Crossword Masks) & Kombo Lencana Ganda (+HAS / ✕NO) Pack (KBBI & EN verified) ──
+  function addTtsPack(lang, prefix, groups) {
+    for (var gi = 0; gi < groups.length; gi++) {
+      var tier = groups[gi][0], masks = groups[gi][1];
+      for (var mi = 0; mi < masks.length; mi++) {
+        var mk = masks[mi], L = mk.length;
+        add(prefix + 't' + tier + '_' + L + '_' + mk, tier, 'EXACT_LENGTH_TTS_MASK', L + (lang === 'en' ? 'L · ' : 'H · ') + mk, [mk], L, L, L, 0, lang);
+      }
+    }
+  }
+  function addDualModPack(lang, prefix, groups) {
+    for (var gi = 0; gi < groups.length; gi++) {
+      var tier = groups[gi][0], L = groups[gi][1], rows = groups[gi][2];
+      for (var ri = 0; ri < rows.length; ri++) {
+        var pr = rows[ri];
+        add(prefix + 't' + tier + '_' + L + '_' + pr.join(''), tier, 'EXACT_LENGTH_SE_DUAL_MOD', L + (lang === 'en' ? 'L · ' : 'H · ') + pr[0] + '..' + pr[1] + ' +' + pr[2] + ' -' + pr[3], pr, L, L, L, 0, lang);
+      }
+    }
+  }
+  addTtsPack('id', 'sf_id_ex_tts_', [
+    [1, ["_A_A","_A_I","_A_U","_E_A","_O_A","_U_A","_O_O","_U_I","_I_A","_A_E","_A_O","_U_U","_O_I","_I_I","_E_I","_E_E","_E_O","_E_U"]],
+    [1, ["_A_AK","_A_AR","_A_AN","_A_AH","_A_AT","_E_AK","_A_AS","_O_OK","_A_UK","_E_AH","_E_EK","_A_AL","_E_AT","_U_UK","_A_UT","_A_IK","_U_UT","_E_AN","_E_ET","_E_UK","_E_AR","_A_IR","_E_OK","_U_AK"]],
+    [2, ["_AN_A","_AN_I"]],
+    [2, ["_A_A_A","_E_A_A","_A_A_G","_E_A_I","_A_A_I","_E_A_G","_A_U_A","_A_U_G","_O_O_G","_U_U_G","_E_U_U","_E_E_A","_E_E_G","_A_I_I","_A_U_U","_E_U_I"]],
+    [3, ["K__A_AN","K__I__N","P__U__N","S__U__N","P__I__N","K__I_AN"]],
+    [3, ["ME___A_I","K__A__AN","ME_A___I","P___A__N","KE_A__AN","K___N__N","K___A__N","B___N__N","ME___U_I","P___N__N","K___I__N"]],
+    [3, ["KE___A_AN","PE___A_AN","KE_A___AN","KE_E___AN","PE_A___AN","MEN___A_I","ME_G____I","M___A___I","PE_E___AN","K___L___N","MEN_A___I","K___R___N","K___R__AN","K___L__AN","M___E___I","M___U___I","K___K___N","M___N___G","M___N__NG","K___N___G","K___N__NG","K___K__AN","ME__N__NG","P___U___N","S___N___G","ME_G___NG"]],
+    [3, ["P___A___AN","PE__A___AN","PE_G____AN","M____A___N","P___E___AN","ME___A__AN","ME___A_KAN","PEN___A_AN","ME_A____AN","KE_E____AN","P___U___AN","K___N___AN","KE__N___AN","KE_A____AN","P____R___N","P____T___N","P____L___N","M____U___N","BER___A_AN","M____I___N","BER_A___AN","K___M___AN","ME_G____NG","K___R___AN","M___A__KAN","M____N___G","B___E___AN","B____N___G"]],
+    [3, ["ME____A__AN","ME_G____KAN","MEN___A__AN","MEN___A_KAN","M___A___KAN","M___E___KAN","PE__A____AN","P____N___AN","PE__E____AN","PE___N___AN","PE____A__AN","KE__N____AN","M___N___KAN","KE__R____AN","KE____A__AN","M____R___AN","K____A___AN","P____M____N","P____M___AN","ME__E_____I","M____N____I","P____R___AN","BE__E____AN","BER_E____AN","BER_A____AN","ME___N____I","P____G___AN","K____G____N","K____G___AN","KE___G___AN","MEN__N____I","BER___A__AN","M____R____I"]],
+    [3, ["MEN____A__AN","KE__R_____AN","M_____A____N","ME__E_____AN","ME__E____KAN","P____N____AN","ME__A_____AN","PE___N____AN","M____N____AN","M____N___KAN","PE__E_____AN","BE__E_____AN","PE_A_____AN","K_____A____N","KE____A___AN","PEN__N____AN","P_____G____N","M____R____AN","M____R___KAN","K_____E____N","P_____A____N","KE____E___AN","M_____G____N","KE__N_____AN","M_____R____N","M_____I____N","P____M____AN","P____R____AN"]],
+    [3, ["ME__E_____KAN","M____N____KAN","ME___N_____AN","ME___N____KAN","ME_____A___AN","M____R____KAN","M_____G____AN","KE___A_____AN","M_____A____AN"]],
+    [3, ["ME___R______AN","ME___R_____KAN","MEM__R_____KAN","M______E_____N","ME_____E____AN","M______A_____N"]],
+  ]);
+  addDualModPack('id', 'sf_id_ex_dual_', [
+    [2, 6, [["K","A","L","R"],["K","A","L","T"],["K","A","L","S"],["K","I","R","T"],["S","A","R","K"],["B","A","R","K"],["P","A","R","K"],["B","A","R","S"],["P","A","R","O"],["B","A","R","T"],["S","A","R","O"],["S","A","R","T"],["B","N","I","K"],["K","I","R","U"],["K","I","R","S"],["K","G","U","S"]]],
+    [3, 7, [["B","A","R","O"],["B","A","R","I"],["B","A","R","U"],["P","A","R","U"],["B","I","R","O"],["K","N","I","O"],["P","A","R","S"],["P","A","R","K"],["B","I","R","K"],["K","N","R","S"],["S","N","I","U"],["B","I","R","T"],["K","N","I","S"],["B","N","R","S"],["S","N","I","O"],["P","N","I","U"],["B","N","R","K"],["S","N","I","K"],["T","A","R","U"],["P","N","I","O"],["B","N","R","O"],["P","N","I","S"]]],
+    [3, 8, [["B","K","R","S"],["B","K","R","O"],["B","K","R","I"],["K","N","U","O"],["K","N","I","O"],["K","N","I","S"],["M","I","U","O"],["B","N","R","O"],["M","I","R","O"],["B","N","R","S"],["B","N","R","K"],["M","I","R","T"],["P","N","R","K"],["P","N","R","T"],["P","N","R","U"],["B","I","R","T"],["B","I","R","K"],["M","K","U","O"],["B","A","R","U"],["M","K","G","S"],["B","A","R","S"],["B","I","R","U"]]],
+    [3, 9, [["P","N","R","O"],["P","N","R","S"],["P","N","R","K"],["K","N","U","O"],["K","N","I","O"],["K","N","R","O"],["B","G","R","S"],["M","I","G","K"],["B","G","R","K"],["M","I","G","T"],["B","G","R","O"],["M","I","G","O"],["M","N","K","S"],["B","N","R","K"],["M","N","K","O"],["B","N","R","S"],["M","N","K","T"],["B","N","R","T"]]],
+    [3, 10, [["M","N","K","O"],["M","N","K","T"],["M","N","K","S"],["P","N","R","O"],["P","N","R","S"],["P","N","R","K"],["B","N","R","O"],["K","N","I","O"],["K","N","I","U"],["B","N","R","S"],["B","N","R","U"],["M","I","G","O"],["M","I","G","T"],["M","I","G","K"],["K","N","R","O"],["B","G","R","S"],["B","G","R","K"],["B","I","R","U"]]],
+    [3, 11, [["M","N","K","O"],["M","N","K","S"],["M","N","K","T"],["P","N","G","O"],["P","N","G","T"],["P","N","G","K"],["K","N","R","O"],["K","N","T","O"],["B","N","R","O"],["K","N","I","O"],["B","N","R","S"],["B","N","R","U"],["M","I","G","T"],["M","I","G","O"],["M","I","G","S"],["T","N","R","O"],["T","N","K","O"],["T","N","R","U"],["B","I","R","U"],["B","I","R","T"],["P","I","S","U"],["K","I","O","U"],["P","I","R","K"],["P","I","S","K"],["B","G","R","S"],["B","I","R","K"],["K","I","S","U"]]],
+    [3, 12, [["M","N","K","O"],["M","N","K","T"],["M","N","K","S"],["P","N","G","S"],["P","N","G","O"],["P","N","G","T"],["K","N","T","O"],["K","N","R","O"],["K","N","R","U"],["B","N","R","O"],["B","N","R","U"],["B","N","R","S"],["M","I","S","T"],["M","I","S","O"],["M","I","S","K"],["B","I","R","U"],["P","I","S","U"],["P","I","S","T"],["P","I","S","K"]]],
+    [3, 13, [["M","N","K","O"],["M","N","K","S"],["M","N","K","U"],["K","N","R","O"],["K","N","T","O"],["P","N","G","U"],["P","N","G","K"],["P","N","G","O"],["K","N","R","U"],["M","I","S","U"],["B","N","R","O"],["M","I","S","K"],["M","I","G","K"],["B","N","R","U"],["B","N","K","O"]]],
+    [3, 14, [["M","N","K","O"],["M","N","K","U"],["M","N","K","S"],["K","N","T","O"],["K","N","R","O"],["K","N","T","U"],["P","N","I","U"],["P","N","R","O"],["P","N","I","O"],["M","I","S","U"],["M","I","S","K"],["M","I","G","U"]]],
+  ]);
+  addTtsPack('en', 'sf_en_ex_tts_', [
+    [3, ["UN____E_NESS","PRE_____A_ION","UN_____E_NESS"]],
+  ]);
+  addDualModPack('en', 'sf_en_ex_dual_', [
+    [3, 11, [["P","E","R","U"],["P","E","T","U"],["P","S","R","U"],["C","S","N","U"],["P","E","L","U"],["C","E","N","U"],["C","E","T","U"],["C","E","R","U"],["C","S","T","U"],["P","Y","L","U"],["P","S","R","A"],["P","S","N","U"],["S","S","N","A"],["S","S","N","O"]]],
+    [3, 12, [["P","E","R","U"],["P","E","T","U"],["P","S","R","U"],["P","Y","R","U"],["P","S","T","U"],["C","S","N","U"],["C","S","T","U"],["P","E","N","U"],["S","S","N","O"],["S","Y","L","O"],["P","Y","L","U"],["P","S","R","A"]]],
   ]);
 
   // Anti-Dictionary Elite Tier 3 Rules (Indonesia — genuinely tough even with a KBBI dictionary in hand!)
@@ -1975,7 +2067,6 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_inf2_NS', 2, 'INFIX', '·NS·', ["NS"], 4, 99, 0, 0, 'id');
   add('sf_id_inf2_NC', 2, 'INFIX', '·NC·', ["NC"], 4, 99, 0, 0, 'id');
   add('sf_id_inf2_RT', 2, 'INFIX', '·RT·', ["RT"], 4, 99, 0, 0, 'id');
-  add('sf_id_inf2_GH', 3, 'INFIX', '·GH·', ["GH"], 4, 99, 0, 0, 'id');
   add('sf_id_inf2_RH', 3, 'INFIX', '·RH·', ["RH"], 4, 99, 0, 0, 'id');
   add('sf_id_inf2_BL', 3, 'INFIX', '·BL·', ["BL"], 4, 99, 0, 0, 'id');
   add('sf_id_inf2_PS', 3, 'INFIX', '·PS·', ["PS"], 4, 99, 0, 0, 'id');
@@ -2091,40 +2182,8 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_cf8_AE', 3, 'STARTS_AND_ENDS', 'A···E · 8+', ["A","E"], 8, 99, 0, 0, 'id');
   add('sf_id_cf8_TH', 3, 'STARTS_AND_ENDS', 'T···H · 8+', ["T","H"], 8, 99, 0, 0, 'id');
   add('sf_id_cf8_NA', 3, 'STARTS_AND_ENDS', 'N···A · 8+', ["N","A"], 8, 99, 0, 0, 'id');
-  // NG-Trap Infixes (NG+X -> G+X / G+X+V, e.g. KONGHUCU -> GHU, BANGSA -> GS/GSA, DANGDUT -> GD, ANGKLUNG -> GKL)
-  add('sf_id_infng_GK', 2, 'INFIX', '·GK·', ["GK"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GG', 2, 'INFIX', '·GG·', ["GG"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GS', 2, 'INFIX', '·GS·', ["GS"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GR', 2, 'INFIX', '·GR·', ["GR"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GB', 2, 'INFIX', '·GB·', ["GB"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GC', 2, 'INFIX', '·GC·', ["GC"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GJ', 2, 'INFIX', '·GJ·', ["GJ"], 4, 99, 0, 0, 'id');
-  add('sf_id_infng_GKA', 2, 'INFIX', '·GKA·', ["GKA"], 5, 99, 0, 0, 'id');
-  add('sf_id_infng_GGA', 2, 'INFIX', '·GGA·', ["GGA"], 5, 99, 0, 0, 'id');
-  add('sf_id_infng_GGE', 2, 'INFIX', '·GGE·', ["GGE"], 5, 99, 0, 0, 'id');
-  add('sf_id_infng_GGU', 2, 'INFIX', '·GGU·', ["GGU"], 5, 99, 0, 0, 'id');
-  add('sf_id_infng_GKU', 2, 'INFIX', '·GKU·', ["GKU"], 5, 99, 0, 0, 'id');
-  add('sf_id_infng_GD', 3, 'INFIX', '·GD·', ["GD"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GP', 3, 'INFIX', '·GP·', ["GP"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GT', 3, 'INFIX', '·GT·', ["GT"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GM', 3, 'INFIX', '·GM·', ["GM"], 7, 99, 0, 0, 'id');
+  // Tight G-Cluster Infixes (non-MENG shortcut: GN, GKR, GKL, GGR only)
   add('sf_id_infng_GN', 3, 'INFIX', '·GN·', ["GN"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GHA', 3, 'INFIX', '·GHA·', ["GHA"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GHI', 3, 'INFIX', '·GHI·', ["GHI"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GHU', 3, 'INFIX', '·GHU·', ["GHU"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GHE', 3, 'INFIX', '·GHE·', ["GHE"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GSA', 3, 'INFIX', '·GSA·', ["GSA"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GSI', 3, 'INFIX', '·GSI·', ["GSI"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GSE', 3, 'INFIX', '·GSE·', ["GSE"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GSU', 3, 'INFIX', '·GSU·', ["GSU"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GSO', 3, 'INFIX', '·GSO·', ["GSO"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GKI', 3, 'INFIX', '·GKI·', ["GKI"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GKE', 3, 'INFIX', '·GKE·', ["GKE"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GKO', 3, 'INFIX', '·GKO·', ["GKO"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GGO', 3, 'INFIX', '·GGO·', ["GGO"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GGI', 3, 'INFIX', '·GGI·', ["GGI"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GLA', 3, 'INFIX', '·GLA·', ["GLA"], 7, 99, 0, 0, 'id');
-  add('sf_id_infng_GLI', 3, 'INFIX', '·GLI·', ["GLI"], 7, 99, 0, 0, 'id');
   add('sf_id_infng_GKR', 3, 'INFIX', '·GKR·', ["GKR"], 7, 99, 0, 0, 'id');
   add('sf_id_infng_GKL', 3, 'INFIX', '·GKL·', ["GKL"], 7, 99, 0, 0, 'id');
   add('sf_id_infng_GGR', 3, 'INFIX', '·GGR·', ["GGR"], 7, 99, 0, 0, 'id');
@@ -2441,6 +2500,15 @@ function wcEvalSfRule(w, d) {
     case 'EXACT_LENGTH_TRIPLE_POS': return w.indexOf(p[0]) === 0 && w[Math.floor(w.length / 2)] === p[1] && w.slice(-p[2].length) === p[2];
     case 'EXACT_LENGTH_SE_CONTAINS': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1] && w.indexOf(p[2]) !== -1;
     case 'EXACT_LENGTH_SE_NO_LETTER': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1] && w.indexOf(p[2]) === -1;
+    case 'EXACT_LENGTH_TTS_MASK': {
+      var tMask = p[0];
+      if (!tMask || w.length !== tMask.length) return false;
+      for (var ti = 0; ti < tMask.length; ti++) {
+        if (tMask[ti] !== '_' && w[ti] !== tMask[ti]) return false;
+      }
+      return true;
+    }
+    case 'EXACT_LENGTH_SE_DUAL_MOD': return w.indexOf(p[0]) === 0 && w.slice(-p[1].length) === p[1] && w.indexOf(p[2]) !== -1 && w.indexOf(p[3]) === -1;
     case 'INFIX': return w.length >= (p[0].length + 2) && w.slice(1, -1).indexOf(p[0]) !== -1;
     case 'EXACT_LENGTH':
     case 'MAX_LENGTH':
@@ -3464,6 +3532,16 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '"…"' + p[1] + '" NO "' + p[2] + '"') : (d.exactL + ' HURUF · AWAL "' + p[0] + '" AKHIR "' + p[1] + '" TANPA "' + p[2] + '"');
       sub = isEn ? ('Exactly ' + d.exactL + ' letters, "' + p[0] + '" to "' + p[1] + '" without "' + p[2] + '"') : ('Pas ' + d.exactL + ' huruf, awal "' + p[0] + '", akhir "' + p[1] + '", tanpa huruf "' + p[2] + '"');
       break;
+    case 'EXACT_LENGTH_TTS_MASK': {
+      var spacedMask = String(p[0] || '').split('').join(' ');
+      title = isEn ? (d.exactL + ' LETTERS · ' + spacedMask) : (d.exactL + ' HURUF · ' + spacedMask);
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters matching pattern: ' + spacedMask) : ('Pas ' + d.exactL + ' huruf · Pola TTS: ' + spacedMask);
+      break;
+    }
+    case 'EXACT_LENGTH_SE_DUAL_MOD':
+      title = isEn ? (d.exactL + ' LETTERS · "' + p[0] + '"…"' + p[1] + '" +' + p[2] + ' -' + p[3]) : (d.exactL + ' HURUF · "' + p[0] + '"…"' + p[1] + '" +' + p[2] + ' -' + p[3]);
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters, "' + p[0] + '" to "' + p[1] + '", has "' + p[2] + '", no "' + p[3] + '"') : ('Pas ' + d.exactL + ' huruf, awal "' + p[0] + '", akhir "' + p[1] + '", wajib "' + p[2] + '", tanpa "' + p[3] + '"');
+      break;
     case 'STARTS_WITH_NO_LETTER':
       title = isEn ? ('STARTS "' + p[0] + '" · NO "' + p[1] + '"') : ('AWAL "' + p[0] + '" · TANPA "' + p[1] + '"');
       sub = isEn ? (d.minL + '+ letters starting ' + p[0] + ' & zero ' + p[1]) : ('Min. ' + d.minL + ' huruf, awalan ' + p[0] + ' tanpa huruf ' + p[1]);
@@ -3956,7 +4034,7 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_cf1_TI':2, 'sf_id_cf1_SI':2, 'sf_id_cf1_PS':2, 'sf_id_cf1_MS':2, 'sf_id_cf1_AI':2, 'sf_id_cf1_MR':2, 'sf_id_cf1_PK':2, 'sf_id_cf1_BT':2,
   'sf_id_cf1_AN':2, 'sf_id_inf2_NG':2, 'sf_id_inf2_NT':2, 'sf_id_inf2_ND':2, 'sf_id_inf2_MB':2, 'sf_id_inf2_MP':2, 'sf_id_inf2_ST':2, 'sf_id_inf2_TR':2,
   'sf_id_inf2_NY':2, 'sf_id_inf2_NGG':2, 'sf_id_inf2_RK':2, 'sf_id_inf2_RS':2, 'sf_id_inf2_KS':2, 'sf_id_inf2_NS':2, 'sf_id_inf2_NC':2, 'sf_id_inf2_RT':2,
-  'sf_id_inf2_GH':3, 'sf_id_inf2_RH':3, 'sf_id_inf2_BL':3, 'sf_id_inf2_PS':3, 'sf_id_inf2_GL':3, 'sf_id_inf2_KH':3, 'sf_id_inf2_NF':3, 'sf_id_inf2_SY':3,
+  'sf_id_inf2_RH':3, 'sf_id_inf2_BL':3, 'sf_id_inf2_PS':3, 'sf_id_inf2_GL':3, 'sf_id_inf2_KH':3, 'sf_id_inf2_NF':3, 'sf_id_inf2_SY':3,
   'sf_id_inf2_LM':3, 'sf_id_inf2_RW':3, 'sf_id_inf2_SL':3, 'sf_id_inf2_FL':3, 'sf_id_inf2_LS':3, 'sf_id_inf2_MPR':3, 'sf_id_inf2_FR':3, 'sf_id_inf2_LB':3,
   'sf_id_inf2_LP':3, 'sf_id_inf2_MBR':3, 'sf_id_inf2_NGL':3, 'sf_id_inf2_LG':3, 'sf_id_inf2_LD':3, 'sf_id_inf2_SW':3, 'sf_id_inf2_NB':3, 'sf_id_inf2_LR':3,
   'sf_id_stmin_PRO_8':3, 'sf_id_stmin_KON_9':3, 'sf_id_stmin_PRA_8':3, 'sf_id_stmin_PEL_9':3, 'sf_id_stmin_PAN_9':3, 'sf_id_stmin_TRA_8':3, 'sf_id_stmin_KOM_9':3, 'sf_id_stmin_KRI_8':3,
@@ -3967,11 +4045,7 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_cf8_PR':3, 'sf_id_cf8_TA':3, 'sf_id_cf8_BS':3, 'sf_id_cf8_PT':3, 'sf_id_cf8_KS':3, 'sf_id_cf8_PL':3, 'sf_id_cf8_AN':3, 'sf_id_cf8_TS':3,
   'sf_id_cf8_HA':3, 'sf_id_cf8_BH':3, 'sf_id_cf8_TR':3, 'sf_id_cf8_RI':3, 'sf_id_cf8_BL':3, 'sf_id_cf8_GN':3, 'sf_id_cf8_KR':3, 'sf_id_cf8_HI':3,
   'sf_id_cf8_DA':3, 'sf_id_cf8_PM':3, 'sf_id_cf8_SK':3, 'sf_id_cf8_HS':3, 'sf_id_cf8_AK':3, 'sf_id_cf8_SR':3, 'sf_id_cf8_DN':3, 'sf_id_cf8_PH':3,
-  'sf_id_cf8_TL':3, 'sf_id_cf8_NI':3, 'sf_id_cf8_ST':3, 'sf_id_cf8_AE':3, 'sf_id_cf8_TH':3, 'sf_id_cf8_NA':3, 'sf_id_infng_GK':2, 'sf_id_infng_GG':2,
-  'sf_id_infng_GS':2, 'sf_id_infng_GR':2, 'sf_id_infng_GB':2, 'sf_id_infng_GC':2, 'sf_id_infng_GJ':2, 'sf_id_infng_GKA':2, 'sf_id_infng_GGA':2, 'sf_id_infng_GGE':2,
-  'sf_id_infng_GGU':2, 'sf_id_infng_GKU':2, 'sf_id_infng_GD':3, 'sf_id_infng_GP':3, 'sf_id_infng_GT':3, 'sf_id_infng_GM':3, 'sf_id_infng_GN':3, 'sf_id_infng_GHA':3,
-  'sf_id_infng_GHI':3, 'sf_id_infng_GHU':3, 'sf_id_infng_GHE':3, 'sf_id_infng_GSA':3, 'sf_id_infng_GSI':3, 'sf_id_infng_GSE':3, 'sf_id_infng_GSU':3, 'sf_id_infng_GSO':3,
-  'sf_id_infng_GKI':3, 'sf_id_infng_GKE':3, 'sf_id_infng_GKO':3, 'sf_id_infng_GGO':3, 'sf_id_infng_GGI':3, 'sf_id_infng_GLA':3, 'sf_id_infng_GLI':3, 'sf_id_infng_GKR':3,
+  'sf_id_cf8_TL':3, 'sf_id_cf8_NI':3, 'sf_id_cf8_ST':3, 'sf_id_cf8_AE':3, 'sf_id_cf8_TH':3, 'sf_id_cf8_NA':3, 'sf_id_infng_GN':3, 'sf_id_infng_GKR':3,
   'sf_id_infng_GKL':3, 'sf_id_infng_GGR':3, 'sf_id_inf3_KT':2, 'sf_id_inf3_NJ':2, 'sf_id_inf3_SM':2, 'sf_id_inf3_RM':2, 'sf_id_inf3_KR':2, 'sf_id_inf3_RP':2,
   'sf_id_inf3_RB':2, 'sf_id_inf3_RG':2, 'sf_id_inf3_HK':3, 'sf_id_inf3_RF':3, 'sf_id_inf3_MF':3, 'sf_id_inf3_SF':3, 'sf_id_inf3_BS':3, 'sf_id_inf3_KN':3,
   'sf_id_inf3_MN':3, 'sf_id_inf3_TN':3, 'sf_id_cx2_ME':1, 'sf_id_cx2_PE':1, 'sf_id_cx2_TE':1, 'sf_id_cx2_BE':1, 'sf_id_cx2_KE':1, 'sf_id_cx2_IK':1,
@@ -4033,9 +4107,7 @@ var WC_SD_EXCLUDE_ID = {
   sf_id_stno8_L_A: 1, sf_id_stno8_J_E: 1, sf_id_stno8_C_N: 1, sf_id_stno8_W_E: 1,
   sf_id_st3_GER: 1, sf_id_st3_SAN: 1, sf_id_enmin_UL_9: 1, sf_id_enmin_LAS_8: 1,
   sf_id_cf8_SG: 1, sf_id_cf8_BH: 1, sf_id_cf8_GN: 1, sf_id_cf8_PH: 1,
-  sf_id_cf8_ST: 1, sf_id_cf8_TH: 1, sf_id_infng_GD: 1, sf_id_infng_GP: 1,
-  sf_id_infng_GT: 1, sf_id_infng_GHU: 1, sf_id_infng_GHE: 1, sf_id_infng_GSE: 1,
-  sf_id_infng_GSU: 1, sf_id_infng_GSO: 1, sf_id_infng_GLA: 1, sf_id_infng_GKL: 1,
+  sf_id_cf8_ST: 1, sf_id_cf8_TH: 1, sf_id_infng_GKL: 1,
   sf_id_infng_GGR: 1, sf_id_az_c_X: 1, sf_id_az_sw_X: 1, sf_id_az_2Y: 1,
   sf_id_az_2V: 1, sf_id_az_3B: 1, sf_id_st3_onlyIU: 1, sf_id_st3_onlyOU: 1,
   sf_id_syl3_2syl8: 1,

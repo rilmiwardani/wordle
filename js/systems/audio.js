@@ -1286,6 +1286,93 @@ class SoundEngine {
         } catch(e) {}
     }
 
+    // Mode Duo: Perisai Kompak aktif (crystalline ascending triad + metallic lock chime)
+    playWordClashShieldGain() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const notes = [587.33, 880.0, 1174.66, 1760.0]; // D5 -> A5 -> D6 -> A6
+            notes.forEach((freq, idx) => {
+                const t = now + idx * 0.048;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = idx === 3 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(idx === 3 ? 0.09 : 0.12, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + (idx === 3 ? 0.28 : 0.17));
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.30);
+            });
+        } catch(e) {}
+    }
+
+    // Mode Duo: Perisai Kompak pecah menyelamatkan 0/2 Duo (crystal shatter burst + rescue chord)
+    playWordClashShieldBreak() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            // 1. Crisp high-frequency glass/crystal crackle burst
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.22);
+            const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+                const env = Math.exp(-i / (this.ctx.sampleRate * 0.055));
+                ch[i] = (Math.random() * 2 - 1) * env;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buf;
+            const hp = this.ctx.createBiquadFilter();
+            hp.type = 'bandpass';
+            hp.frequency.setValueAtTime(3400, now);
+            hp.frequency.exponentialRampToValueAtTime(1400, now + 0.20);
+            hp.Q.value = 1.4;
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.18, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            noise.connect(hp);
+            hp.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            noise.start(now);
+
+            // 2. Scattered crystal shard pings
+            [2489, 1975, 1480].forEach((freq, idx) => {
+                const t = now + idx * 0.032;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.13);
+                g.gain.setValueAtTime(0.11, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.16);
+            });
+
+            // 3. Warm rescue chime right after shatter (C5 + G5)
+            [523.25, 783.99].forEach((freq, idx) => {
+                const t = now + 0.10 + idx * 0.045;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.11, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.28);
+            });
+        } catch(e) {}
+    }
+
     // Intro fase CLASH! (whoosh naik + sub-bass impact + sting tajam)
     playWordClashBattleStart() {
         if (!this.enabled) return;

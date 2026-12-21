@@ -2216,8 +2216,11 @@ function wcSetupRound(roundNum) {
   wcPhase = 'rolling';
   wcRouletteLockedBeat = false;
   wcRouletteStartTs = performance.now();
-  // Exact Short Fuse WAVE_INTRO durations: 2.5s on Round 1 (hn=2.5), 6.0s on Round 2+ (gn=6.0)
-  wcRouletteDurationMs = (roundNum === 1) ? 2500 : 6000;
+  // Exact Short Fuse WAVE_INTRO durations: 2.5s on R1 (or 6.0s in Duo Mode for partner reveal & hype!), 6.0s on R2+
+  var isDuoPrepR1 = (roundNum === 1 && typeof wcIsDuoActive === 'function' && wcIsDuoActive());
+  var duoIntroHoldMs = isDuoPrepR1 ? 3500 : 0;
+  window.wcRouletteDuoHoldMs = duoIntroHoldMs;
+  wcRouletteDurationMs = (roundNum === 1) ? (isDuoPrepR1 ? 6000 : 2500) : 6000;
 
   // Reset alive player states visually for upcoming round
   if (typeof wcDuoOnRoundSetup === 'function') wcDuoOnRoundSetup(roundNum);
@@ -2281,13 +2284,30 @@ function wcSetupRound(roundNum) {
   if (koOv) koOv.classList.remove('show');
   if (arenaBox) arenaBox.classList.remove('is-warning', 'is-lag', 'is-battle');
   var initSecTxt = (wcRouletteDurationMs / 1000).toFixed(1) + 's';
-  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MEMILIH ATURAN RONDE ' + roundNum;
-  if (scopeEl) scopeEl.textContent = 'ACAK ' + initSecTxt;
-  if (rollFill) rollFill.style.width = '0%';
-  if (timerEl) {
-    timerEl.classList.remove('danger', 'lag');
-    timerEl.innerHTML = '<i class="fa-solid fa-shuffle"></i> ' + initSecTxt;
+  if (isDuoPrepR1) {
+    var duoCntInit = (typeof wcDuoGetAlivePairs === 'function') ? wcDuoGetAlivePairs().length : 0;
+    if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-user-group"></i> PASANGAN DUO TERBENTUK!';
+    if (scopeEl) scopeEl.textContent = 'SIAP-SIAP ' + initSecTxt;
+    if (titleEl) {
+      titleEl.classList.remove('has-visual-slots');
+      titleEl.innerHTML = '<span class="wc-rule-hl">SEMANGATI PARTNERMU!</span>';
+    }
+    if (subEl) {
+      subEl.textContent = duoCntInit + ' Pasangan acak siap bertarung · 1 Jawab = Gendong, 2 Jawab (R3–4) = +Perisai!';
+    }
+    if (timerEl) {
+      timerEl.classList.remove('danger', 'lag');
+      timerEl.innerHTML = '<i class="fa-solid fa-user-group"></i> ' + initSecTxt;
+    }
+  } else {
+    if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MEMILIH ATURAN RONDE ' + roundNum;
+    if (scopeEl) scopeEl.textContent = 'ACAK ' + initSecTxt;
+    if (timerEl) {
+      timerEl.classList.remove('danger', 'lag');
+      timerEl.innerHTML = '<i class="fa-solid fa-shuffle"></i> ' + initSecTxt;
+    }
   }
+  if (rollFill) rollFill.style.width = '0%';
   if (fuseEl) {
     fuseEl.classList.remove('danger', 'lag');
     fuseEl.style.width = '100%';
@@ -2296,8 +2316,10 @@ function wcSetupRound(roundNum) {
   wcUpdateHud();
 
   // Exact Short Fuse WAVE_INTRO rhythm: 17 ticks x 105ms (~1.785s) spin, then lock rule for remaining read window (~0.7s R1 / ~4.2s R2+)
+  // In Duo R1, hold the first 3.5s for Partner Reveal & Hype before spinning the rule roulette in the final 2.5s!
   var spinTicks = 0;
   var spinIdx = 0;
+  var duoRouletteStarted = !isDuoPrepR1;
   function stepRoulette() {
     if (wcPhase !== 'rolling' || currentGameMode !== 'wordclash' || wcPaused) return;
     var elapsed = performance.now() - wcRouletteStartTs;
@@ -2305,6 +2327,17 @@ function wcSetupRound(roundNum) {
     if (remain <= 0) {
       wcLockAndStartRound(roundNum, finalRule);
       return;
+    }
+
+    if (isDuoPrepR1 && elapsed < duoIntroHoldMs) {
+      if (scopeEl) scopeEl.textContent = 'SIAP ' + Math.max(0.1, remain / 1000).toFixed(1) + 's';
+      wcRouletteStepTimer = setTimeout(stepRoulette, 120);
+      return;
+    }
+    if (!duoRouletteStarted) {
+      duoRouletteStarted = true;
+      if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MEMILIH ATURAN RONDE ' + roundNum;
+      if (scopeEl) scopeEl.textContent = 'ACAK ' + Math.max(0.1, remain / 1000).toFixed(1) + 's';
     }
 
     spinTicks++;
@@ -2382,7 +2415,7 @@ function wcRefreshLobbySubText() {
   if (isDuoL) {
     subEl.textContent = joinedCnt < minReqL
       ? ('Ketik ' + kwPlain + ' atau !duo @teman · Minimal ' + minReqL + ' pemain / 2 Duo (' + joinedCnt + '/' + minReqL + ')')
-      : ('Ketik ' + kwPlain + ' atau !duo @teman · ' + joinedCnt + ' pemain siap · 1 Jawab = Gendong, 2 Jawab (R3–4) = +Perisai!');
+      : ('Ketik ' + kwPlain + ' atau !duo @teman · ' + joinedCnt + ' pemain siap · Pasangan diacak saat mulai!');
   } else if (wcSettings.joinMode === 'lobby') {
     subEl.textContent = joinedCnt < WC_MIN_PLAYERS_TO_START
       ? ('Ketik ' + kwPlain + ' di chat · Minimal ' + WC_MIN_PLAYERS_TO_START + ' pemain (' + joinedCnt + '/' + WC_MIN_PLAYERS_TO_START + ')')

@@ -246,12 +246,19 @@ function wcRenderLoop(now) {
     var rollFillEl = document.getElementById('wcRollProgressFill');
     var scopeElR = document.getElementById('wcRuleScopeTag');
     var timerElR = document.getElementById('wcTimerNum');
+    var inDuoHold = (typeof window.wcRouletteDuoHoldMs === 'number' && window.wcRouletteDuoHoldMs > 0 && rElapsed < window.wcRouletteDuoHoldMs && !wcRouletteLockedBeat);
     if (rollFillEl) rollFillEl.style.width = rPct.toFixed(1) + '%';
-    if (scopeElR) scopeElR.textContent = wcRouletteLockedBeat ? ('MULAI ' + rRemain.toFixed(1) + 's') : ('ACAK ' + rRemain.toFixed(1) + 's');
+    if (scopeElR) {
+      scopeElR.textContent = wcRouletteLockedBeat
+        ? ('MULAI ' + rRemain.toFixed(1) + 's')
+        : (inDuoHold ? ('SIAP ' + rRemain.toFixed(1) + 's') : ('ACAK ' + rRemain.toFixed(1) + 's'));
+    }
     if (timerElR) {
       timerElR.innerHTML = wcRouletteLockedBeat
         ? ('<i class="fa-solid fa-lock"></i> ' + rRemain.toFixed(1) + 's')
-        : ('<i class="fa-solid fa-shuffle"></i> ' + rRemain.toFixed(1) + 's');
+        : (inDuoHold
+          ? ('<i class="fa-solid fa-user-group"></i> ' + rRemain.toFixed(1) + 's')
+          : ('<i class="fa-solid fa-shuffle"></i> ' + rRemain.toFixed(1) + 's'));
     }
   }
 
@@ -1459,11 +1466,18 @@ function wcRenderLoop(now) {
       );
     }
 
+    if (typeof wcDuoDrawAquariumShieldDomes === 'function') {
+      wcDuoDrawAquariumShieldDomes(ctx, now, isLightTheme, isLowPowerMode);
+    }
+
     if (typeof wcAqStepAndDrawVipShowcase === 'function') {
       wcAqStepAndDrawVipShowcase(ctx, dt, now, renderListAq.length, isLightTheme, isLowPowerMode, noAnimFloor);
     }
 
     wcAqDrawForeground(ctx, now, isLightTheme, isLowPowerMode, noAnimFloor, isWarnRing, isLagRing, isClashRing);
+    if (typeof wcDuoDrawShieldFx === 'function') {
+      wcDuoDrawShieldFx(ctx, now, isLightTheme, dt);
+    }
     ctx.restore(); // end tank clip
 
     wcAqDrawTankBorder(ctx, now, isLightTheme, isWarnRing, isLagRing, isClashRing);
@@ -1995,6 +2009,11 @@ function wcRenderLoop(now) {
     pt.rot += pt.vrot;
     pt.alpha *= 0.93;
     if (pt.alpha < 0.04) wcParticles.splice(pti, 1);
+  }
+
+  // Duo Mode Shield Shatter Shards & Crisp Floating Banners (Space Orbit / Classic Arena)
+  if (typeof wcDuoDrawShieldFx === 'function') {
+    wcDuoDrawShieldFx(ctx, now, isLightTheme, dt);
   }
 
   // Topmost Layer: Avatar-attached speech bubbles (follows moving avatar cleanly, sorted oldest -> newest)

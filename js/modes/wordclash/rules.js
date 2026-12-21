@@ -341,10 +341,13 @@ function wcGetAvatarObj(userId, name, avatarUrl, color) {
     loaded: true
   };
 
-  if (avatarUrl && /^https?:\/\//i.test(avatarUrl) && !isUnsupportedAvatarUrl(avatarUrl)) {
+  var isLocalAvatar = !!(avatarUrl && /^(?:\/?assets\/|data:image\/)/i.test(avatarUrl));
+  if (avatarUrl && (isLocalAvatar || (/^https?:\/\//i.test(avatarUrl) && !isUnsupportedAvatarUrl(avatarUrl)))) {
     var realImg = new Image();
-    realImg.referrerPolicy = 'no-referrer';
-    realImg.crossOrigin = 'anonymous';
+    if (!isLocalAvatar) {
+      realImg.referrerPolicy = 'no-referrer';
+      realImg.crossOrigin = 'anonymous';
+    }
     var triedProxy = false;
     realImg.onload = function() {
       if (realImg.naturalWidth > 0 && realImg.naturalHeight > 0) {
@@ -354,7 +357,7 @@ function wcGetAvatarObj(userId, name, avatarUrl, color) {
       }
     };
     realImg.onerror = function() {
-      if (!triedProxy && typeof buildAvatarProxyUrl === 'function') {
+      if (!isLocalAvatar && !triedProxy && typeof buildAvatarProxyUrl === 'function') {
         triedProxy = true;
         var proxied = buildAvatarProxyUrl(avatarUrl);
         if (proxied) {

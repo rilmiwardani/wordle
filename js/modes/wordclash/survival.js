@@ -1562,7 +1562,7 @@ function wcBuildAquariumCommandTickerHtml() {
     tips.push('<i class="fa-solid fa-heart"></i> Tap-Tap <span class="wc-cmd-pill">' + likeThr + ' Like</span> = Gacha 16 Cupang Kontes (Kelipatan, maks ' + likeMax + ' Match)');
   }
   if (typeof wcIsDuoActive === 'function' && wcIsDuoActive()) {
-    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: <span class="wc-cmd-pill">!duo @teman</span> pilih pasangan &bull; 1 Jawab = Gendong &bull; 2 Jawab (R3–4) = +Perisai Kompak');
+    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: <span class="wc-cmd-pill">!duo @teman</span> pilih pasangan &bull; 1 Jawab = Gendong &bull; 2 Jawab (R3–4) = +Shield Duo');
   }
   tips.push('<i class="fa-solid fa-gem"></i> Member VIP 3D: <span class="wc-cmd-pill">!ikan vip</span> / <span class="wc-cmd-pill">!ikan beluga</span> / <span class="wc-cmd-pill">!ikan nemo</span>');
   tips.push('<i class="fa-solid fa-rotate-left"></i> Balik Warna Asli: <span class="wc-cmd-pill">!ikan reset</span>');
@@ -1597,7 +1597,7 @@ function renderWordClashKoMarquee() {
     return;
   }
   var itemsHtml = wcKnockedOut.map(function(k) {
-    var avSrc = (k.avatarUrl && /^https?:\/\//i.test(k.avatarUrl))
+    var avSrc = (k.avatarUrl && /^(?:https?:\/\/|\/?assets\/|data:image\/)/i.test(k.avatarUrl))
       ? k.avatarUrl
       : wcMakeFallbackAvatarDataUri(k.name, k.color || '#64748b');
     return '<span class="wc-ko-marquee-item">'
@@ -2293,7 +2293,7 @@ function wcSetupRound(roundNum) {
       titleEl.innerHTML = '<span class="wc-rule-hl">SEMANGATI PARTNERMU!</span>';
     }
     if (subEl) {
-      subEl.textContent = duoCntInit + ' Pasangan acak siap bertarung · 1 Jawab = Gendong, 2 Jawab (R3–4) = +Perisai!';
+      subEl.textContent = duoCntInit + ' Pasangan acak siap bertarung · 1 Jawab = Gendong, 2 Jawab (R3–4) = +Shield Duo!';
     }
     if (timerEl) {
       timerEl.classList.remove('danger', 'lag');
@@ -3229,7 +3229,7 @@ function wcShowChampionOverlay(champ) {
     wcChampAqPal = champAqPal;
     ov.classList.toggle('is-aquarium-champ', isAqOv);
 
-    var avSrc = (champ.avatarUrl && /^https?:\/\//i.test(champ.avatarUrl))
+    var avSrc = (champ.avatarUrl && /^(?:https?:\/\/|\/?assets\/|data:image\/)/i.test(champ.avatarUrl))
       ? champ.avatarUrl
       : wcMakeFallbackAvatarDataUri(champ.name, champ.color);
 

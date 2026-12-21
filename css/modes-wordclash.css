@@ -2435,6 +2435,53 @@ body.obs-compact-mode .wc-host-dock {
   margin-top: 2px;
 }
 
+.wc-champ-word-box.is-shield-win {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.wc-champ-shield-win {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #0284c7;
+  border: 1.5px solid #7dd3fc;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.wc-champ-shield-win i {
+  color: #fde047;
+  font-size: 13px;
+}
+
+.wc-champ-shield-win.is-survive {
+  background: #b45309;
+  border-color: #fcd34d;
+}
+
+.wc-champ-shield-prev {
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  letter-spacing: 0.3px;
+}
+
+.wc-champ-shield-prev b {
+  color: #fde047;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
 .wc-champ-countdown {
   margin-top: 12px;
   font-size: 11px;
@@ -2814,6 +2861,31 @@ body.theme-sepia .wc-champ-word-box {
 
 body.theme-sepia .wc-champ-word-box strong {
   color: #1a5425;
+}
+
+body.theme-sepia .wc-champ-word-box.is-shield-win {
+  background: rgba(3, 105, 161, 0.12);
+  border-color: rgba(3, 105, 161, 0.45);
+}
+
+body.theme-sepia .wc-champ-shield-win {
+  background: #0369a1;
+  border-color: #0c4a6e;
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(43, 31, 20, 0.22);
+}
+
+body.theme-sepia .wc-champ-shield-win.is-survive {
+  background: #92400e;
+  border-color: #451a03;
+}
+
+body.theme-sepia .wc-champ-shield-prev {
+  color: #423428;
+}
+
+body.theme-sepia .wc-champ-shield-prev b {
+  color: #0c4a6e;
 }
 
 body.theme-sepia .wc-champ-breaker-pill {

@@ -18,14 +18,33 @@ var WC_DUO_PALETTES = [
   { hex: '#d97706', soft: 'rgba(217, 119, 6, 0.45)',  label: 'Madu' }
 ];
 
+var WC_DUO_BOT_PERSONAS = [
+  // Tipe SUHU (cepat & percaya diri, suka kata lebih panjang)
+  { key: 'mbah_kbbi',    name: 'Mbah KBBI',    persona: 'suhu',  roleLabel: 'Bot Suhu',  avatar: 'assets/bots/mbah_kbbi.png',    carryQuips: ['KELAS CUCUKU!', 'MANTAP PARTNER!'],  answerQuips: ['EZ!', 'GAMPANG!'] },
+  { key: 'suhu_kamus',   name: 'Suhu Kamus',   persona: 'suhu',  roleLabel: 'Bot Suhu',  avatar: 'assets/bots/suhu_kamus.png',   carryQuips: ['CERDAS!', 'GENDONG BERKELAS!'],      answerQuips: ['OTAK ENCER!', 'EZ!'] },
+  { key: 'neng_pintar',  name: 'Neng Pintar',  persona: 'suhu',  roleLabel: 'Bot Suhu',  avatar: 'assets/bots/neng_pintar.png',  carryQuips: ['KEREN BANGET!', 'KELAS PARTNER!'],   answerQuips: ['GAMPANG!', 'BERES!'] },
+  { key: 'bos_kamus',    name: 'Bos Kamus',    persona: 'suhu',  roleLabel: 'Bot Suhu',  avatar: 'assets/bots/bos_kamus.png',    carryQuips: ['TERBAIK BOS!', 'SOLID PARTNER!'],    answerQuips: ['KELAS!', 'TERLALU MUDAH!'] },
+  // Tipe PANIK (jawab agak mepet timer biar dramatis, celetukan heboh)
+  { key: 'mas_panik',    name: 'Mas Panik',    persona: 'panik', roleLabel: 'Bot Panik', avatar: 'assets/bots/mas_panik.png',    carryQuips: ['MAKASIH GENDONG!', 'HUFT SELAMAT!'], answerQuips: ['NYARIS!', 'DEG-DEGAN!'] },
+  { key: 'bocil_pro',    name: 'Bocil Pro',    persona: 'panik', roleLabel: 'Bot Panik', avatar: 'assets/bots/bocil_pro.png',    carryQuips: ['GG PARTNER!', 'SAVED BANGET!'],      answerQuips: ['CLUTCH!', 'NYARIS!'] },
+  { key: 'kuli_ketik',   name: 'Kuli Ketik',   persona: 'panik', roleLabel: 'Bot Panik', avatar: 'assets/bots/kuli_ketik.png',   carryQuips: ['MAKASIH GENDONG!', 'KETIK LAGI!'],   answerQuips: ['HUFT AMAN!', 'MEPET!'] },
+  { key: 'opa_kuis',     name: 'Opa Kuis',     persona: 'panik', roleLabel: 'Bot Panik', avatar: 'assets/bots/opa_kuis.png',     carryQuips: ['WADUH SELAMAT!', 'TOP PARTNER!'],    answerQuips: ['NYARIS AJA!', 'PANIK DIKIT!'] },
+  // Tipe SORAK (supporter santuy & penuh semangat)
+  { key: 'kang_gendong', name: 'Kang Gendong', persona: 'sorak', roleLabel: 'Bot Sorak', avatar: 'assets/bots/kang_gendong.png', carryQuips: ['GANTIAN GENDONG!', 'GAS PARTNER!'],  answerQuips: ['DUO GACOR!', 'GAS SHIELD!'] },
+  { key: 'mas_santuy',   name: 'Mas Santuy',   persona: 'sorak', roleLabel: 'Bot Sorak', avatar: 'assets/bots/mas_santuy.png',   carryQuips: ['SANTUY AMAN!', 'CHILL PARTNER!'],    answerQuips: ['SANTUY!', 'AMAN BOS!'] },
+  { key: 'bang_jago',    name: 'Bang Jago',    persona: 'sorak', roleLabel: 'Bot Sorak', avatar: 'assets/bots/bang_jago.png',    carryQuips: ['KELAS PARTNER!', 'GAS TERUS!'],      answerQuips: ['JAGOAN!', 'DUO GACOR!'] },
+  { key: 'kang_sorak',   name: 'Kang Sorak',   persona: 'sorak', roleLabel: 'Bot Sorak', avatar: 'assets/bots/kang_sorak.png',   carryQuips: ['SEMANGAT!', 'GAS PARTNER!'],         answerQuips: ['MANTAP JIWA!', 'GAS SHIELD!'] }
+];
+
 var wcDuoState = {
   pairs: [],
   playerToPairId: {},
   pendingRequests: {}, // requesterKey -> targetKey
   lastMatchPairKeys: {}, // 'idA|idB' -> true from previous match (avoid repeat random pairings!)
+  lastBotPersonaKeys: [], // recent bot persona keys across matches (avoid repeat bot names!)
   sessionAnswers: {}, // userKey -> total valid answers during live session (preserved across matches for balanced 2-pot matchmaking!)
-  shieldShards: [], // Cross-theme crystal shatter shards when Perisai Kompak breaks
-  shieldBanners: [], // Cross-theme crisp floating banners ('+PERISAI KOMPAK!' / 'PERISAI PECAH! SELAMAT')
+  shieldShards: [], // Cross-theme crystal shatter shards when Shield Duo breaks
+  shieldBanners: [], // Cross-theme crisp floating banners ('+SHIELD DUO!' / 'SHIELD PECAH! SELAMAT' / bot banter)
   nextPairNum: 1
 };
 
@@ -135,6 +154,8 @@ function wcDuoCreatePair(pA, pB, isRequestedMatch) {
     softColor: pal.soft,
     memberIds: [pA.id, pB.id],
     shield: 0,
+    savedByShieldThisRound: false,
+    lastMatchWord: '',
     roundAnswered: [],
     totalAnswers: totalAns,
     carryCount: carryCnt,
@@ -379,18 +400,46 @@ function wcDuoTryHandleLobbyCommand(trimmed, userId, displayName, avatarUrl) {
   return true;
 }
 
-function wcDuoSpawnBotPartnerFor(solo, inheritSafeFromSolo) {
-  if (!solo) return null;
-  var usedIds = {};
-  for (var i = 0; i < wcPlayers.length; i++) usedIds[wcDuoNormKey(wcPlayers[i].id)] = true;
-  var botName = 'Bestie';
-  if (typeof WC_BOT_ROSTER !== 'undefined' && Array.isArray(WC_BOT_ROSTER)) {
-    for (var bi = 0; bi < WC_BOT_ROSTER.length; bi++) {
-      var candId = 'bot_duo_' + WC_BOT_ROSTER[bi].toLowerCase();
-      if (!usedIds[candId]) { botName = WC_BOT_ROSTER[bi]; break; }
+function wcDuoPickRandomQuip(list, fallback) {
+  if (!Array.isArray(list) || list.length === 0) return fallback || '';
+  return list[Math.floor(Math.random() * list.length)] || fallback || '';
+}
+
+function wcDuoPickBotPersona() {
+  var activeKeys = {};
+  for (var i = 0; i < wcPlayers.length; i++) {
+    var pl = wcPlayers[i];
+    if (!pl) continue;
+    if (pl.duoBotPersona && pl.duoBotPersona.key) activeKeys[pl.duoBotPersona.key] = true;
+    var idLow = String(pl.id || '').toLowerCase();
+    for (var pi = 0; pi < WC_DUO_BOT_PERSONAS.length; pi++) {
+      if (idLow.indexOf('bot_duo_' + WC_DUO_BOT_PERSONAS[pi].key) === 0) {
+        activeKeys[WC_DUO_BOT_PERSONAS[pi].key] = true;
+      }
     }
   }
-  var botPartner = wcSpawnPlayerObj('bot_duo_' + botName.toLowerCase() + '_' + Date.now().toString(36).slice(-3), botName + ' (Bot)', '', true);
+  var recent = Array.isArray(wcDuoState.lastBotPersonaKeys) ? wcDuoState.lastBotPersonaKeys : [];
+  var freshPool = WC_DUO_BOT_PERSONAS.filter(function(p) {
+    return !activeKeys[p.key] && recent.indexOf(p.key) === -1;
+  });
+  var pool = freshPool.length > 0
+    ? freshPool
+    : WC_DUO_BOT_PERSONAS.filter(function(p) { return !activeKeys[p.key]; });
+  if (pool.length === 0) pool = WC_DUO_BOT_PERSONAS;
+
+  var chosen = pool[Math.floor(Math.random() * pool.length)];
+  if (!Array.isArray(wcDuoState.lastBotPersonaKeys)) wcDuoState.lastBotPersonaKeys = [];
+  wcDuoState.lastBotPersonaKeys.push(chosen.key);
+  if (wcDuoState.lastBotPersonaKeys.length > 4) wcDuoState.lastBotPersonaKeys.shift();
+  return chosen;
+}
+
+function wcDuoSpawnBotPartnerFor(solo, inheritSafeFromSolo) {
+  if (!solo) return null;
+  var persona = wcDuoPickBotPersona();
+  var uid = 'bot_duo_' + persona.key + '_' + Date.now().toString(36).slice(-3) + Math.floor(Math.random() * 36).toString(36);
+  var botPartner = wcSpawnPlayerObj(uid, persona.name + ' (Bot)', persona.avatar, true);
+  botPartner.duoBotPersona = persona;
   wcPlayers.push(botPartner);
   if (typeof wcRescaleAliveRadii === 'function') wcRescaleAliveRadii();
   var pr = wcDuoCreatePair(solo, botPartner, false);
@@ -526,6 +575,7 @@ function wcDuoOnRoundSetup(roundNum) {
   }
   for (var i = 0; i < wcDuoState.pairs.length; i++) {
     wcDuoState.pairs[i].roundAnswered = [];
+    wcDuoState.pairs[i].savedByShieldThisRound = false;
   }
   for (var j = 0; j < wcPlayers.length; j++) {
     if (!wcPlayers[j]) continue;
@@ -547,7 +597,16 @@ function wcDuoScheduleBotCompanionAnswer(botPartner, pair) {
 
   var remMs = (typeof wcTimeLeft === 'number' && wcTimeLeft > 0) ? (wcTimeLeft * 1000) : 8000;
   var maxDelay = Math.max(380, remMs - 850);
-  var delayMs = Math.min(maxDelay, 1700 + Math.floor(Math.random() * 1100));
+  var pType = (botPartner.duoBotPersona && botPartner.duoBotPersona.persona) || 'sorak';
+  var delayMs;
+  if (pType === 'suhu') {
+    delayMs = Math.min(maxDelay, 1100 + Math.floor(Math.random() * 750));
+  } else if (pType === 'panik') {
+    var clutchFloor = Math.min(maxDelay, Math.max(2200, remMs - 2400));
+    delayMs = Math.min(maxDelay, clutchFloor + Math.floor(Math.random() * Math.max(150, maxDelay - clutchFloor)));
+  } else {
+    delayMs = Math.min(maxDelay, 1600 + Math.floor(Math.random() * 950));
+  }
 
   var tid = setTimeout(function() {
     if (!wcIsDuoActive() || (typeof wcBotDemoActive !== 'undefined' && wcBotDemoActive)) return;
@@ -557,15 +616,15 @@ function wcDuoScheduleBotCompanionAnswer(botPartner, pair) {
     if (!pair || pair.shield >= 1 || !wcDuoCanEarnShield()) return;
 
     var samples = (typeof wcFindSampleWordsForRule === 'function')
-      ? wcFindSampleWordsForRule(wcCurrentRule.check, 8)
+      ? wcFindSampleWordsForRule(wcCurrentRule.check, 12)
       : [];
-    var chosen = '';
-    for (var si = 0; si < samples.length; si++) {
-      if (samples[si] && !wcUsedWords.has(samples[si])) {
-        chosen = samples[si];
-        break;
-      }
+    var avail = samples.filter(function(w) { return w && !wcUsedWords.has(w); });
+    if (avail.length === 0) return;
+    if (pType === 'suhu') {
+      // Suhu prefers longer, more impressive valid KBBI words
+      avail.sort(function(a, b) { return b.length - a.length; });
     }
+    var chosen = avail[0];
     if (!chosen) return;
     wcDuoHandlePlayerAnswer(botPartner, chosen);
   }, delayMs);
@@ -613,6 +672,7 @@ function wcDuoHandlePlayerAnswer(player, word) {
   player.safeFlashTime = 0.65;
   if (pair.roundAnswered.indexOf(myKey) === -1) pair.roundAnswered.push(myKey);
   pair.totalAnswers[myKey] = (pair.totalAnswers[myKey] || 0) + 1;
+  if (word) pair.lastMatchWord = String(word).toUpperCase();
   if (!player.isBot && wcDuoState.sessionAnswers) {
     wcDuoState.sessionAnswers[myKey] = (wcDuoState.sessionAnswers[myKey] || 0) + 1;
   }
@@ -628,14 +688,23 @@ function wcDuoHandlePlayerAnswer(player, word) {
       partner.duoCarriedThisRound = true;
       partner.popScale = 1.28;
       partner.safeFlashTime = 0.55;
+      var botCarryQuip = (partner.isBot && partner.duoBotPersona)
+        ? wcDuoPickRandomQuip(partner.duoBotPersona.carryQuips, 'DIGENDONG!')
+        : 'DIGENDONG!';
       if (isAq) {
         partner.vy = -2.45;
         partner.vx += (player.x - partner.x) * 0.03;
         wcAqSpawnSplash(partner.x, partner.y, pair.color, 8, false);
-        wcAqSpawnFloatTag(partner.x, partner.y - (partner.r || 15) - 6, 'DIGENDONG!', '#16a34a', '#ffffff');
+        wcAqSpawnFloatTag(partner.x, partner.y - (partner.r || 15) - 6, botCarryQuip, partner.isBot ? '#0f172a' : '#16a34a', partner.isBot ? '#fde047' : '#ffffff');
       } else {
         partner.vx += (player.x - partner.x) * 0.03;
         partner.vy += (player.y - partner.y) * 0.03;
+        if (partner.isBot && partner.duoBotPersona) {
+          var carryAnchor = (typeof wcDuoUseClassicTwinPod === 'function' && wcDuoUseClassicTwinPod())
+            ? (wcDuoGetPairMembers(pair)[0] || partner)
+            : partner;
+          wcDuoSpawnShieldBanner(carryAnchor.x, carryAnchor.y - (carryAnchor.r || 15) - 18, botCarryQuip, 'banter');
+        }
       }
       wcSpawnBurst(partner.x, partner.y, pair.color, 8, 2.8);
     }
@@ -654,13 +723,18 @@ function wcDuoHandlePlayerAnswer(player, word) {
       wcDuoScheduleBotCompanionAnswer(partner, pair);
     }
   } else {
-    // SECOND ANSWER (2/2): DUO KOMPAK! Grant +1 Perisai Kompak (max 1, strictly Round 3–4 while >2 Duos remain)
+    // SECOND ANSWER (2/2): DUO KOMPAK! Grant +1 Shield Duo (max 1, strictly Round 3–4 while >2 Duos remain)
     var grantedShield = false;
     if (pair.shield < 1 && wcDuoCanEarnShield()) {
       pair.shield = 1;
       grantedShield = true;
     }
-    var tagLbl = grantedShield ? 'KOMPAK! +PERISAI' : 'DUO KOMPAK!';
+    var botAnsQuip = (player.isBot && player.duoBotPersona)
+      ? wcDuoPickRandomQuip(player.duoBotPersona.answerQuips, '')
+      : '';
+    var tagLbl = grantedShield
+      ? (botAnsQuip ? (botAnsQuip + ' +SHIELD') : 'KOMPAK! +SHIELD')
+      : (botAnsQuip || 'DUO KOMPAK!');
     if (isAq) {
       wcAqSpawnSplash(player.x, player.y, grantedShield ? '#38bdf8' : '#fde047', 12, false);
       wcAqSpawnFloatTag(player.x, player.y - (player.r || 15) - 8, tagLbl, '#0ea5e9', '#ffffff');
@@ -668,7 +742,8 @@ function wcDuoHandlePlayerAnswer(player, word) {
       var bannerAnchor = (typeof wcDuoUseClassicTwinPod === 'function' && wcDuoUseClassicTwinPod())
         ? (wcDuoGetPairMembers(pair)[0] || player)
         : player;
-      wcDuoSpawnShieldBanner(bannerAnchor.x, bannerAnchor.y - (bannerAnchor.r || 15) - 18, '+PERISAI KOMPAK!', 'gain');
+      var gainText = botAnsQuip ? (botAnsQuip + ' +SHIELD DUO!') : '+SHIELD DUO!';
+      wcDuoSpawnShieldBanner(bannerAnchor.x, bannerAnchor.y - (bannerAnchor.r || 15) - 18, gainText, 'gain');
     }
     wcShockwaves.push({ x: player.x, y: player.y, r: player.r * 0.7, maxR: Math.max(96, player.r * 4.8), alpha: 0.95, color: grantedShield ? '#38bdf8' : '#fde047' });
     if (grantedShield) {
@@ -731,10 +806,10 @@ function wcDuoSpawnShieldBanner(x, y, text, kind) {
   wcDuoState.shieldBanners.push({
     x: x,
     y: y,
-    text: String(text || 'PERISAI PECAH!'),
-    kind: kind || 'break', // 'break' | 'gain'
+    text: String(text || 'SHIELD PECAH!'),
+    kind: kind || 'break', // 'break' | 'gain' | 'banter'
     createdAt: (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(),
-    ttlMs: kind === 'gain' ? 1450 : 1850
+    ttlMs: kind === 'banter' ? 1350 : (kind === 'gain' ? 1500 : 1850)
   });
   if (wcDuoState.shieldBanners.length > 10) wcDuoState.shieldBanners.shift();
 }
@@ -771,7 +846,7 @@ function wcDuoSpawnShieldBreakFx(x, y, rad, spawnBanner) {
     wcShockwaves.push({ x: x, y: y, r: baseR * 0.5, maxR: Math.max(66, baseR * 3.1), alpha: 0.92, color: '#ffffff', thin: true });
   }
   if (spawnBanner) {
-    wcDuoSpawnShieldBanner(x, y - baseR - 14, 'PERISAI PECAH! SELAMAT', 'break');
+    wcDuoSpawnShieldBanner(x, y - baseR - 14, 'SHIELD PECAH! SELAMAT', 'break');
   }
 }
 
@@ -862,11 +937,41 @@ function wcDuoDrawShieldFx(ctx, now, isLightTheme, dt) {
     ctx.translate(-pivX, -pivY);
 
     var isBreak = (bn.kind === 'break');
+    var isBanter = (bn.kind === 'banter');
     _wcDuoRoundStadium(ctx, px, py + 1.8, pw, ph, ph * 0.5);
     ctx.fillStyle = isLightTheme ? 'rgba(42, 30, 20, 0.24)' : 'rgba(0, 0, 0, 0.45)';
     ctx.fill();
 
     _wcDuoRoundStadium(ctx, px, py, pw, ph, ph * 0.5);
+    if (isBanter) {
+      ctx.fillStyle = isLightTheme ? '#3b2c1d' : '#1e293b';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isLightTheme ? '#d97706' : '#f59e0b';
+      ctx.stroke();
+
+      // Crisp chat-bubble icon dot for bot banter
+      var cxI = px + 11.5;
+      var cyI = py + ph * 0.5;
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(cxI, cyI - 0.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cxI - 2.6, cyI + 2.4);
+      ctx.lineTo(cxI - 4.4, cyI + 5.0);
+      ctx.lineTo(cxI + 0.4, cyI + 3.4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fef9c3';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bn.text, px + iconZone + 4, cyI + 0.5);
+      ctx.restore();
+      continue;
+    }
+
     ctx.fillStyle = isBreak
       ? (isLightTheme ? '#0c4a6e' : '#082f49')
       : (isLightTheme ? '#0369a1' : '#0284c7');
@@ -926,6 +1031,7 @@ function wcDuoApplyShieldSavesBeforeBattle() {
     var pr = alivePairs[i];
     if (pr.roundAnswered.length === 0 && pr.shield > 0) {
       pr.shield = 0;
+      pr.savedByShieldThisRound = true;
       savedCount++;
       var mems = wcDuoGetPairMembers(pr);
       var aliveMems = mems.filter(function(m) { return m && m.alive; });
@@ -951,10 +1057,21 @@ function wcDuoApplyShieldSavesBeforeBattle() {
   return savedCount;
 }
 
-// Gentle swimming/drifting cohesion so Duo partners stay visually near each other!
+// True when a live paired fish in Aquarium Cupang uses the shared Crystal Twin Water Bubble instead of separate bubbles/strings
+function wcDuoUsesAquariumTwinBubble(player) {
+  if (!wcIsDuoActive() || !player || !player.alive || !player.duoPairId) return false;
+  if (typeof wcIsAquariumTheme === 'function' && !wcIsAquariumTheme()) return false;
+  var pr = wcDuoGetPairById(player.duoPairId);
+  if (!pr) return false;
+  var mems = wcDuoGetPairMembers(pr);
+  return mems.length >= 2 && !!(mems[0] && mems[0].alive && mems[1] && mems[1].alive);
+}
+
+// Natural schooling-pair swimming cohesion so Duo partners cruise smoothly side-by-side (zero overlapping!)
 function wcDuoApplyPartnerCohesion(dt) {
   if (!wcIsDuoActive() || wcPhase === 'clash') return;
   var safeDt = Math.min(0.05, Math.max(0.004, dt || 0.016));
+  var isAq = (typeof wcIsAquariumTheme === 'function') && wcIsAquariumTheme();
   for (var i = 0; i < wcDuoState.pairs.length; i++) {
     var pr = wcDuoState.pairs[i];
     var mems = wcDuoGetPairMembers(pr);
@@ -966,19 +1083,45 @@ function wcDuoApplyPartnerCohesion(dt) {
     var dx = b.x - a.x;
     var dy = b.y - a.y;
     var dist = Math.hypot(dx, dy);
-    var idealMax = 74;
-    if (dist > idealMax && dist < 340) {
-      var pull = Math.min(1.6, (dist - idealMax) * 0.014) * safeDt * 18;
-      var nx = dx / dist, ny = dy / dist;
-      a.vx += nx * pull; a.vy += ny * pull;
-      b.vx -= nx * pull; b.vy -= ny * pull;
+    if (isAq) {
+      // Aquarium Schooling Pair: side-by-side spacing (30..48px) + Boids heading alignment
+      var idealMin = 30;
+      var idealMax = 48;
+      if (dist > idealMax && dist < 380) {
+        var nx = dx / dist, ny = dy / dist;
+        var pull = Math.min(2.6, (dist - idealMax) * 0.022) * safeDt * 22;
+        a.vx += nx * pull; a.vy += ny * pull;
+        b.vx -= nx * pull; b.vy -= ny * pull;
+      } else if (dist > 0.5 && dist < idealMin) {
+        var snx = dx / dist, sny = dy / dist;
+        var push = (idealMin - dist) * 0.024 * safeDt * 18;
+        a.vx -= snx * push; a.vy -= sny * push;
+        b.vx += snx * push; b.vy += sny * push;
+      }
+      if (dist < 115) {
+        var align = Math.min(0.14, safeDt * 4.2);
+        var avgVx = ((a.vx || 0) + (b.vx || 0)) * 0.5;
+        var avgVy = ((a.vy || 0) + (b.vy || 0)) * 0.5;
+        a.vx = (a.vx || 0) + (avgVx - (a.vx || 0)) * align;
+        b.vx = (b.vx || 0) + (avgVx - (b.vx || 0)) * align;
+        a.vy = (a.vy || 0) + (avgVy - (a.vy || 0)) * align;
+        b.vy = (b.vy || 0) + (avgVy - (b.vy || 0)) * align;
+      }
+    } else {
+      var idealMaxC = 74;
+      if (dist > idealMaxC && dist < 340) {
+        var pullC = Math.min(1.6, (dist - idealMaxC) * 0.014) * safeDt * 18;
+        var nxC = dx / dist, nyC = dy / dist;
+        a.vx += nxC * pullC; a.vy += nyC * pullC;
+        b.vx -= nxC * pullC; b.vy -= nyC * pullC;
+      }
     }
   }
 }
 
-// Draw crisp Duo Bond Tether + Shield Badge between alive partners (Aquarium Cupang ONLY; Space Orbit uses Aesthetic Twin Pod!)
+// Subtle underwater micro-bubble wake ONLY when an Aquarium Duo is momentarily separated (>115px); zero fishing-line strings!
 function wcDuoDrawTethers(ctx, now, isLightTheme, isLowPower) {
-  if (!wcIsDuoActive()) return;
+  if (!wcIsDuoActive() || isLowPower) return;
   if (typeof wcIsAquariumTheme === 'function' && !wcIsAquariumTheme()) return;
   var alivePairs = wcDuoGetAlivePairs();
   if (alivePairs.length === 0) return;
@@ -991,94 +1134,297 @@ function wcDuoDrawTethers(ctx, now, isLightTheme, isLowPower) {
     if (mems.length < 2) continue;
     var a = mems[0], b = mems[1];
     if (!a || !b || !a.alive || !b.alive) continue;
-
-    var isKompak = (pr.roundAnswered.length >= 2);
-    var hasShield = (pr.shield > 0);
-    var mx = (a.x + b.x) * 0.5;
-    var my = (a.y + b.y) * 0.5;
     var dist = Math.hypot(b.x - a.x, b.y - a.y);
-    var curveLift = Math.min(22, dist * 0.14) * (noAnim ? 1 : Math.sin(now * 0.0028 + pr.num * 1.4));
-    var nx = dist > 1 ? -(b.y - a.y) / dist : 0;
-    var ny = dist > 1 ? (b.x - a.x) / dist : -1;
-    var cx = mx + nx * curveLift;
-    var cy = my + ny * curveLift;
+    // Clean water when swimming together; only show 4 tiny rising glass bubbles if momentarily separated
+    if (dist < 115) continue;
 
-    // 1. Clean high-contrast curved bond tether (solid sky-blue + gold double strand when armored with Perisai!)
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+    var fadeIn = Math.min(1, (dist - 115) / 55);
+    var hasShield = (pr.shield > 0);
+    var count = 4;
+    for (var bi = 1; bi <= count; bi++) {
+      var t = bi / (count + 1);
+      var bx = a.x + (b.x - a.x) * t;
+      var by = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * 10 + (noAnim ? 0 : Math.sin(now * 0.004 + pr.num + bi * 1.3) * 2.2);
+      var br = (bi === 2 || bi === 3) ? 2.5 : 1.75;
+      ctx.globalAlpha = fadeIn * 0.58;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = hasShield
+        ? (isLightTheme ? 'rgba(14, 165, 233, 0.25)' : 'rgba(186, 230, 253, 0.28)')
+        : (isLightTheme ? 'rgba(255, 255, 255, 0.32)' : 'rgba(224, 242, 254, 0.24)');
+      ctx.fill();
+      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = hasShield ? '#38bdf8' : pr.color;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx - br * 0.34, by - br * 0.34, br * 0.28, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+// Crystal Twin Water Bubble floating gracefully above each Aquarium Duo pair (replaces cluttered double bubbles & fishing-line tethers!)
+function wcDuoDrawAquariumTwinBubbles(ctx, now, isLightTheme, isLowPower) {
+  if (!wcIsDuoActive() || !ctx) return;
+  if (typeof wcIsAquariumTheme === 'function' && !wcIsAquariumTheme()) return;
+  var alivePairs = wcDuoGetAlivePairs();
+  if (alivePairs.length === 0) return;
+
+  var noAnim = document.body && document.body.classList.contains('no-animations');
+  var showPhoto = (typeof wcAqShowAvatar === 'undefined') ? true : !!wcAqShowAvatar;
+  var csNow = (typeof wcAqState !== 'undefined' && wcAqState && typeof wcAqState.crowdScale === 'number')
+    ? wcAqState.crowdScale : 1.0;
+  var tank = (typeof WC_AQ_TANK !== 'undefined' && WC_AQ_TANK)
+    ? WC_AQ_TANK
+    : { x: 0, y: 0, w: (typeof WC_CANVAS_W === 'number' ? WC_CANVAS_W : 360), h: (typeof WC_CANVAS_H === 'number' ? WC_CANVAS_H : 520) };
+  var waterTop = (typeof WC_AQ_WATER_TOP === 'number') ? WC_AQ_WATER_TOP : 38;
+  var isActiveRound = (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'clash');
+
+  ctx.save();
+  for (var i = 0; i < alivePairs.length; i++) {
+    var pr = alivePairs[i];
+    var mems = wcDuoGetPairMembers(pr);
+    if (mems.length < 2) continue;
+    var a = mems[0], b = mems[1];
+    if (!a || !b || !a.alive || !b.alive) continue;
+
+    var hasShield = (pr.shield > 0);
+    var isKompak = (pr.roundAnswered.length >= 2);
+    var isSafe = isActiveRound && (a.safe || b.safe);
+    var baseFishR = Math.max(a.r || 14, b.r || 14);
+    var fishVisR = (typeof wcAqGetFishRadius === 'function') ? wcAqGetFishRadius(baseFishR) : baseFishR;
+
+    var avR = Math.max(9.5, Math.min(13.0, (11.8 * Math.max(0.80, csNow))));
+    var avGap = 2.5;
+    var padX = 4.5;
+    var padY = 3.2;
+    var capW = showPhoto ? (avR * 4 + avGap + padX * 2) : 44;
+    var capH = showPhoto ? (avR * 2 + padY * 2) : 18;
+
+    // Target anchor above the midpoint of both swimming partners, smoothed with underwater buoyancy
+    var rawMx = (a.x + b.x) * 0.5;
+    var rawTopY = Math.min(a.y, b.y) - fishVisR * 1.12 - (showPhoto ? (capH * 0.5 + 10) : 14);
+    var avgVx = ((a.vx || 0) + (b.vx || 0)) * 0.5;
+    var targX = rawMx - Math.max(-7, Math.min(7, avgVx * 1.5));
+    var targY = rawTopY;
+    var minX = tank.x + capW * 0.5 + 10;
+    var maxX = tank.x + tank.w - capW * 0.5 - 10;
+    var minY = waterTop + capH * 0.5 + 12;
+    var maxY = tank.y + tank.h - capH * 0.5 - 24;
+    targX = Math.max(minX, Math.min(maxX, targX));
+    targY = Math.max(minY, Math.min(maxY, targY));
+
+    if (typeof pr._aqBubX !== 'number' || isNaN(pr._aqBubX)) {
+      pr._aqBubX = targX;
+      pr._aqBubY = targY;
+    } else {
+      pr._aqBubX += (targX - pr._aqBubX) * 0.22;
+      pr._aqBubY += (targY - pr._aqBubY) * 0.22;
+    }
+    var bobY = (!isLowPower && !noAnim && wcPhase !== 'clash')
+      ? Math.sin(now * 0.0034 + pr.num * 1.7) * 1.8
+      : 0;
+    var bx = pr._aqBubX;
+    var by = pr._aqBubY + bobY;
+
+    // 1. Two tiny organic rising micro-bubbles linking fish heads softly to the shared glass bubble (zero strings!)
+    if (!isLowPower) {
+      var anchors = [a, b];
+      for (var ai = 0; ai < 2; ai++) {
+        var f = anchors[ai];
+        var tx0 = bx + (ai === 0 ? -avR * 0.72 : avR * 0.72);
+        var ty0 = by + capH * 0.5 + 1;
+        var fx0 = f.x;
+        var fy0 = f.y - fishVisR * 0.72;
+        if (Math.hypot(tx0 - fx0, ty0 - fy0) < 92) {
+          var m1x = fx0 + (tx0 - fx0) * 0.42;
+          var m1y = fy0 + (ty0 - fy0) * 0.42;
+          var m2x = fx0 + (tx0 - fx0) * 0.74;
+          var m2y = fy0 + (ty0 - fy0) * 0.74;
+          var pts = [[m1x, m1y, 1.55], [m2x, m2y, 2.35]];
+          for (var pi = 0; pi < pts.length; pi++) {
+            ctx.beginPath();
+            ctx.arc(pts[pi][0], pts[pi][1], pts[pi][2], 0, Math.PI * 2);
+            ctx.fillStyle = hasShield ? 'rgba(186, 230, 253, 0.36)' : 'rgba(255, 255, 255, 0.30)';
+            ctx.fill();
+            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = hasShield ? 'rgba(56, 189, 248, 0.85)' : (isLightTheme ? 'rgba(66, 52, 40, 0.45)' : 'rgba(255, 255, 255, 0.65)');
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    var rx0 = bx - capW * 0.5;
+    var ry0 = by - capH * 0.5;
+    var rad = capH * 0.5;
+
+    // 2. Soft natural drop shadow (no AI neon glow)
+    if (!isLowPower) {
+      _wcDuoRoundStadium(ctx, rx0, ry0 + 1.8, capW, capH, rad);
+      ctx.fillStyle = isLightTheme ? 'rgba(42, 30, 20, 0.22)' : 'rgba(0, 0, 0, 0.36)';
+      ctx.fill();
+    }
+
+    // 3. Translucent crystal glass twin bubble body
+    _wcDuoRoundStadium(ctx, rx0, ry0, capW, capH, rad);
+    var glassG = ctx.createLinearGradient(rx0, ry0, rx0, ry0 + capH);
     if (hasShield) {
-      ctx.strokeStyle = isLightTheme ? 'rgba(3, 105, 161, 0.85)' : 'rgba(56, 189, 248, 0.88)';
-      ctx.lineWidth = 3.0;
-      ctx.setLineDash([]);
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo(cx, cy, b.x, b.y);
-      ctx.strokeStyle = isLightTheme ? 'rgba(217, 119, 6, 0.78)' : 'rgba(253, 224, 71, 0.82)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-    } else if (isKompak) {
-      ctx.strokeStyle = isLightTheme ? 'rgba(180, 83, 9, 0.78)' : 'rgba(253, 224, 71, 0.82)';
-      ctx.lineWidth = 2.4;
-      ctx.setLineDash([]);
-      ctx.lineCap = 'round';
-      ctx.stroke();
+      glassG.addColorStop(0, isLightTheme ? 'rgba(186, 230, 253, 0.88)' : 'rgba(14, 165, 233, 0.44)');
+      glassG.addColorStop(1, isLightTheme ? 'rgba(125, 211, 252, 0.72)' : 'rgba(8, 47, 73, 0.72)');
+    } else if (isSafe) {
+      glassG.addColorStop(0, isLightTheme ? 'rgba(220, 252, 231, 0.86)' : 'rgba(22, 163, 74, 0.38)');
+      glassG.addColorStop(1, isLightTheme ? 'rgba(187, 247, 208, 0.72)' : 'rgba(15, 23, 42, 0.72)');
     } else {
-      ctx.strokeStyle = pr.color;
-      ctx.globalAlpha = isLightTheme ? 0.62 : 0.58;
-      ctx.lineWidth = 1.75;
-      ctx.setLineDash([5, 4]);
-      ctx.lineCap = 'round';
-      ctx.stroke();
+      glassG.addColorStop(0, isLightTheme ? 'rgba(255, 250, 242, 0.84)' : 'rgba(224, 242, 254, 0.24)');
+      glassG.addColorStop(1, isLightTheme ? 'rgba(226, 215, 197, 0.76)' : 'rgba(15, 23, 42, 0.68)');
     }
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
-
-    // 2. Midpoint Duo Tag Pill (`D1` or compact armor crest `[shield] D1` when Perisai Kompak is active!)
-    var midX = (a.x + 2 * cx + b.x) * 0.25;
-    var midY = (a.y + 2 * cy + b.y) * 0.25;
-    var badgeTxt = 'D' + pr.num;
-    ctx.font = hasShield ? '900 8px Outfit, sans-serif' : '800 8px Outfit, sans-serif';
-    var tw = ctx.measureText(badgeTxt).width;
-    var pw = Math.max(hasShield ? 31 : 22, tw + (hasShield ? 18 : 10));
-    var ph = hasShield ? 14.5 : 12.5;
-    var rx0 = midX - pw * 0.5, ry0 = midY - ph * 0.5;
-
-    if (typeof wcAqRoundRectPath === 'function') {
-      wcAqRoundRectPath(ctx, rx0, ry0, pw, ph, ph * 0.5);
-    } else {
-      ctx.beginPath();
-      ctx.rect(rx0, ry0, pw, ph);
-    }
-    ctx.fillStyle = hasShield
-      ? (isLightTheme ? '#0369a1' : '#0284c7')
-      : (isLightTheme ? 'rgba(66, 52, 40, 0.88)' : 'rgba(15, 23, 42, 0.86)');
+    ctx.fillStyle = glassG;
     ctx.fill();
-    ctx.lineWidth = hasShield ? 1.45 : 1.1;
-    ctx.strokeStyle = hasShield ? '#fde047' : pr.color;
+
+    // Crisp outer glass/pair rim (double sky-blue + gold when Shield Duo is active!)
+    ctx.lineWidth = hasShield ? 2.1 : 1.7;
+    ctx.strokeStyle = hasShield
+      ? (isLightTheme ? '#0369a1' : '#38bdf8')
+      : (isSafe ? '#22c55e' : pr.color);
     ctx.stroke();
 
-    // Crisp vector shield emblem if Perisai Kompak is active
     if (hasShield) {
-      var sx = rx0 + 7.5, sy = midY;
+      _wcDuoRoundStadium(ctx, rx0 - 1.9, ry0 - 1.9, capW + 3.8, capH + 3.8, rad + 1.9);
+      ctx.lineWidth = 1.0;
+      ctx.strokeStyle = isLightTheme ? 'rgba(180, 83, 9, 0.78)' : 'rgba(253, 224, 71, 0.85)';
+      ctx.stroke();
+    }
+
+    // 4. Side-by-side circular avatars inside the crystal water bubble
+    if (showPhoto) {
+      var avCenters = [
+        { pl: a, x: bx - avR - avGap * 0.5, y: by },
+        { pl: b, x: bx + avR + avGap * 0.5, y: by }
+      ];
+      for (var vi = 0; vi < 2; vi++) {
+        var mpl = avCenters[vi].pl;
+        var ax = avCenters[vi].x;
+        var ay = avCenters[vi].y;
+        var avObj = (typeof wcGetAvatarObj === 'function')
+          ? wcGetAvatarObj(mpl.id, mpl.name, mpl.avatarUrl, mpl.color || pr.color)
+          : null;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ax, ay, avR, 0, Math.PI * 2);
+        ctx.clip();
+        if (avObj && avObj.img && avObj.img.complete && avObj.img.naturalWidth > 0) {
+          ctx.drawImage(avObj.img, ax - avR, ay - avR, avR * 2, avR * 2);
+        } else {
+          ctx.fillStyle = mpl.color || pr.color;
+          ctx.fillRect(ax - avR, ay - avR, avR * 2, avR * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 ' + Math.max(8, Math.round(avR * 0.88)) + 'px Outfit, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(mpl.name || '?').slice(0, 2).toUpperCase(), ax, ay + 0.5);
+        }
+        // Subtle water-glass specular crescent on each portrait
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(ax - avR * 0.28, ay - avR * 0.42, avR * 0.46, avR * 0.24, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(ax, ay, avR, 0, Math.PI * 2);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = mpl.duoAnsweredSelf ? '#4ade80' : 'rgba(255, 255, 255, 0.82)';
+        ctx.stroke();
+      }
+    }
+
+    // 5. Top-center compact Duo Crest Pill (`D1` or `[shield] D1` when Shield Duo active)
+    var badgeTxt = 'D' + pr.num;
+    ctx.font = '900 7.6px Outfit, sans-serif';
+    var btw = ctx.measureText(badgeTxt).width;
+    var bpw = Math.max(hasShield ? 28 : 20, btw + (hasShield ? 15 : 9));
+    var bph = 11.5;
+    var brx = bx - bpw * 0.5;
+    var bry = showPhoto ? (ry0 - bph * 0.52) : (by - bph * 0.5);
+    _wcDuoRoundStadium(ctx, brx, bry, bpw, bph, bph * 0.5);
+    ctx.fillStyle = hasShield
+      ? (isLightTheme ? '#0369a1' : '#0284c7')
+      : (isKompak ? '#d97706' : pr.color);
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = hasShield ? '#fde047' : '#ffffff';
+    ctx.stroke();
+
+    if (hasShield) {
+      var sx = brx + 6.8, sy = bry + bph * 0.5;
       ctx.fillStyle = '#fde047';
       ctx.beginPath();
-      ctx.moveTo(sx, sy - 4.2);
-      ctx.lineTo(sx + 3.4, sy - 2.6);
-      ctx.lineTo(sx + 3.0, sy + 1.4);
-      ctx.lineTo(sx, sy + 4.2);
-      ctx.lineTo(sx - 3.0, sy + 1.4);
-      ctx.lineTo(sx - 3.4, sy - 2.6);
+      ctx.moveTo(sx, sy - 3.4);
+      ctx.lineTo(sx + 2.8, sy - 2.1);
+      ctx.lineTo(sx + 2.4, sy + 1.1);
+      ctx.lineTo(sx, sy + 3.4);
+      ctx.lineTo(sx - 2.4, sy + 1.1);
+      ctx.lineTo(sx - 2.8, sy - 2.1);
       ctx.closePath();
       ctx.fill();
     }
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeTxt, hasShield ? (brx + 11.5 + (bpw - 11.5) * 0.5) : bx, bry + bph * 0.54);
+
+    // Safe green check pill on top-right corner of the crystal bubble
+    if (isSafe) {
+      var ckx = rx0 + capW - 2.5;
+      var cky = ry0 + 2.5;
+      ctx.beginPath();
+      ctx.arc(ckx, cky, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#16a34a';
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ckx - 2.0, cky + 0.1);
+      ctx.lineTo(ckx - 0.4, cky + 1.7);
+      ctx.lineTo(ckx + 2.3, cky - 1.6);
+      ctx.stroke();
+    }
+
+    // 6. Single Compact Satin Twin Nameplate tucked cleanly below the crystal bubble (cuts tank clutter by 50%!)
+    var n1 = (typeof truncateGraphemes === 'function') ? truncateGraphemes(a.name, 7, '…') : String(a.name || '').slice(0, 7);
+    var n2 = (typeof truncateGraphemes === 'function') ? truncateGraphemes(b.name, 7, '…') : String(b.name || '').slice(0, 7);
+    var combName = n1 + ' · ' + n2;
+    ctx.font = '800 8.2px Outfit, "Twemoji Country Flags", sans-serif';
+    var ntw = ctx.measureText(combName).width;
+    var npw = Math.min(116, Math.max(capW + 4, ntw + 12));
+    var nph = 12.2;
+    var npx = Math.max(tank.x + 4, Math.min(tank.x + tank.w - npw - 4, bx - npw * 0.5));
+    var npy = ry0 + capH + 2.5;
+
+    _wcDuoRoundStadium(ctx, npx, npy, npw, nph, nph * 0.5);
+    ctx.fillStyle = isSafe
+      ? (isLightTheme ? '#15803d' : '#16a34a')
+      : (hasShield
+        ? (isLightTheme ? '#0c4a6e' : 'rgba(8, 47, 73, 0.94)')
+        : (isLightTheme ? 'rgba(66, 52, 40, 0.92)' : 'rgba(15, 23, 42, 0.90)'));
+    ctx.fill();
+    ctx.lineWidth = 1.05;
+    ctx.strokeStyle = hasShield ? '#38bdf8' : (isSafe ? '#86efac' : pr.color);
+    ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(badgeTxt, hasShield ? (rx0 + 11 + (pw - 11) * 0.5) : midX, midY + 0.4);
+    ctx.fillText(combName, npx + npw * 0.5, npy + nph * 0.54, npw - 8);
   }
   ctx.restore();
 }
@@ -1188,8 +1534,10 @@ function wcDuoBuildAwardMeta(pair, members) {
   if (p1 && p2) {
     if (p1.isBot || p2.isBot) {
       titleText = 'DUO PARTNER BOT JUARA!';
-      badge1 = p1.isBot ? ('Bot · ' + c1 + ' Kata') : ('Kapten · ' + c1 + ' Kata');
-      badge2 = p2.isBot ? ('Bot · ' + c2 + ' Kata') : ('Kapten · ' + c2 + ' Kata');
+      var botRole1 = (p1.duoBotPersona && p1.duoBotPersona.roleLabel) || 'Bot';
+      var botRole2 = (p2.duoBotPersona && p2.duoBotPersona.roleLabel) || 'Bot';
+      badge1 = p1.isBot ? (botRole1 + ' · ' + c1 + ' Kata') : ('Kapten · ' + c1 + ' Kata');
+      badge2 = p2.isBot ? (botRole2 + ' · ' + c2 + ' Kata') : ('Kapten · ' + c2 + ' Kata');
     } else if (Math.abs(c1 - c2) <= 1 && c1 >= 1 && c2 >= 1) {
       titleText = 'DUO SOULMATE · KOMPAK!';
       badge1 = 'Kompak · ' + c1 + ' Kata';
@@ -1229,7 +1577,28 @@ function wcShowDuoChampionOverlay(pair) {
   var wins1 = p1.isBot ? 1 : wcRecordHofWin(p1);
   var wins2 = p2.isBot ? 1 : wcRecordHofWin(p2);
   var award = wcDuoBuildAwardMeta(pair, members);
-  var lastWord = p1.word || p2.word || 'SOULMATE';
+  var roundWord = String(p1.word || p2.word || '').trim();
+  var prevWord = String(pair.lastMatchWord || '').trim();
+  var deciderBoxHtml = '';
+  if (roundWord) {
+    deciderBoxHtml = '<div class="wc-champ-word-box"><div class="wc-champ-word-label">Kata Penentu Duo</div>' + wcBuildChampWordHtml(roundWord) + '</div>';
+  } else if (pair.savedByShieldThisRound) {
+    var prevWordNote = prevWord
+      ? '<div class="wc-champ-shield-prev">Kata terakhir sebelumnya: <b>' + wcEscapeHtml(prevWord) + '</b></div>'
+      : '';
+    deciderBoxHtml = '<div class="wc-champ-word-box is-shield-win">'
+      + '<div class="wc-champ-word-label">Penentu Kemenangan</div>'
+      + '<div class="wc-champ-shield-win"><i class="fa-solid fa-shield-halved"></i><span>MENANG VIA SHIELD DUO</span></div>'
+      + prevWordNote
+      + '</div>';
+  } else if (prevWord) {
+    deciderBoxHtml = '<div class="wc-champ-word-box"><div class="wc-champ-word-label">Kata Terakhir Duo</div>' + wcBuildChampWordHtml(prevWord) + '</div>';
+  } else {
+    deciderBoxHtml = '<div class="wc-champ-word-box is-shield-win">'
+      + '<div class="wc-champ-word-label">Penentu Kemenangan</div>'
+      + '<div class="wc-champ-shield-win is-survive"><i class="fa-solid fa-crown"></i><span>BERTAHAN TERAKHIR</span></div>'
+      + '</div>';
+  }
 
   var koOv = document.getElementById('wcKoOverlay');
   if (koOv) koOv.classList.remove('show');
@@ -1252,10 +1621,10 @@ function wcShowDuoChampionOverlay(pair) {
       ov.style.setProperty('--wc-av-border', pair.color || '#f59e0b');
     }
 
-    var av1 = (p1.avatarUrl && /^https?:\/\//i.test(p1.avatarUrl))
+    var av1 = (p1.avatarUrl && /^(?:https?:\/\/|\/?assets\/|data:image\/)/i.test(p1.avatarUrl))
       ? p1.avatarUrl
       : wcMakeFallbackAvatarDataUri(p1.name, p1.color || pair.color);
-    var av2 = (p2.avatarUrl && /^https?:\/\//i.test(p2.avatarUrl))
+    var av2 = (p2.avatarUrl && /^(?:https?:\/\/|\/?assets\/|data:image\/)/i.test(p2.avatarUrl))
       ? p2.avatarUrl
       : wcMakeFallbackAvatarDataUri(p2.name, p2.color || pair.color);
 
@@ -1286,7 +1655,7 @@ function wcShowDuoChampionOverlay(pair) {
       + '<div class="wc-champ-win-pill"><i class="fa-solid fa-trophy"></i> ' + wcEscapeHtml(p1.name) + ': ' + wins1 + 'W</div>'
       + '<div class="wc-champ-win-pill"><i class="fa-solid fa-trophy"></i> ' + wcEscapeHtml(p2.name) + ': ' + wins2 + 'W</div>'
       + '</div>'
-      + '<div class="wc-champ-word-box"><div class="wc-champ-word-label">Kata Penentu Duo</div>' + wcBuildChampWordHtml(lastWord) + '</div>'
+      + deciderBoxHtml
       + '</div>'
       + '</div>'
       + '<div class="wc-champ-countdown" id="wcChampAutoCountdown"><i class="fa-solid fa-hourglass-half" style="color:#f59e0b;"></i><span>' + nextLabel + '</span><span class="wc-cd-num" id="wcChampCdNum">' + secLeft + 'd</span></div>'
@@ -1725,8 +2094,10 @@ window.wcDuoHandlePlayerAnswer = wcDuoHandlePlayerAnswer;
 window.wcDuoApplyShieldSavesBeforeBattle = wcDuoApplyShieldSavesBeforeBattle;
 window.wcDuoGetAlivePairs = wcDuoGetAlivePairs;
 window.wcDuoApplyPartnerCohesion = wcDuoApplyPartnerCohesion;
+window.wcDuoUsesAquariumTwinBubble = wcDuoUsesAquariumTwinBubble;
 window.wcDuoDrawTethers = wcDuoDrawTethers;
 window.wcDuoDrawAquariumShieldDomes = wcDuoDrawAquariumShieldDomes;
+window.wcDuoDrawAquariumTwinBubbles = wcDuoDrawAquariumTwinBubbles;
 window.wcDuoSpawnShieldBreakFx = wcDuoSpawnShieldBreakFx;
 window.wcDuoSpawnShieldBanner = wcDuoSpawnShieldBanner;
 window.wcDuoDrawShieldFx = wcDuoDrawShieldFx;

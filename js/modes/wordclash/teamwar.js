@@ -2352,7 +2352,7 @@ function setWordClashBattleFormat(fmt, e) {
     var toastMsg = target === 'teamwar'
       ? 'Format Word Clash: Team War (3 Perisai)'
       : (target === 'duo'
-        ? 'Format Word Clash: Duo Berpasangan (Saling Gendong + Perisai)'
+        ? 'Format Word Clash: Duo Berpasangan (Saling Gendong + Shield Duo)'
         : 'Format Word Clash: Survival');
     showToast(toastMsg, 1900);
   }

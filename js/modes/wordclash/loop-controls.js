@@ -1469,6 +1469,9 @@ function wcRenderLoop(now) {
     if (typeof wcDuoDrawAquariumShieldDomes === 'function') {
       wcDuoDrawAquariumShieldDomes(ctx, now, isLightTheme, isLowPowerMode);
     }
+    if (typeof wcDuoDrawAquariumTwinBubbles === 'function') {
+      wcDuoDrawAquariumTwinBubbles(ctx, now, isLightTheme, isLowPowerMode);
+    }
 
     if (typeof wcAqStepAndDrawVipShowcase === 'function') {
       wcAqStepAndDrawVipShowcase(ctx, dt, now, renderListAq.length, isLightTheme, isLowPowerMode, noAnimFloor);

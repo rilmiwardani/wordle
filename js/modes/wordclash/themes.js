@@ -2529,6 +2529,7 @@ function wcAqDrawNextGenDorsalAnal(ctx, spine, L, phase, pal, variant, isTop, fl
 }
 
 function wcAqDrawCrystalAvatarBubble(ctx, pl, pal, ax, ay, ar, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower) {
+  if (!isGhost && pl && typeof wcDuoUsesAquariumTwinBubble === 'function' && wcDuoUsesAquariumTwinBubble(pl)) return;
   // Natural underwater float-lag + gentle buoyancy sway (bubble trails softly behind fish velocity!)
   var curLagX = 0;
   var swayX = 0;
@@ -3332,10 +3333,11 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
 
   // Viewer Profile Photo — either Floating Crystal Water Bubble above head ('bubble') OR Inlaid Body Lens ('body')
   var photoX = -r * 0.10;
+  var duoTwinBub = !isGhost && pl && typeof wcDuoUsesAquariumTwinBubble === 'function' && wcDuoUsesAquariumTwinBubble(pl);
   if (wcAqShowAvatar && wcAqAvatarStyle === 'bubble' && typeof wcAqDrawCrystalAvatarBubble === 'function') {
     var regBubBob = noAnim ? 0 : Math.sin(tWave * 0.65 + 1.1) * 1.6;
     wcAqDrawCrystalAvatarBubble(ctx, pl, pal, -r * 0.04, -r * 1.42 + regBubBob, r * 0.68, drawSign, totalPitch, isGhost, isSafeState, tier, isKingPlayer, isLowPower);
-  } else if (wcAqShowAvatar) {
+  } else if (wcAqShowAvatar && !duoTwinBub) {
     var photoR = r * 0.80;
     // Subtle recessed bezel shadow so lens sits organically inside 3D body
     ctx.beginPath();
@@ -3462,6 +3464,12 @@ function wcAqDrawBettaFish(ctx, pl, drawX, drawY, baseRad, isKingPlayer, plStrea
     ctx.strokeStyle = isLightTheme ? 'rgba(21, 128, 61, 0.42)' : 'rgba(74, 222, 128, 0.44)';
     ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]); ctx.stroke();
     ctx.restore();
+  }
+
+  // Skip individual corner badge & nameplate when Aquarium Duo renders a shared Crystal Twin Water Bubble above the pair
+  if (!isGhost && pl && typeof wcDuoUsesAquariumTwinBubble === 'function' && wcDuoUsesAquariumTwinBubble(pl)) {
+    ctx.restore();
+    return;
   }
 
   // Corner Status Badge (Green Check / Dazed 1-HP / Urgent !) & Streak Pill

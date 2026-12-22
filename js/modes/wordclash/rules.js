@@ -58,12 +58,13 @@ function wcEscapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function wcBuildRuleVisualSlotsHtml(d) {
+function wcBuildRuleVisualSlotsHtml(d, isEn) {
   if (!d || !d.type) return '';
   var t = d.type;
   var p = Array.isArray(d.params) ? d.params : [];
   var ex = Number(d.exactL) || 0;
   var parts = [];
+  var mods = [];
 
   function addEmpty(n) {
     for (var i = 0; i < n; i++) parts.push('<span class="wc-rslot empty" aria-hidden="true"></span>');
@@ -78,8 +79,15 @@ function wcBuildRuleVisualSlotsHtml(d) {
     parts.push('<span class="wc-rslot-dots" aria-hidden="true">&middot;&middot;&middot;</span>');
   }
   function addMod(kind, ch) {
-    var sym = kind === 'no' ? '&#x2715;' : '+';
-    parts.push('<span class="wc-rslot-mod is-' + kind + '">' + sym + wcEscapeHtml(String(ch || '').toUpperCase()) + '</span>');
+    var iconCls = kind === 'no' ? 'fa-solid fa-ban' : 'fa-solid fa-plus';
+    var lbl = kind === 'no' ? (isEn ? 'NO' : 'TANPA') : (isEn ? 'MUST' : 'WAJIB');
+    mods.push(
+      '<span class="wc-rslot-mod is-' + kind + '">'
+      + '<i class="' + iconCls + '"></i>'
+      + '<span class="wc-rslot-mod-lbl">' + lbl + '</span>'
+      + '<b class="wc-rslot-mod-ch">' + wcEscapeHtml(String(ch || '').toUpperCase()) + '</b>'
+      + '</span>'
+    );
   }
 
   var tileCount = 0;
@@ -201,7 +209,7 @@ function wcBuildRuleVisualSlotsHtml(d) {
       addFilled(p[0]);
       addEmpty(Math.max(0, ex - String(p[0]).length));
       addMod('no', p[1]);
-      tileCount = ex + 2;
+      tileCount = ex;
       break;
     }
     case 'EXACT_LENGTH_ENDS_NO_LETTER': {
@@ -209,7 +217,7 @@ function wcBuildRuleVisualSlotsHtml(d) {
       addEmpty(Math.max(0, ex - String(p[0]).length));
       addFilled(p[0]);
       addMod('no', p[1]);
-      tileCount = ex + 2;
+      tileCount = ex;
       break;
     }
     case 'EXACT_LENGTH_SE_CONTAINS': {
@@ -218,7 +226,7 @@ function wcBuildRuleVisualSlotsHtml(d) {
       addEmpty(Math.max(0, ex - String(p[0]).length - String(p[1]).length));
       addFilled(p[1]);
       addMod('has', p[2]);
-      tileCount = ex + 2;
+      tileCount = ex;
       break;
     }
     case 'EXACT_LENGTH_SE_NO_LETTER': {
@@ -227,7 +235,7 @@ function wcBuildRuleVisualSlotsHtml(d) {
       addEmpty(Math.max(0, ex - String(p[0]).length - String(p[1]).length));
       addFilled(p[1]);
       addMod('no', p[2]);
-      tileCount = ex + 2;
+      tileCount = ex;
       break;
     }
     case 'EXACT_LENGTH_TTS_MASK': {
@@ -248,7 +256,7 @@ function wcBuildRuleVisualSlotsHtml(d) {
       addFilled(p[1]);
       addMod('has', p[2]);
       addMod('no', p[3]);
-      tileCount = ex + 4;
+      tileCount = ex;
       break;
     }
     case 'SECOND_LETTER': {
@@ -288,7 +296,11 @@ function wcBuildRuleVisualSlotsHtml(d) {
   }
 
   var cls = 'wc-rule-slots' + (tileCount >= 14 ? ' is-micro-compact' : (tileCount >= 11 ? ' is-ultra-compact' : (tileCount >= 8 ? ' is-compact' : '')));
-  return '<span class="' + cls + '">' + parts.join('') + '</span>';
+  var slotsHtml = '<span class="' + cls + '">' + parts.join('') + '</span>';
+  if (mods.length > 0) {
+    return '<span class="wc-rule-slots-wrap">' + slotsHtml + '<span class="wc-rule-mods-row">' + mods.join('') + '</span></span>';
+  }
+  return slotsHtml;
 }
 
 function wcFormatRuleTitleHtml(rawTitle) {
@@ -1499,23 +1511,16 @@ function wcBuildShortFuseCatalog() {
     [3, ["ME__E_____KAN","M____N____KAN","ME___N_____AN","ME___N____KAN","ME_____A___AN","M____R____KAN","M_____G____AN","KE___A_____AN","M_____A____AN"]],
     [3, ["ME___R______AN","ME___R_____KAN","MEM__R_____KAN","M______E_____N","ME_____E____AN","M______A_____N"]],
   ]);
+  // Dual-Mod (+WAJIB & TANPA sekaligus) dibatasi hanya untuk 6–10 huruf agar Mode Ekstrem 11+ maksimal 1 syarat tambahan.
   addDualModPack('id', 'sf_id_ex_dual_', [
     [2, 6, [["K","A","L","R"],["K","A","L","T"],["K","A","L","S"],["K","I","R","T"],["S","A","R","K"],["B","A","R","K"],["P","A","R","K"],["B","A","R","S"],["P","A","R","O"],["B","A","R","T"],["S","A","R","O"],["S","A","R","T"],["B","N","I","K"],["K","I","R","U"],["K","I","R","S"],["K","G","U","S"]]],
     [3, 7, [["B","A","R","O"],["B","A","R","I"],["B","A","R","U"],["P","A","R","U"],["B","I","R","O"],["K","N","I","O"],["P","A","R","S"],["P","A","R","K"],["B","I","R","K"],["K","N","R","S"],["S","N","I","U"],["B","I","R","T"],["K","N","I","S"],["B","N","R","S"],["S","N","I","O"],["P","N","I","U"],["B","N","R","K"],["S","N","I","K"],["T","A","R","U"],["P","N","I","O"],["B","N","R","O"],["P","N","I","S"]]],
     [3, 8, [["B","K","R","S"],["B","K","R","O"],["B","K","R","I"],["K","N","U","O"],["K","N","I","O"],["K","N","I","S"],["M","I","U","O"],["B","N","R","O"],["M","I","R","O"],["B","N","R","S"],["B","N","R","K"],["M","I","R","T"],["P","N","R","K"],["P","N","R","T"],["P","N","R","U"],["B","I","R","T"],["B","I","R","K"],["M","K","U","O"],["B","A","R","U"],["M","K","G","S"],["B","A","R","S"],["B","I","R","U"]]],
     [3, 9, [["P","N","R","O"],["P","N","R","S"],["P","N","R","K"],["K","N","U","O"],["K","N","I","O"],["K","N","R","O"],["B","G","R","S"],["M","I","G","K"],["B","G","R","K"],["M","I","G","T"],["B","G","R","O"],["M","I","G","O"],["M","N","K","S"],["B","N","R","K"],["M","N","K","O"],["B","N","R","S"],["M","N","K","T"],["B","N","R","T"]]],
     [3, 10, [["M","N","K","O"],["M","N","K","T"],["M","N","K","S"],["P","N","R","O"],["P","N","R","S"],["P","N","R","K"],["B","N","R","O"],["K","N","I","O"],["K","N","I","U"],["B","N","R","S"],["B","N","R","U"],["M","I","G","O"],["M","I","G","T"],["M","I","G","K"],["K","N","R","O"],["B","G","R","S"],["B","G","R","K"],["B","I","R","U"]]],
-    [3, 11, [["M","N","K","O"],["M","N","K","S"],["M","N","K","T"],["P","N","G","O"],["P","N","G","T"],["P","N","G","K"],["K","N","R","O"],["K","N","T","O"],["B","N","R","O"],["K","N","I","O"],["B","N","R","S"],["B","N","R","U"],["M","I","G","T"],["M","I","G","O"],["M","I","G","S"],["T","N","R","O"],["T","N","K","O"],["T","N","R","U"],["B","I","R","U"],["B","I","R","T"],["P","I","S","U"],["K","I","O","U"],["P","I","R","K"],["P","I","S","K"],["B","G","R","S"],["B","I","R","K"],["K","I","S","U"]]],
-    [3, 12, [["M","N","K","O"],["M","N","K","T"],["M","N","K","S"],["P","N","G","S"],["P","N","G","O"],["P","N","G","T"],["K","N","T","O"],["K","N","R","O"],["K","N","R","U"],["B","N","R","O"],["B","N","R","U"],["B","N","R","S"],["M","I","S","T"],["M","I","S","O"],["M","I","S","K"],["B","I","R","U"],["P","I","S","U"],["P","I","S","T"],["P","I","S","K"]]],
-    [3, 13, [["M","N","K","O"],["M","N","K","S"],["M","N","K","U"],["K","N","R","O"],["K","N","T","O"],["P","N","G","U"],["P","N","G","K"],["P","N","G","O"],["K","N","R","U"],["M","I","S","U"],["B","N","R","O"],["M","I","S","K"],["M","I","G","K"],["B","N","R","U"],["B","N","K","O"]]],
-    [3, 14, [["M","N","K","O"],["M","N","K","U"],["M","N","K","S"],["K","N","T","O"],["K","N","R","O"],["K","N","T","U"],["P","N","I","U"],["P","N","R","O"],["P","N","I","O"],["M","I","S","U"],["M","I","S","K"],["M","I","G","U"]]],
   ]);
   addTtsPack('en', 'sf_en_ex_tts_', [
     [3, ["UN____E_NESS","PRE_____A_ION","UN_____E_NESS"]],
-  ]);
-  addDualModPack('en', 'sf_en_ex_dual_', [
-    [3, 11, [["P","E","R","U"],["P","E","T","U"],["P","S","R","U"],["C","S","N","U"],["P","E","L","U"],["C","E","N","U"],["C","E","T","U"],["C","E","R","U"],["C","S","T","U"],["P","Y","L","U"],["P","S","R","A"],["P","S","N","U"],["S","S","N","A"],["S","S","N","O"]]],
-    [3, 12, [["P","E","R","U"],["P","E","T","U"],["P","S","R","U"],["P","Y","R","U"],["P","S","T","U"],["C","S","N","U"],["C","S","T","U"],["P","E","N","U"],["S","S","N","O"],["S","Y","L","O"],["P","Y","L","U"],["P","S","R","A"]]],
   ]);
 
   // Anti-Dictionary Elite Tier 3 Rules (Indonesia — genuinely tough even with a KBBI dictionary in hand!)
@@ -3716,7 +3721,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
     id: d.id,
     tier: tierLabel,
     title: title,
-    titleHtml: wcBuildRuleVisualSlotsHtml(d),
+    titleHtml: wcBuildRuleVisualSlotsHtml(d, isEn),
     sub: sub,
     subHtml: subHtml,
     token: tok,

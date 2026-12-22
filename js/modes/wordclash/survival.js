@@ -1812,6 +1812,24 @@ function wcUpdateHud() {
     return ms.some(function(m) { return m && m.alive && m.safe; });
   }).length : 0;
   var duoDangerPairsCnt = isDuoHud ? Math.max(0, duoAlivePairs.length - duoSafePairsCnt) : 0;
+  var duoCanEarnShieldNow = isDuoHud && wcPhase === 'playing' && !wcPaused
+    && (typeof wcDuoCanEarnShield === 'function') && wcDuoCanEarnShield();
+  var duoShieldPendingCnt = 0;
+  if (duoCanEarnShieldNow) {
+    var isDemoBotHud = (typeof wcBotDemoActive !== 'undefined' && wcBotDemoActive);
+    for (var spIdx = 0; spIdx < duoAlivePairs.length; spIdx++) {
+      var spPair = duoAlivePairs[spIdx];
+      if (!spPair || spPair.shield >= 1) continue;
+      var spMems = wcDuoGetPairMembers(spPair);
+      var hasPendingPartner = spMems.some(function(m) {
+        if (!m || !m.alive || m.duoAnsweredSelf) return false;
+        if (m.isBot && !isDemoBotHud && m.duoBotScheduledRound !== wcRoundNumber) return false;
+        return true;
+      });
+      if (hasPendingPartner) duoShieldPendingCnt++;
+    }
+  }
+  var showDuoShieldChase = duoCanEarnShieldNow && duoDangerPairsCnt === 0 && duoShieldPendingCnt > 0;
 
   if (safeEl) {
     if (isDuoHud) {
@@ -1825,6 +1843,7 @@ function wcUpdateHud() {
     }
   }
   if (dangerEl) {
+    dangerEl.classList.toggle('is-shield-chase', showDuoShieldChase);
     if (wcPaused) {
       dangerEl.innerHTML = '<i class="fa-solid fa-pause"></i> DIJEDA';
     } else if (wcPhase === 'lobby') {
@@ -1841,6 +1860,8 @@ function wcUpdateHud() {
       dangerEl.innerHTML = '<i class="fa-solid fa-burst"></i> ' + dangerCnt + ' Target';
     } else if (wcPhase === 'ko_overlay') {
       dangerEl.innerHTML = '<i class="fa-solid fa-skull"></i> MEMORIAL';
+    } else if (showDuoShieldChase) {
+      dangerEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> KEJAR SHIELD · ' + duoShieldPendingCnt + ' Duo';
     } else {
       dangerEl.innerHTML = isDuoHud
         ? ('<i class="fa-solid fa-skull"></i> ' + duoDangerPairsCnt + ' Duo Bahaya')
@@ -1853,6 +1874,7 @@ function wcUpdateHud() {
     langEl.innerHTML = '<i class="fa-solid fa-globe"></i> ' + lTxt;
   }
   if (hintEl && hintTxt) {
+    hintEl.classList.toggle('is-shield-hint', showDuoShieldChase);
     if (wcPhase === 'rolling') {
       hintEl.style.display = 'block';
       hintTxt.innerHTML = wcRouletteLockedBeat
@@ -1861,6 +1883,9 @@ function wcUpdateHud() {
     } else if (wcPhase === 'lag_grace') {
       hintEl.style.display = 'block';
       hintTxt.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Jeda lag live (+3s) — jawaban telat masih diterima!';
+    } else if (showDuoShieldChase) {
+      hintEl.style.display = 'block';
+      hintTxt.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Semua aman! Partner ke-2 ketik kata buat dapat SHIELD DUO!';
     } else {
       hintEl.style.display = 'none';
     }
@@ -2101,6 +2126,17 @@ function wcLockAndStartRound(roundNum, chosenRule) {
 
   var minDur = Math.max(5, Math.min(wcSettings.baseDuration, parseInt(wcSettings.minDuration, 10) || 10));
   var dur = Math.max(minDur, wcSettings.baseDuration - (roundNum - 1) * wcSettings.timeStep);
+  var exModBonusTypes = {
+    EXACT_LENGTH_SE_CONTAINS: true,
+    EXACT_LENGTH_SE_NO_LETTER: true,
+    EXACT_LENGTH_STARTS_NO_LETTER: true,
+    EXACT_LENGTH_ENDS_NO_LETTER: true,
+    EXACT_LENGTH_SE_DUAL_MOD: true
+  };
+  var curRuleExactL = (wcCurrentRule && wcCurrentRule.lenMeta && wcCurrentRule.lenMeta.exactL) || 0;
+  if (wcCurrentRule && curRuleExactL >= 11 && exModBonusTypes[wcCurrentRule.ruleType]) {
+    dur += 4;
+  }
   wcMaxTime = dur;
   wcTimeLeft = dur;
   wcLastTickSec = -1;

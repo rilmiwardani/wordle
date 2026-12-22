@@ -168,6 +168,9 @@ function wcCarromResetRoundVisuals() {
 
 function wcCarromInitClash(losers) {
   wcCarromEnsureAssets();
+  wcCrState.clashStartAlivePairs = (typeof wcIsDuoActive === 'function' && wcIsDuoActive() && typeof wcDuoGetAlivePairs === 'function')
+    ? wcDuoGetAlivePairs().length
+    : 0;
   wcCrState.striker = {
     x: WC_CR_CX,
     y: WC_CR_CY,
@@ -602,8 +605,10 @@ function wcCarromUpdatePhysics(alive, dt, now) {
         var tRad = wcCarromUsesDuoSplitPuck(target) ? Math.max(15, Math.min(21, (target.r || 15) * 1.18)) : Math.max(11, Math.min(18, target.r || 15));
         if (td < st.r + tRad + 3) {
           // Check if Duo has Shield Duo bumper!
+          // Matches duo.js: Shield Duo saves in ANY round (including R5+) as long as > 2 Duos entered the battle!
           var duoPr = (isDuo && typeof wcDuoGetPlayerPair === 'function') ? wcDuoGetPlayerPair(target) : null;
-          if (duoPr && duoPr.shield > 0 && !(typeof wcDuoIsSuddenDeath === 'function' && wcDuoIsSuddenDeath())) {
+          var canShieldBounce = (wcCrState.clashStartAlivePairs > 2);
+          if (duoPr && duoPr.shield > 0 && canShieldBounce) {
             // SHIELD DUO CRYSTAL BOUNCE!
             duoPr.shield = 0;
             duoPr.savedByShieldThisRound = true;
@@ -662,7 +667,7 @@ function wcCarromUpdatePhysics(alive, dt, now) {
           var sp = activePucks[sw];
           if (sp.alive && !sp.safe && !sp.crSinking) {
             var swPr = (isDuo && typeof wcDuoGetPlayerPair === 'function') ? wcDuoGetPlayerPair(sp) : null;
-            if (swPr && swPr.shield > 0 && !(typeof wcDuoIsSuddenDeath === 'function' && wcDuoIsSuddenDeath())) {
+            if (swPr && swPr.shield > 0 && wcCrState.clashStartAlivePairs > 2) {
               swPr.shield = 0;
               swPr.savedByShieldThisRound = true;
               var swMems = wcDuoGetPairMembers(swPr);
@@ -1108,7 +1113,7 @@ function wcCarromDrawStriker3D(ctx, st, isFast) {
   ctx.restore();
 }
 
-function wcCarromRenderArena(ctx, alive, now, isLightTheme, isLowPowerMode, noAnimFloor, topWinId) {
+function wcCarromRenderArena(ctx, alive, dt, now, isLightTheme, isLowPowerMode, noAnimFloor, topWinId) {
   var isClash = (wcPhase === 'clash');
   var isActiveRound = (wcPhase === 'playing' || wcPhase === 'lag_grace' || wcPhase === 'clash');
   var isFast = isLowPowerMode || alive.length >= 24;
@@ -1174,8 +1179,8 @@ function wcCarromRenderArena(ctx, alive, now, isLightTheme, isLowPowerMode, noAn
     ctx.fill();
     ctx.restore();
   }
-  if (typeof wcDuoDrawShieldEffects === 'function') {
-    wcDuoDrawShieldEffects(ctx, now, isLightTheme);
+  if (typeof wcDuoDrawShieldFx === 'function') {
+    wcDuoDrawShieldFx(ctx, now, isLightTheme, dt);
   }
   for (var fi = 0; fi < wcCrState.floatTags.length; fi++) {
     var ft = wcCrState.floatTags[fi];
@@ -1252,5 +1257,5 @@ function wcCarromRenderFrame(canvas, ctx, arenaBoxEl, alive, dt, now) {
   var isLightTheme = document.body.classList.contains('theme-sepia');
   var noAnimFloor = document.body.classList.contains('no-animations');
   var topWinId = (typeof wcGetTopWinsLeaderId === 'function') ? wcGetTopWinsLeaderId() : '';
-  wcCarromRenderArena(ctx, alive, now, isLightTheme, isLowPowerMode, noAnimFloor, topWinId);
+  wcCarromRenderArena(ctx, alive, dt, now, isLightTheme, isLowPowerMode, noAnimFloor, topWinId);
 }

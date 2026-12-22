@@ -842,7 +842,10 @@ function wcDuoSpawnShieldBanner(x, y, text, kind) {
 
 function wcDuoSpawnShieldBreakFx(x, y, rad, spawnBanner) {
   if (!Array.isArray(wcDuoState.shieldShards)) wcDuoState.shieldShards = [];
-  var palette = ['#e0f2fe', '#38bdf8', '#0284c7', '#fde047', '#ffffff'];
+  var isCr = (typeof wcIsCarromTheme === 'function') && wcIsCarromTheme();
+  var palette = isCr
+    ? ['#f8fafc', '#e2e8f0', '#94a3b8', '#fbbf24', '#ffffff']
+    : ['#e0f2fe', '#38bdf8', '#0284c7', '#fde047', '#ffffff'];
   var count = 14;
   var baseR = Math.max(14, rad || 16);
   for (var i = 0; i < count; i++) {

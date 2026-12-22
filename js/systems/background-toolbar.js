@@ -72,94 +72,104 @@ function showCustomConfirm(message, onConfirm) {
   });
 }
 
-// ─── Reset Leaderboard ───
+// ─── Reset Leaderboard (Direct helpers + Modal-confirmed UI triggers) ───
+window.execResetDailyLeaderboard = function() {
+  for (const username in playerPoints) {
+    playerPoints[username].sessionPts = 0;
+  }
+  if (typeof tourneySessionScores !== 'undefined' && tourneySessionScores) {
+    tourneySessionScores = {};
+  }
+  playerLikes = {};
+  playerShares = {};
+  playerGifts = {};
+  playerActivePresence = {};
+
+  const keysToRemove = [];
+  const prefix = getPtsPrefix();
+  const dailyPrefix = prefix + 'daily_';
+  const likePrefix = 'pts_like_';
+  const sharePrefix = 'pts_share_';
+  const giftPrefix = 'pts_gift_';
+  const activePrefix = 'pts_active_';
+  const avatarPrefix = 'pts_avatar_';
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith(dailyPrefix) || key.startsWith(likePrefix) || key.startsWith(sharePrefix) || key.startsWith(giftPrefix) || key.startsWith(activePrefix) || key.startsWith(avatarPrefix))) {
+      keysToRemove.push(key);
+    }
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+
+  if (typeof renderLeaderboard === 'function') renderLeaderboard();
+  if (typeof renderFloatingLeaderboard === 'function') renderFloatingLeaderboard();
+  if (typeof updateMarqueeUI === 'function') updateMarqueeUI(true);
+  if (typeof showToast === 'function') showToast("Leaderboard Daily dan statistik keaktifan telah di-reset!");
+
+  const dropdown = document.getElementById('settingsDropdown');
+  if (dropdown) dropdown.classList.remove('show');
+};
+
 window.resetDailyLeaderboard = function(e) {
   if (e) e.stopPropagation();
-  showCustomConfirm("Reset HANYA poin Daily untuk mode ini? Tindakan ini tidak bisa dibatalkan.", () => {
-    // Reset daily points, likes, shares, and gifts in memory
-    for (const username in playerPoints) {
-      playerPoints[username].sessionPts = 0;
+  showCustomConfirm("Reset HANYA poin Daily untuk mode ini? Tindakan ini tidak bisa dibatalkan.", window.execResetDailyLeaderboard);
+};
+
+window.execResetLeaderboard = function() {
+  playerPoints = {};
+  if (typeof tourneySessionScores !== 'undefined' && tourneySessionScores) {
+    tourneySessionScores = {};
+  }
+  const keysToRemove = [];
+  const prefix = getPtsPrefix();
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(prefix)) {
+      if (key.includes('_like_') || key.includes('_share_') || key.includes('_gift_') || key.includes('_active_') || key.includes('_avatar_')) continue;
+      if (prefix === 'pts_' && isOtherGameModeKey(key)) continue;
+      keysToRemove.push(key);
     }
-    playerLikes = {};
-    playerShares = {};
-    playerGifts = {};
-    playerActivePresence = {};
-    
-    // Clear daily points, likes, shares, and gifts from localStorage
-    const keysToRemove = [];
-    const prefix = getPtsPrefix();
-    const dailyPrefix = prefix + 'daily_';
-    const likePrefix = 'pts_like_';
-    const sharePrefix = 'pts_share_';
-    const giftPrefix = 'pts_gift_';
-    const activePrefix = 'pts_active_';
-    const avatarPrefix = 'pts_avatar_';
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (key.startsWith(dailyPrefix) || key.startsWith(likePrefix) || key.startsWith(sharePrefix) || key.startsWith(giftPrefix) || key.startsWith(activePrefix) || key.startsWith(avatarPrefix))) {
-        keysToRemove.push(key);
-      }
-    }
-    keysToRemove.forEach(k => localStorage.removeItem(k));
-    
-    // Refresh UI
-    renderLeaderboard();
-    updateMarqueeUI(true);
-    showToast("Leaderboard Daily dan statistik keaktifan telah di-reset!");
-    
-    // Close settings dropdown if open
-    const dropdown = document.getElementById('settingsDropdown');
-    if (dropdown) dropdown.classList.remove('show');
-  });
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+
+  if (typeof renderLeaderboard === 'function') renderLeaderboard();
+  if (typeof renderFloatingLeaderboard === 'function') renderFloatingLeaderboard();
+  if (typeof showToast === 'function') showToast("Peringkat Game (Daily / All Time) telah di-reset!");
+
+  const dropdown = document.getElementById('settingsDropdown');
+  if (dropdown) dropdown.classList.remove('show');
 };
 
 window.resetLeaderboard = function(e) {
   if (e) e.stopPropagation();
-  showCustomConfirm("Reset Poin Daily dan All Time (Tebakan Game)? Tindakan ini tidak bisa dibatalkan.", () => {
-    playerPoints = {};
-    const keysToRemove = [];
-    const prefix = getPtsPrefix();
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(prefix)) {
-        if (key.includes('_like_') || key.includes('_share_') || key.includes('_gift_') || key.includes('_active_') || key.includes('_avatar_')) continue;
-        if (prefix === 'pts_' && isOtherGameModeKey(key)) continue;
-        keysToRemove.push(key);
-      }
+  showCustomConfirm("Reset Poin Daily dan All Time (Tebakan Game)? Tindakan ini tidak bisa dibatalkan.", window.execResetLeaderboard);
+};
+
+window.execResetTopSupporters = function() {
+  playerLikes = {};
+  playerShares = {};
+  playerGifts = {};
+  playerActivePresence = {};
+
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.includes('_like_') || key.includes('_share_') || key.includes('_gift_') || key.includes('_active_') || key.includes('_avatar_'))) {
+      keysToRemove.push(key);
     }
-    keysToRemove.forEach(k => localStorage.removeItem(k));
-    
-    renderLeaderboard();
-    showToast("Peringkat Game (Daily / All Time) telah di-reset!");
-    
-    const dropdown = document.getElementById('settingsDropdown');
-    if (dropdown) dropdown.classList.remove('show');
-  });
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+
+  if (typeof updateMarqueeUI === 'function') updateMarqueeUI(true);
+  if (typeof showToast === 'function') showToast("Statistik Top Supporters telah di-reset!");
+
+  const dropdown = document.getElementById('settingsDropdown');
+  if (dropdown) dropdown.classList.remove('show');
 };
 
 window.resetTopSupporters = function(e) {
   if (e) e.stopPropagation();
-  showCustomConfirm("Reset Statistik Top Supporters (Likes, Shares, Gifts, Active)? Tindakan ini tidak bisa dibatalkan.", () => {
-    playerLikes = {};
-    playerShares = {};
-    playerGifts = {};
-    playerActivePresence = {};
-    
-    const keysToRemove = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (key.includes('_like_') || key.includes('_share_') || key.includes('_gift_') || key.includes('_active_') || key.includes('_avatar_'))) {
-        keysToRemove.push(key);
-      }
-    }
-    keysToRemove.forEach(k => localStorage.removeItem(k));
-    
-    updateMarqueeUI(true);
-    showToast("Statistik Top Supporters telah di-reset!");
-    
-    const dropdown = document.getElementById('settingsDropdown');
-    if (dropdown) dropdown.classList.remove('show');
-  });
+  showCustomConfirm("Reset Statistik Top Supporters (Likes, Shares, Gifts, Active)? Tindakan ini tidak bisa dibatalkan.", window.execResetTopSupporters);
 };
 
 // ─── Export & Import Leaderboard Data ───

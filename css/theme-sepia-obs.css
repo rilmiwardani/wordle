@@ -2092,12 +2092,18 @@ body.obs-mode {
   -webkit-user-select: none;
 }
 
-body.obs-mode .settings-wrapper {
-  opacity: 0.35;
+body.obs-mode:not(.show-host-controls) header .header-left,
+body.obs-mode:not(.show-host-controls) header .header-right {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.obs-mode.show-host-controls .settings-wrapper {
+  opacity: 0.45;
   transition: opacity 0.2s;
 }
 
-body.obs-mode .settings-wrapper:hover {
+body.obs-mode.show-host-controls .settings-wrapper:hover {
   opacity: 1;
 }
 
@@ -2107,6 +2113,23 @@ body.obs-mode .host-music-control {
 
 body.obs-mode.show-host-controls .host-music-control {
   display: flex !important;
+}
+
+body.obs-mode .board-container {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.obs-mode .board-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@media (max-width: 720px) {
+  body.obs-mode #floatingLeaderboardWidget {
+    display: none !important;
+  }
 }
 
 /* ─── OBS Transparent Mode (body.obs-transparent) ─── */
@@ -2127,15 +2150,29 @@ body.obs-compact header,
 body.obs-compact .leaderboard-container,
 body.obs-compact .instruction,
 body.obs-compact .supporter-spotlight-container,
-body.obs-compact .music-widget {
+body.obs-compact .music-widget,
+body.obs-compact #floatingLeaderboardWidget {
   display: none !important;
 }
 
 body.obs-compact .game-container {
   justify-content: center !important;
-  align-items: center !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+  align-items: stretch !important;
+  padding: 14px 16px !important;
   min-height: 100vh;
+}
+
+body.obs-compact .board-container {
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding-top: 0 !important;
+}
+
+body.obs-compact #board {
+  width: 100% !important;
+  margin-left: auto;
+  margin-right: auto;
 }
 

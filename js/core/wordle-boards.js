@@ -675,9 +675,9 @@ function getInstructionText() {
       return `Guess 2 ${WORD_LENGTH}-letter words with no shared letters!`;
     }
     if (currentGameMode === 'warmle') {
-      if (lastLang === 'id') return `Kuning = dekat ±1–3 langkah di urutan abjad!`;
-      if (lastLang === 'mixed') return `Kuning = dekat ±1–3 abjad! / Yellow = ±1–3 letters!`;
-      return `Yellow = within ±1–3 letters in the alphabet!`;
+      if (lastLang === 'id') return `Kuning = meleset 1–3 huruf di urutan A–Z (mis. D dekat A–G)`;
+      if (lastLang === 'mixed') return `Kuning = meleset 1–3 huruf A–Z! / Yellow = 1–3 letters away!`;
+      return `Yellow = 1–3 letters away in A–Z (e.g. D is near A–G)`;
     }
     if (currentGameMode === 'shuntle') {
       if (lastLang === 'id') return `Tebak kata 4–7 huruf di kolom komentar!`;

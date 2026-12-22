@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Live Server — Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>TikTok Live Games — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
@@ -1220,349 +1220,1341 @@
       box-shadow: 0 0 0 2px rgba(37, 244, 238, 0.15);
       outline: none;
     }
+
+    /* ═══ CLEAN REDESIGN v2 (OUTFIT, TABBED, ZERO AI SLOP) ═══ */
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface2: #181f2e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --text2: #94a3b8;
+      --accent: #fe2c55;
+      --accent2: #25f4ee;
+      --green: #16a34a;
+      --orange: #f59e0b;
+      --radius: 14px;
+    }
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header {
+      background: #101520;
+      padding: 12px 24px;
+      backdrop-filter: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-logo {
+      width: 38px;
+      height: 38px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 10px;
+      font-size: 18px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .header-title { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .header-sub { font-size: 11.5px; color: var(--text2); }
+
+    /* Compact single-row live bar (Connect + 6 Mini Stats) */
+    .dash-top-strip {
+      max-width: 1320px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+    .dash-live-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .dash-connect-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 320px;
+      min-width: 260px;
+    }
+    .dash-connect-group input {
+      flex: 1;
+      min-width: 150px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+    .dash-connect-group input:focus { border-color: var(--accent); }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-connect {
+      background: var(--accent);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+    }
+    .btn-connect:hover { background: #e11d48; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+    .btn-copy {
+      background: var(--accent2);
+      color: #0b0e14;
+      box-shadow: none;
+    }
+    .btn-copy:hover { background: #06b6d4; color: #ffffff; box-shadow: none; }
+    .btn-preview {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-preview:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--accent2); color: #ffffff; }
+    .dash-mini-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dash-mini-stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 78px;
+    }
+    .dash-mini-stat i { font-size: 13px; color: var(--text2); }
+    .dash-mini-stat .ms-val { font-size: 14px; font-weight: 800; line-height: 1.1; color: #ffffff; }
+    .dash-mini-stat .ms-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text2); }
+
+    /* Sticky 6-Tab Navigation */
+    .dash-nav-wrap {
+      max-width: 1320px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+    }
+    .dash-nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dash-nav-tabs::-webkit-scrollbar { display: none; }
+    .dash-nav-btn {
+      flex: 1 0 auto;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .dash-nav-btn:hover { background: rgba(255, 255, 255, 0.05); color: #ffffff; }
+    .dash-nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .dash-nav-btn .nav-pill-new {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde047;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .dash-nav-btn.active .nav-pill-new {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Tab Panes Container */
+    .dash-content-wrap {
+      max-width: 1320px;
+      margin: 14px auto 32px;
+      padding: 0 20px;
+    }
+    .dash-tab-pane { display: none; }
+    .dash-tab-pane.active { display: block; }
+    .obs-control-section {
+      margin: 0;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .main-grid { margin: 0; }
+    .obs-preset-btn.active {
+      background: rgba(37, 244, 238, 0.12);
+      border-color: var(--accent2);
+      box-shadow: none;
+    }
+    .game-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .theme-choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .theme-pill-btn {
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      justify-content: center;
+    }
+
+    /* Word Clash Tab Controls */
+    .wc-dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .wc-dash-grid { grid-template-columns: 1fr; }
+    }
+    .wc-action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .wc-act-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .wc-act-btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); }
+    .wc-act-btn:active { transform: scale(0.97); }
+    .wc-act-btn.is-primary { background: #16a34a; border-color: #22c55e; color: #ffffff; }
+    .wc-act-btn.is-primary:hover { background: #15803d; }
+    .wc-act-btn.is-warn { background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; color: #fde047; }
+    .wc-act-btn.is-danger { background: rgba(254, 44, 85, 0.16); border-color: #fe2c55; color: #fecdd3; }
+    .wc-seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .wc-seg-row.is-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wc-seg-row.is-4col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wc-seg-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .wc-seg-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+    .wc-seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .dash-dev-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .dash-dev-details summary {
+      padding: 13px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text2);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dash-dev-details summary:hover { color: #ffffff; }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- COMPACT HEADER -->
   <header class="header">
     <div class="header-left">
-      <div class="header-logo">🎮</div>
+      <div class="header-logo"><i class="fa-solid fa-gamepad"></i></div>
       <div>
-        <div class="header-title">TikTok Live Server</div>
-        <div class="header-sub">WebSocket Backend for Interactive Games</div>
+        <div class="header-title">TikTok Live Games — Host Panel</div>
+        <div class="header-sub">Kontrol OBS, Mode Game, Word Clash, Musik &amp; Live Chat</div>
       </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <a href="/pages/wordlist_manager.html" target="_blank" class="btn" style="background: rgba(37,244,238,0.1); color: var(--accent2); border: 1px solid rgba(37,244,238,0.25); text-decoration: none; padding: 8px 16px; font-size: 13px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;">
-        <i class="fa-solid fa-book-bookmark"></i> Kelola Kosakata &amp; KBBI
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <a href="/pages/wordlist_manager.html" target="_blank" class="btn" style="background: rgba(37,244,238,0.1); color: var(--accent2); border: 1px solid rgba(37,244,238,0.28); text-decoration: none;">
+        <i class="fa-solid fa-book-bookmark"></i> Kamus &amp; KBBI
       </a>
       <span class="status-badge disconnected" id="statusBadge">DISCONNECTED</span>
     </div>
   </header>
 
-  <!-- CONNECTION -->
-  <div class="connect-panel">
-    <label>TikTok @username</label>
-    <input type="text" id="usernameInput" placeholder="Enter TikTok username..." />
-    <button class="btn btn-connect" id="connectBtn" onclick="connectTikTok()">
-      ⚡ Connect
-    </button>
-    <button class="btn btn-disconnect" id="disconnectBtn" onclick="disconnectTikTok()" style="display:none">
-      ✕ Disconnect
-    </button>
-  </div>
+  <!-- SINGLE-ROW CONNECTION & LIVE STATS BAR -->
+  <div class="dash-top-strip">
+    <div class="dash-live-bar">
+      <div class="dash-connect-group">
+        <i class="fa-brands fa-tiktok" style="color: var(--accent); font-size: 16px;"></i>
+        <input type="text" id="usernameInput" placeholder="@username TikTok Live..." />
+        <button class="btn btn-connect" id="connectBtn" onclick="connectTikTok()">
+          <i class="fa-solid fa-bolt"></i> Connect
+        </button>
+        <button class="btn btn-disconnect" id="disconnectBtn" onclick="disconnectTikTok()" style="display:none">
+          <i class="fa-solid fa-xmark"></i> Disconnect
+        </button>
+      </div>
 
-  <!-- STATS -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon">👥</div>
-      <div class="stat-value" id="statViewers">0</div>
-      <div class="stat-label">Viewers</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">💬</div>
-      <div class="stat-value" id="statChat">0</div>
-      <div class="stat-label">Chat</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">🎁</div>
-      <div class="stat-value" id="statGift">0</div>
-      <div class="stat-label">Gifts</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">❤️</div>
-      <div class="stat-value" id="statLike">0</div>
-      <div class="stat-label">Likes</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">👋</div>
-      <div class="stat-value" id="statMember">0</div>
-      <div class="stat-label">Joins</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">🔗</div>
-      <div class="stat-value" id="statClients">0</div>
-      <div class="stat-label">Clients</div>
+      <div class="dash-mini-stats">
+        <div class="dash-mini-stat" title="Penonton Live">
+          <i class="fa-solid fa-eye" style="color: var(--accent2);"></i>
+          <div><div class="ms-val" id="statViewers">0</div><div class="ms-lbl">Viewers</div></div>
+        </div>
+        <div class="dash-mini-stat" title="Total Chat">
+          <i class="fa-solid fa-comment-dots" style="color: #60a5fa;"></i>
+          <div><div class="ms-val" id="statChat">0</div><div class="ms-lbl">Chat</div></div>
+        </div>
+        <div class="dash-mini-stat" title="Total Gifts">
+          <i class="fa-solid fa-gift" style="color: #fbbf24;"></i>
+          <div><div class="ms-val" id="statGift">0</div><div class="ms-lbl">Gifts</div></div>
+        </div>
+        <div class="dash-mini-stat" title="Total Likes">
+          <i class="fa-solid fa-heart" style="color: var(--accent);"></i>
+          <div><div class="ms-val" id="statLike">0</div><div class="ms-lbl">Likes</div></div>
+        </div>
+        <div class="dash-mini-stat" title="Penonton Masuk">
+          <i class="fa-solid fa-user-plus" style="color: #4ade80;"></i>
+          <div><div class="ms-val" id="statMember">0</div><div class="ms-lbl">Joins</div></div>
+        </div>
+        <div class="dash-mini-stat" title="Layar OBS / Browser Terhubung">
+          <i class="fa-solid fa-desktop" style="color: #c084fc;"></i>
+          <div><div class="ms-val" id="statClients">0</div><div class="ms-lbl">Clients</div></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ═══ OBS OVERLAY & SHARE LINK CONTROL PANEL ═══ -->
-  <div class="obs-control-section">
-    <div class="obs-section-header">
-      <div class="obs-section-title">
-        <span class="obs-icon">📺</span>
-        <div>
-          <h3>OBS Browser Source & Overlay Manager</h3>
-          <p>Tampilkan game di OBS tanpa Window Capture & atur Share Link / Game dari Dashboard</p>
-        </div>
-      </div>
-      <div class="obs-badge-status" id="obsOverlayStatusBadge">
-        <span class="dot green"></span> OBS OVERLAY READY
-      </div>
-    </div>
+  <!-- 6-TAB NAVIGATION BAR -->
+  <div class="dash-nav-wrap">
+    <nav class="dash-nav-tabs" role="tablist">
+      <button type="button" class="dash-nav-btn active" data-dash-tab="tab-obs" onclick="switchDashTab('tab-obs', this)">
+        <i class="fa-solid fa-tv"></i> Live &amp; OBS
+      </button>
+      <button type="button" class="dash-nav-btn" data-dash-tab="tab-wordclash" onclick="switchDashTab('tab-wordclash', this)">
+        <i class="fa-solid fa-bolt"></i> Word Clash <span class="nav-pill-new">Baru</span>
+      </button>
+      <button type="button" class="dash-nav-btn" data-dash-tab="tab-settings" onclick="switchDashTab('tab-settings', this)">
+        <i class="fa-solid fa-sliders"></i> Pengaturan Game
+      </button>
+      <button type="button" class="dash-nav-btn" data-dash-tab="tab-music" onclick="switchDashTab('tab-music', this)">
+        <i class="fa-solid fa-music"></i> Musik Live
+      </button>
+      <button type="button" class="dash-nav-btn" data-dash-tab="tab-content" onclick="switchDashTab('tab-content', this)">
+        <i class="fa-solid fa-puzzle-piece"></i> Konten &amp; Puzzle
+      </button>
+      <button type="button" class="dash-nav-btn" data-dash-tab="tab-feed" onclick="switchDashTab('tab-feed', this)">
+        <i class="fa-solid fa-tower-broadcast"></i> Live Feed &amp; Room
+      </button>
+    </nav>
+  </div>
 
-    <div class="obs-grid">
-      <!-- CARD 1: LINK OBS BROWSER SOURCE -->
-      <div class="obs-card">
-        <div class="obs-card-header">
-          <span class="icon">🔗</span>
-          <h4>Link Browser Source OBS</h4>
-        </div>
-        <div class="obs-card-body">
-          <p class="obs-desc">Salin link ini lalu tempelkan di OBS Studio (<strong>Add Source (+) ➔ Browser</strong>):</p>
-          
-          <div class="obs-url-box">
-            <input type="text" id="obsUrlDisplay" readonly value="http://localhost:3500/?obs=1&transparent=1" />
-            <button class="btn-copy" id="copyObsUrlBtn" onclick="copyObsUrl()">
-              📋 Salin Link
-            </button>
+  <!-- TABBED WORKSPACE -->
+  <div class="dash-content-wrap">
+
+    <!-- ═══ TAB 1: LIVE & OBS ═══ -->
+    <section id="tab-obs" class="dash-tab-pane active">
+      <div class="obs-control-section">
+        <div class="obs-section-header">
+          <div class="obs-section-title">
+            <span class="obs-icon" style="color: var(--accent2); font-size: 22px;"><i class="fa-solid fa-display"></i></span>
+            <div>
+              <h3>OBS Browser Source &amp; Kontrol Live</h3>
+              <p>Salin URL OBS, atur Share Link, dan ganti mode game secara instan</p>
+            </div>
           </div>
+          <div class="obs-badge-status" id="obsOverlayStatusBadge">
+            <span class="dot green"></span> OBS OVERLAY READY
+          </div>
+        </div>
 
-          <!-- SAKELAR OPSI OBS -->
-          <div class="obs-options-row">
-            <label class="obs-switch-item" for="obsTransparentCheck">
-              <div class="switch-ui">
-                <input type="checkbox" id="obsTransparentCheck" onchange="handleObsTransparentChange(this.checked)" />
-                <span class="slider round"></span>
+        <div class="obs-grid">
+          <!-- CARD 1: LINK OBS BROWSER SOURCE -->
+          <div class="obs-card">
+            <div class="obs-card-header">
+              <i class="fa-solid fa-link" style="color: var(--accent2);"></i>
+              <h4>Link Browser Source OBS</h4>
+            </div>
+            <div class="obs-card-body">
+              <p class="obs-desc">Tempel di OBS Studio (<strong>Add Source (+) &rarr; Browser</strong>). Gunakan resolusi portrait <strong>540 &times; 960</strong> lalu <em>Fit to Screen</em> (<code>Ctrl+F</code>).</p>
+
+              <div class="obs-url-box">
+                <input type="text" id="obsUrlDisplay" readonly value="http://localhost:3500/?obs=1&mode=wordle&backend=indofinity" />
+                <button class="btn-copy" id="copyObsUrlBtn" onclick="copyObsUrl()">
+                  <i class="fa-solid fa-copy"></i> Salin
+                </button>
+                <button type="button" class="btn-preview" onclick="openObsPreview()" title="Buka URL OBS di tab baru">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview
+                </button>
               </div>
-              <span class="switch-label">Background Transparan</span>
-            </label>
 
-            <label class="obs-switch-item" for="obsCompactCheck" title="Sembunyikan leaderboard dan ticker, hanya tampilkan bagian tengah (papan game)">
-              <div class="switch-ui">
-                <input type="checkbox" id="obsCompactCheck" onchange="handleObsCompactChange(this.checked)" />
-                <span class="slider round"></span>
+              <!-- SAKELAR OPSI OBS -->
+              <div class="obs-options-row">
+                <label class="obs-switch-item" for="obsTransparentCheck">
+                  <div class="switch-ui">
+                    <input type="checkbox" id="obsTransparentCheck" onchange="handleObsTransparentChange(this.checked)" />
+                    <span class="slider round"></span>
+                  </div>
+                  <span class="switch-label">Background Transparan</span>
+                </label>
+
+                <label class="obs-switch-item" for="obsCompactCheck" title="Sembunyikan header dan Top Rank, hanya tampilkan papan tengah">
+                  <div class="switch-ui">
+                    <input type="checkbox" id="obsCompactCheck" onchange="handleObsCompactChange(this.checked)" />
+                    <span class="slider round"></span>
+                  </div>
+                  <span class="switch-label highlight"><i class="fa-solid fa-crop-simple" style="margin-right:4px;"></i> Papan Tengah Saja</span>
+                </label>
+
+                <label class="obs-switch-item" for="obsShowHostControlsCheck" title="Tampilkan tombol toolbar host di layar OBS Studio">
+                  <div class="switch-ui">
+                    <input type="checkbox" id="obsShowHostControlsCheck" onchange="handleObsShowHostControlsChange(this.checked)" />
+                    <span class="slider round"></span>
+                  </div>
+                  <span class="switch-label"><i class="fa-solid fa-screwdriver-wrench" style="margin-right:4px;"></i> Toolbar Host di OBS</span>
+                </label>
+
+                <div class="obs-mode-select-wrap">
+                  <label for="obsDefaultModeSelect" style="color:var(--text2); margin-right:6px;">Game Awal:</label>
+                  <select id="obsDefaultModeSelect" onchange="updateObsUrlGenerated(); remoteChangeGame(this.value);">
+                    <option value="wordle">Wordle</option>
+                    <option value="word500">Word500</option>
+                    <option value="wordfit">Word Fit</option>
+                    <option value="colorfit">Color Fit</option>
+                    <option value="fillblanks">Word Fill</option>
+                    <option value="wordtango">Word Tango</option>
+                    <option value="wordgrid">Word Grid</option>
+                    <option value="squareword">Kotak Kata</option>
+                    <option value="wordladder">Word Ladder</option>
+                    <option value="betweenle">Betweenle</option>
+                    <option value="cascadle">Cascadle</option>
+                    <option value="wanderwords">Wander Words</option>
+                    <option value="wordcluster">Word Cluster</option>
+                    <option value="wordmatch">Word Match</option>
+                    <option value="wordpyramid">Word Pyramid</option>
+                    <option value="sambungkata">Sambung Kata</option>
+                    <option value="antiwordle">Antiwordle (Ranjau Kata)</option>
+                    <option value="absurdle">Absurdle (Lawan AI)</option>
+                    <option value="xordle">Xordle (2 Kata XOR)</option>
+                    <option value="warmle">Warmle (Dekat 1–3 Huruf A–Z)</option>
+                    <option value="shuntle">Shuntle (4-7 Huruf Geser)</option>
+                    <option value="symble">Symble (Sandi Simbol Acak)</option>
+                    <option value="fibble">Fibble (1 Kotak Bohong Tiap Baris)</option>
+                    <option value="wordclash">Word Clash (Survival / Duo / Team War)</option>
+                  </select>
+                </div>
               </div>
-              <span class="switch-label highlight">🎯 Hanya Bagian Tengah (Papan Saja)</span>
-            </label>
 
-            <label class="obs-switch-item" for="obsShowHostControlsCheck" title="Tampilkan tombol toolbar host (tebak kata & kontrol musik) di layar OBS Studio">
-              <div class="switch-ui">
-                <input type="checkbox" id="obsShowHostControlsCheck" onchange="handleObsShowHostControlsChange(this.checked)" />
-                <span class="slider round"></span>
+              <!-- KONEKSI TIKTOK OBS -->
+              <div class="obs-backend-config-row" style="margin-top: 10px; padding: 10px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-plug" style="color: var(--accent2);"></i>
+                  <label for="obsBackendSelect" style="color: var(--text); font-size: 12px; font-weight: 700;">Koneksi OBS:</label>
+                  <select id="obsBackendSelect" onchange="handleObsBackendChange()" style="background: #101520; border: 1px solid var(--border); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                    <option value="indofinity" selected>IndoFinity (ws://localhost:62024)</option>
+                    <option value="socketio">Server Internal (Socket.IO)</option>
+                  </select>
+                </div>
+
+                <div id="obsIpWrap" style="display: flex; align-items: center; gap: 6px;">
+                  <label for="obsIndofinityIpInput" style="color: var(--text2); font-size: 12px;">IP:</label>
+                  <input type="text" id="obsIndofinityIpInput" placeholder="localhost" value="localhost" oninput="updateObsUrlGenerated()" style="background: #101520; border: 1px solid var(--border); color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 110px;" />
+                </div>
+
+                <div style="font-size: 11px; color: #4ade80; display: flex; align-items: center; gap: 5px; margin-left: auto; font-weight: 600;">
+                  <i class="fa-solid fa-bolt"></i> Auto-connect aktif
+                </div>
               </div>
-              <span class="switch-label">🛠️ Toolbar Host di Layar OBS</span>
-            </label>
 
-            <div class="obs-mode-select-wrap">
-              <label for="obsDefaultModeSelect" style="color:var(--text2); margin-right:4px;">Game Awal / Mode:</label>
-              <select id="obsDefaultModeSelect" onchange="updateObsUrlGenerated(); remoteChangeGame(this.value);">
-                <option value="wordle">Wordle</option>
-                <option value="word500">Word500</option>
-                <option value="wordfit">Word Fit</option>
-                <option value="colorfit">Color Fit</option>
-                <option value="fillblanks">Word Fill</option>
-                <option value="wordtango">Word Tango</option>
-                <option value="wordgrid">Word Grid</option>
-                <option value="squareword">Kotak Kata</option>
-                <option value="wordladder">Word Ladder</option>
-                <option value="betweenle">Betweenle</option>
-                <option value="cascadle">Cascadle</option>
-                <option value="wanderwords">Wander Words</option>
-                <option value="wordcluster">Word Cluster</option>
-                <option value="wordmatch">Word Match</option>
-                <option value="wordpyramid">Word Pyramid</option>
-                <option value="sambungkata">Sambung Kata</option>
-                <option value="antiwordle">Antiwordle (Ranjau Kata)</option>
-                <option value="absurdle">Absurdle (Lawan AI)</option>
-                <option value="xordle">Xordle (2 Kata XOR)</option>
-                <option value="warmle">Warmle (Dekat Abjad ±3)</option>
-                <option value="shuntle">Shuntle (4-7 Huruf Geser)</option>
-                <option value="symble">Symble (Sandi Simbol Acak)</option>
-                <option value="fibble">Fibble (1 Kotak Bohong Tiap Baris)</option>
-                <option value="wordclash">Word Clash (Survival &amp; Team War)</option>
-              </select>
+              <!-- PRESET UKURAN OBS -->
+              <div style="margin-top: 12px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                <span style="font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px;">
+                  <i class="fa-solid fa-maximize" style="margin-right:4px;"></i> Preset Ukuran Browser Source OBS:
+                </span>
+                <span id="obsResolutionTip" style="font-size: 11px; color: var(--accent2); font-weight: 700;">OBS Browser Source: 540 &times; 960 (Fit to Screen 9:16)</span>
+              </div>
+
+              <div class="obs-preset-buttons-row">
+                <button type="button" class="obs-preset-btn active" id="presetTiktokFullBtn" onclick="selectObsDisplayPreset('tiktok_full')">
+                  <span class="preset-title"><i class="fa-solid fa-mobile-screen" style="margin-right:4px;"></i> TikTok Portrait (Rekomendasi)</span>
+                  <span class="preset-res">Width 540 &times; Height 960</span>
+                </button>
+                <button type="button" class="obs-preset-btn" id="presetCompactBtn" onclick="selectObsDisplayPreset('compact')">
+                  <span class="preset-title"><i class="fa-solid fa-crop-simple" style="margin-right:4px;"></i> Papan Tengah Saja</span>
+                  <span class="preset-res">Width 540 &times; Height 780</span>
+                </button>
+                <button type="button" class="obs-preset-btn" id="presetLandscapeBtn" onclick="selectObsDisplayPreset('landscape')">
+                  <span class="preset-title"><i class="fa-solid fa-desktop" style="margin-right:4px;"></i> Layar Landscape</span>
+                  <span class="preset-res">Width 1920 &times; Height 1080</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- KONEKSI TIKTOK OBS (INDOFINITY VS INTERNAL) -->
-          <div class="obs-backend-config-row" style="margin-top: 12px; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+          <!-- CARD 2: SHARE LINK & RUNNING TEXT -->
+          <div class="obs-card">
+            <div class="obs-card-header">
+              <i class="fa-solid fa-bullhorn" style="color: var(--orange);"></i>
+              <h4>Share Link &amp; Running Text</h4>
+            </div>
+            <div class="obs-card-body">
+              <p class="obs-desc">Tampilkan link Saweria, sosmed, atau info singkat langsung di overlay OBS:</p>
+
+              <div class="share-link-input-group">
+                <input type="text" id="shareLinkInput" placeholder="Contoh: Saweria: saweria.co/nama • IG: @nama • Ketik tebakan di chat!" />
+              </div>
+
+              <div class="share-presets-row">
+                <button type="button" class="preset-tag" onclick="insertPreset('Saweria: saweria.co/username')">+ Saweria</button>
+                <button type="button" class="preset-tag" onclick="insertPreset('Trakteer: trakteer.id/username')">+ Trakteer</button>
+                <button type="button" class="preset-tag" onclick="insertPreset('Follow IG: @username')">+ Instagram</button>
+                <button type="button" class="preset-tag" onclick="insertPreset('Discord: discord.gg/invite')">+ Discord</button>
+                <button type="button" class="preset-tag" onclick="insertPreset('TikTok Shop: Cek Keranjang Kuning')">+ TT Shop</button>
+              </div>
+
+              <div class="share-controls-row">
+                <div class="share-pos-select">
+                  <select id="shareLinkPositionSelect">
+                    <option value="top">Di Atas Papan (Top)</option>
+                    <option value="bottom">Di Bawah Papan (Bottom)</option>
+                  </select>
+                </div>
+
+                <label class="obs-switch-item" for="shareLinkVisibleToggle">
+                  <div class="switch-ui">
+                    <input type="checkbox" id="shareLinkVisibleToggle" onchange="toggleShareLinkVisible(this.checked)" />
+                    <span class="slider round"></span>
+                  </div>
+                  <span class="switch-label" id="shareLinkVisibleLabel">Tampilkan di OBS</span>
+                </label>
+
+                <button class="btn-save-share" onclick="saveShareLinkConfig()">
+                  <i class="fa-solid fa-paper-plane" style="margin-right:4px;"></i> Terapkan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: REMOTE GAME CONTROLLER -->
+        <div class="obs-card" style="margin-top: 16px;">
+          <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 14px;">🔌</span>
-              <label for="obsBackendSelect" style="color: var(--text); font-size: 12px; font-weight: 700;">Koneksi TikTok OBS:</label>
-              <select id="obsBackendSelect" onchange="handleObsBackendChange()" style="background: #14141e; border: 1px solid var(--border); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
-                <option value="indofinity" selected>IndoFinity (ws://localhost:62024)</option>
-                <option value="socketio">Server Internal (Socket.IO)</option>
-              </select>
+              <i class="fa-solid fa-gamepad" style="color: var(--accent);"></i>
+              <h4>Ganti Mode Game di OBS Secara Instan</h4>
             </div>
-
-            <div id="obsIpWrap" style="display: flex; align-items: center; gap: 6px;">
-              <label for="obsIndofinityIpInput" style="color: var(--text2); font-size: 12px;">IP IndoFinity:</label>
-              <input type="text" id="obsIndofinityIpInput" placeholder="localhost" value="localhost" oninput="updateObsUrlGenerated()" style="background: #14141e; border: 1px solid var(--border); color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 12px; width: 120px;" />
-            </div>
-
-            <div style="font-size: 11px; color: #2ee06a; display: flex; align-items: center; gap: 4px; margin-left: auto;">
-              <span>⚡ Auto-connect aktif di OBS</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 12px; color: var(--text2);">Aktif: <strong id="activeGameModeLabel" style="color: var(--accent2);">WORDLE</strong></span>
+              <button class="btn btn-new-round" onclick="triggerRemoteNewRound()">
+                <i class="fa-solid fa-rotate-right"></i> Ronde Baru
+              </button>
             </div>
           </div>
-
-          <!-- SAKELAR / TOMBOL PILIHAN UKURAN TAMPILAN OBS -->
-          <div style="margin-top: 14px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-            <span style="font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px;">
-              📐 Pilih Mode & Ukuran Tampilan OBS:
-            </span>
-            <span id="obsResolutionTip" style="font-size: 11px; color: var(--accent2); font-weight: 600;">Setting di OBS: 1080 × 1920 (TikTok Standar)</span>
-          </div>
-
-          <div class="obs-preset-buttons-row">
-            <button type="button" class="obs-preset-btn" id="presetCompactBtn" onclick="selectObsDisplayPreset('compact')">
-              <span class="preset-title">🎯 Papan Tengah Saja</span>
-              <span class="preset-res">Resolusi: 540 × 750</span>
-            </button>
-            <button type="button" class="obs-preset-btn active" id="presetTiktokFullBtn" onclick="selectObsDisplayPreset('tiktok_full')">
-              <span class="preset-title">📱 TikTok Full (Standar)</span>
-              <span class="preset-res">Resolusi: 1080 × 1920</span>
-            </button>
-            <button type="button" class="obs-preset-btn" id="presetLandscapeBtn" onclick="selectObsDisplayPreset('landscape')">
-              <span class="preset-title">🖥️ Layar Landscape</span>
-              <span class="preset-res">Resolusi: 1920 × 1080</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 2: SHARE LINK & RUNNING TEXT -->
-      <div class="obs-card">
-        <div class="obs-card-header">
-          <span class="icon">📢</span>
-          <h4>Share Link & Running Text</h4>
-        </div>
-        <div class="obs-card-body">
-          <p class="obs-desc">Tampilkan link saweria, sosmed, atau pengumuman langsung di layar OBS:</p>
-          
-          <div class="share-link-input-group">
-            <input type="text" id="shareLinkInput" placeholder="Contoh: Saweria: saweria.co/nama • IG: @nama • Ketik tebakan di chat!" />
-          </div>
-
-          <div class="share-presets-row">
-            <button type="button" class="preset-tag" onclick="insertPreset('Saweria: saweria.co/username')">+ Saweria</button>
-            <button type="button" class="preset-tag" onclick="insertPreset('Trakteer: trakteer.id/username')">+ Trakteer</button>
-            <button type="button" class="preset-tag" onclick="insertPreset('Follow IG: @username')">+ Instagram</button>
-            <button type="button" class="preset-tag" onclick="insertPreset('Discord: discord.gg/invite')">+ Discord</button>
-            <button type="button" class="preset-tag" onclick="insertPreset('TikTok Shop: Cek Keranjang Kuning 🛒')">+ TT Shop</button>
-          </div>
-
-          <div class="share-controls-row">
-            <div class="share-pos-select">
-              <select id="shareLinkPositionSelect">
-                <option value="top">Di Atas Papan (Top)</option>
-                <option value="bottom">Di Bawah Papan (Bottom)</option>
-              </select>
+          <div class="obs-card-body">
+            <div class="obs-game-buttons-grid">
+              <button class="game-btn active" data-game="wordle" onclick="remoteChangeGame('wordle')">Wordle</button>
+              <button class="game-btn" data-game="wordclash" onclick="remoteChangeGame('wordclash')">Word Clash</button>
+              <button class="game-btn" data-game="word500" onclick="remoteChangeGame('word500')">Word500</button>
+              <button class="game-btn" data-game="sambungkata" onclick="remoteChangeGame('sambungkata')">Sambung Kata</button>
+              <button class="game-btn" data-game="wordfit" onclick="remoteChangeGame('wordfit')">Word Fit</button>
+              <button class="game-btn" data-game="colorfit" onclick="remoteChangeGame('colorfit')">Color Fit</button>
+              <button class="game-btn" data-game="fillblanks" onclick="remoteChangeGame('fillblanks')">Word Fill</button>
+              <button class="game-btn" data-game="wordtango" onclick="remoteChangeGame('wordtango')">Word Tango</button>
+              <button class="game-btn" data-game="wordgrid" onclick="remoteChangeGame('wordgrid')">Word Grid</button>
+              <button class="game-btn" data-game="squareword" onclick="remoteChangeGame('squareword')">Kotak Kata</button>
+              <button class="game-btn" data-game="wordladder" onclick="remoteChangeGame('wordladder')">Word Ladder</button>
+              <button class="game-btn" data-game="betweenle" onclick="remoteChangeGame('betweenle')">Betweenle</button>
+              <button class="game-btn" data-game="cascadle" onclick="remoteChangeGame('cascadle')">Cascadle</button>
+              <button class="game-btn" data-game="wanderwords" onclick="remoteChangeGame('wanderwords')">Wander Words</button>
+              <button class="game-btn" data-game="wordcluster" onclick="remoteChangeGame('wordcluster')">Word Cluster</button>
+              <button class="game-btn" data-game="wordmatch" onclick="remoteChangeGame('wordmatch')">Word Match</button>
+              <button class="game-btn" data-game="wordpyramid" onclick="remoteChangeGame('wordpyramid')">Word Pyramid</button>
+              <button class="game-btn" data-game="antiwordle" onclick="remoteChangeGame('antiwordle')">Antiwordle</button>
+              <button class="game-btn" data-game="absurdle" onclick="remoteChangeGame('absurdle')">Absurdle</button>
+              <button class="game-btn" data-game="xordle" onclick="remoteChangeGame('xordle')">Xordle</button>
+              <button class="game-btn" data-game="warmle" onclick="remoteChangeGame('warmle')">Warmle</button>
+              <button class="game-btn" data-game="shuntle" onclick="remoteChangeGame('shuntle')">Shuntle</button>
+              <button class="game-btn" data-game="symble" onclick="remoteChangeGame('symble')">Symble</button>
+              <button class="game-btn" data-game="fibble" onclick="remoteChangeGame('fibble')">Fibble</button>
             </div>
 
-            <label class="obs-switch-item" for="shareLinkVisibleToggle">
-              <div class="switch-ui">
-                <input type="checkbox" id="shareLinkVisibleToggle" onchange="toggleShareLinkVisible(this.checked)" />
-                <span class="slider round"></span>
+            <!-- HOST INLINE ACTION BAR -->
+            <div class="host-inline-action-bar">
+              <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 260px;">
+                <label for="dashHostGuessInput" style="font-size: 12px; font-weight: 700; color: var(--text2); white-space: nowrap;">
+                  <i class="fa-solid fa-keyboard" style="color: var(--accent2); margin-right: 4px;"></i> Tebak Host:
+                </label>
+                <input type="text" id="dashHostGuessInput" placeholder="Ketik tebakan kata host..." onkeypress="if(event.key==='Enter') submitDashboardHostGuess()" style="flex: 1; background: #101520; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px 12px; font-size: 12.5px; font-weight: 700; text-transform: uppercase;">
+                <button type="button" class="btn btn-connect" onclick="submitDashboardHostGuess()">
+                  <i class="fa-solid fa-paper-plane"></i> Kirim
+                </button>
               </div>
-              <span class="switch-label" id="shareLinkVisibleLabel">Tampilkan di OBS</span>
-            </label>
 
-            <button class="btn-save-share" onclick="saveShareLinkConfig()">
-              🚀 Terapkan ke OBS
-            </button>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="btn" onclick="triggerDashboardHint()" style="background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde047;">
+                  <i class="fa-solid fa-lightbulb"></i> Buka Clue
+                </button>
+                <button type="button" class="btn" onclick="triggerRemoteNewRound()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff;">
+                  <i class="fa-solid fa-rotate-right"></i> Ronde Baru
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- CARD 3: REMOTE GAME CONTROLLER -->
-    <div class="obs-card" style="margin-top: 16px;">
-      <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span class="icon">🎮</span>
-          <h4>Remote Game Control (Ganti Game di OBS Secara Instan)</h4>
-        </div>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <span style="font-size: 12px; color: var(--text2);">Mode Aktif: <strong id="activeGameModeLabel" style="color: var(--accent2);">WORDLE</strong></span>
-          <button class="btn btn-new-round" onclick="triggerRemoteNewRound()">
-            🔄 Mulai Ronde / Kata Baru
+    <!-- ═══ TAB 2: WORD CLASH (NEW COMPLETE REMOTE PANEL) ═══ -->
+    <section id="tab-wordclash" class="dash-tab-pane">
+      <div class="obs-control-section">
+        <div class="obs-section-header">
+          <div class="obs-section-title">
+            <span class="obs-icon" style="color: var(--accent); font-size: 22px;"><i class="fa-solid fa-bolt"></i></span>
+            <div>
+              <h3>Kontrol Remote Word Clash</h3>
+              <p>Atur Format Survival / Duo / Team War, Tema Arena, Preset Rule, dan kendalikan match langsung ke OBS</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-connect" onclick="remoteChangeGame('wordclash')">
+            <i class="fa-solid fa-play"></i> Aktifkan Mode Word Clash di OBS
           </button>
         </div>
-      </div>
-      <div class="obs-card-body">
-        <div class="obs-game-buttons-grid">
-          <button class="game-btn active" data-game="wordle" onclick="remoteChangeGame('wordle')">Wordle</button>
-          <button class="game-btn" data-game="word500" onclick="remoteChangeGame('word500')">Word500</button>
-          <button class="game-btn" data-game="wordfit" onclick="remoteChangeGame('wordfit')">Word Fit</button>
-          <button class="game-btn" data-game="colorfit" onclick="remoteChangeGame('colorfit')">Color Fit</button>
-          <button class="game-btn" data-game="fillblanks" onclick="remoteChangeGame('fillblanks')">Word Fill</button>
-          <button class="game-btn" data-game="wordtango" onclick="remoteChangeGame('wordtango')">Word Tango</button>
-          <button class="game-btn" data-game="wordgrid" onclick="remoteChangeGame('wordgrid')">Word Grid</button>
-          <button class="game-btn" data-game="squareword" onclick="remoteChangeGame('squareword')">Kotak Kata</button>
-          <button class="game-btn" data-game="wordladder" onclick="remoteChangeGame('wordladder')">Word Ladder</button>
-          <button class="game-btn" data-game="betweenle" onclick="remoteChangeGame('betweenle')">Betweenle</button>
-          <button class="game-btn" data-game="cascadle" onclick="remoteChangeGame('cascadle')">Cascadle</button>
-          <button class="game-btn" data-game="wanderwords" onclick="remoteChangeGame('wanderwords')">Wander Words</button>
-          <button class="game-btn" data-game="wordcluster" onclick="remoteChangeGame('wordcluster')">Word Cluster</button>
-          <button class="game-btn" data-game="wordmatch" onclick="remoteChangeGame('wordmatch')">Word Match</button>
-          <button class="game-btn" data-game="wordpyramid" onclick="remoteChangeGame('wordpyramid')">Word Pyramid</button>
-          <button class="game-btn" data-game="sambungkata" onclick="remoteChangeGame('sambungkata')">Sambung Kata</button>
-          <button class="game-btn" data-game="antiwordle" onclick="remoteChangeGame('antiwordle')">Antiwordle</button>
-          <button class="game-btn" data-game="absurdle" onclick="remoteChangeGame('absurdle')">Absurdle</button>
-          <button class="game-btn" data-game="xordle" onclick="remoteChangeGame('xordle')">Xordle</button>
-          <button class="game-btn" data-game="warmle" onclick="remoteChangeGame('warmle')">Warmle</button>
-          <button class="game-btn" data-game="shuntle" onclick="remoteChangeGame('shuntle')">Shuntle</button>
-          <button class="game-btn" data-game="symble" onclick="remoteChangeGame('symble')">Symble</button>
-          <button class="game-btn" data-game="fibble" onclick="remoteChangeGame('fibble')">Fibble</button>
-          <button class="game-btn" data-game="wordclash" onclick="remoteChangeGame('wordclash')">Word Clash</button>
-        </div>
 
-        <!-- HOST INLINE ACTION BAR (KIRIM TEBAKAN & CLUE LANGSUNG KE OBS) -->
-        <div class="host-inline-action-bar">
-          <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 260px;">
-            <label for="dashHostGuessInput" style="font-size: 12px; font-weight: 700; color: var(--text2); white-space: nowrap;">
-              <i class="fa-solid fa-keyboard" style="color: var(--accent2); margin-right: 4px;"></i> Tebak Kata Host:
-            </label>
-            <input type="text" id="dashHostGuessInput" placeholder="Ketik tebakan kata host..." onkeypress="if(event.key==='Enter') submitDashboardHostGuess()" style="flex: 1; background: #14141e; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase;">
-            <button type="button" class="btn btn-connect" onclick="submitDashboardHostGuess()" style="padding: 8px 16px; font-size: 12px; font-weight: 700; cursor: pointer;">
-              <i class="fa-solid fa-paper-plane"></i> Kirim
-            </button>
+        <!-- AKSI CEPAT MATCH -->
+        <div class="obs-card" style="margin-bottom: 16px;">
+          <div class="obs-card-header">
+            <i class="fa-solid fa-gamepad" style="color: #4ade80;"></i>
+            <h4>Aksi Cepat Match di Layar OBS</h4>
           </div>
-
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button type="button" class="btn" onclick="triggerDashboardHint()" style="padding: 8px 14px; font-size: 12px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; border-radius: 8px; cursor: pointer; font-weight: 600;">
-              <i class="fa-solid fa-lightbulb"></i> Buka Clue/Hint
+          <div class="wc-action-grid">
+            <button type="button" class="wc-act-btn is-primary" onclick="sendWcAction('start', null, this)">
+              <i class="fa-solid fa-play"></i> Mulai Match
             </button>
-            <button type="button" class="btn" onclick="triggerRemoteNewRound()" style="padding: 8px 14px; font-size: 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; border-radius: 8px; cursor: pointer; font-weight: 600;">
-              <i class="fa-solid fa-rotate-right"></i> Ronde Baru
+            <button type="button" class="wc-act-btn is-warn" onclick="sendWcAction('pause', null, this)">
+              <i class="fa-solid fa-pause"></i> Pause / Lanjut
+            </button>
+            <button type="button" class="wc-act-btn" onclick="sendWcAction('reroll', null, this)">
+              <i class="fa-solid fa-shuffle"></i> Acak Ulang Rule
+            </button>
+            <button type="button" class="wc-act-btn" onclick="sendWcAction('extend5', 5, this)">
+              <i class="fa-solid fa-clock-rotate-left"></i> +5 Detik
+            </button>
+            <button type="button" class="wc-act-btn" onclick="sendWcAction('botDemo', null, this)">
+              <i class="fa-solid fa-robot"></i> Toggle Bot Demo
+            </button>
+            <button type="button" class="wc-act-btn is-danger" onclick="sendWcAction('reset', null, this)">
+              <i class="fa-solid fa-rotate-left"></i> Reset Arena
+            </button>
+            <button type="button" class="wc-act-btn is-danger" onclick="if(confirm('Reset Hall of Fame Word Clash?')) sendWcAction('resetHof', null, this)">
+              <i class="fa-solid fa-trophy"></i> Reset HOF
             </button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- CARD: KONSOL REMOTE MUSIK LIVE STREAM (GAME DEPAN / OBS) -->
-    <div class="obs-card" style="margin-top: 16px;">
-      <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <i class="fa-solid fa-compact-disc fa-spin" style="color: var(--accent); font-size: 18px; --fa-animation-duration: 6s;"></i>
-          <div>
-            <h4 style="margin: 0;">Konsol Remote Musik Live (Game Depan / OBS)</h4>
-            <div style="font-size: 11px; color: var(--text2); margin-top: 2px;">
-              Kendalikan musik live stream dari dashboard • <strong style="color: var(--accent2);"><i class="fa-solid fa-volume-xmark"></i> Suara HANYA diputar di layar OBS Studio</strong> (Dashboard hening tanpa dobel suara)
+        <div class="wc-dash-grid">
+          <!-- FORMAT & TEMA ARENA -->
+          <div class="obs-card">
+            <div class="obs-card-header">
+              <i class="fa-solid fa-layer-group" style="color: var(--accent2);"></i>
+              <h4>Format &amp; Tema Arena</h4>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Format Pertandingan</div>
+              <div class="wc-seg-row">
+                <button type="button" class="wc-seg-btn active" id="dashWcFmtSurvival" onclick="setDashWcFormat('survival')"><i class="fa-solid fa-skull"></i> Survival</button>
+                <button type="button" class="wc-seg-btn" id="dashWcFmtDuo" onclick="setDashWcFormat('duo')"><i class="fa-solid fa-user-group"></i> Duo</button>
+                <button type="button" class="wc-seg-btn" id="dashWcFmtTeamwar" onclick="setDashWcFormat('teamwar')"><i class="fa-solid fa-shield-halved"></i> Team War</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Tema Arena Visual</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashWcThemeClassic" onclick="setDashWcTheme('classic')"><i class="fa-solid fa-meteor"></i> Angkasa Orbit</button>
+                <button type="button" class="wc-seg-btn" id="dashWcThemeAquarium" onclick="setDashWcTheme('aquarium')"><i class="fa-solid fa-fish-fins"></i> Akuarium Cupang</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Foto Profil di Ikan Akuarium</div>
+              <div class="wc-seg-row">
+                <button type="button" class="wc-seg-btn active" id="dashWcAqAvBubble" onclick="setDashWcAqAvatar('bubble')"><i class="fa-solid fa-circle-dot"></i> Gelembung</button>
+                <button type="button" class="wc-seg-btn" id="dashWcAqAvBody" onclick="setDashWcAqAvatar('body')"><i class="fa-solid fa-fish"></i> Di Badan</button>
+                <button type="button" class="wc-seg-btn" id="dashWcAqAvOff" onclick="setDashWcAqAvatar('off')"><i class="fa-solid fa-eye-slash"></i> Mati</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Preset Kategori Rule</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn active" id="dashWcPreAll" onclick="setDashWcPreset('all')">Semua</button>
+                <button type="button" class="wc-seg-btn" id="dashWcPreCasual" onclick="setDashWcPreset('casual')">Santai</button>
+                <button type="button" class="wc-seg-btn" id="dashWcPreAntidict" onclick="setDashWcPreset('antidict')">Anti-Kamus</button>
+                <button type="button" class="wc-seg-btn" id="dashWcPrePola" onclick="setDashWcPreset('pola')">Pola</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOBBY, JOIN KEYWORD & TIMER -->
+          <div class="obs-card">
+            <div class="obs-card-header">
+              <i class="fa-solid fa-stopwatch" style="color: var(--orange);"></i>
+              <h4>Lobby, Syarat Join &amp; Timer</h4>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Syarat Masuk Lobby</div>
+              <div class="wc-seg-row is-2col" style="margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn active" id="dashWcJoinAny" onclick="setDashWcJoinMode('any')"><i class="fa-solid fa-comments"></i> Chat Bebas</button>
+                <button type="button" class="wc-seg-btn" id="dashWcJoinKw" onclick="setDashWcJoinMode('keyword')"><i class="fa-solid fa-key"></i> Kata Kunci</button>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" id="dashWcJoinKwInput" value="IKUT" placeholder="Kata kunci (misal: IKUT, GAS, JOIN)" style="flex:1; background:#101520; border:1px solid var(--border); border-radius:8px; color:#fff; padding:7px 10px; font-size:12px; font-weight:700; text-transform:uppercase;" />
+                <button type="button" class="btn btn-copy" style="padding: 7px 14px;" onclick="applyDashWcJoinKeyword()">Terapkan</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Durasi Lobby</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn" id="dashWcLob15" onclick="setDashWcLobby(15)">15 dtk</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcLob25" onclick="setDashWcLobby(25)">25 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcLob35" onclick="setDashWcLobby(35)">35 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcLob45" onclick="setDashWcLobby(45)">45 dtk</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Timer Awal Ronde</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn" id="dashWcTime15" onclick="setDashWcTime(15)">15 dtk</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcTime18" onclick="setDashWcTime(18)">18 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcTime22" onclick="setDashWcTime(22)">22 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcTime25" onclick="setDashWcTime(25)">25 dtk</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Maksimal Pemain di Arena</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn" id="dashWcMax16" onclick="setDashWcMaxPlayers(16)">16</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMax24" onclick="setDashWcMaxPlayers(24)">24</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcMax32" onclick="setDashWcMaxPlayers(32)">32</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMax48" onclick="setDashWcMaxPlayers(48)">48</button>
+              </div>
             </div>
           </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button type="button" class="btn" onclick="remoteMusicPlayRandom()" style="background: rgba(37,244,238,0.12); border: 1px solid rgba(37,244,238,0.3); color: var(--accent2); padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;">
+      </div>
+    </section>
+
+    <!-- ═══ TAB 3: PENGATURAN GAME ═══ -->
+    <section id="tab-settings" class="dash-tab-pane">
+      <div class="obs-control-section">
+        <div class="obs-section-header">
+          <div class="obs-section-title">
+            <span class="obs-icon" style="color: var(--accent2); font-size: 22px;"><i class="fa-solid fa-sliders"></i></span>
+            <div>
+              <h3>Pengaturan Game, Tampilan &amp; Aturan</h3>
+              <p>Semua perubahan otomatis tersinkron ke layar OBS secara real-time</p>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="badge" id="dashActiveGameBadge" style="background: var(--accent2); color: #0b0e14; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 8px;">WORDLE</span>
+            <select id="dashQuickGameSelect" onchange="remoteChangeGame(this.value)" style="background: #101520; border: 1px solid var(--border); color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;">
+              <option value="wordle">Wordle</option>
+              <option value="wordclash">Word Clash</option>
+              <option value="word500">Word500</option>
+              <option value="sambungkata">Sambung Kata</option>
+              <option value="wordfit">Word Fit</option>
+              <option value="colorfit">Color Fit</option>
+              <option value="fillblanks">Word Fill</option>
+              <option value="wordtango">Word Tango</option>
+              <option value="wordgrid">Word Grid</option>
+              <option value="squareword">Kotak Kata</option>
+              <option value="wordladder">Word Ladder</option>
+              <option value="betweenle">Betweenle</option>
+              <option value="cascadle">Cascadle</option>
+              <option value="wanderwords">Wander Words</option>
+              <option value="wordcluster">Word Cluster</option>
+              <option value="wordmatch">Word Match</option>
+              <option value="wordpyramid">Word Pyramid</option>
+              <option value="antiwordle">Antiwordle</option>
+              <option value="absurdle">Absurdle</option>
+              <option value="xordle">Xordle</option>
+              <option value="warmle">Warmle</option>
+              <option value="shuntle">Shuntle</option>
+              <option value="symble">Symble</option>
+              <option value="fibble">Fibble</option>
+            </select>
+            <button class="btn btn-save-settings" onclick="applyDashboardGameSettings(true)" style="background: #16a34a; color: #fff;">
+              <i class="fa-solid fa-bolt"></i> Terapkan &amp; Reset Ronde
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 1: PANJANG HURUF, BAHASA & TEMA -->
+        <div class="settings-control-grid">
+          <div class="settings-box">
+            <div class="settings-box-title">
+              <span><i class="fa-solid fa-ruler-horizontal" style="color: var(--accent2); margin-right: 6px;"></i> Panjang Kata &amp; Papan OBS</span>
+              <span class="subtext">Jumlah huruf, baris tebakan, dan skala kotak</span>
+            </div>
+            <div class="len-checkboxes-row">
+              <label class="len-pill"><input type="checkbox" id="dashLen3" value="3" onchange="autoSaveSettings()"> 3</label>
+              <label class="len-pill"><input type="checkbox" id="dashLen4" value="4" onchange="autoSaveSettings()"> 4</label>
+              <label class="len-pill"><input type="checkbox" id="dashLen5" value="5" checked onchange="autoSaveSettings()"> 5</label>
+              <label class="len-pill"><input type="checkbox" id="dashLen6" value="6" checked onchange="autoSaveSettings()"> 6</label>
+              <label class="len-pill"><input type="checkbox" id="dashLen7" value="7" checked onchange="autoSaveSettings()"> 7</label>
+              <label class="len-pill"><input type="checkbox" id="dashLen8" value="8" checked onchange="autoSaveSettings()"> 8</label>
+            </div>
+            <div class="len-presets-row" style="margin-bottom: 14px;">
+              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([5])">Hanya 5</button>
+              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([5,6])">5 &amp; 6</button>
+              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([5,6,7,8])">5 - 8</button>
+              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([3,4,5,6,7,8])">Semua (3 - 8)</button>
+            </div>
+
+            <div class="counter-control-row">
+              <span class="label">Jumlah Baris Tebakan:</span>
+              <div class="counter-box">
+                <button type="button" class="btn-counter" onclick="changeDashDisplayRows(-1)">&minus;</button>
+                <span class="counter-val" id="dashDisplayRowsVal">6</span>
+                <button type="button" class="btn-counter" onclick="changeDashDisplayRows(1)">+</button>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px; margin-top: 6px; margin-bottom: 12px; flex-wrap: wrap;">
+              <button type="button" class="preset-pill-badge" id="rowPreset5" onclick="setDashDisplayRows(5)">5 Baris</button>
+              <button type="button" class="preset-pill-badge active" id="rowPreset6" onclick="setDashDisplayRows(6)">6 Standar</button>
+              <button type="button" class="preset-pill-badge" id="rowPreset7" onclick="setDashDisplayRows(7)">7 Baris</button>
+              <button type="button" class="preset-pill-badge" id="rowPreset8" onclick="setDashDisplayRows(8)">8 Baris</button>
+            </div>
+
+            <div class="counter-control-row">
+              <span class="label">Ukuran Kotak (Board Scale):</span>
+              <div class="counter-box">
+                <button type="button" class="btn-counter" onclick="changeDashBoardScale(-10)">&minus;</button>
+                <span class="counter-val" id="dashBoardScaleVal">100%</span>
+                <button type="button" class="btn-counter" onclick="changeDashBoardScale(10)">+</button>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+              <button type="button" class="preset-pill-badge" id="scalePreset80" onclick="setDashBoardScale(80)">80%</button>
+              <button type="button" class="preset-pill-badge active" id="scalePreset100" onclick="setDashBoardScale(100)">100%</button>
+              <button type="button" class="preset-pill-badge" id="scalePreset120" onclick="setDashBoardScale(120)">120%</button>
+              <button type="button" class="preset-pill-badge" id="scalePreset130" onclick="setDashBoardScale(130)">130%</button>
+            </div>
+          </div>
+
+          <div class="settings-box">
+            <div class="settings-box-title">
+              <span><i class="fa-solid fa-globe" style="color: var(--accent2); margin-right: 6px;"></i> Bahasa, 6 Tema Visual &amp; Latar Ambient</span>
+              <span class="subtext">Kamus kata &amp; suasana tampilan layar</span>
+            </div>
+            <div class="lang-choice-row">
+              <button type="button" class="lang-btn active" id="dashLangId" onclick="setDashLang('id')">Indonesia (ID)</button>
+              <button type="button" class="lang-btn" id="dashLangEn" onclick="setDashLang('en')">English (EN)</button>
+              <button type="button" class="lang-btn" id="dashLangMixed" onclick="setDashLang('mixed')">Mixed (ID+EN)</button>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <div class="settings-box-title" style="margin-bottom: 6px;">
+                <span><i class="fa-solid fa-palette" style="color: var(--accent); margin-right: 6px;"></i> Tema Warna Visual (6 Tema)</span>
+              </div>
+              <div class="theme-choice-row">
+                <button type="button" class="theme-pill-btn active" id="dashThemeDark" onclick="setDashTheme('dark')"><i class="fa-solid fa-moon" style="margin-right:4px;"></i> Gelap</button>
+                <button type="button" class="theme-pill-btn" id="dashThemeSepia" onclick="setDashTheme('sepia')"><i class="fa-solid fa-sun" style="margin-right:4px;"></i> Sepia</button>
+                <button type="button" class="theme-pill-btn" id="dashThemeSage" onclick="setDashTheme('sage')"><i class="fa-solid fa-leaf" style="margin-right:4px;"></i> Sage</button>
+                <button type="button" class="theme-pill-btn" id="dashThemeEspresso" onclick="setDashTheme('espresso')"><i class="fa-solid fa-mug-hot" style="margin-right:4px;"></i> Espresso</button>
+                <button type="button" class="theme-pill-btn" id="dashThemeForest" onclick="setDashTheme('forest')"><i class="fa-solid fa-tree" style="margin-right:4px;"></i> Forest</button>
+                <button type="button" class="theme-pill-btn" id="dashThemeNord" onclick="setDashTheme('nord')"><i class="fa-solid fa-snowflake" style="margin-right:4px;"></i> Nord</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <div class="settings-box-title" style="margin-bottom: 6px;">
+                <span><i class="fa-solid fa-wind" style="color: #38bdf8; margin-right: 6px;"></i> Latar Ambient Bergerak</span>
+              </div>
+              <select id="dashAmbientBgSelect" class="dash-select" style="width: 100%; margin-bottom: 8px;" onchange="autoSaveSettings()">
+                <option value="off">Mati (Tanpa Efek Ambient)</option>
+                <optgroup label="Suasana Relaksasi v2">
+                  <option value="misty_peaks">1. Kabut Pegunungan Fajar</option>
+                  <option value="komorebi">2. Sinar Pagi Komorebi</option>
+                  <option value="moonlit_lake">3. Danau Tenang &amp; Pantulan Bulan</option>
+                  <option value="hearth_rain">4. Kabin Hangat &amp; Embun Kaca</option>
+                </optgroup>
+                <optgroup label="Latar Klasik">
+                  <option value="rain">5. Hujan Rintik Halus</option>
+                  <option value="letters">6. Huruf Melayang</option>
+                  <option value="motes">7. Debu Hangat / Kunang-Kunang</option>
+                  <option value="waves">8. Ombak Kontur</option>
+                  <option value="snow">9. Bintang &amp; Salju Pelan</option>
+                </optgroup>
+              </select>
+              <div class="dash-toggle-row" style="padding: 6px 10px;">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b; margin-right: 6px;"></i> Reaksi Latar Juicy</div>
+                  <div class="dash-toggle-sub">Latar ikut merespons halus saat tebakan/menang</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashAmbientBgJuicyToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- PENGATURAN BACKGROUND & BACKGROUND DINAMIS -->
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+              <div class="settings-box-title" style="margin-bottom: 8px;">
+                <span><i class="fa-solid fa-image" style="color: #4ade80; margin-right: 6px;"></i> Background &amp; Background Dinamis</span>
+              </div>
+
+              <div class="dash-toggle-row" style="padding: 7px 10px; margin-bottom: 10px;">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-images" style="color: var(--accent2); margin-right: 6px;"></i> Background Dinamis (Otomatis)</div>
+                  <div class="dash-toggle-sub">Matikan (OFF) untuk memakai background statis, warna solid, atau gambar custom</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashDynamicBgToggle" checked onchange="setDashDynamicBg(this.checked)">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px;">
+                <button type="button" class="preset-sm-btn" onclick="setDashBgPreset('assets/bg_space.jpg')"><i class="fa-solid fa-meteor" style="color:#fbbf24;"></i> Angkasa</button>
+                <button type="button" class="preset-sm-btn" onclick="setDashBgPreset('assets/bg_nature.png')"><i class="fa-solid fa-leaf" style="color:#4ade80;"></i> Alam</button>
+                <button type="button" class="preset-sm-btn" onclick="setDashBgPreset('assets/bg_city.png')"><i class="fa-solid fa-city" style="color:#94a3b8;"></i> Kota</button>
+                <button type="button" class="preset-sm-btn" onclick="clearDashBg()"><i class="fa-solid fa-rotate-left"></i> Default</button>
+              </div>
+
+              <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                <input type="text" id="dashBgUrlInput" placeholder="URL gambar background custom (https://...)" style="flex:1; background:#101520; border:1px solid var(--border); border-radius:8px; color:#fff; padding:6px 10px; font-size:11.5px;" />
+                <button type="button" class="preset-sm-btn" onclick="applyDashBgUrl()" style="padding:6px 12px; color: var(--accent2); border-color: rgba(37,244,238,0.35);">Terapkan</button>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                <label for="dashBgColorPicker" style="font-size: 11.5px; color: var(--text2); font-weight: 600;">Warna Solid:</label>
+                <input type="color" id="dashBgColorPicker" value="#121722" style="width: 34px; height: 26px; border: 1px solid var(--border); border-radius: 6px; background: transparent; cursor: pointer; padding: 0;" />
+                <button type="button" class="preset-sm-btn" onclick="applyDashBgColor()">Pakai Warna</button>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text2); margin-bottom:3px;">
+                    <span>Blur Latar</span><strong id="dashBgBlurVal" style="color:var(--accent2);">12px</strong>
+                  </div>
+                  <input type="range" id="dashBgBlurSlider" min="0" max="30" value="12" style="width:100%;" oninput="updateDashBgEffects()" />
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text2); margin-bottom:3px;">
+                    <span>Kegelapan (Dim)</span><strong id="dashBgDimVal" style="color:var(--accent2);">60%</strong>
+                  </div>
+                  <input type="range" id="dashBgDimSlider" min="0" max="95" value="60" style="width:100%;" oninput="updateDashBgEffects()" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: ATURAN TEBAKAN & SAMBUNG KATA -->
+        <div class="settings-control-grid" style="margin-top: 14px;">
+          <div class="settings-box">
+            <div class="settings-box-title">
+              <span><i class="fa-solid fa-bullseye" style="color: var(--accent); margin-right: 6px;"></i> Aturan Tebakan &amp; Klasemen</span>
+              <span class="subtext">Pengaturan gameplay Wordle &amp; leaderboard</span>
+            </div>
+
+            <div class="toggle-list">
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-fire" style="color: #f59e0b; margin-right: 6px;"></i> Hard Mode</div>
+                  <div class="dash-toggle-sub">Clue wajib dipakai di tebakan berikutnya</div>
+                </div>
+                <select id="dashHardModeSelect" class="dash-select" onchange="autoSaveSettings()">
+                  <option value="off">OFF (Santai)</option>
+                  <option value="hard">HARD MODE</option>
+                  <option value="ultra">ULTRA HARD</option>
+                </select>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-book" style="color: #38bdf8; margin-right: 6px;"></i> Validasi Kamus Baku (Global)</div>
+                  <div class="dash-toggle-sub">OFF = boleh kata bebas/gaul</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashDictValidationToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-font" style="color: var(--accent2); margin-right: 6px;"></i> Tanpa Huruf Ganda (Isogram)</div>
+                  <div class="dash-toggle-sub">Kata target tidak memiliki huruf kembar</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashNoRepeatToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-square" style="color: #eab308; margin-right: 6px;"></i> Tanpa Clue Kuning</div>
+                  <div class="dash-toggle-sub">Hanya warna hijau &amp; abu-abu (Wordle)</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashNoYellowToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-lightbulb" style="color: #fbbf24; margin-right: 6px;"></i> Bar Hints Discovered</div>
+                  <div class="dash-toggle-sub">Tampilkan bar huruf hijau yang terbuka</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashShowHintsToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-keyboard" style="color: #38bdf8; margin-right: 6px;"></i> Keyboard Indikator Huruf</div>
+                  <div class="dash-toggle-sub">Indikator huruf QWERTY di bawah papan</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashVirtualKeyboardToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 6px;"></i> Starting Word Nickname Pemenang</div>
+                  <div class="dash-toggle-sub">Kata pembuka dari nickname pemenang (3-8 huruf)</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashAutoStarterWinnerToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-repeat" style="color: #10b981; margin-right: 6px;"></i> Auto-Starter Kata Target Sblm</div>
+                  <div class="dash-toggle-sub">Pakai kata target ronde sebelumnya sebagai pembuka</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashAutoStarterToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-fire-flame-curved" style="color: #f97316; margin-right: 6px;"></i> Cooldown Win Streak (Anti-Dominasi)</div>
+                  <div class="dash-toggle-sub">Jeda submit 4s-15s bagi pemenang beruntun</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashWinStreakCooldownToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-ranking-star" style="color: #fbbf24; margin-right: 6px;"></i> Widget Klasemen Melayang (Top 5)</div>
+                  <div class="dash-toggle-sub">Kartu klasemen Top 5 yang bisa digeser (desktop)</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashFloatingLeaderboardToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row" style="flex-wrap: wrap; gap: 8px;">
+                <div style="flex: 1; min-width: 180px;">
+                  <div class="dash-toggle-title"><i class="fa-solid fa-trophy" style="color: #f59e0b; margin-right: 6px;"></i> Tampilan Top Rank &amp; Top 10/20</div>
+                  <div class="dash-toggle-sub">Bar Top 3/HOF, overlay Top 10/20, atau OFF</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <select id="dashTopRankDisplayModeSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="top3">Bar Top 3 / HOF</option>
+                    <option value="top10_overlay">Overlay Top 10/20</option>
+                    <option value="both">Keduanya</option>
+                    <option value="off">Nonaktif (OFF)</option>
+                  </select>
+                  <select id="dashTopRankListLimitSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="10">Top 10</option>
+                    <option value="20">Top 20</option>
+                  </select>
+                  <select id="dashTop20LayoutSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="2col">2 Kolom &times; 10</option>
+                    <option value="2page">2 Halaman</option>
+                  </select>
+                  <select id="dashTop10EveryNRoundsSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="1">Tiap 1 Ronde</option>
+                    <option value="2">Tiap 2 Ronde</option>
+                    <option value="3">Tiap 3 Ronde</option>
+                    <option value="5">Tiap 5 Ronde</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-gift" style="color: #fe2c55; margin-right: 6px;"></i> Gift Peek Clue (Word500 / Fit)</div>
+                  <div class="dash-toggle-sub">Buka warna kotak sementara (5 dtk) saat penonton kirim gift</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashW500GiftPeekToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-user-check" style="color: var(--accent2); margin-right: 6px;"></i> Hanya Follower Bisa Tebak</div>
+                  <div class="dash-toggle-sub">Hanya follower yang tebakannya diproses</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashFollowerOnlyGuessToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <!-- RESET TOP HARIAN, TOP RANK & TOP SUPPORTERS -->
+              <div class="dash-toggle-row" style="flex-direction: column; align-items: stretch; gap: 8px; margin-top: 4px; border-color: rgba(254, 44, 85, 0.25);">
+                <div class="dash-toggle-title"><i class="fa-solid fa-trash-can" style="color: var(--accent); margin-right: 6px;"></i> Reset Peringkat &amp; Top Supporters di OBS</div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                  <button type="button" class="wc-act-btn is-warn" style="padding: 7px 8px; font-size: 11px;" onclick="remoteResetRanking('daily', this)">
+                    <i class="fa-solid fa-calendar-xmark"></i> Reset Top Harian
+                  </button>
+                  <button type="button" class="wc-act-btn is-danger" style="padding: 7px 8px; font-size: 11px;" onclick="remoteResetRanking('all', this)">
+                    <i class="fa-solid fa-trash"></i> Reset All Time
+                  </button>
+                  <button type="button" class="wc-act-btn" style="padding: 7px 8px; font-size: 11px; border-color: rgba(37,244,238,0.4); color: var(--accent2);" onclick="remoteResetRanking('supporters', this)">
+                    <i class="fa-solid fa-user-xmark"></i> Reset Supporters
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pengaturan Sambung Kata (Meja Bundar) -->
+          <div class="settings-box">
+            <div class="settings-box-title">
+              <span><i class="fa-solid fa-users-rays" style="color: var(--accent2); margin-right: 6px;"></i> Sambung Kata (Meja Bundar)</span>
+              <span class="subtext">Kursi, aturan sambungan, timer &amp; nyawa</span>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; color: var(--text2); font-weight: 600;"><i class="fa-solid fa-arrows-rotate" style="color: #38bdf8; margin-right: 4px;"></i> Sub-Mode Aturan:</span>
+                <span id="dashSkSubModeVal" style="font-size: 12px; font-weight: 800; color: #38bdf8;">Sambung Huruf</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="preset-pill-badge active" id="dashSkSubModeClassic" onclick="setDashSambungKataSubMode('classic')" style="flex: 1;">Sambung Huruf</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSubModeMorph" onclick="setDashSambungKataSubMode('morph')" style="flex: 1;">Ganti Huruf (Morph)</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 12px;" id="dashSkMorphDiffRow">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; color: var(--text2); font-weight: 600;"><i class="fa-solid fa-shuffle" style="color: #ffd54f; margin-right: 4px;"></i> Huruf Diubah (Morph):</span>
+                <span id="dashSkMorphDiffVal" style="font-size: 12px; font-weight: 800; color: #ffd54f;">1 Huruf</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="preset-pill-badge active" id="dashSkMorphDiff1" onclick="setDashSambungKataMorphDiff(1)" style="flex: 1;">1 Huruf</button>
+                <button type="button" class="preset-pill-badge" id="dashSkMorphDiff2" onclick="setDashSambungKataMorphDiff(2)" style="flex: 1;">2 Huruf</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Jumlah Kursi:</span>
+                <span id="dashSkSeatsVal" style="font-size: 12px; font-weight: 800; color: #25f4ee;">6 Kursi</span>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="preset-pill-badge" id="dashSkSeat3" onclick="setDashSambungKataSeats(3)">3</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSeat4" onclick="setDashSambungKataSeats(4)">4</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSeat5" onclick="setDashSambungKataSeats(5)">5</button>
+                <button type="button" class="preset-pill-badge active" id="dashSkSeat6" onclick="setDashSambungKataSeats(6)">6</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSeat7" onclick="setDashSambungKataSeats(7)">7</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSeat8" onclick="setDashSambungKataSeats(8)">8</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSeat10" onclick="setDashSambungKataSeats(10)">10</button>
+                <button type="button" class="preset-pill-badge" id="dashSkSeat12" onclick="setDashSambungKataSeats(12)">12</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Huruf Sambungan Belakang:</span>
+                <span id="dashSkConnVal" style="font-size: 12px; font-weight: 800; color: #ffd54f;">1 Huruf</span>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="preset-pill-badge active" id="dashSkConn1" onclick="setDashSambungKataConnector(1)">1 Huruf</button>
+                <button type="button" class="preset-pill-badge" id="dashSkConn2" onclick="setDashSambungKataConnector(2)">2 Huruf</button>
+                <button type="button" class="preset-pill-badge" id="dashSkConn3" onclick="setDashSambungKataConnector(3)">3 Huruf</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Waktu Giliran:</span>
+                <span id="dashSkTimeVal" style="font-size: 12px; font-weight: 800; color: #fe2c55;">15 Detik</span>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="preset-pill-badge" id="dashSkTime10" onclick="setDashSambungKataTurnDuration(10)">10s</button>
+                <button type="button" class="preset-pill-badge active" id="dashSkTime15" onclick="setDashSambungKataTurnDuration(15)">15s</button>
+                <button type="button" class="preset-pill-badge" id="dashSkTime20" onclick="setDashSambungKataTurnDuration(20)">20s</button>
+                <button type="button" class="preset-pill-badge" id="dashSkTime30" onclick="setDashSambungKataTurnDuration(30)">30s</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Panjang Kata Tebakan:</span>
+                <span id="dashSkLenVal" style="font-size: 12px; font-weight: 800; color: #25f4ee;">Bebas (3–8)</span>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="preset-pill-badge active" id="dashSkLen0" onclick="setDashSambungKataWordLength(0)">Bebas</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLen4" onclick="setDashSambungKataWordLength(4)">4H</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLen5" onclick="setDashSambungKataWordLength(5)">5H</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLen6" onclick="setDashSambungKataWordLength(6)">6H</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLen7" onclick="setDashSambungKataWordLength(7)">7H</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLen8" onclick="setDashSambungKataWordLength(8)">8H</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <div style="font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px;">
+                <i class="fa-solid fa-heart" style="color: #ef4444; margin-right: 4px;"></i> Jumlah Nyawa:
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="preset-pill-badge" id="dashSkLives1" onclick="setDashSambungKataMaxLives(1)">1 (SD)</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLives2" onclick="setDashSambungKataMaxLives(2)">2</button>
+                <button type="button" class="preset-pill-badge active" id="dashSkLives3" onclick="setDashSambungKataMaxLives(3)">3 Normal</button>
+                <button type="button" class="preset-pill-badge" id="dashSkLives5" onclick="setDashSambungKataMaxLives(5)">5 Battle</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <div style="font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px;">
+                <i class="fa-solid fa-flag-checkered" style="color: #ffd54f; margin-right: 4px;"></i> Sistem Putaran Meja:
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="preset-pill-badge active" id="dashSkRounds3" onclick="setDashSambungKataMaxRounds(3)">3 Putaran</button>
+                <button type="button" class="preset-pill-badge" id="dashSkRounds5" onclick="setDashSambungKataMaxRounds(5)">5 Putaran</button>
+                <button type="button" class="preset-pill-badge" id="dashSkRounds0" onclick="setDashSambungKataMaxRounds(0)">Survival</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; display: flex; gap: 8px;">
+              <button type="button" class="btn" onclick="submitDashboardHostJoin()" style="flex: 1; justify-content: center; background: rgba(37, 244, 238, 0.14); border: 1px solid rgba(37, 244, 238, 0.35); color: #25f4ee;">
+                <i class="fa-solid fa-chair"></i> Host Duduk (IKUT)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 4: MUSIK LIVE ═══ -->
+    <section id="tab-music" class="dash-tab-pane">
+      <div class="obs-control-section">
+        <div class="obs-section-header">
+          <div class="obs-section-title">
+            <span class="obs-icon" style="color: var(--accent); font-size: 22px;"><i class="fa-solid fa-compact-disc"></i></span>
+            <div>
+              <h3>Konsol Remote Musik Live (OBS)</h3>
+              <p>Suara hanya diputar di layar OBS Studio (Dashboard tetap hening tanpa dobel suara)</p>
+            </div>
+          </div>
+          <button type="button" class="btn" onclick="remoteMusicPlayRandom()" style="background: rgba(37,244,238,0.12); border: 1px solid rgba(37,244,238,0.3); color: var(--accent2);">
             <i class="fa-solid fa-shuffle"></i> Putar Acak ke OBS
           </button>
         </div>
-      </div>
-      <div class="obs-card-body">
-        
+
         <div class="dash-music-grid">
-          
-          <!-- LEFT BOX: NOW PLAYING DI OBS -->
           <div class="dash-now-playing-box">
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2);">
-                <i class="fa-solid fa-broadcast-tower" style="color: var(--accent); margin-right: 4px;"></i> Sedang Diputar di Layar Game
+                <i class="fa-solid fa-broadcast-tower" style="color: var(--accent); margin-right: 4px;"></i> Sedang Diputar di OBS
               </span>
-              <span id="dashMusicStatusBadge" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(37,244,238,0.15); color: var(--accent2);">
-                🟢 Standby di OBS
+              <span id="dashMusicStatusBadge" style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: rgba(37,244,238,0.14); color: var(--accent2);">
+                <i class="fa-solid fa-circle-dot"></i> Standby di OBS
               </span>
             </div>
 
@@ -1579,7 +2571,6 @@
               </div>
             </div>
 
-            <!-- Progress & Waktu -->
             <div class="dash-np-progress-row">
               <div class="dash-np-progress-bar-bg">
                 <div class="dash-np-progress-bar-fill" id="dashNpProgressFill" style="width: 0%;"></div>
@@ -1590,20 +2581,18 @@
               </div>
             </div>
 
-            <!-- Kontrol Playback Remote OBS -->
             <div class="dash-playback-controls">
               <button type="button" class="dash-play-btn" id="dashMusicPlayPauseBtn" onclick="remoteMusicTogglePause()">
                 <i class="fa-solid fa-pause" id="dashMusicPlayPauseIcon"></i> <span id="dashMusicPlayPauseText">Jeda di OBS</span>
               </button>
               <button type="button" class="dash-ctrl-btn" onclick="remoteMusicSkip()">
-                <i class="fa-solid fa-forward-step"></i> Skip Lagu
+                <i class="fa-solid fa-forward-step"></i> Skip
               </button>
               <button type="button" class="dash-ctrl-btn" onclick="remoteMusicStop()">
                 <i class="fa-solid fa-stop"></i> Stop
               </button>
             </div>
 
-            <!-- Volume Slider OBS -->
             <div class="dash-volume-row">
               <i class="fa-solid fa-volume-high" style="color: var(--text2); font-size: 14px;"></i>
               <label for="dashMusicVolumeSlider" style="font-size: 11px; color: var(--text2); font-weight: 600; white-space: nowrap;">Volume OBS:</label>
@@ -1612,467 +2601,43 @@
             </div>
           </div>
 
-          <!-- RIGHT BOX: PENCARIAN & DAFTAR ANTRIAN OBS -->
           <div class="dash-queue-box">
-            <!-- Search & Play direct to OBS -->
             <div class="dash-search-input-group">
               <input type="text" id="dashMusicSearchInput" placeholder="Cari judul lagu / artis untuk diputar ke OBS..." onkeypress="if(event.key==='Enter') remoteMusicSearchPlay()">
               <button type="button" class="dash-play-btn" onclick="remoteMusicSearchPlay()" style="white-space: nowrap; padding: 8px 14px;">
-                <i class="fa-solid fa-play"></i> Putar ke OBS
+                <i class="fa-solid fa-play"></i> Putar
               </button>
             </div>
 
-            <!-- Header Queue -->
             <div class="dash-queue-header">
               <span style="font-size: 12px; font-weight: 700; color: var(--text);">
-                <i class="fa-solid fa-list-ol" style="color: var(--accent2); margin-right: 6px;"></i> Antrian Musik Penonton (<span id="dashQueueCount">0</span>)
+                <i class="fa-solid fa-list-ol" style="color: var(--accent2); margin-right: 6px;"></i> Antrian Musik (<span id="dashQueueCount">0</span>)
               </span>
-              <button type="button" onclick="remoteMusicClearQueue()" style="background: none; border: none; color: #ef4444; font-size: 11px; font-weight: 600; cursor: pointer; padding: 2px 6px;">
+              <button type="button" onclick="remoteMusicClearQueue()" style="background: none; border: none; color: #ef4444; font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px 6px;">
                 <i class="fa-solid fa-trash"></i> Hapus Semua
               </button>
             </div>
 
-            <!-- List Queue -->
             <div class="dash-queue-list" id="dashQueueList">
               <div style="font-size: 11.5px; color: var(--text2); text-align: center; padding: 24px 10px;">
                 <i class="fa-solid fa-music" style="display: block; font-size: 20px; margin-bottom: 6px; opacity: 0.4;"></i>
-                Antrian kosong • Penonton chat bisa request lagu dengan perintah <code>!play [judul]</code>
+                Antrian kosong &bull; Penonton chat bisa request dengan <code>!play [judul]</code>
               </div>
             </div>
           </div>
-
         </div>
 
-      </div>
-    </div>
-
-    <!-- CARD 4: PENGATURAN GAME & ATURAN (PANJANG HURUF, BAHASA, ATURAN) -->
-    <div class="obs-card" style="margin-top: 16px;">
-      <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-gear" style="color: var(--accent2); font-size: 16px;"></i>
-          <h4>Pengaturan Game &amp; Aturan (Panjang Huruf, Bahasa, &amp; Aturan Main)</h4>
-        </div>
-        <button class="btn btn-save-settings" onclick="applyDashboardGameSettings(true)" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">
-          <i class="fa-solid fa-bolt" style="margin-right: 4px;"></i> Terapkan &amp; Mulai Ulang Ronde di OBS
-        </button>
-      </div>
-      <div class="obs-card-body">
-        
-        <!-- ACTIVE GAME MODE BANNER & SWITCHER -->
-        <div style="margin-bottom: 16px; padding: 10px 14px; background: rgba(37, 244, 238, 0.08); border: 1px solid rgba(37, 244, 238, 0.25); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-gamepad" style="color: var(--accent2); font-size: 15px;"></i>
-            <span style="font-size: 12px; color: #fff; font-weight: 700;">Mode Game Aktif di OBS:</span>
-            <span class="badge" id="dashActiveGameBadge" style="background: var(--accent2); color: #000; font-weight: 800; font-size: 11px; padding: 3px 9px; border-radius: 6px;">WORDLE</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <label for="dashQuickGameSelect" style="font-size: 11.5px; color: var(--text2); font-weight: 600;">Ganti Mode Game:</label>
-            <select id="dashQuickGameSelect" onchange="remoteChangeGame(this.value)" style="background: #14141e; border: 1px solid var(--accent2); color: #fff; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">
-              <option value="wordle">Wordle</option>
-              <option value="word500">Word500</option>
-              <option value="wordfit">Word Fit</option>
-              <option value="colorfit">Color Fit</option>
-              <option value="fillblanks">Word Fill</option>
-              <option value="wordtango">Word Tango</option>
-              <option value="wordgrid">Word Grid</option>
-              <option value="squareword">Kotak Kata</option>
-              <option value="wordladder">Word Ladder</option>
-              <option value="betweenle">Betweenle</option>
-              <option value="cascadle">Cascadle</option>
-              <option value="wanderwords">Wander Words</option>
-              <option value="wordcluster">Word Cluster</option>
-              <option value="wordmatch">Word Match</option>
-              <option value="wordpyramid">Word Pyramid</option>
-              <option value="sambungkata">Sambung Kata</option>
-              <option value="antiwordle">Antiwordle (Ranjau Kata)</option>
-              <option value="absurdle">Absurdle (Lawan AI)</option>
-              <option value="xordle">Xordle (2 Kata XOR)</option>
-              <option value="warmle">Warmle (Dekat Abjad ±3)</option>
-              <option value="shuntle">Shuntle (4-7 Huruf Geser)</option>
-              <option value="symble">Symble (Sandi Simbol Acak)</option>
-              <option value="fibble">Fibble (1 Kotak Bohong Tiap Baris)</option>
-              <option value="wordclash">Word Clash (Survival &amp; Team War)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- SECTION 1: PANJANG HURUF & BAHASA -->
-        <div class="settings-control-grid">
-          
-          <!-- Panjang Kata -->
+        <!-- PENGATURAN MUSIK LIVE (DIPISAH RAPI DARI ATURAN GAME) -->
+        <div class="settings-control-grid" style="margin-top: 16px;">
           <div class="settings-box">
             <div class="settings-box-title">
-              <span><i class="fa-solid fa-ruler-horizontal" style="color: var(--accent2); margin-right: 6px;"></i> Panjang Kata (Jumlah Huruf)</span>
-              <span class="subtext">Wordle, Word500, Word Fit, Color Fit, Kotak Kata, dll.</span>
+              <span><i class="fa-solid fa-sliders" style="color: var(--accent2); margin-right: 6px;"></i> Pengaturan Request &amp; Batas Antrian</span>
             </div>
-            <div class="len-checkboxes-row">
-              <label class="len-pill"><input type="checkbox" id="dashLen3" value="3" onchange="autoSaveSettings()"> 3</label>
-              <label class="len-pill"><input type="checkbox" id="dashLen4" value="4" onchange="autoSaveSettings()"> 4</label>
-              <label class="len-pill"><input type="checkbox" id="dashLen5" value="5" checked onchange="autoSaveSettings()"> 5</label>
-              <label class="len-pill"><input type="checkbox" id="dashLen6" value="6" checked onchange="autoSaveSettings()"> 6</label>
-              <label class="len-pill"><input type="checkbox" id="dashLen7" value="7" checked onchange="autoSaveSettings()"> 7</label>
-              <label class="len-pill"><input type="checkbox" id="dashLen8" value="8" checked onchange="autoSaveSettings()"> 8</label>
-            </div>
-            <div class="len-presets-row">
-              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([5])">Hanya 5</button>
-              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([5,6])">5 &amp; 6 Huruf</button>
-              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([5,6,7,8])">5 - 8 (Default)</button>
-              <button type="button" class="preset-sm-btn" onclick="setLengthPreset([3,4,5,6,7,8])">Semua (3 - 8)</button>
-            </div>
-          </div>
-
-          <!-- Bahasa Kamus -->
-          <div class="settings-box">
-            <div class="settings-box-title">
-              <span><i class="fa-solid fa-globe" style="color: var(--accent2); margin-right: 6px;"></i> Bahasa Kamus Kata</span>
-              <span class="subtext">Kamus kata yang ditebak penonton</span>
-            </div>
-            <div class="lang-choice-row">
-              <button type="button" class="lang-btn active" id="dashLangId" onclick="setDashLang('id')">🇮🇩 Indonesia (ID)</button>
-              <button type="button" class="lang-btn" id="dashLangEn" onclick="setDashLang('en')">🇬🇧 English (EN)</button>
-              <button type="button" class="lang-btn" id="dashLangMixed" onclick="setDashLang('mixed')">🌐 Mixed (ID + EN)</button>
-            </div>
-
-            <div style="margin-top: 10px;">
-              <a href="/pages/wordlist_manager.html" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 8px 12px; background: rgba(37,244,238,0.08); border: 1px dashed rgba(37,244,238,0.3); border-radius: 8px; color: var(--accent2); font-size: 11.5px; font-weight: 700; text-decoration: none; transition: all 0.2s;">
-                <i class="fa-solid fa-book-bookmark"></i> Kelola Kosakata &amp; Kamus KBBI
-              </a>
-            </div>
-            
-            <div style="margin-top: 14px;">
-              <div class="settings-box-title" style="margin-bottom: 6px;">
-                <span><i class="fa-solid fa-palette" style="color: var(--accent); margin-right: 6px;"></i> Tema Warna Visual</span>
-              </div>
-              <div class="theme-choice-row">
-                <button type="button" class="theme-pill-btn active" id="dashThemeDark" onclick="setDashTheme('dark')"><i class="fa-solid fa-moon" style="margin-right: 4px;"></i> Gelap Modern</button>
-                <button type="button" class="theme-pill-btn" id="dashThemeSepia" onclick="setDashTheme('sepia')"><i class="fa-solid fa-sun" style="margin-right: 4px;"></i> Sepia Cream</button>
-              </div>
-            </div>
-
-            <div style="margin-top: 14px;">
-              <div class="settings-box-title" style="margin-bottom: 6px;">
-                <span><i class="fa-solid fa-wind" style="color: #38bdf8; margin-right: 6px;"></i> Latar Ambient Bergerak</span>
-              </div>
-              <select id="dashAmbientBgSelect" class="dash-select" style="width: 100%; margin-bottom: 8px;" onchange="autoSaveSettings()">
-                <option value="off">Mati (Tanpa Efek Ambient)</option>
-                <optgroup label="Suasana Relaksasi v2 (Adem &amp; Atmosferik)">
-                  <option value="misty_peaks">1. Kabut Pegunungan Fajar</option>
-                  <option value="komorebi">2. Sinar Pagi Komorebi (Daun &amp; Cahaya)</option>
-                  <option value="moonlit_lake">3. Danau Tenang &amp; Pantulan Bulan</option>
-                  <option value="hearth_rain">4. Kabin Hangat &amp; Embun Kaca</option>
-                </optgroup>
-                <optgroup label="Latar Klasik (Overlay Transparan)">
-                  <option value="rain">5. Hujan Rintik Halus</option>
-                  <option value="letters">6. Huruf Melayang</option>
-                  <option value="motes">7. Debu Hangat / Kunang-Kunang</option>
-                  <option value="waves">8. Ombak Kontur</option>
-                  <option value="snow">9. Bintang &amp; Salju Pelan</option>
-                </optgroup>
-              </select>
-              <div class="dash-toggle-row" style="padding: 6px 10px;">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b; margin-right: 6px;"></i> Reaksi Latar Juicy</div>
-                  <div class="dash-toggle-sub">Latar ikut bernapas halus saat tebakan/menang (tidak menimpa papan)</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashAmbientBgJuicyToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- SECTION 2: ATURAN PERMAINAN & TOGGLES -->
-        <div class="settings-control-grid" style="margin-top: 14px;">
-          
-          <!-- Aturan Toggles -->
-          <div class="settings-box">
-            <div class="settings-box-title">
-              <span><i class="fa-solid fa-bullseye" style="color: var(--accent); margin-right: 6px;"></i> Aturan Tebakan</span>
-              <span class="subtext">Sesuaikan tantangan live stream</span>
-            </div>
-            
             <div class="toggle-list">
-              <!-- Hard Mode -->
               <div class="dash-toggle-row">
                 <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-fire" style="color: #f59e0b; margin-right: 6px;"></i> Hard Mode</div>
-                  <div class="dash-toggle-sub">Clue wajib dipakai di tebakan berikutnya</div>
-                </div>
-                <select id="dashHardModeSelect" class="dash-select" onchange="autoSaveSettings()">
-                  <option value="off">OFF (Santai)</option>
-                  <option value="hard">HARD MODE</option>
-                  <option value="ultra">ULTRA HARD</option>
-                </select>
-              </div>
-
-              <!-- Validasi Kamus Baku (Global) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-book" style="color: #38bdf8; margin-right: 6px;"></i> Validasi Kamus Baku (Global)</div>
-                  <div class="dash-toggle-sub">OFF = boleh kata bebas/gaul di Wordle, Word Match, Word500, Absurdle, Xordle, Shuntle, Cascadle, Kotak Kata</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashDictValidationToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Tanpa Huruf Ganda (Isogram) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-font" style="color: var(--accent2); margin-right: 6px;"></i> Tanpa Huruf Ganda (Isogram)</div>
-                  <div class="dash-toggle-sub">Kata target tidak memiliki huruf kembar</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashNoRepeatToggle" onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Tanpa Clue Kuning -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-square" style="color: #eab308; margin-right: 6px;"></i> Tanpa Clue Kuning</div>
-                  <div class="dash-toggle-sub">Hanya ada warna hijau &amp; abu-abu (Wordle)</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashNoYellowToggle" onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Bar Hints Discovered -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-lightbulb" style="color: #fbbf24; margin-right: 6px;"></i> Bar Hints Discovered</div>
-                  <div class="dash-toggle-sub">Tampilkan bar huruf hijau yang terbuka</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashShowHintsToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Keyboard Indikator Huruf -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-keyboard" style="color: #38bdf8; margin-right: 6px;"></i> Keyboard Indikator Huruf</div>
-                  <div class="dash-toggle-sub">Indikator warna huruf QWERTY di bawah papan (Wordle, Absurdle, Xordle, Shuntle)</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashVirtualKeyboardToggle" onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Starting Word Nickname Pemenang -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 6px;"></i> Starting Word Nickname Pemenang</div>
-                  <div class="dash-toggle-sub">Kata pembuka dari nickname pemenang (3-8 huruf). Fallback ke target sblm / acak</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashAutoStarterWinnerToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Auto-Starter Kata Target Sblm -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-repeat" style="color: #10b981; margin-right: 6px;"></i> Auto-Starter Kata Target Sblm</div>
-                  <div class="dash-toggle-sub">Target sblm jika jumlah huruf sama, atau kata acak jika beda (tanpa nickname)</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashAutoStarterToggle" onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Cooldown Win Streak (Anti-Dominasi) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-fire" style="color: #f97316; margin-right: 6px;"></i> Cooldown Win Streak (Anti-Dominasi)</div>
-                  <div class="dash-toggle-sub">Beri jeda submit 4s-15s di ronde baru bagi pemenang beruntun agar penonton lain sempat menebak</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashWinStreakCooldownToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Widget Klasemen Melayang (Top 5) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-ranking-star" style="color: #ffd700; margin-right: 6px;"></i> Widget Klasemen Melayang (Top 5)</div>
-                  <div class="dash-toggle-sub">Tampilkan kartu klasemen Top 5 (Hari Ini &amp; Global) yang bisa digeser di layar depan</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashFloatingLeaderboardToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Tampilan Top Rank & Overlay Top 10/20 -->
-              <div class="dash-toggle-row" style="flex-wrap: wrap; gap: 8px;">
-                <div style="flex: 1; min-width: 180px;">
-                  <div class="dash-toggle-title"><i class="fa-solid fa-trophy" style="color: #f59e0b; margin-right: 6px;"></i> Tampilan Top Rank &amp; Overlay Top 10/20</div>
-                  <div class="dash-toggle-sub">Pilih bar Top 3/HOF, overlay Top 10/20 (Wordle &amp; Word Clash), atau nonaktif (OFF)</div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                  <select id="dashTopRankDisplayModeSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()">
-                    <option value="top3">Bar Top 3 / HOF</option>
-                    <option value="top10_overlay">Overlay Top 10/20</option>
-                    <option value="both">Keduanya</option>
-                    <option value="off">Nonaktif (OFF)</option>
-                  </select>
-                  <select id="dashTopRankListLimitSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()" title="Jumlah Peringkat">
-                    <option value="10">Top 10</option>
-                    <option value="20">Top 20</option>
-                  </select>
-                  <select id="dashTop20LayoutSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()" title="Layout Top 20">
-                    <option value="2col">2 Kolom × 10 Baris</option>
-                    <option value="2page">1 Kolom × 2 Halaman</option>
-                  </select>
-                  <select id="dashTop10EveryNRoundsSelect" class="input-modern" style="width: auto; padding: 6px 10px; font-size: 12px;" onchange="autoSaveSettings()" title="Interval kemunculan Overlay">
-                    <option value="1">Tiap 1 Ronde</option>
-                    <option value="2">Tiap 2 Ronde</option>
-                    <option value="3">Tiap 3 Ronde</option>
-                    <option value="5">Tiap 5 Ronde</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Gift Peek Clue (Word500/Fit) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-gift" style="color: #fe2c55; margin-right: 6px;"></i> Gift Peek Clue (Word500 / Fit)</div>
-                  <div class="dash-toggle-sub">Buka warna kotak ubin sementara (5 detik) saat penonton kirim gift</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashW500GiftPeekToggle" checked onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Hanya Follower Bisa Tebak -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-user-check" style="color: var(--accent2); margin-right: 6px;"></i> Hanya Follower Bisa Tebak Kata</div>
-                  <div class="dash-toggle-sub">Hanya viewer yang follow live yang bisa kirim tebakan kata</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashFollowerOnlyGuessToggle" onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Hanya Follower Bisa Request Musik -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-music" style="color: var(--accent); margin-right: 6px;"></i> Hanya Follower Bisa Request Musik</div>
-                  <div class="dash-toggle-sub">Perintah !play hanya direspon jika penonton adalah follower</div>
-                </div>
-                <label class="switch-ui">
-                  <input type="checkbox" id="dashFollowerOnlyMusicToggle" onchange="autoSaveSettings()">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-
-              <!-- Cooldown Antrian Musik -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-hourglass-half" style="color: var(--accent2); margin-right: 6px;"></i> Cooldown Antrian Musik (Detik)</div>
-                  <div class="dash-toggle-sub">Jeda waktu tunggu penonton sebelum bisa !play lagu lagi</div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <input type="number" id="dashMusicCooldownInput" min="0" max="600" value="60" onchange="autoSaveSettings()" style="width: 70px; padding: 5px 8px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 13px;">
-                  <span style="font-size: 12px; color: var(--text-muted);">detik</span>
-                </div>
-              </div>
-
-              <!-- Gaya Tampilan Widget Musik -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-compact-disc" style="color: var(--accent); margin-right: 6px;"></i> Gaya Tampilan Pemutar Musik</div>
-                  <div class="dash-toggle-sub">Pilih mode tampilan piringan hitam, antrian playlist, atau lirik karaoke</div>
-                </div>
-                <div>
-                  <select id="dashMusicPlayerStyleSelect" onchange="autoSaveSettings()" style="padding: 6px 10px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
-                    <option value="vinyl">Piringan Hitam (Vinyl)</option>
-                    <option value="playlist">Daftar Antrian (Playlist)</option>
-                    <option value="compact">Bar Minimalis (Compact)</option>
-                    <option value="lyrics">Lirik Karaoke (Synced)</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Opsi Mode Playlist Queue (Kapasitas & Skala Mobile) -->
-              <div class="dash-toggle-row" id="dashPlaylistSubSettingsRow">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-sliders" style="color: var(--accent2); margin-right: 6px;"></i> Kapasitas, Skala &amp; Warna Playlist</div>
-                  <div class="dash-toggle-sub">Atur baris antrian, zoom mobile, dan warna aksen pemutar musik</div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <select id="dashMusicPlaylistRowsSelect" onchange="autoSaveSettings()" style="padding: 5px 8px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;">
-                    <option value="3">3 Lagu</option>
-                    <option value="4" selected>4 Lagu (Ideal)</option>
-                    <option value="5">5 Lagu</option>
-                    <option value="6">6 Lagu</option>
-                  </select>
-                  <select id="dashMusicPlaylistScaleSelect" onchange="autoSaveSettings()" style="padding: 5px 8px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;">
-                    <option value="75">75% (Ekstra)</option>
-                    <option value="85">85% (Kecil)</option>
-                    <option value="100" selected>100% (Normal)</option>
-                    <option value="115">115% (Besar)</option>
-                  </select>
-                  <select id="dashMusicPlaylistAccentSelect" onchange="autoSaveSettings()" style="padding: 5px 8px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;">
-                    <option value="red" selected>Merah TikTok</option>
-                    <option value="green">Hijau Spotify</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Auto-Scroll Antrian Playlist -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-arrows-up-down" style="color: var(--accent2); margin-right: 6px;"></i> Auto-Scroll Antrian Halus</div>
-                  <div class="dash-toggle-sub">Gulir otomatis bertahap jika antrian melebihi kapasitas layar</div>
-                </div>
-                <div class="dash-toggle">
-                  <input type="checkbox" id="dashMusicPlaylistAutoScrollToggle" checked onchange="autoSaveSettings()">
-                  <span class="dash-slider"></span>
-                </div>
-              </div>
-
-              <!-- Vibe Lagu Acak (Random Pool) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-shuffle" style="color: var(--accent2); margin-right: 6px;"></i> Vibe Lagu Acak (Random Pool)</div>
-                  <div class="dash-toggle-sub">Pilihan kategori lagu saat host memutar lagu secara acak</div>
-                </div>
-                <div>
-                  <select id="dashMusicRandomGenreSelect" onchange="autoSaveSettings()" style="padding: 6px 10px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
-                    <option value="milenial">Nostalgia Milenial (90s - 2000an)</option>
-                    <option value="spotify_mix">Mix Top Spotify (Indo + Global Teratas)</option>
-                    <option value="spotify_id">Top 50 Spotify Indonesia Daily (Kworb)</option>
-                    <option value="spotify_global">Top 50 Spotify Global Daily (Kworb)</option>
-                    <option value="hits">Hits Pop Terkini &amp; Viral</option>
-                    <option value="akustik">Akustik Santai / Cafe</option>
-                    <option value="mix">Campuran Semua Kategori (Total Mix)</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Aktifkan Request Musik Penonton (!play) -->
-              <div class="dash-toggle-row">
-                <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-radio" style="color: var(--accent); margin-right: 6px;"></i> Izinkan Penonton Request Musik (!play)</div>
-                  <div class="dash-toggle-sub">Jika dimatikan, bot mengabaikan perintah !play dari penonton chat</div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-radio" style="color: var(--accent); margin-right: 6px;"></i> Izinkan Request Penonton (!play)</div>
+                  <div class="dash-toggle-sub">Matikan untuk mengabaikan perintah !play di chat</div>
                 </div>
                 <label class="switch-ui">
                   <input type="checkbox" id="dashMusicRequestsEnabledToggle" checked onchange="autoSaveSettings()">
@@ -2080,43 +2645,134 @@
                 </label>
               </div>
 
-              <!-- Durasi Maksimal & Batas Antrian -->
               <div class="dash-toggle-row">
                 <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-stopwatch" style="color: var(--accent2); margin-right: 6px;"></i> Batas Durasi &amp; Kuota Antrian</div>
-                  <div class="dash-toggle-sub">Maksimal durasi per lagu, kuota antrian global, &amp; kuota per user</div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-user-check" style="color: var(--accent2); margin-right: 6px;"></i> Hanya Follower Bisa Request</div>
+                  <div class="dash-toggle-sub">!play hanya direspon jika viewer adalah follower</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashFollowerOnlyMusicToggle" onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-hourglass-half" style="color: var(--accent2); margin-right: 6px;"></i> Cooldown Antrian (Detik)</div>
+                  <div class="dash-toggle-sub">Jeda tunggu sebelum viewer bisa !play lagi</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <input type="number" id="dashMusicCooldownInput" min="0" max="600" value="60" onchange="autoSaveSettings()" style="width: 70px; padding: 5px 8px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 13px;">
+                  <span style="font-size: 12px; color: var(--text2);">dtk</span>
+                </div>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-stopwatch" style="color: var(--accent2); margin-right: 6px;"></i> Batas Durasi &amp; Kuota</div>
+                  <div class="dash-toggle-sub">Durasi maks, kuota global, &amp; kuota per user</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <div style="display: flex; align-items: center; gap: 4px;">
                     <span style="font-size: 11px; color: var(--text2);">Max:</span>
-                    <input type="number" id="dashMusicMaxDurationInput" min="1" max="60" value="6" onchange="autoSaveSettings()" style="width: 50px; padding: 4px 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 12px;">
-                    <span style="font-size: 11px; color: var(--text2);">mnt</span>
+                    <input type="number" id="dashMusicMaxDurationInput" min="1" max="60" value="6" onchange="autoSaveSettings()" style="width: 48px; padding: 4px 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 12px;">
+                    <span style="font-size: 11px; color: var(--text2);">m</span>
                   </div>
                   <div style="display: flex; align-items: center; gap: 4px;">
                     <span style="font-size: 11px; color: var(--text2);">Global:</span>
-                    <input type="number" id="dashMusicMaxGlobalInput" min="1" max="100" value="20" onchange="autoSaveSettings()" style="width: 50px; padding: 4px 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 12px;">
+                    <input type="number" id="dashMusicMaxGlobalInput" min="1" max="100" value="20" onchange="autoSaveSettings()" style="width: 48px; padding: 4px 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 12px;">
                   </div>
                   <div style="display: flex; align-items: center; gap: 4px;">
                     <span style="font-size: 11px; color: var(--text2);">/User:</span>
-                    <input type="number" id="dashMusicMaxUserInput" min="1" max="10" value="2" onchange="autoSaveSettings()" style="width: 45px; padding: 4px 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 12px;">
+                    <input type="number" id="dashMusicMaxUserInput" min="1" max="10" value="2" onchange="autoSaveSettings()" style="width: 44px; padding: 4px 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: center; font-weight: 700; font-size: 12px;">
                   </div>
                 </div>
               </div>
 
-              <!-- Kata Terlarang (Banned Keywords) -->
               <div class="dash-toggle-row" style="flex-direction: column; align-items: stretch; gap: 6px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div class="dash-toggle-title"><i class="fa-solid fa-ban" style="color: #ef4444; margin-right: 6px;"></i> Filter Kata Terlarang Lagu (Banned Keywords)</div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-ban" style="color: #ef4444; margin-right: 6px;"></i> Filter Kata Terlarang Lagu</div>
                   <span style="font-size: 10px; color: var(--text2);">Pisahkan dengan koma</span>
                 </div>
-                <input type="text" id="dashMusicBannedKeywordsInput" placeholder="contoh: koplo, dj, remix, jedag jedug" onchange="autoSaveSettings()" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; padding: 6px 10px; font-size: 12px;">
+                <input type="text" id="dashMusicBannedKeywordsInput" placeholder="contoh: koplo, dj, remix, jedag jedug" onchange="autoSaveSettings()" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; color: #fff; padding: 6px 10px; font-size: 12px;">
               </div>
+            </div>
+          </div>
 
-              <!-- SFX Notifikasi Request Lagu -->
+          <div class="settings-box">
+            <div class="settings-box-title">
+              <span><i class="fa-solid fa-palette" style="color: var(--accent); margin-right: 6px;"></i> Gaya Pemutar, Vibe Acak &amp; Audio</span>
+            </div>
+            <div class="toggle-list">
               <div class="dash-toggle-row">
                 <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-bell" style="color: var(--accent2); margin-right: 6px;"></i> SFX Notifikasi Request Lagu</div>
-                  <div class="dash-toggle-sub">Bunyi nada/chime saat penonton berhasil request lagu via chat</div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-compact-disc" style="color: var(--accent); margin-right: 6px;"></i> Gaya Widget Musik</div>
+                  <div class="dash-toggle-sub">Vinyl, daftar antrian, bar compact, atau lirik</div>
+                </div>
+                <select id="dashMusicPlayerStyleSelect" class="dash-select" onchange="autoSaveSettings()">
+                  <option value="vinyl">Piringan Hitam (Vinyl)</option>
+                  <option value="playlist">Daftar Antrian (Playlist)</option>
+                  <option value="compact">Bar Minimalis (Compact)</option>
+                  <option value="lyrics">Lirik Karaoke (Synced)</option>
+                </select>
+              </div>
+
+              <div class="dash-toggle-row" id="dashPlaylistSubSettingsRow" style="flex-wrap: wrap; gap: 8px;">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-list" style="color: var(--accent2); margin-right: 6px;"></i> Opsi Mode Playlist</div>
+                  <div class="dash-toggle-sub">Baris, zoom, dan aksen warna</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <select id="dashMusicPlaylistRowsSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="3">3 Lagu</option>
+                    <option value="4" selected>4 Lagu</option>
+                    <option value="5">5 Lagu</option>
+                    <option value="6">6 Lagu</option>
+                  </select>
+                  <select id="dashMusicPlaylistScaleSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="75">75%</option>
+                    <option value="85">85%</option>
+                    <option value="100" selected>100%</option>
+                    <option value="115">115%</option>
+                  </select>
+                  <select id="dashMusicPlaylistAccentSelect" class="dash-select" onchange="autoSaveSettings()">
+                    <option value="red" selected>Merah</option>
+                    <option value="green">Hijau</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-arrows-up-down" style="color: var(--accent2); margin-right: 6px;"></i> Auto-Scroll Antrian</div>
+                  <div class="dash-toggle-sub">Gulir otomatis bertahap saat antrian penuh</div>
+                </div>
+                <label class="switch-ui">
+                  <input type="checkbox" id="dashMusicPlaylistAutoScrollToggle" checked onchange="autoSaveSettings()">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-shuffle" style="color: var(--accent2); margin-right: 6px;"></i> Vibe Lagu Acak</div>
+                  <div class="dash-toggle-sub">Kategori lagu saat klik Putar Acak</div>
+                </div>
+                <select id="dashMusicRandomGenreSelect" class="dash-select" onchange="autoSaveSettings()">
+                  <option value="milenial">Nostalgia Milenial (90s-2000an)</option>
+                  <option value="spotify_mix">Mix Top Spotify (ID+Global)</option>
+                  <option value="spotify_id">Top 50 Spotify Indonesia</option>
+                  <option value="spotify_global">Top 50 Spotify Global</option>
+                  <option value="hits">Hits Pop Terkini &amp; Viral</option>
+                  <option value="akustik">Akustik Santai / Cafe</option>
+                  <option value="mix">Total Mix Semua Kategori</option>
+                </select>
+              </div>
+
+              <div class="dash-toggle-row">
+                <div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-bell" style="color: var(--accent2); margin-right: 6px;"></i> SFX Notifikasi Request</div>
+                  <div class="dash-toggle-sub">Bunyi chime saat penonton request lagu</div>
                 </div>
                 <label class="switch-ui">
                   <input type="checkbox" id="dashMusicRadioSFXToggle" checked onchange="autoSaveSettings()">
@@ -2124,11 +2780,10 @@
                 </label>
               </div>
 
-              <!-- Efek Suasana Radio & Vinyl Lo-Fi -->
               <div class="dash-toggle-row">
                 <div>
-                  <div class="dash-toggle-title"><i class="fa-solid fa-compact-disc" style="color: #a855f7; margin-right: 6px;"></i> Suasana Radio &amp; Vinyl Lo-Fi</div>
-                  <div class="dash-toggle-sub">Efek desis udara radio dan retakan piringan hitam di latar musik</div>
+                  <div class="dash-toggle-title"><i class="fa-solid fa-record-vinyl" style="color: #f59e0b; margin-right: 6px;"></i> Suasana Radio &amp; Vinyl Lo-Fi</div>
+                  <div class="dash-toggle-sub">Efek desis radio &amp; piringan hitam di latar</div>
                 </div>
                 <label class="switch-ui">
                   <input type="checkbox" id="dashMusicRadioAmbianceToggle" onchange="autoSaveSettings()">
@@ -2137,324 +2792,139 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Ukuran & Baris Tebakan -->
-          <div class="settings-box">
-            <div class="settings-box-title">
-              <span><i class="fa-solid fa-ruler-combined" style="color: var(--accent2); margin-right: 6px;"></i> Tampilan Papan Game di OBS</span>
-              <span class="subtext">Kerapatan baris &amp; skala ukuran kotak</span>
-            </div>
-
-            <!-- Baris Tebakan -->
-            <div class="counter-control-row">
-              <span class="label">Jumlah Baris Tebakan:</span>
-              <div class="counter-box">
-                <button type="button" class="btn-counter" onclick="changeDashDisplayRows(-1)">−</button>
-                <span class="counter-val" id="dashDisplayRowsVal">6</span>
-                <button type="button" class="btn-counter" onclick="changeDashDisplayRows(1)">+</button>
-              </div>
-            </div>
-            <div style="display: flex; gap: 6px; margin-top: 6px; margin-bottom: 12px; flex-wrap: wrap;">
-              <button type="button" class="preset-pill-badge" id="rowPreset5" onclick="setDashDisplayRows(5)">5 Baris</button>
-              <button type="button" class="preset-pill-badge active" id="rowPreset6" onclick="setDashDisplayRows(6)">6 Baris (Standar)</button>
-              <button type="button" class="preset-pill-badge" id="rowPreset7" onclick="setDashDisplayRows(7)">7 Baris</button>
-              <button type="button" class="preset-pill-badge" id="rowPreset8" onclick="setDashDisplayRows(8)">8 Baris</button>
-            </div>
-
-            <!-- Ukuran Kotak / Board Scale -->
-            <div class="counter-control-row">
-              <span class="label">Ukuran Kotak (Board Scale):</span>
-              <div class="counter-box">
-                <button type="button" class="btn-counter" onclick="changeDashBoardScale(-10)">−</button>
-                <span class="counter-val" id="dashBoardScaleVal">100%</span>
-                <button type="button" class="btn-counter" onclick="changeDashBoardScale(10)">+</button>
-              </div>
-            </div>
-            <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
-              <button type="button" class="preset-pill-badge" id="scalePreset80" onclick="setDashBoardScale(80)">80% Ramping</button>
-              <button type="button" class="preset-pill-badge active" id="scalePreset100" onclick="setDashBoardScale(100)">100% Normal</button>
-              <button type="button" class="preset-pill-badge" id="scalePreset120" onclick="setDashBoardScale(120)">120% Besar</button>
-              <button type="button" class="preset-pill-badge" id="scalePreset130" onclick="setDashBoardScale(130)">130% Jumbo</button>
-            </div>
-
-            <div class="info-note-box" style="margin-top: 14px;">
-              💡 <strong>Tips Streaming:</strong> Semua sakelar ukuran dan skala di atas langsung tersinkron ke layar <strong>OBS Studio</strong> secara real-time!
-            </div>
-          </div>
-
-          <!-- Pengaturan Sambung Kata (Meja Bundar) -->
-          <div class="settings-box">
-            <div class="settings-box-title">
-              <span><i class="fa-solid fa-users-rays" style="color: var(--accent2); margin-right: 6px;"></i> Sambung Kata (Meja Bundar)</span>
-              <span class="subtext">Kapasitas kursi & panjang huruf sambungan belakang</span>
-            </div>
-
-            <!-- Sub-Mode Aturan -->
-            <div style="margin-bottom: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 12px; color: var(--text2); font-weight: 600;"><i class="fa-solid fa-arrows-rotate" style="color: #38bdf8; margin-right: 4px;"></i> Sub-Mode Aturan:</span>
-                <span id="dashSkSubModeVal" style="font-size: 12px; font-weight: 800; color: #38bdf8;">Sambung Huruf</span>
-              </div>
-              <div style="display: flex; gap: 6px;">
-                <button type="button" class="preset-pill-badge active" id="dashSkSubModeClassic" onclick="setDashSambungKataSubMode('classic')" style="flex: 1;">Sambung Huruf</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSubModeMorph" onclick="setDashSambungKataSubMode('morph')" style="flex: 1;">Ganti Huruf (Morph)</button>
-              </div>
-            </div>
-
-            <!-- Jumlah Huruf Diubah (Mode Morph) -->
-            <div style="margin-bottom: 12px;" id="dashSkMorphDiffRow">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 12px; color: var(--text2); font-weight: 600;"><i class="fa-solid fa-shuffle" style="color: #ffd54f; margin-right: 4px;"></i> Huruf Diubah (Mode Morph):</span>
-                <span id="dashSkMorphDiffVal" style="font-size: 12px; font-weight: 800; color: #ffd54f;">1 Huruf</span>
-              </div>
-              <div style="display: flex; gap: 6px;">
-                <button type="button" class="preset-pill-badge active" id="dashSkMorphDiff1" onclick="setDashSambungKataMorphDiff(1)" style="flex: 1;">1 Huruf</button>
-                <button type="button" class="preset-pill-badge" id="dashSkMorphDiff2" onclick="setDashSambungKataMorphDiff(2)" style="flex: 1;">2 Huruf</button>
-              </div>
-            </div>
-
-            <!-- Jumlah Kursi -->
-            <div style="margin-bottom: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Jumlah Kursi / Maksimal Pemain:</span>
-                <span id="dashSkSeatsVal" style="font-size: 12px; font-weight: 800; color: #25f4ee;">6 Kursi</span>
-              </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="preset-pill-badge" id="dashSkSeat3" onclick="setDashSambungKataSeats(3)">3</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSeat4" onclick="setDashSambungKataSeats(4)">4</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSeat5" onclick="setDashSambungKataSeats(5)">5</button>
-                <button type="button" class="preset-pill-badge active" id="dashSkSeat6" onclick="setDashSambungKataSeats(6)">6 Kursi</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSeat7" onclick="setDashSambungKataSeats(7)">7</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSeat8" onclick="setDashSambungKataSeats(8)">8 Kursi</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSeat10" onclick="setDashSambungKataSeats(10)">10 Kursi</button>
-                <button type="button" class="preset-pill-badge" id="dashSkSeat12" onclick="setDashSambungKataSeats(12)">12 Kursi</button>
-              </div>
-            </div>
-
-            <!-- Huruf Sambung -->
+    <!-- ═══ TAB 5: KONTEN & PUZZLE ═══ -->
+    <section id="tab-content" class="dash-tab-pane">
+      <div class="obs-control-section">
+        <div class="obs-section-header">
+          <div class="obs-section-title">
+            <span class="obs-icon" style="color: var(--orange); font-size: 22px;"><i class="fa-solid fa-puzzle-piece"></i></span>
             <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Huruf Sambungan dari Belakang:</span>
-                <span id="dashSkConnVal" style="font-size: 12px; font-weight: 800; color: #ffd54f;">1 Huruf</span>
-              </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="preset-pill-badge active" id="dashSkConn1" onclick="setDashSambungKataConnector(1)">1 Huruf (Standar)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkConn2" onclick="setDashSambungKataConnector(2)">2 Huruf (Tantangan)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkConn3" onclick="setDashSambungKataConnector(3)">3 Huruf (Suku Kata)</button>
-              </div>
+              <h3>Kelola Konten, Puzzle &amp; Kamus</h3>
+              <p>Edit daftar kata Wander Words, topik Word Cluster, atau buka pengelola Kamus KBBI</p>
             </div>
+          </div>
+          <a href="/pages/wordlist_manager.html" target="_blank" class="btn" style="background: rgba(37,244,238,0.12); color: var(--accent2); border: 1px solid rgba(37,244,238,0.3); text-decoration: none;">
+            <i class="fa-solid fa-book-bookmark"></i> Buka Pengelola Kamus KBBI
+          </a>
+        </div>
 
-            <!-- Batas Waktu Giliran Menjawab -->
-            <div style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Waktu Giliran Menjawab:</span>
-                <span id="dashSkTimeVal" style="font-size: 12px; font-weight: 800; color: #fe2c55;">15 Detik</span>
+        <div class="obs-grid">
+          <!-- WANDER WORDS -->
+          <div class="obs-card">
+            <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-compass" style="color: var(--orange);"></i>
+                <h4>Wander Words (Auto Snake Grid)</h4>
               </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="preset-pill-badge" id="dashSkTime10" onclick="setDashSambungKataTurnDuration(10)">10s Kilat</button>
-                <button type="button" class="preset-pill-badge active" id="dashSkTime15" onclick="setDashSambungKataTurnDuration(15)">15s Normal</button>
-                <button type="button" class="preset-pill-badge" id="dashSkTime20" onclick="setDashSambungKataTurnDuration(20)">20s Santai</button>
-                <button type="button" class="preset-pill-badge" id="dashSkTime30" onclick="setDashSambungKataTurnDuration(30)">30s Ekstrem</button>
-              </div>
-            </div>
-
-            <!-- Panjang Huruf Kata Tebakan -->
-            <div style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span style="font-size: 12px; color: var(--text2); font-weight: 600;">Panjang Huruf Kata Tebakan:</span>
-                <span id="dashSkLenVal" style="font-size: 12px; font-weight: 800; color: #25f4ee;">Bebas (3–8)</span>
-              </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="preset-pill-badge active" id="dashSkLen0" onclick="setDashSambungKataWordLength(0)">Bebas (3–8)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLen4" onclick="setDashSambungKataWordLength(4)">4 Huruf</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLen5" onclick="setDashSambungKataWordLength(5)">5 Huruf</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLen6" onclick="setDashSambungKataWordLength(6)">6 Huruf</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLen7" onclick="setDashSambungKataWordLength(7)">7 Huruf</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLen8" onclick="setDashSambungKataWordLength(8)">8 Huruf</button>
-              </div>
-            </div>
-
-            <!-- Jumlah Nyawa / Hati Pemain -->
-            <div style="margin-top: 10px;">
-              <div style="font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px;">
-                <i class="fa-solid fa-heart" style="color: #ef4444; margin-right: 4px;"></i> Jumlah Nyawa (Hati):
-              </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="preset-pill-badge" id="dashSkLives1" onclick="setDashSambungKataMaxLives(1)">1 (Sudden Death)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLives2" onclick="setDashSambungKataMaxLives(2)">2 Nyawa</button>
-                <button type="button" class="preset-pill-badge active" id="dashSkLives3" onclick="setDashSambungKataMaxLives(3)">3 Nyawa (Normal)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkLives5" onclick="setDashSambungKataMaxLives(5)">5 Nyawa (Battle)</button>
-              </div>
-            </div>
-
-            <!-- Sistem Putaran Meja (Round System) -->
-            <div style="margin-top: 10px;">
-              <div style="font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px;">
-                <i class="fa-solid fa-flag-checkered" style="color: #ffd54f; margin-right: 4px;"></i> Sistem Putaran Meja:
-              </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="preset-pill-badge active" id="dashSkRounds3" onclick="setDashSambungKataMaxRounds(3)">3 Putaran (Kilat)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkRounds5" onclick="setDashSambungKataMaxRounds(5)">5 Putaran (Normal)</button>
-                <button type="button" class="preset-pill-badge" id="dashSkRounds0" onclick="setDashSambungKataMaxRounds(0)">Survival (Tanpa Batas)</button>
-              </div>
-            </div>
-
-            <!-- Host Quick Actions untuk Meja Bundar -->
-            <div style="margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px;">
-              <div style="font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px;">
-                <i class="fa-solid fa-gamepad" style="color: #38bdf8; margin-right: 4px;"></i> Aksi Cepat Host di Meja:
-              </div>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="btn" onclick="submitDashboardHostJoin()" style="flex: 1; min-width: 130px; padding: 7px 10px; font-size: 11px; background: rgba(37, 244, 238, 0.15); border: 1px solid rgba(37, 244, 238, 0.4); color: #25f4ee; border-radius: 6px; cursor: pointer; font-weight: 700;">
-                  <i class="fa-solid fa-chair"></i> Host Duduk (IKUT)
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="badge" id="wwTotalWordsBadge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 11px;">56 Kata</span>
+                <button class="btn btn-save-ww-words" onclick="saveWanderWordsCustomList()" style="background: #d97706; color: white; padding: 6px 12px; font-size: 11.5px;">
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan
                 </button>
-                <button type="button" class="btn" onclick="document.getElementById('dashHostGuessInput')?.focus()" style="flex: 1; min-width: 110px; padding: 7px 10px; font-size: 11px; background: rgba(254, 44, 85, 0.15); border: 1px solid rgba(254, 44, 85, 0.4); color: #fe2c55; border-radius: 6px; cursor: pointer; font-weight: 700;">
-                  <i class="fa-solid fa-keyboard"></i> Ketik Jawaban
+              </div>
+            </div>
+            <div class="obs-card-body">
+              <div style="font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5;">
+                Format <code>CLUE: KATA JAWABAN</code> (1 baris per kata). Kisi jalur ular dibuat otomatis setiap ronde.
+              </div>
+              <textarea id="dashWwWordsInput" rows="8" oninput="updateWwTotalBadge()" placeholder="KULINER: SATE AYAM MADURA&#10;FILM: PENGABDI SETAN" style="width: 100%; background: #101520; border: 1px solid var(--border); border-radius: 10px; color: #fff; padding: 10px 12px; font-family: monospace; font-size: 12px; line-height: 1.6; resize: vertical;"></textarea>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;">
+                <button type="button" class="preset-sm-btn" onclick="loadDefaultWanderWords()"><i class="fa-solid fa-rotate-left"></i> Default</button>
+                <button type="button" class="preset-sm-btn" onclick="appendSampleWanderWords()"><i class="fa-solid fa-plus"></i> Tambah Contoh</button>
+                <button type="button" class="preset-sm-btn" onclick="remoteChangeGame('wanderwords')" style="background: rgba(22, 163, 74, 0.18); border-color: #16a34a; color: #4ade80; margin-left: auto;">
+                  <i class="fa-solid fa-play"></i> Mainkan
                 </button>
+              </div>
+              <div id="dashWwStatusMsg" style="margin-top: 8px; font-size: 12px; display: none;"></div>
+            </div>
+          </div>
+
+          <!-- WORD CLUSTER -->
+          <div class="obs-card">
+            <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-diagram-project" style="color: var(--accent);"></i>
+                <h4>Word Cluster (6 Kata Terkait)</h4>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="badge" id="wcTotalTopicsBadge" style="background: rgba(254, 44, 85, 0.2); color: #fe2c55; border: 1px solid rgba(254, 44, 85, 0.4); padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 11px;">25 Topik</span>
+                <button class="btn btn-save-wc-words" onclick="saveWordClusterCustomList()" style="background: var(--accent); color: white; padding: 6px 12px; font-size: 11.5px;">
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan
+                </button>
+              </div>
+            </div>
+            <div class="obs-card-body">
+              <div style="font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5;">
+                Format <code>TOPIK: KATA1, KATA2, KATA3, KATA4, KATA5, KATA6</code> (otomatis 60pt &rarr; 10pt).
+              </div>
+              <textarea id="dashWcTopicsInput" rows="8" oninput="updateWcTotalBadge()" placeholder="LAUT: BADAI, NELAYAN, OMBAK, TERUMBU, DERMAGA, JANGKAR" style="width: 100%; background: #101520; border: 1px solid var(--border); border-radius: 10px; color: #fff; padding: 10px 12px; font-family: monospace; font-size: 12px; line-height: 1.6; resize: vertical;"></textarea>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;">
+                <button type="button" class="preset-sm-btn" onclick="loadDefaultWordCluster()"><i class="fa-solid fa-rotate-left"></i> Default</button>
+                <button type="button" class="preset-sm-btn" onclick="appendSampleWordCluster()"><i class="fa-solid fa-plus"></i> Tambah Contoh</button>
+                <button type="button" class="preset-sm-btn" onclick="remoteChangeGame('wordcluster')" style="background: rgba(254, 44, 85, 0.18); border-color: var(--accent); color: #fda4af; margin-left: auto;">
+                  <i class="fa-solid fa-play"></i> Mainkan
+                </button>
+              </div>
+              <div id="dashWcStatusMsg" style="margin-top: 8px; font-size: 12px; display: none;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 6: LIVE FEED & ROOM ═══ -->
+    <section id="tab-feed" class="dash-tab-pane">
+      <div class="main-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span><i class="fa-solid fa-tower-broadcast" style="color: var(--accent); margin-right: 6px;"></i> Live Event Feed</span>
+            <span class="badge" id="eventCount">0</span>
+          </div>
+          <div class="tabs">
+            <div class="tab active" data-filter="all" onclick="setFilter('all', this)">Semua</div>
+            <div class="tab" data-filter="chat" onclick="setFilter('chat', this)"><i class="fa-solid fa-comment-dots"></i> Chat</div>
+            <div class="tab" data-filter="gift" onclick="setFilter('gift', this)"><i class="fa-solid fa-gift"></i> Gift</div>
+            <div class="tab" data-filter="like" onclick="setFilter('like', this)"><i class="fa-solid fa-heart"></i> Like</div>
+            <div class="tab" data-filter="member" onclick="setFilter('member', this)"><i class="fa-solid fa-user-plus"></i> Join</div>
+            <div class="tab" data-filter="social" onclick="setFilter('social', this)"><i class="fa-solid fa-bell"></i> Social</div>
+          </div>
+          <div class="event-feed" id="eventFeed">
+            <div class="empty-state">
+              <div class="icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+              <p>Hubungkan akun TikTok Live untuk melihat log event masuk</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="panel">
+            <div class="panel-header"><span><i class="fa-solid fa-circle-info" style="color: var(--accent2); margin-right: 6px;"></i> Room Info</span></div>
+            <div class="room-info-content" id="roomInfo">
+              <div class="empty-state" style="padding: 24px">
+                <p>Belum ada room terhubung</p>
               </div>
             </div>
           </div>
 
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- CARD 5: KELOLA KATA & PUZZLE WANDER WORDS (DYNAMIC PATHFINDING) -->
-  <div class="obs-card" style="margin-top: 16px;">
-    <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span class="icon">🧭</span>
-        <h4>Kelola Kata & Clue Wander Words (Auto-Generate Snake Grid)</h4>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span class="badge" id="wwTotalWordsBadge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 11px;">56 Kata Aktif</span>
-        <button class="btn btn-save-ww-words" onclick="saveWanderWordsCustomList()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; padding: 7px 16px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">
-          💾 Simpan & Terapkan Kata Baru
-        </button>
-      </div>
-    </div>
-    <div class="obs-card-body">
-      <div style="font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5;">
-        💡 <b>Cara Menambah Kata Baru:</b> Tulis atau tempel kata baru dengan format <code>CLUE: KATA JAWABAN</code> (1 baris per kata). Sistem akan <b>secara otomatis</b> menyusun kisi (*grid*) dan mencari jalur ular ortogonal (horizontal & vertikal) secara dinamis & acak setiap ronde baru! Tidak perlu menyusun grid secara manual.
-      </div>
-
-      <textarea id="dashWwWordsInput" rows="7" oninput="updateWwTotalBadge()" placeholder="Contoh:&#10;KULINER: SATE AYAM MADURA&#10;FILM: PENGABDI SETAN&#10;HEWAN: HARIMAU SUMATERA&#10;KOTA: YOGYAKARTA" style="width: 100%; box-sizing: border-box; background: #10131d; border: 1px solid var(--border); border-radius: 10px; color: #fff; padding: 10px 12px; font-family: monospace; font-size: 12px; line-height: 1.6; resize: vertical;"></textarea>
-
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;">
-        <button type="button" class="preset-sm-btn" onclick="loadDefaultWanderWords()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; cursor: pointer;">
-          🔄 Muat Ulang Kata Bawaan (Default 56+ Kata)
-        </button>
-        <button type="button" class="preset-sm-btn" onclick="appendSampleWanderWords()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; cursor: pointer;">
-          ➕ Tambah Contoh Kata Keren
-        </button>
-        <button type="button" class="preset-sm-btn" onclick="remoteChangeGame('wanderwords')" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; padding: 6px 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-left: auto;">
-          🎮 Beralih ke Wander Words & Mulai Ronde
-        </button>
-      </div>
-      <div id="dashWwStatusMsg" style="margin-top: 8px; font-size: 12px; display: none;"></div>
-    </div>
-  </div>
-
-  <!-- CARD 6: KELOLA TOPIK & KATA WORD CLUSTER (KATA TERKAIT) -->
-  <div class="obs-card" style="margin-top: 16px;">
-    <div class="obs-card-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span class="icon">🔗</span>
-        <h4>Kelola Topik & Kata Word Cluster (6 Kata Terkait & Poin 60pt s/d 10pt)</h4>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span class="badge" id="wcTotalTopicsBadge" style="background: rgba(254, 44, 85, 0.2); color: #fe2c55; border: 1px solid rgba(254, 44, 85, 0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 11px;">25 Topik Aktif</span>
-        <button class="btn btn-save-wc-words" onclick="saveWordClusterCustomList()" style="background: linear-gradient(135deg, #fe2c55, #e11d48); color: white; border: none; padding: 7px 16px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">
-          💾 Simpan & Terapkan Topik Baru
-        </button>
-      </div>
-    </div>
-    <div class="obs-card-body">
-      <div style="font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5;">
-        💡 <b>Format Input:</b> Tulis 1 baris per topik dengan format <code>TOPIK: KATA1, KATA2, KATA3, KATA4, KATA5, KATA6</code>. Urutan 6 kata dari kiri ke kanan otomatis mendapat poin dari tertinggi (60pt) hingga terendah (10pt). Saat penonton menebak benar di live stream, poin akan digantikan oleh avatar & badge poin mereka!
-      </div>
-
-      <textarea id="dashWcTopicsInput" rows="7" oninput="updateWcTotalBadge()" placeholder="Contoh:&#10;LAUT: BADAI, NELAYAN, OMBAK, TERUMBU, DERMAGA, JANGKAR&#10;KULINER INDONESIA: RENDANG, SATE, RAWON, PEMPEK, GUDEG, SOTO&#10;ANTARIKSA: MATAHARI, GALAKSI, METEOR, ROKET, ASTRONOT, NEBULA" style="width: 100%; box-sizing: border-box; background: #10131d; border: 1px solid var(--border); border-radius: 10px; color: #fff; padding: 10px 12px; font-family: monospace; font-size: 12px; line-height: 1.6; resize: vertical;"></textarea>
-
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;">
-        <button type="button" class="preset-sm-btn" onclick="loadDefaultWordCluster()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; cursor: pointer;">
-          🔄 Muat Ulang Topik Bawaan (Default 25 Topik)
-        </button>
-        <button type="button" class="preset-sm-btn" onclick="appendSampleWordCluster()" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; cursor: pointer;">
-          ➕ Tambah Contoh Topik Keren
-        </button>
-        <button type="button" class="preset-sm-btn" onclick="remoteChangeGame('wordcluster')" style="background: rgba(254, 44, 85, 0.15); border: 1px solid #fe2c55; color: #fe2c55; padding: 6px 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-left: auto;">
-          🎮 Beralih ke Word Cluster & Mulai Ronde
-        </button>
-      </div>
-      <div id="dashWcStatusMsg" style="margin-top: 8px; font-size: 12px; display: none;"></div>
-    </div>
-  </div>
-
-  <!-- MAIN -->
-  <div class="main-grid">
-    <!-- EVENT FEED -->
-    <div class="panel">
-      <div class="panel-header">
-        <span>📡 Live Event Feed</span>
-        <span class="badge" id="eventCount">0</span>
-      </div>
-      <div class="tabs">
-        <div class="tab active" data-filter="all" onclick="setFilter('all', this)">All</div>
-        <div class="tab" data-filter="chat" onclick="setFilter('chat', this)">💬 Chat</div>
-        <div class="tab" data-filter="gift" onclick="setFilter('gift', this)">🎁 Gift</div>
-        <div class="tab" data-filter="like" onclick="setFilter('like', this)">❤️ Like</div>
-        <div class="tab" data-filter="member" onclick="setFilter('member', this)">👋 Join</div>
-        <div class="tab" data-filter="social" onclick="setFilter('social', this)">🔔 Social</div>
-      </div>
-      <div class="event-feed" id="eventFeed">
-        <div class="empty-state">
-          <div class="icon">📡</div>
-          <p>Connect to a TikTok Live to see events</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ROOM INFO -->
-    <div>
-      <div class="panel" style="margin-bottom:16px;">
-        <div class="panel-header">🏠 Room Info</div>
-        <div class="room-info-content" id="roomInfo">
-          <div class="empty-state" style="padding:24px">
-            <p>No room connected</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- QUICK CODE -->
-      <div class="panel">
-        <div class="panel-header">💻 Quick Integration</div>
-        <div class="code-block"><span class="cm">// Connect to this server from your game</span>
+          <details class="dash-dev-details">
+            <summary>
+              <span><i class="fa-solid fa-code" style="color: var(--text2); margin-right: 6px;"></i> Developer Quick Integration (Socket.IO)</span>
+              <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+            </summary>
+            <div class="code-block" style="border-top: 1px solid var(--border);"><span class="cm">// Connect to this server from your game</span>
 <span class="kw">import</span> { io } <span class="kw">from</span> <span class="str">"socket.io-client"</span>;
-
 <span class="kw">const</span> socket = <span class="fn">io</span>();
-
-socket.<span class="fn">on</span>(<span class="str">"chat"</span>, (data) => {
-  console.<span class="fn">log</span>(data.nickname, data.comment);
-  console.<span class="fn">log</span>(data.profilePictureUrl);
-});
-
-socket.<span class="fn">on</span>(<span class="str">"gift"</span>, (data) => {
-  console.<span class="fn">log</span>(data.nickname, data.giftName);
-  console.<span class="fn">log</span>(<span class="str">"💎"</span>, data.diamondCount);
-});
-
-socket.<span class="fn">on</span>(<span class="str">"like"</span>, (data) => {
-  console.<span class="fn">log</span>(data.nickname, data.likeCount);
-});
-
-socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
-  console.<span class="fn">log</span>(data.nickname, <span class="str">"joined"</span>);
-});</div>
+socket.<span class="fn">on</span>(<span class="str">"chat"</span>, (d) => console.<span class="fn">log</span>(d.nickname, d.comment));
+socket.<span class="fn">on</span>(<span class="str">"gift"</span>, (d) => console.<span class="fn">log</span>(d.nickname, d.giftName, d.diamondCount));</div>
+          </details>
+        </div>
       </div>
-    </div>
+    </section>
+
   </div>
 
   <!-- Socket.IO Client -->
@@ -2776,20 +3246,25 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
       if (preset === "compact") {
         if (compCheck) compCheck.checked = true;
         currentObsConfig.compactMode = true;
-        if (tipEl) tipEl.textContent = "Setting di OBS: 540 × 750 (Papan Saja)";
+        if (tipEl) tipEl.textContent = "OBS Browser Source: 540 × 780 (Papan Tengah Saja)";
       } else if (preset === "tiktok_full") {
         if (compCheck) compCheck.checked = false;
         currentObsConfig.compactMode = false;
-        if (tipEl) tipEl.textContent = "Setting di OBS: 1080 × 1920 (TikTok Standar)";
+        if (tipEl) tipEl.textContent = "OBS Browser Source: 540 × 960 (Fit to Screen 9:16)";
       } else if (preset === "landscape") {
         if (compCheck) compCheck.checked = false;
         currentObsConfig.compactMode = false;
-        if (tipEl) tipEl.textContent = "Setting di OBS: 1920 × 1080 (Layar Landscape)";
+        if (tipEl) tipEl.textContent = "OBS Browser Source: 1920 × 1080 (Layar Landscape)";
       }
 
       updatePresetButtonsState(preset);
       updateObsUrlGenerated();
       socket.emit("set-obs-config", currentObsConfig);
+    }
+
+    function openObsPreview() {
+      const url = document.getElementById("obsUrlDisplay")?.value;
+      if (url) window.open(url, "_blank", "noopener");
     }
 
     function updatePresetButtonsState(preset) {
@@ -2993,18 +3468,44 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
         else if (cfg.language === "mixed") document.getElementById("dashLangMixed")?.classList.add("active");
       }
 
-      // 3. Theme
+      // 3. Theme (6 Visual Themes)
       if (cfg.theme) {
+        const themeIdMap = {
+          dark: "dashThemeDark",
+          sepia: "dashThemeSepia",
+          sage: "dashThemeSage",
+          espresso: "dashThemeEspresso",
+          forest: "dashThemeForest",
+          nord: "dashThemeNord"
+        };
         document.querySelectorAll(".theme-pill-btn").forEach(btn => btn.classList.remove("active"));
-        if (cfg.theme === "dark") document.getElementById("dashThemeDark")?.classList.add("active");
-        else if (cfg.theme === "sepia") document.getElementById("dashThemeSepia")?.classList.add("active");
+        const tid = themeIdMap[cfg.theme] || "dashThemeDark";
+        document.getElementById(tid)?.classList.add("active");
       }
 
-      // 3.5 Ambient Background v2 & Juicy
+      // 3.5 Ambient Background v2 & Juicy + Dynamic/Custom Background
       const ambSel = document.getElementById("dashAmbientBgSelect");
       if (ambSel && cfg.ambientBgStyle) ambSel.value = cfg.ambientBgStyle;
       const ambJuicy = document.getElementById("dashAmbientBgJuicyToggle");
       if (ambJuicy && cfg.ambientBgJuicy !== undefined) ambJuicy.checked = cfg.ambientBgJuicy !== false;
+      const dynBgEl = document.getElementById("dashDynamicBgToggle");
+      if (dynBgEl && cfg.dynamicBg !== undefined) dynBgEl.checked = !!cfg.dynamicBg;
+      const bgUrlEl = document.getElementById("dashBgUrlInput");
+      if (bgUrlEl && typeof cfg.customBgUrl === "string" && document.activeElement !== bgUrlEl) bgUrlEl.value = cfg.customBgUrl;
+      const bgColEl = document.getElementById("dashBgColorPicker");
+      if (bgColEl && typeof cfg.customBgColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(cfg.customBgColor)) bgColEl.value = cfg.customBgColor;
+      if (typeof cfg.bgBlur === "number") {
+        const bSl = document.getElementById("dashBgBlurSlider");
+        const bVl = document.getElementById("dashBgBlurVal");
+        if (bSl) bSl.value = cfg.bgBlur;
+        if (bVl) bVl.textContent = cfg.bgBlur + "px";
+      }
+      if (typeof cfg.bgDim === "number") {
+        const dSl = document.getElementById("dashBgDimSlider");
+        const dVl = document.getElementById("dashBgDimVal");
+        if (dSl) dSl.value = cfg.bgDim;
+        if (dVl) dVl.textContent = cfg.bgDim + "%";
+      }
 
       // 4. Hard Mode
       const hm = document.getElementById("dashHardModeSelect");
@@ -3180,9 +3681,16 @@ socket.<span class="fn">on</span>(<span class="str">"member"</span>, (data) => {
 
     function setDashTheme(theme) {
       currentGameSettings.theme = theme;
+      const themeIdMap = {
+        dark: "dashThemeDark",
+        sepia: "dashThemeSepia",
+        sage: "dashThemeSage",
+        espresso: "dashThemeEspresso",
+        forest: "dashThemeForest",
+        nord: "dashThemeNord"
+      };
       document.querySelectorAll(".theme-pill-btn").forEach(btn => btn.classList.remove("active"));
-      if (theme === "dark") document.getElementById("dashThemeDark")?.classList.add("active");
-      else if (theme === "sepia") document.getElementById("dashThemeSepia")?.classList.add("active");
+      document.getElementById(themeIdMap[theme] || "dashThemeDark")?.classList.add("active");
       applyDashboardGameSettings(false);
     }
 
@@ -3977,6 +4485,167 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
         const sampleAppend = `\nFASILITAS UMUM: TAMAN, TERMINAL, STASIUN, HALTE, TROTOAR, JEMBATAN\nMINUMAN SEGAR: ES TEH, JUS ALPUKAT, ES JERUK, BOBA, KOPI, AIR MINERAL`;
         textarea.value += sampleAppend;
         saveWordClusterCustomList();
+      }
+    }
+
+    // ═══ TAB NAVIGATION & WORD CLASH REMOTE CONTROLS ═══
+    function switchDashTab(tabId, btnEl) {
+      document.querySelectorAll(".dash-tab-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".dash-nav-btn").forEach((b) => b.classList.remove("active"));
+      const pane = document.getElementById(tabId);
+      if (pane) pane.classList.add("active");
+      if (btnEl) {
+        btnEl.classList.add("active");
+      } else {
+        document.querySelector(`.dash-nav-btn[data-dash-tab="${tabId}"]`)?.classList.add("active");
+      }
+      try { localStorage.setItem("dash_active_tab_v2", tabId); } catch (e) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedTab = localStorage.getItem("dash_active_tab_v2");
+        if (savedTab && document.getElementById(savedTab)) {
+          switchDashTab(savedTab);
+        }
+      } catch (e) {}
+    });
+
+    function _setSegActive(ids, activeId) {
+      ids.forEach((id) => document.getElementById(id)?.classList.toggle("active", id === activeId));
+    }
+
+    function sendWcAction(action, value, btnEl) {
+      socket.emit("dashboard-wordclash-action", { action, value });
+      if (btnEl) {
+        const oldHtml = btnEl.innerHTML;
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Terkirim';
+        setTimeout(() => { btnEl.innerHTML = oldHtml; }, 900);
+      }
+    }
+
+    function setDashWcFormat(fmt) {
+      const map = { survival: "dashWcFmtSurvival", duo: "dashWcFmtDuo", teamwar: "dashWcFmtTeamwar" };
+      _setSegActive(Object.values(map), map[fmt] || "dashWcFmtSurvival");
+      sendWcAction("battleFormat", fmt);
+    }
+
+    function setDashWcTheme(theme) {
+      const map = { classic: "dashWcThemeClassic", aquarium: "dashWcThemeAquarium" };
+      _setSegActive(Object.values(map), map[theme] || "dashWcThemeClassic");
+      sendWcAction("arenaTheme", theme);
+    }
+
+    function setDashWcAqAvatar(mode) {
+      const map = { bubble: "dashWcAqAvBubble", body: "dashWcAqAvBody", off: "dashWcAqAvOff" };
+      _setSegActive(Object.values(map), map[mode] || "dashWcAqAvBubble");
+      sendWcAction("aqAvatar", mode);
+    }
+
+    function setDashWcPreset(preset) {
+      const map = { all: "dashWcPreAll", casual: "dashWcPreCasual", antidict: "dashWcPreAntidict", pola: "dashWcPrePola" };
+      _setSegActive(Object.values(map), map[preset] || "dashWcPreAll");
+      sendWcAction("rulePreset", preset);
+    }
+
+    function setDashWcJoinMode(mode) {
+      const map = { any: "dashWcJoinAny", keyword: "dashWcJoinKw" };
+      _setSegActive(Object.values(map), map[mode] || "dashWcJoinAny");
+      sendWcAction("joinMode", mode);
+    }
+
+    function applyDashWcJoinKeyword() {
+      const kw = (document.getElementById("dashWcJoinKwInput")?.value || "IKUT").trim().toUpperCase();
+      if (!kw) return;
+      setDashWcJoinMode("keyword");
+      sendWcAction("joinKeyword", kw);
+    }
+
+    function setDashWcLobby(sec) {
+      _setSegActive(["dashWcLob15", "dashWcLob25", "dashWcLob35", "dashWcLob45"], "dashWcLob" + sec);
+      sendWcAction("lobbyDuration", sec);
+    }
+
+    function setDashWcTime(sec) {
+      _setSegActive(["dashWcTime15", "dashWcTime18", "dashWcTime22", "dashWcTime25"], "dashWcTime" + sec);
+      sendWcAction("baseTime", sec);
+    }
+
+    function setDashWcMaxPlayers(n) {
+      _setSegActive(["dashWcMax16", "dashWcMax24", "dashWcMax32", "dashWcMax48"], "dashWcMax" + n);
+      sendWcAction("maxPlayers", n);
+    }
+
+    // ═══ BACKGROUND & DYNAMIC BG REMOTE CONTROLS ═══
+    function setDashDynamicBg(enabled) {
+      currentGameSettings.dynamicBg = !!enabled;
+      delete currentGameSettings.customBgMode;
+      socket.emit("update-game-settings", { dynamicBg: !!enabled });
+    }
+
+    function setDashBgPreset(url) {
+      const dynEl = document.getElementById("dashDynamicBgToggle");
+      if (dynEl) dynEl.checked = false;
+      const urlEl = document.getElementById("dashBgUrlInput");
+      if (urlEl) urlEl.value = url;
+      currentGameSettings.dynamicBg = false;
+      currentGameSettings.customBgMode = "preset";
+      currentGameSettings.customBgUrl = url;
+      socket.emit("update-game-settings", { dynamicBg: false, customBgMode: "preset", customBgUrl: url });
+    }
+
+    function applyDashBgUrl() {
+      const url = (document.getElementById("dashBgUrlInput")?.value || "").trim();
+      if (!url) return;
+      setDashBgPreset(url);
+    }
+
+    function applyDashBgColor() {
+      const hex = document.getElementById("dashBgColorPicker")?.value || "#121722";
+      const dynEl = document.getElementById("dashDynamicBgToggle");
+      if (dynEl) dynEl.checked = false;
+      currentGameSettings.dynamicBg = false;
+      currentGameSettings.customBgMode = "color";
+      currentGameSettings.customBgColor = hex;
+      socket.emit("update-game-settings", { dynamicBg: false, customBgMode: "color", customBgColor: hex });
+    }
+
+    function clearDashBg() {
+      const urlEl = document.getElementById("dashBgUrlInput");
+      if (urlEl) urlEl.value = "";
+      currentGameSettings.customBgMode = "clear";
+      currentGameSettings.customBgUrl = "";
+      socket.emit("update-game-settings", { customBgMode: "clear", customBgUrl: "" });
+    }
+
+    function updateDashBgEffects() {
+      const blur = parseInt(document.getElementById("dashBgBlurSlider")?.value, 10);
+      const dim = parseInt(document.getElementById("dashBgDimSlider")?.value, 10);
+      const bVal = isNaN(blur) ? 12 : blur;
+      const dVal = isNaN(dim) ? 60 : dim;
+      const bLbl = document.getElementById("dashBgBlurVal");
+      const dLbl = document.getElementById("dashBgDimVal");
+      if (bLbl) bLbl.textContent = bVal + "px";
+      if (dLbl) dLbl.textContent = dVal + "%";
+      currentGameSettings.bgBlur = bVal;
+      currentGameSettings.bgDim = dVal;
+      socket.emit("update-game-settings", { bgBlur: bVal, bgDim: dVal });
+    }
+
+    function remoteResetRanking(target, btnEl) {
+      const labels = {
+        daily: "Reset HANYA poin Top Harian (Daily) + statistik keaktifan di OBS?",
+        all: "Reset SEMUA poin Top Rank (Daily & All Time) di OBS?",
+        supporters: "Reset statistik Top Supporters (Likes, Shares, Gifts, Active) di OBS?"
+      };
+      if (!confirm(labels[target] || "Reset data ranking di OBS?")) return;
+      const ts = Date.now();
+      socket.emit("dashboard-reset-ranking", { target, ts });
+      socket.emit("update-game-settings", { _resetRankingReq: { target, ts } });
+      if (btnEl) {
+        const old = btnEl.innerHTML;
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Direset!';
+        setTimeout(() => { btnEl.innerHTML = old; }, 1400);
       }
     }
   </script>

@@ -493,6 +493,79 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  localSocket.on('trigger-reset-ranking', (payload) => {
+    const target = (payload && payload.target) ? String(payload.target) : '';
+    console.log('[OBS] Remote ranking reset:', target);
+    if (target === 'daily' && typeof window.execResetDailyLeaderboard === 'function') {
+      window.execResetDailyLeaderboard();
+    } else if (target === 'all' && typeof window.execResetLeaderboard === 'function') {
+      window.execResetLeaderboard();
+    } else if (target === 'supporters' && typeof window.execResetTopSupporters === 'function') {
+      window.execResetTopSupporters();
+    }
+  });
+
+  localSocket.on('wordclash-remote-action', (payload) => {
+    if (!payload || typeof payload !== 'object') return;
+    const act = String(payload.action || '');
+    const val = payload.value;
+    console.log('[OBS] Word Clash remote action:', act, val);
+    try {
+      switch (act) {
+        case 'start':
+          if (typeof window.triggerWordClashPrimaryAction === 'function') window.triggerWordClashPrimaryAction();
+          break;
+        case 'pause':
+          if (typeof window.toggleWordClashPause === 'function') window.toggleWordClashPause();
+          break;
+        case 'reroll':
+          if (typeof window.rerollWordClashRule === 'function') window.rerollWordClashRule();
+          break;
+        case 'extend5':
+          if (typeof window.extendWordClashTime === 'function') window.extendWordClashTime(5);
+          break;
+        case 'reset':
+          if (typeof window.resetWordClashArena === 'function') window.resetWordClashArena();
+          break;
+        case 'botDemo':
+          if (typeof window.toggleWordClashBotDemo === 'function') window.toggleWordClashBotDemo();
+          break;
+        case 'resetHof':
+          if (typeof window.resetWordClashHof === 'function') window.resetWordClashHof();
+          break;
+        case 'battleFormat':
+          if (typeof window.setWordClashBattleFormat === 'function') window.setWordClashBattleFormat(val);
+          break;
+        case 'arenaTheme':
+          if (typeof window.setWordClashArenaTheme === 'function') window.setWordClashArenaTheme(val);
+          break;
+        case 'rulePreset':
+          if (typeof window.applyWordClashRulePreset === 'function') window.applyWordClashRulePreset(val);
+          break;
+        case 'joinMode':
+          if (typeof window.setWordClashJoinMode === 'function') window.setWordClashJoinMode(val);
+          break;
+        case 'joinKeyword':
+          if (typeof window.setWordClashJoinKeyword === 'function') window.setWordClashJoinKeyword(val);
+          break;
+        case 'lobbyDuration':
+          if (typeof window.setWordClashLobbyDuration === 'function') window.setWordClashLobbyDuration(parseInt(val, 10) || 25);
+          break;
+        case 'baseTime':
+          if (typeof window.setWordClashBaseTime === 'function') window.setWordClashBaseTime(parseInt(val, 10) || 18);
+          break;
+        case 'maxPlayers':
+          if (typeof window.setWordClashMaxPlayers === 'function') window.setWordClashMaxPlayers(parseInt(val, 10) || 32);
+          break;
+        case 'aqAvatar':
+          if (typeof window.setWordClashAqAvatar === 'function') window.setWordClashAqAvatar(val);
+          break;
+      }
+    } catch (err) {
+      console.error('[OBS] Word Clash remote action error:', err);
+    }
+  });
+
   localSocket.emit('get-obs-config');
 
   // Sync the overlay's real localStorage settings up to server.js so server and dashboard always match the overlay
@@ -747,6 +820,70 @@ function applyRemoteGameSettings(settings) {
   }
   if (settings.ambientBgJuicy !== undefined && !!settings.ambientBgJuicy !== isAmbientBgJuicyEnabled && typeof window.toggleAmbientBgJuicy === 'function') {
     window.toggleAmbientBgJuicy(!!settings.ambientBgJuicy, true);
+  }
+
+  // 9.6 Background Dinamis, Custom Background (Preset / URL / Solid Color) & Blur/Dim Effects
+  if (typeof settings.customBgMode === 'string') {
+    try {
+      if (settings.customBgMode === 'clear') {
+        if (typeof window.clearBackground === 'function') window.clearBackground();
+      } else if ((settings.customBgMode === 'preset' || settings.customBgMode === 'url') && settings.customBgUrl) {
+        if (typeof window.applyPresetBackground === 'function') {
+          window.applyPresetBackground(settings.customBgUrl);
+        }
+      } else if (settings.customBgMode === 'color' && settings.customBgColor) {
+        const hex = String(settings.customBgColor).trim();
+        if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+          localStorage.removeItem('custom_bg_url');
+          localStorage.setItem('custom_bg_color', hex);
+          if (typeof window.syncRgbFromHex === 'function') window.syncRgbFromHex(hex);
+          const dynT = document.getElementById('dynamicBgToggle');
+          if (dynT) dynT.checked = false;
+          if (typeof toggleDynamicBg === 'function') toggleDynamicBg(false);
+          if (typeof applyStaticBg === 'function') applyStaticBg();
+        }
+      }
+    } catch (e) {}
+  }
+  if (settings.dynamicBg !== undefined) {
+    const dynVal = !!settings.dynamicBg;
+    const dynT = document.getElementById('dynamicBgToggle');
+    if (dynT) dynT.checked = dynVal;
+    if (typeof toggleDynamicBg === 'function') {
+      toggleDynamicBg(dynVal);
+    } else if (!dynVal && typeof applyStaticBg === 'function') {
+      applyStaticBg();
+    }
+  }
+  if (typeof settings.bgBlur === 'number' || typeof settings.bgDim === 'number') {
+    const curBlur = typeof settings.bgBlur === 'number' ? settings.bgBlur : (parseInt(localStorage.getItem('custom_bg_blur'), 10) || 12);
+    const curDim = typeof settings.bgDim === 'number' ? settings.bgDim : (parseInt(localStorage.getItem('custom_bg_dim'), 10) || 60);
+    try {
+      localStorage.setItem('custom_bg_blur', String(curBlur));
+      localStorage.setItem('custom_bg_dim', String(curDim));
+    } catch (e) {}
+    const bSl = document.getElementById('bgBlurSlider');
+    const dSl = document.getElementById('bgDimSlider');
+    if (bSl) bSl.value = curBlur;
+    if (dSl) dSl.value = curDim;
+    const bLb = document.getElementById('bgBlurValue');
+    const dLb = document.getElementById('bgDimValue');
+    if (bLb) bLb.textContent = curBlur + 'px';
+    if (dLb) dLb.textContent = curDim + '%';
+    if (typeof window.applyBgEffects === 'function') window.applyBgEffects(curBlur, curDim);
+  }
+
+  // 9.7 Remote Ranking Reset fallback via update-game-settings (works even before server.js restart!)
+  if (settings._resetRankingReq && settings._resetRankingReq.target && settings._resetRankingReq.ts) {
+    const reqTs = Number(settings._resetRankingReq.ts) || 0;
+    const isFresh = (Date.now() - reqTs) < 15000;
+    if (isFresh && window._lastHandledResetRankingTs !== reqTs) {
+      window._lastHandledResetRankingTs = reqTs;
+      const t = String(settings._resetRankingReq.target);
+      if (t === 'daily' && typeof window.execResetDailyLeaderboard === 'function') window.execResetDailyLeaderboard();
+      else if (t === 'all' && typeof window.execResetLeaderboard === 'function') window.execResetLeaderboard();
+      else if (t === 'supporters' && typeof window.execResetTopSupporters === 'function') window.execResetTopSupporters();
+    }
   }
 
   // 10. Follower Only Guess

@@ -710,7 +710,7 @@ function validateHardMode(guessWord) {
             }
             return {
               valid: false,
-              msg: `Kotak ke-${i + 1} ("${past[i]}" kuning) wajib huruf dekat ±1–3 abjad (${validNeighbors.join('/')})!`,
+              msg: `Kotak ke-${i + 1} ("${past[i]}" kuning) wajib dekat 1–3 huruf A–Z (${validNeighbors.join('/')})!`,
               conflictWord: past
             };
           }
@@ -719,7 +719,7 @@ function validateHardMode(guessWord) {
           if (stepFromPast <= 3) {
             return {
               valid: false,
-              msg: `Kotak ke-${i + 1} ("${past[i]}" abu-abu) berjarak >3 abjad, "${guessWord[i]}" terlalu dekat!`,
+              msg: `Kotak ke-${i + 1} ("${past[i]}" abu-abu) berjarak 4+ huruf A–Z, "${guessWord[i]}" terlalu dekat!`,
               conflictWord: past
             };
           }

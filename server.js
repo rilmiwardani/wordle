@@ -538,6 +538,19 @@ io.on("connection", (socket) => {
     io.emit("trigger-new-round");
   });
 
+  socket.on("dashboard-wordclash-action", (payload) => {
+    if (!payload || typeof payload !== "object") return;
+    console.log("[OBS] Dashboard Word Clash action:", payload.action, payload.value ?? "");
+    io.emit("wordclash-remote-action", payload);
+  });
+
+  socket.on("dashboard-reset-ranking", (payload) => {
+    const target = (payload && typeof payload === "object") ? payload.target : payload;
+    if (!target) return;
+    console.log("[OBS] Dashboard requested ranking reset:", target);
+    io.emit("trigger-reset-ranking", { target: String(target) });
+  });
+
   // ═══ REMOTE MUSIC PLAYBACK & STATE SYNC (DASHBOARD <-> OVERLAY) ═══
   socket.emit("music-state-update", currentMusicState);
 

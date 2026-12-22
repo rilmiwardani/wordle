@@ -813,8 +813,16 @@ body.theme-sepia .wc-set-tab.active {
 
 /* Escalating Rule Card */
 .wc-rule-card {
+  position: relative;
   border-radius: 14px;
-  padding: 9px 12px;
+  padding: 8px 11px;
+  height: 112px;
+  min-height: 112px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: rgba(15, 20, 30, 0.78);
   border: 1.5px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
@@ -822,7 +830,11 @@ body.theme-sepia .wc-set-tab.active {
 }
 
 .wc-rule-main {
-  display: block;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .wc-rule-card.has-len-badge {
@@ -830,13 +842,14 @@ body.theme-sepia .wc-set-tab.active {
   text-align: left;
 }
 
-.wc-rule-card.has-len-badge .wc-rule-meta {
+.wc-rule-card .wc-rule-meta {
   padding-bottom: 4px;
   margin-bottom: 5px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
-body.theme-sepia .wc-rule-card.has-len-badge .wc-rule-meta {
+body.theme-sepia .wc-rule-card .wc-rule-meta {
   border-bottom-color: rgba(66, 52, 40, 0.16);
 }
 
@@ -845,6 +858,8 @@ body.theme-sepia .wc-rule-card.has-len-badge .wc-rule-meta {
   grid-template-columns: minmax(0, 1fr) 58px;
   column-gap: 10px;
   align-items: center;
+  flex: 1;
+  min-height: 0;
 }
 
 .wc-rule-card.has-len-badge .wc-rule-body {
@@ -1193,7 +1208,17 @@ body.theme-sepia .wc-rslot-dots {
   font-weight: 600;
   color: #cbd5e1;
   margin-top: 3px;
-  line-height: 1.35;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-rule-card.wc-state-rolling .wc-rule-sub,
+.wc-rule-title.has-visual-slots + .wc-rule-sub {
+  -webkit-line-clamp: 1;
 }
 
 /* Ultra-compact 1-line inline letter list inside #wcRuleSub (+0px extra height) */

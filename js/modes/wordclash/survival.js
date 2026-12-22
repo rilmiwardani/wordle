@@ -2649,6 +2649,27 @@ function wcFinishBattlePhase() {
   var arenaBox = document.getElementById('wcArenaBox');
   if (arenaBox) arenaBox.classList.remove('is-battle', 'is-warning', 'is-lag');
 
+  // If battle was skipped early in Carrom 3D before Striker reached a Shielded Duo, still honor their Shield (>2 Duos)!
+  if (typeof wcIsCarromTheme === 'function' && wcIsCarromTheme()
+      && typeof wcIsDuoActive === 'function' && wcIsDuoActive()
+      && typeof wcCrState !== 'undefined' && wcCrState && wcCrState.clashStartAlivePairs > 2
+      && typeof wcDuoGetAlivePairs === 'function') {
+    var crFinPairs = wcDuoGetAlivePairs();
+    for (var cp = 0; cp < crFinPairs.length; cp++) {
+      var cPr = crFinPairs[cp];
+      if (!cPr || cPr.shield <= 0) continue;
+      var cMems = wcDuoGetPairMembers(cPr);
+      var anyUnsafeM = cMems.some(function(m) { return m && m.alive && !m.safe; });
+      if (anyUnsafeM) {
+        cPr.shield = 0;
+        cPr.savedByShieldThisRound = true;
+        for (var cm = 0; cm < cMems.length; cm++) {
+          if (cMems[cm] && cMems[cm].alive) cMems[cm].safe = true;
+        }
+      }
+    }
+  }
+
   // Ensure every failed player is shattered before leaving Clash phase
   for (var i = 0; i < wcPlayers.length; i++) {
     if (wcPlayers[i].alive && !wcPlayers[i].safe) {
@@ -2661,10 +2682,15 @@ function wcFinishBattlePhase() {
   var aliveDuoPairsFin = (isDuoFin && typeof wcDuoGetAlivePairs === 'function') ? wcDuoGetAlivePairs() : [];
   var winningDuoObj = (isDuoFin && aliveDuoPairsFin.length === 1) ? { __isDuoPair: true, pair: aliveDuoPairsFin[0] } : null;
 
+  // Only show players who were ACTUALLY eliminated (!p.alive) in In Memoriam — exclude Duos saved by Shield bounce!
+  var actualLosers = Array.isArray(wcClashLosersSnapshot)
+    ? wcClashLosersSnapshot.filter(function(p) { return p && !p.alive; })
+    : [];
+
   // Short Fuse Flow: ALWAYS show 3s Memorial (ko_overlay) first when KOs occurred — even before crowning Champion!
-  if (wcClashLosersSnapshot && wcClashLosersSnapshot.length > 0) {
+  if (actualLosers.length > 0) {
     var pendingChamp = winningDuoObj || ((remaining.length === 1) ? remaining[0] : null);
-    wcShowKoOverlay(wcClashLosersSnapshot, remaining.length, false, false, pendingChamp);
+    wcShowKoOverlay(actualLosers, remaining.length, false, false, pendingChamp);
   } else if (winningDuoObj && typeof wcShowDuoChampionOverlay === 'function') {
     wcShowDuoChampionOverlay(winningDuoObj.pair);
   } else if (remaining.length === 1) {

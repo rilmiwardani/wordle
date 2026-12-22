@@ -2144,6 +2144,7 @@ function wcLockAndStartRound(roundNum, chosenRule) {
   wcTimerStarted = (wcPlayers.filter(function(p) { return p.alive; }).length > 0);
 
   wcRescaleAliveRadii();
+  if (typeof wcCarromResetRoundVisuals === 'function') wcCarromResetRoundVisuals();
   if (typeof wcAqSyncTankBounds === 'function') wcAqSyncTankBounds();
   var alivePlay = wcPlayers.filter(function(p) { return p && p.alive; });
   var playOrder = alivePlay.map(function(_, idx) { return idx; });
@@ -2262,6 +2263,7 @@ function wcSetupRound(roundNum) {
   if (typeof wcDuoOnRoundSetup === 'function') wcDuoOnRoundSetup(roundNum);
   wcAqResetTransientFx(true);
   wcRescaleAliveRadii();
+  if (typeof wcCarromResetRoundVisuals === 'function') wcCarromResetRoundVisuals();
   if (typeof wcAqSyncTankBounds === 'function') wcAqSyncTankBounds();
   var aliveRoll = wcPlayers.filter(function(p) { return p && p.alive; });
   var rollOrder = aliveRoll.map(function(_, idx) { return idx; });
@@ -2710,13 +2712,19 @@ function wcStartBattlePhase() {
   wcPhase = 'clash';
   wcClashStartTs = performance.now();
   var isAqClash = wcIsAquariumTheme();
+  var isCrClash = (typeof wcIsCarromTheme === 'function') && wcIsCarromTheme();
   var targetRatio = losers.length / Math.max(1, safeOnes.length);
   wcClashDurationMs = isAqClash
     ? Math.min(6800, Math.max(4800, Math.round(4400 + targetRatio * 650)))
-    : Math.min(5500, Math.max(4000, Math.round(3600 + targetRatio * 550)));
+    : (isCrClash
+      ? Math.min(5800, Math.max(3800, Math.round(3200 + losers.length * 260)))
+      : Math.min(5500, Math.max(4000, Math.round(3600 + targetRatio * 550))));
   wcClashLosersSnapshot = losers.slice();
   wcClashLastSweepTs = 0;
   wcClashClearDoneTs = 0;
+  if (isCrClash && typeof wcCarromInitClash === 'function') {
+    wcCarromInitClash(losers);
+  }
 
   // Failed targets drift/panic slowly so hunters visibly intercept & smash them cleanly
   for (var li = 0; li < losers.length; li++) {
@@ -2771,13 +2779,21 @@ function wcStartBattlePhase() {
   var timerEl = document.getElementById('wcTimerNum');
   var fuseEl = document.getElementById('wcFuseFill');
 
-  if (tierEl) tierEl.innerHTML = isAqClash ? ('<i class="fa-solid fa-fish-fins"></i> ADU CUPANG · RONDE ' + wcRoundNumber) : ('<i class="fa-solid fa-burst"></i> SESI BATTLE · RONDE ' + wcRoundNumber);
+  if (tierEl) tierEl.innerHTML = isAqClash
+    ? ('<i class="fa-solid fa-fish-fins"></i> ADU CUPANG · RONDE ' + wcRoundNumber)
+    : (isCrClash
+      ? ('<i class="fa-solid fa-bullseye"></i> ADU KARAMBOL · RONDE ' + wcRoundNumber)
+      : ('<i class="fa-solid fa-burst"></i> SESI BATTLE · RONDE ' + wcRoundNumber));
   var clashSecStr = (wcClashDurationMs / 1000).toFixed(1) + 's';
-  if (scopeEl) scopeEl.textContent = (isAqClash ? 'ADU ' : 'CLASH ') + clashSecStr;
-  if (titleEl) titleEl.textContent = isAqClash ? 'SEKAT DIBUKA! ADU CUPANG!' : 'WAKTU HABIS! CLASH ARENA!';
+  if (scopeEl) scopeEl.textContent = (isAqClash ? 'ADU ' : (isCrClash ? 'SODOK ' : 'CLASH ')) + clashSecStr;
+  if (titleEl) titleEl.textContent = isAqClash
+    ? 'SEKAT DIBUKA! ADU CUPANG!'
+    : (isCrClash ? 'STRIKER MELUNCUR! SODOK LUBANG!' : 'WAKTU HABIS! CLASH ARENA!');
   if (subEl) subEl.textContent = isAqClash
     ? (safeOnes.length + ' Cupang Aman menyerbu ' + losers.length + ' cupang belum jawab!')
-    : (safeOnes.length + ' Pemain Aman memburu ' + losers.length + ' pemain gagal!');
+    : (isCrClash
+      ? ('Striker Emas menyodok ' + losers.length + ' keping bahaya ke lubang pojok!')
+      : (safeOnes.length + ' Pemain Aman memburu ' + losers.length + ' pemain gagal!'));
   if (timerEl) {
     timerEl.classList.remove('lag');
     timerEl.classList.add('danger');

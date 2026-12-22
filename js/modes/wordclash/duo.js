@@ -277,6 +277,8 @@ function wcDuoTryTakeOverBotSeat(newHuman) {
     }
     pr._aqCombKey = '';
     pr._podCombKey = '';
+    pr._crCombKey = '';
+    pr._crTagKey = '';
     delete wcDuoState.playerToPairId[botKey];
     wcDuoState.playerToPairId[newKey] = pr.id;
     delete wcDuoState.pendingRequests[newKey];
@@ -1048,6 +1050,11 @@ function wcDuoApplyShieldSavesBeforeBattle() {
   }
   var alivePairs = wcDuoGetAlivePairs();
   if (alivePairs.length <= 2) return 0; // Final 2 Duos: Sudden Death, shields do not auto-save!
+  // In Carrom 3D theme, let the Golden Striker physically bounce off Shield Duos during clash if at least 1 other player is safe!
+  if (typeof wcIsCarromTheme === 'function' && wcIsCarromTheme()) {
+    var anySafeForCarrom = wcPlayers.some(function(p) { return p && p.alive && p.safe; });
+    if (anySafeForCarrom) return 0;
+  }
   var savedCount = 0;
   var isAq = (typeof wcIsAquariumTheme === 'function') && wcIsAquariumTheme();
   var isTwinPod = !isAq && (typeof wcDuoUseClassicTwinPod === 'function') && wcDuoUseClassicTwinPod();
@@ -1727,7 +1734,9 @@ function wcShowDuoChampionOverlay(pair) {
 // ============================================================
 
 function wcDuoUseClassicTwinPod() {
-  return wcIsDuoActive() && !(typeof wcIsAquariumTheme === 'function' && wcIsAquariumTheme());
+  return wcIsDuoActive()
+    && !(typeof wcIsAquariumTheme === 'function' && wcIsAquariumTheme())
+    && !(typeof wcIsCarromTheme === 'function' && wcIsCarromTheme());
 }
 
 function wcDuoGetPodLeader(pair) {

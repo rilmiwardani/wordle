@@ -1936,9 +1936,10 @@
 
             <div style="margin-bottom: 14px;">
               <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Tema Arena Visual</div>
-              <div class="wc-seg-row is-2col">
-                <button type="button" class="wc-seg-btn active" id="dashWcThemeClassic" onclick="setDashWcTheme('classic')"><i class="fa-solid fa-meteor"></i> Angkasa Orbit</button>
-                <button type="button" class="wc-seg-btn" id="dashWcThemeAquarium" onclick="setDashWcTheme('aquarium')"><i class="fa-solid fa-fish-fins"></i> Akuarium Cupang</button>
+              <div class="wc-seg-row is-3col">
+                <button type="button" class="wc-seg-btn active" id="dashWcThemeClassic" onclick="setDashWcTheme('space')"><i class="fa-solid fa-meteor"></i> Angkasa</button>
+                <button type="button" class="wc-seg-btn" id="dashWcThemeAquarium" onclick="setDashWcTheme('aquarium')"><i class="fa-solid fa-fish-fins"></i> Akuarium</button>
+                <button type="button" class="wc-seg-btn" id="dashWcThemeCarrom" onclick="setDashWcTheme('carrom')"><i class="fa-solid fa-bullseye"></i> Karambol 3D</button>
               </div>
             </div>
 
@@ -4531,9 +4532,9 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
     }
 
     function setDashWcTheme(theme) {
-      const map = { classic: "dashWcThemeClassic", aquarium: "dashWcThemeAquarium" };
+      const map = { space: "dashWcThemeClassic", classic: "dashWcThemeClassic", aquarium: "dashWcThemeAquarium", carrom: "dashWcThemeCarrom" };
       _setSegActive(Object.values(map), map[theme] || "dashWcThemeClassic");
-      sendWcAction("arenaTheme", theme);
+      sendWcAction("arenaTheme", theme === "classic" ? "space" : theme);
     }
 
     function setDashWcAqAvatar(mode) {

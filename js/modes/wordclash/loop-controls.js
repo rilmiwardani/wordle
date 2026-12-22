@@ -384,6 +384,10 @@ function wcRenderLoop(now) {
     }
   }
   var useRingSep = (wcPhase === 'playing' || wcPhase === 'lag_grace') && safeCountRound > 0 && unsafeCountRound > 0;
+  if (typeof wcIsCarromTheme === 'function' && wcIsCarromTheme() && typeof wcCarromRenderFrame === 'function') {
+    wcCarromRenderFrame(canvas, ctx, arenaBoxEl, alive, dt, now);
+    return;
+  }
   var isAquariumNow = wcIsAquariumTheme();
   if (isAquariumNow) wcAqSyncTankBounds();
   var isAqHitStop = false;
@@ -2777,7 +2781,7 @@ function syncWordClashSettingsUI() {
   });
 
   var aTheme = wcSettings.arenaTheme || 'space';
-  var aThemeNames = { space: 'Angkasa Orbit', aquarium: 'Akuarium Cupang', constellation: 'Rasi Bintang', station: 'Stasiun Orbit', off: 'OFF (Polos)' };
+  var aThemeNames = { space: 'Angkasa Orbit', aquarium: 'Akuarium Cupang', carrom: 'Meja Karambol 3D', constellation: 'Rasi Bintang', station: 'Stasiun Orbit', off: 'OFF (Polos)' };
   var aLbl = document.getElementById('wcArenaThemeLabel');
   if (aLbl) aLbl.textContent = aThemeNames[aTheme] || 'Angkasa Orbit';
   wcSyncSelectValue('wcArenaThemeSelect', aTheme, '');
@@ -2787,7 +2791,8 @@ function syncWordClashSettingsUI() {
   var aBoxSync = document.getElementById('wcArenaBox');
   if (aBoxSync) {
     aBoxSync.classList.toggle('is-aquarium-arena', aTheme === 'aquarium');
-    aBoxSync.classList.toggle('is-space-arena', aTheme !== 'off' && aTheme !== 'aquarium');
+    aBoxSync.classList.toggle('is-carrom-arena', aTheme === 'carrom');
+    aBoxSync.classList.toggle('is-space-arena', aTheme !== 'off' && aTheme !== 'aquarium' && aTheme !== 'carrom');
   }
 
   var sStyle = wcSettings.streakStyle || 'space_evo';
@@ -3156,13 +3161,15 @@ function setWordClashLagGrace(enabled, e) {
 function setWordClashArenaTheme(theme, e) {
   if (e) e.stopPropagation();
   var prevTheme = wcSettings.arenaTheme || 'space';
-  var valid = { space: 'Angkasa Orbit', aquarium: 'Akuarium Cupang', constellation: 'Rasi Bintang', station: 'Stasiun Orbit', off: 'OFF (Polos)' };
+  var valid = { space: 'Angkasa Orbit', aquarium: 'Akuarium Cupang', carrom: 'Meja Karambol 3D', constellation: 'Rasi Bintang', station: 'Stasiun Orbit', off: 'OFF (Polos)' };
   wcSettings.arenaTheme = valid[theme] ? theme : 'space';
   wcCanvasRectFrame = 0;
   if (wcSettings.arenaTheme === 'aquarium') {
     wcAqEnsureInited();
     wcAqClampPlayersToTank();
-  } else if (prevTheme === 'aquarium') {
+  } else if (wcSettings.arenaTheme === 'carrom') {
+    if (typeof wcCarromClampPlayersToBoard === 'function') wcCarromClampPlayersToBoard();
+  } else if (prevTheme === 'aquarium' || prevTheme === 'carrom') {
     wcAqClampPlayersToCircle();
   }
   if (typeof renderWordClashKoMarquee === 'function') renderWordClashKoMarquee();

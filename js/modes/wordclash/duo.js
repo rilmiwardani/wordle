@@ -38,6 +38,7 @@ var WC_DUO_BOT_PERSONAS = [
 
 var wcDuoState = {
   pairs: [],
+  pairById: {}, // pairId -> pair (O(1) hot-path lookup)
   playerToPairId: {},
   pendingRequests: {}, // requesterKey -> targetKey
   lastMatchPairKeys: {}, // 'idA|idB' -> true from previous match (avoid repeat random pairings!)
@@ -63,6 +64,7 @@ function wcDuoNormKey(id) {
 
 function wcDuoResetState() {
   wcDuoState.pairs = [];
+  wcDuoState.pairById = {};
   wcDuoState.playerToPairId = {};
   wcDuoState.pendingRequests = {};
   wcDuoState.shieldShards = [];
@@ -72,6 +74,8 @@ function wcDuoResetState() {
 
 function wcDuoGetPairById(pairId) {
   if (!pairId) return null;
+  var hit = wcDuoState.pairById && wcDuoState.pairById[pairId];
+  if (hit) return hit;
   for (var i = 0; i < wcDuoState.pairs.length; i++) {
     if (wcDuoState.pairs[i].id === pairId) return wcDuoState.pairs[i];
   }
@@ -105,8 +109,13 @@ function wcDuoGetPartner(player) {
 }
 
 function wcDuoGetPairMembers(pair) {
+  if (!pair) return [];
+  // O(1) zero-allocation hot path using direct cached player references
+  if (pair._mems && pair._mems.length > 0) {
+    return pair._mems;
+  }
   var out = [];
-  if (!pair || !Array.isArray(pair.memberIds)) return out;
+  if (!Array.isArray(pair.memberIds)) return out;
   for (var i = 0; i < pair.memberIds.length; i++) {
     var k = wcDuoNormKey(pair.memberIds[i]);
     for (var j = 0; j < wcPlayers.length; j++) {
@@ -116,15 +125,20 @@ function wcDuoGetPairMembers(pair) {
       }
     }
   }
+  pair._mems = out;
   return out;
 }
 
 function wcDuoGetAlivePairs() {
   var out = [];
-  for (var i = 0; i < wcDuoState.pairs.length; i++) {
-    var pr = wcDuoState.pairs[i];
+  var pairs = wcDuoState.pairs;
+  for (var i = 0; i < pairs.length; i++) {
+    var pr = pairs[i];
     var mems = wcDuoGetPairMembers(pr);
-    var anyAlive = mems.some(function(m) { return m && m.alive; });
+    var anyAlive = false;
+    for (var m = 0; m < mems.length; m++) {
+      if (mems[m] && mems[m].alive) { anyAlive = true; break; }
+    }
     pr.alive = anyAlive;
     if (anyAlive) out.push(pr);
   }
@@ -153,6 +167,7 @@ function wcDuoCreatePair(pA, pB, isRequestedMatch) {
     color: pal.hex,
     softColor: pal.soft,
     memberIds: [pA.id, pB.id],
+    _mems: [pA, pB],
     shield: 0,
     savedByShieldThisRound: false,
     lastMatchWord: '',
@@ -162,6 +177,7 @@ function wcDuoCreatePair(pA, pB, isRequestedMatch) {
     alive: true
   };
   wcDuoState.pairs.push(pair);
+  wcDuoState.pairById[pairId] = pair;
   wcDuoState.playerToPairId[kA] = pairId;
   wcDuoState.playerToPairId[kB] = pairId;
   delete wcDuoState.pendingRequests[kA];
@@ -246,13 +262,21 @@ function wcDuoTryTakeOverBotSeat(newHuman) {
     if (!botM || !humanM) continue;
 
     var botKey = wcDuoNormKey(botM.id);
-    // Replace bot ID in pair roster & lookup map
+    // Replace bot ID & direct cached member reference in pair roster
     for (var mi = 0; mi < pr.memberIds.length; mi++) {
       if (wcDuoNormKey(pr.memberIds[mi]) === botKey) {
         pr.memberIds[mi] = newHuman.id;
+        if (pr._mems && pr._mems[mi] === botM) pr._mems[mi] = newHuman;
         break;
       }
     }
+    if (pr._mems) {
+      for (var ci = 0; ci < pr._mems.length; ci++) {
+        if (pr._mems[ci] === botM) pr._mems[ci] = newHuman;
+      }
+    }
+    pr._aqCombKey = '';
+    pr._podCombKey = '';
     delete wcDuoState.playerToPairId[botKey];
     wcDuoState.playerToPairId[newKey] = pr.id;
     delete wcDuoState.pendingRequests[newKey];
@@ -1268,20 +1292,28 @@ function wcDuoDrawAquariumTwinBubbles(ctx, now, isLightTheme, isLowPower) {
       ctx.fill();
     }
 
-    // 3. Translucent crystal glass twin bubble body
+    // 3. Translucent crystal glass twin bubble body (solid crisp glass fill when crowded/low-power to cut GC gradient churn)
     _wcDuoRoundStadium(ctx, rx0, ry0, capW, capH, rad);
-    var glassG = ctx.createLinearGradient(rx0, ry0, rx0, ry0 + capH);
-    if (hasShield) {
-      glassG.addColorStop(0, isLightTheme ? 'rgba(186, 230, 253, 0.88)' : 'rgba(14, 165, 233, 0.44)');
-      glassG.addColorStop(1, isLightTheme ? 'rgba(125, 211, 252, 0.72)' : 'rgba(8, 47, 73, 0.72)');
-    } else if (isSafe) {
-      glassG.addColorStop(0, isLightTheme ? 'rgba(220, 252, 231, 0.86)' : 'rgba(22, 163, 74, 0.38)');
-      glassG.addColorStop(1, isLightTheme ? 'rgba(187, 247, 208, 0.72)' : 'rgba(15, 23, 42, 0.72)');
+    if (isLowPower || alivePairs.length >= 10) {
+      ctx.fillStyle = hasShield
+        ? (isLightTheme ? 'rgba(186, 230, 253, 0.84)' : 'rgba(12, 74, 110, 0.72)')
+        : (isSafe
+          ? (isLightTheme ? 'rgba(220, 252, 231, 0.84)' : 'rgba(15, 62, 36, 0.72)')
+          : (isLightTheme ? 'rgba(244, 236, 224, 0.82)' : 'rgba(15, 23, 42, 0.68)'));
     } else {
-      glassG.addColorStop(0, isLightTheme ? 'rgba(255, 250, 242, 0.84)' : 'rgba(224, 242, 254, 0.24)');
-      glassG.addColorStop(1, isLightTheme ? 'rgba(226, 215, 197, 0.76)' : 'rgba(15, 23, 42, 0.68)');
+      var glassG = ctx.createLinearGradient(rx0, ry0, rx0, ry0 + capH);
+      if (hasShield) {
+        glassG.addColorStop(0, isLightTheme ? 'rgba(186, 230, 253, 0.88)' : 'rgba(14, 165, 233, 0.44)');
+        glassG.addColorStop(1, isLightTheme ? 'rgba(125, 211, 252, 0.72)' : 'rgba(8, 47, 73, 0.72)');
+      } else if (isSafe) {
+        glassG.addColorStop(0, isLightTheme ? 'rgba(220, 252, 231, 0.86)' : 'rgba(22, 163, 74, 0.38)');
+        glassG.addColorStop(1, isLightTheme ? 'rgba(187, 247, 208, 0.72)' : 'rgba(15, 23, 42, 0.72)');
+      } else {
+        glassG.addColorStop(0, isLightTheme ? 'rgba(255, 250, 242, 0.84)' : 'rgba(224, 242, 254, 0.24)');
+        glassG.addColorStop(1, isLightTheme ? 'rgba(226, 215, 197, 0.76)' : 'rgba(15, 23, 42, 0.68)');
+      }
+      ctx.fillStyle = glassG;
     }
-    ctx.fillStyle = glassG;
     ctx.fill();
 
     // Crisp outer glass/pair rim (double sky-blue + gold when Shield Duo is active!)
@@ -1342,10 +1374,11 @@ function wcDuoDrawAquariumTwinBubbles(ctx, now, isLightTheme, isLowPower) {
       }
     }
 
-    // 5. Top-center compact Duo Crest Pill (`D1` or `[shield] D1` when Shield Duo active)
+    // 5. Top-center compact Duo Crest Pill (`D1` or `[shield] D1` when Shield Duo active) — cached text width!
     var badgeTxt = 'D' + pr.num;
     ctx.font = '900 7.6px Outfit, sans-serif';
-    var btw = ctx.measureText(badgeTxt).width;
+    if (typeof pr._aqBadgeW !== 'number') pr._aqBadgeW = ctx.measureText(badgeTxt).width;
+    var btw = pr._aqBadgeW;
     var bpw = Math.max(hasShield ? 28 : 20, btw + (hasShield ? 15 : 9));
     var bph = 11.5;
     var brx = bx - bpw * 0.5;
@@ -1399,12 +1432,18 @@ function wcDuoDrawAquariumTwinBubbles(ctx, now, isLightTheme, isLowPower) {
       ctx.stroke();
     }
 
-    // 6. Single Compact Satin Twin Nameplate tucked cleanly below the crystal bubble (cuts tank clutter by 50%!)
-    var n1 = (typeof truncateGraphemes === 'function') ? truncateGraphemes(a.name, 7, '…') : String(a.name || '').slice(0, 7);
-    var n2 = (typeof truncateGraphemes === 'function') ? truncateGraphemes(b.name, 7, '…') : String(b.name || '').slice(0, 7);
-    var combName = n1 + ' · ' + n2;
+    // 6. Single Compact Satin Twin Nameplate tucked cleanly below the crystal bubble (cached name & width!)
+    var aqNameKey = (a.name || '') + '|' + (b.name || '');
     ctx.font = '800 8.2px Outfit, "Twemoji Country Flags", sans-serif';
-    var ntw = ctx.measureText(combName).width;
+    if (pr._aqCombKey !== aqNameKey) {
+      var n1 = (typeof truncateGraphemes === 'function') ? truncateGraphemes(a.name, 7, '…') : String(a.name || '').slice(0, 7);
+      var n2 = (typeof truncateGraphemes === 'function') ? truncateGraphemes(b.name, 7, '…') : String(b.name || '').slice(0, 7);
+      pr._aqCombName = n1 + ' · ' + n2;
+      pr._aqCombW = ctx.measureText(pr._aqCombName).width;
+      pr._aqCombKey = aqNameKey;
+    }
+    var combName = pr._aqCombName;
+    var ntw = pr._aqCombW;
     var npw = Math.min(116, Math.max(capW + 4, ntw + 12));
     var nph = 12.2;
     var npx = Math.max(tank.x + 4, Math.min(tank.x + tank.w - npw - 4, bx - npw * 0.5));
@@ -1846,51 +1885,62 @@ function wcDuoDrawClassicTwinPod(ctx, leader, now, isActiveRound, isUrgentWindow
     ctx.restore();
   }
 
-  // 3. Satin Stadium Capsule Chassis
+  // 3. Satin Stadium Capsule Chassis (use crisp solid fills when low-power or >=10 pairs to avoid per-frame gradient churn)
+  var fastPodFill = isLowPower || (wcDuoState.pairs.length >= 10);
   _wcDuoRoundStadium(ctx, x0, y0, capW, capH, capH * 0.5);
-  var chG = ctx.createLinearGradient(x0, y0, x0, y0 + capH);
-  if (isLightTheme) {
-    if (isKompak) {
-      chG.addColorStop(0, '#fef3c7'); chG.addColorStop(1, '#e6cf9b');
-    } else if (isSafePod) {
-      chG.addColorStop(0, '#dcfce7'); chG.addColorStop(1, '#bbf7d0');
-    } else {
-      chG.addColorStop(0, '#f3ead9'); chG.addColorStop(1, '#dfd1ba');
-    }
+  if (fastPodFill) {
+    ctx.fillStyle = isLightTheme
+      ? (isKompak ? '#f5e2b0' : (isSafePod ? '#ccf7dc' : '#eae0cd'))
+      : (isKompak ? '#2c200b' : (isSafePod ? '#0c2317' : '#121b2d'));
   } else {
-    if (isKompak) {
-      chG.addColorStop(0, '#3b2b10'); chG.addColorStop(1, '#1a1306');
-    } else if (isSafePod) {
-      chG.addColorStop(0, '#0f2b1d'); chG.addColorStop(1, '#081a11');
+    var chG = ctx.createLinearGradient(x0, y0, x0, y0 + capH);
+    if (isLightTheme) {
+      if (isKompak) {
+        chG.addColorStop(0, '#fef3c7'); chG.addColorStop(1, '#e6cf9b');
+      } else if (isSafePod) {
+        chG.addColorStop(0, '#dcfce7'); chG.addColorStop(1, '#bbf7d0');
+      } else {
+        chG.addColorStop(0, '#f3ead9'); chG.addColorStop(1, '#dfd1ba');
+      }
     } else {
-      chG.addColorStop(0, '#182338'); chG.addColorStop(1, '#0b1220');
+      if (isKompak) {
+        chG.addColorStop(0, '#3b2b10'); chG.addColorStop(1, '#1a1306');
+      } else if (isSafePod) {
+        chG.addColorStop(0, '#0f2b1d'); chG.addColorStop(1, '#081a11');
+      } else {
+        chG.addColorStop(0, '#182338'); chG.addColorStop(1, '#0b1220');
+      }
     }
+    ctx.fillStyle = chG;
   }
-  ctx.fillStyle = chG;
   ctx.fill();
 
   // Outer high-contrast satin capsule border
-  var rimGrad = ctx.createLinearGradient(x0, y0, x0 + capW, y0 + capH);
-  if (isKompak) {
-    rimGrad.addColorStop(0, '#fef08a');
-    rimGrad.addColorStop(0.5, '#f59e0b');
-    rimGrad.addColorStop(1, '#fde047');
-  } else if (isSafePod) {
-    rimGrad.addColorStop(0, '#4ade80');
-    rimGrad.addColorStop(1, '#16a34a');
-  } else if (isDangerPod && isUrgentWindow) {
-    rimGrad.addColorStop(0, '#fe2c55');
-    rimGrad.addColorStop(1, '#f97316');
-  } else {
-    rimGrad.addColorStop(0, pr.color);
-    rimGrad.addColorStop(1, isLightTheme ? '#6b4c32' : '#e2e8f0');
-  }
   ctx.lineWidth = isKompak ? 2.2 : 1.75;
-  ctx.strokeStyle = rimGrad;
+  if (fastPodFill) {
+    ctx.strokeStyle = isKompak ? '#f59e0b' : (isSafePod ? '#22c55e' : ((isDangerPod && isUrgentWindow) ? '#fe2c55' : pr.color));
+  } else {
+    var rimGrad = ctx.createLinearGradient(x0, y0, x0 + capW, y0 + capH);
+    if (isKompak) {
+      rimGrad.addColorStop(0, '#fef08a');
+      rimGrad.addColorStop(0.5, '#f59e0b');
+      rimGrad.addColorStop(1, '#fde047');
+    } else if (isSafePod) {
+      rimGrad.addColorStop(0, '#4ade80');
+      rimGrad.addColorStop(1, '#16a34a');
+    } else if (isDangerPod && isUrgentWindow) {
+      rimGrad.addColorStop(0, '#fe2c55');
+      rimGrad.addColorStop(1, '#f97316');
+    } else {
+      rimGrad.addColorStop(0, pr.color);
+      rimGrad.addColorStop(1, isLightTheme ? '#6b4c32' : '#e2e8f0');
+    }
+    ctx.strokeStyle = rimGrad;
+  }
   ctx.stroke();
 
   // Subtle top satin glass highlight arc inside chassis
-  if (!isLowPower) {
+  if (!fastPodFill) {
     ctx.save();
     _wcDuoRoundStadium(ctx, x0 + 1.5, y0 + 1.2, capW - 3, capH * 0.48, capH * 0.24);
     var topGl = ctx.createLinearGradient(0, y0, 0, y0 + capH * 0.5);
@@ -2022,7 +2072,8 @@ function wcDuoDrawClassicTwinPod(ctx, leader, now, isActiveRound, isUrgentWindow
   } else {
     var tagNum = 'D' + pr.num;
     ctx.font = '900 7.5px Outfit, sans-serif';
-    var ntw = ctx.measureText(tagNum).width;
+    if (typeof pr._podTagW !== 'number') pr._podTagW = ctx.measureText(tagNum).width;
+    var ntw = pr._podTagW;
     var npw = Math.max(17, ntw + 7);
     var nph = 11;
     _wcDuoRoundStadium(ctx, medX - npw * 0.5, medY - nph * 0.5, npw, nph, nph * 0.5);
@@ -2037,30 +2088,42 @@ function wcDuoDrawClassicTwinPod(ctx, leader, now, isActiveRound, isUrgentWindow
     ctx.fillText(tagNum, medX, medY + 0.4);
   }
 
-  // 6. Combined Compact Satin Nameplate Pill below the Twin Pod (`Budi · Siti`)
-  var nA = String(pA.name || 'A').replace(/^@+/, '').slice(0, 6);
-  var nB = String(pB.name || 'B').replace(/^@+/, '').slice(0, 6);
-  var pairNameTxt = nA + ' · ' + nB;
+  // 6. Combined Compact Satin Nameplate Pill below the Twin Pod (`Budi · Siti`) — cached text & width!
+  var podNameKey = (pA.name || '') + '|' + (pB.name || '');
   ctx.font = '800 8.4px Outfit, sans-serif';
-  var ptw = ctx.measureText(pairNameTxt).width;
+  if (pr._podCombKey !== podNameKey) {
+    var nA = String(pA.name || 'A').replace(/^@+/, '').slice(0, 6);
+    var nB = String(pB.name || 'B').replace(/^@+/, '').slice(0, 6);
+    pr._podCombName = nA + ' · ' + nB;
+    pr._podCombW = ctx.measureText(pr._podCombName).width;
+    pr._podCombKey = podNameKey;
+  }
+  var pairNameTxt = pr._podCombName;
+  var ptw = pr._podCombW;
   var ppw = Math.max(capW * 0.86, ptw + 12);
   var pph = 13;
   var ppx = cx - ppw * 0.5;
   var ppy = y0 + capH + 4.5;
 
   _wcDuoRoundStadium(ctx, ppx, ppy, ppw, pph, pph * 0.5);
-  var npG = ctx.createLinearGradient(ppx, ppy, ppx, ppy + pph);
-  if (isSafePod) {
-    npG.addColorStop(0, isLightTheme ? '#16a34a' : '#15803d');
-    npG.addColorStop(1, isLightTheme ? '#14532d' : '#052e16');
-  } else if (isLightTheme) {
-    npG.addColorStop(0, 'rgba(66, 52, 40, 0.90)');
-    npG.addColorStop(1, 'rgba(44, 33, 23, 0.94)');
+  if (fastPodFill) {
+    ctx.fillStyle = isSafePod
+      ? (isLightTheme ? '#15803d' : '#166534')
+      : (isLightTheme ? 'rgba(56, 43, 32, 0.92)' : 'rgba(15, 23, 42, 0.94)');
   } else {
-    npG.addColorStop(0, 'rgba(22, 30, 48, 0.92)');
-    npG.addColorStop(1, 'rgba(11, 16, 28, 0.96)');
+    var npG = ctx.createLinearGradient(ppx, ppy, ppx, ppy + pph);
+    if (isSafePod) {
+      npG.addColorStop(0, isLightTheme ? '#16a34a' : '#15803d');
+      npG.addColorStop(1, isLightTheme ? '#14532d' : '#052e16');
+    } else if (isLightTheme) {
+      npG.addColorStop(0, 'rgba(66, 52, 40, 0.90)');
+      npG.addColorStop(1, 'rgba(44, 33, 23, 0.94)');
+    } else {
+      npG.addColorStop(0, 'rgba(22, 30, 48, 0.92)');
+      npG.addColorStop(1, 'rgba(11, 16, 28, 0.96)');
+    }
+    ctx.fillStyle = npG;
   }
-  ctx.fillStyle = npG;
   ctx.fill();
   ctx.lineWidth = hasShield ? 1.35 : 1.05;
   ctx.strokeStyle = hasShield ? (isLightTheme ? '#0369a1' : '#38bdf8') : (isKompak ? '#fde047' : (isSafePod ? '#4ade80' : pr.color));

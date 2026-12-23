@@ -173,8 +173,19 @@ const SETTINGS_FILE = path.join(DATA_DIR, "game_settings.json");
 const OBS_CONFIG_FILE = path.join(DATA_DIR, "obs_config.json");
 const SPOTIFY_CHARTS_FILE = path.join(DATA_DIR, "spotify_top_charts.json");
 const VIP_BETTAS_FILE = path.join(DATA_DIR, "vip_bettas.json");
+const LEADERBOARD_SYNC_FILE = path.join(DATA_DIR, "leaderboard_sync.json");
+const LEADERBOARD_SYNC_BACKUP_FILE = path.join(DATA_DIR, "leaderboard_sync.backup.json");
 
 let vipBettasData = {};
+
+let leaderboardSyncData = {
+  version: 1,
+  updatedAt: 0,
+  pts: {},
+  wcHof: [],
+  wcWinStreak: {},
+  wcMiniHof: []
+};
 
 let spotifyChartsData = {
   updatedAt: null,
@@ -282,6 +293,347 @@ function loadPersistedSettings() {
   }
 
   loadPersistedSpotifyCharts();
+  loadPersistedLeaderboardSync();
+}
+
+function getLeaderboardSyncSummary(doc = leaderboardSyncData) {
+  const ptsObj = (doc && doc.pts && typeof doc.pts === "object") ? doc.pts : {};
+  const hofArr = (doc && Array.isArray(doc.wcHof)) ? doc.wcHof : [];
+  const wsObj = (doc && doc.wcWinStreak && typeof doc.wcWinStreak === "object") ? doc.wcWinStreak : {};
+  const miniArr = (doc && Array.isArray(doc.wcMiniHof)) ? doc.wcMiniHof : [];
+  return {
+    ptsCount: Object.keys(ptsObj).length,
+    wcHofCount: hofArr.length,
+    wcWinStreakCount: Object.keys(wsObj).length,
+    wcMiniHofCount: miniArr.length,
+    updatedAt: Number(doc && doc.updatedAt) || 0,
+    hasBackup: fs.existsSync(LEADERBOARD_SYNC_BACKUP_FILE),
+    filePath: LEADERBOARD_SYNC_FILE
+  };
+}
+
+function isLeaderboardSnapshotEmpty(doc) {
+  if (!doc || typeof doc !== "object") return true;
+  const ptsCount = doc.pts && typeof doc.pts === "object" ? Object.keys(doc.pts).length : 0;
+  const hofCount = Array.isArray(doc.wcHof) ? doc.wcHof.length : 0;
+  const wsCount = doc.wcWinStreak && typeof doc.wcWinStreak === "object"
+    ? ("count" in doc.wcWinStreak ? (Number(doc.wcWinStreak.count) > 0 ? 1 : 0) : Object.keys(doc.wcWinStreak).length)
+    : 0;
+  const miniCount = Array.isArray(doc.wcMiniHof) ? doc.wcMiniHof.length : 0;
+  return (ptsCount + hofCount + wsCount + miniCount) === 0;
+}
+
+function sanitizeLeaderboardPayload(raw) {
+  const clean = {
+    version: 1,
+    updatedAt: Date.now(),
+    pts: {},
+    wcHof: [],
+    wcWinStreak: {},
+    wcMiniHof: []
+  };
+  if (!raw || typeof raw !== "object") return clean;
+
+  if (raw.pts && typeof raw.pts === "object" && !Array.isArray(raw.pts)) {
+    const keys = Object.keys(raw.pts);
+    const maxKeys = Math.min(keys.length, 25000);
+    for (let i = 0; i < maxKeys; i++) {
+      const k = String(keys[i] || "");
+      if (!k.startsWith("pts_") || k.length > 160) continue;
+      const v = raw.pts[k];
+      if (v === undefined || v === null) continue;
+      const str = String(v);
+      if (str.length > 2048) continue;
+      clean.pts[k] = str;
+    }
+  }
+
+  if (Array.isArray(raw.wcHof)) {
+    const seen = new Map();
+    for (let i = 0; i < Math.min(raw.wcHof.length, 200); i++) {
+      const h = raw.wcHof[i];
+      if (!h || typeof h !== "object") continue;
+      const id = String(h.id || h.name || "").trim().slice(0, 80);
+      if (!id) continue;
+      const wins = Math.max(0, Math.floor(Number(h.wins) || 0));
+      if (wins <= 0) continue;
+      const prev = seen.get(id);
+      if (!prev || wins > prev.wins) {
+        seen.set(id, {
+          id,
+          name: String(h.name || id).slice(0, 60),
+          wins,
+          color: typeof h.color === "string" ? h.color.slice(0, 24) : "#b45309",
+          avatarUrl: typeof h.avatarUrl === "string" ? h.avatarUrl.slice(0, 1024) : ""
+        });
+      }
+    }
+    clean.wcHof = [...seen.values()].sort((a, b) => b.wins - a.wins).slice(0, 50);
+  }
+
+  if (raw.wcWinStreak && typeof raw.wcWinStreak === "object" && !Array.isArray(raw.wcWinStreak)) {
+    if ("count" in raw.wcWinStreak || "id" in raw.wcWinStreak) {
+      clean.wcWinStreak = {
+        id: String(raw.wcWinStreak.id || "").slice(0, 80),
+        name: String(raw.wcWinStreak.name || "").slice(0, 60),
+        count: Math.max(0, Math.floor(Number(raw.wcWinStreak.count) || 0)),
+        updatedAt: Math.max(0, Math.floor(Number(raw.wcWinStreak.updatedAt) || 0))
+      };
+    } else {
+      const keys = Object.keys(raw.wcWinStreak).slice(0, 5000);
+      for (const k of keys) {
+        const val = raw.wcWinStreak[k];
+        if (typeof val === "number" && isFinite(val) && val >= 0) {
+          clean.wcWinStreak[String(k).slice(0, 80)] = Math.floor(val);
+        } else if (typeof val === "string") {
+          clean.wcWinStreak[String(k).slice(0, 80)] = val.slice(0, 120);
+        } else if (val && typeof val === "object" && !Array.isArray(val)) {
+          clean.wcWinStreak[String(k).slice(0, 80)] = val;
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(raw.wcMiniHof)) {
+    clean.wcMiniHof = raw.wcMiniHof.filter(x => x && typeof x === "object").slice(0, 50);
+  }
+
+  return clean;
+}
+
+function mergeLeaderboardSyncData(base, incomingRaw) {
+  const inc = sanitizeLeaderboardPayload(incomingRaw);
+  const out = {
+    version: 1,
+    updatedAt: Date.now(),
+    pts: Object.assign({}, (base && base.pts) || {}),
+    wcHof: Array.isArray(base && base.wcHof) ? base.wcHof.map(h => Object.assign({}, h)) : [],
+    wcWinStreak: Object.assign({}, (base && base.wcWinStreak) || {}),
+    wcMiniHof: Array.isArray(base && base.wcMiniHof) ? base.wcMiniHof.map(m => Object.assign({}, m)) : []
+  };
+
+  let changed = false;
+
+  // 1. Merge pts_* safely: numeric keys take Math.max, avatars/strings keep non-empty latest
+  for (const k of Object.keys(inc.pts)) {
+    const incVal = inc.pts[k];
+    const hasPrev = Object.prototype.hasOwnProperty.call(out.pts, k);
+    if (!hasPrev) {
+      out.pts[k] = incVal;
+      changed = true;
+      continue;
+    }
+    const prevVal = out.pts[k];
+    const isAvatarKey = k.includes("avatar_");
+    if (!isAvatarKey && /^-?\d+(?:\.\d+)?$/.test(prevVal) && /^-?\d+(?:\.\d+)?$/.test(incVal)) {
+      const pNum = Number(prevVal);
+      const iNum = Number(incVal);
+      const best = Math.max(pNum, iNum);
+      if (String(best) !== String(prevVal)) {
+        out.pts[k] = String(best);
+        changed = true;
+      }
+    } else if (incVal && incVal !== prevVal) {
+      out.pts[k] = incVal;
+      changed = true;
+    }
+  }
+
+  // 2. Merge wcHof safely: per-player max wins, preserve avatar/name
+  const hofMap = new Map();
+  for (const h of out.wcHof) {
+    if (h && h.id) hofMap.set(String(h.id), h);
+  }
+  for (const h of inc.wcHof) {
+    const id = String(h.id);
+    const prev = hofMap.get(id);
+    if (!prev) {
+      hofMap.set(id, h);
+      changed = true;
+    } else {
+      const bestWins = Math.max(Number(prev.wins) || 0, Number(h.wins) || 0);
+      const nextAvatar = h.avatarUrl || prev.avatarUrl || "";
+      const nextName = h.name || prev.name || id;
+      const nextColor = h.color || prev.color || "#b45309";
+      if (bestWins !== prev.wins || nextAvatar !== prev.avatarUrl || nextName !== prev.name) {
+        hofMap.set(id, { id, name: nextName, wins: bestWins, color: nextColor, avatarUrl: nextAvatar });
+        changed = true;
+      }
+    }
+  }
+  out.wcHof = [...hofMap.values()].sort((a, b) => (b.wins || 0) - (a.wins || 0)).slice(0, 50);
+
+  // 3. Merge wcWinStreak safely using last-write-wins timestamp (updatedAt) so broken streaks (e.g. 5 -> 1) are accepted,
+  // while empty initial snapshots (count=0, id="", updatedAt=0) never wipe existing streaks.
+  if (inc.wcWinStreak && ("count" in inc.wcWinStreak || "id" in inc.wcWinStreak)) {
+    const prevCount = Number(out.wcWinStreak && out.wcWinStreak.count) || 0;
+    const prevTs = Number(out.wcWinStreak && out.wcWinStreak.updatedAt) || 0;
+    const prevId = String((out.wcWinStreak && out.wcWinStreak.id) || "");
+    const incCount = Number(inc.wcWinStreak.count) || 0;
+    const incTs = Number(inc.wcWinStreak.updatedAt) || 0;
+    const incId = String(inc.wcWinStreak.id || "");
+    const isEmptyUntouched = (incCount === 0 && !incId && incTs === 0);
+    if (!isEmptyUntouched) {
+      const shouldTake =
+        (incTs > prevTs)
+        || (incTs === prevTs && (incCount > prevCount || (incCount === prevCount && incCount > 0 && incId && !prevId)));
+      if (shouldTake && (incId !== prevId || incCount !== prevCount || incTs !== prevTs || String(inc.wcWinStreak.name || "") !== String((out.wcWinStreak && out.wcWinStreak.name) || ""))) {
+        out.wcWinStreak = {
+          id: incId,
+          name: String(inc.wcWinStreak.name || ""),
+          count: incCount,
+          updatedAt: incTs
+        };
+        changed = true;
+      }
+    }
+  } else {
+    for (const k of Object.keys(inc.wcWinStreak)) {
+      const iv = inc.wcWinStreak[k];
+      const pv = out.wcWinStreak[k];
+      if (pv === undefined) {
+        out.wcWinStreak[k] = iv;
+        changed = true;
+      } else if (typeof pv === "number" && typeof iv === "number" && iv > pv) {
+        out.wcWinStreak[k] = iv;
+        changed = true;
+      }
+    }
+  }
+
+  // 4. Merge wcMiniHof safely
+  if (inc.wcMiniHof.length > 0) {
+    const miniMap = new Map();
+    for (const m of out.wcMiniHof) {
+      const mk = String(m.id || m.username || m.name || "").toLowerCase();
+      if (mk) miniMap.set(mk, m);
+    }
+    for (const m of inc.wcMiniHof) {
+      const mk = String(m.id || m.username || m.name || "").toLowerCase();
+      if (!mk) continue;
+      const prev = miniMap.get(mk);
+      if (!prev) {
+        miniMap.set(mk, m);
+        changed = true;
+      } else {
+        const bestWins = Math.max(Number(prev.wins) || 0, Number(m.wins) || 0);
+        const bestPts = Math.max(Number(prev.pts) || 0, Number(m.pts) || 0);
+        const merged = Object.assign({}, prev, m);
+        if (prev.wins !== undefined || m.wins !== undefined) merged.wins = bestWins;
+        if (prev.pts !== undefined || m.pts !== undefined) merged.pts = bestPts;
+        if (JSON.stringify(merged) !== JSON.stringify(prev)) {
+          miniMap.set(mk, merged);
+          changed = true;
+        }
+      }
+    }
+    out.wcMiniHof = [...miniMap.values()]
+      .sort((a, b) => ((b.wins || b.pts || 0) - (a.wins || a.pts || 0)))
+      .slice(0, 50);
+  }
+
+  return { data: out, changed };
+}
+
+function loadPersistedLeaderboardSync() {
+  const tryLoad = (filePath, label) => {
+    try {
+      if (!fs.existsSync(filePath)) return null;
+      const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      if (raw && typeof raw === "object") {
+        const clean = sanitizeLeaderboardPayload(raw);
+        clean.updatedAt = Number(raw.updatedAt) || Date.now();
+        console.log(`[LeaderboardSync] Loaded from ${label}: ${Object.keys(clean.pts).length} pts keys, ${clean.wcHof.length} HOF entries`);
+        return clean;
+      }
+    } catch (e) {
+      console.error(`[LeaderboardSync] Could not load ${label}:`, e.message);
+    }
+    return null;
+  };
+  const loaded = tryLoad(LEADERBOARD_SYNC_FILE, "leaderboard_sync.json")
+    || tryLoad(LEADERBOARD_SYNC_BACKUP_FILE, "leaderboard_sync.backup.json");
+  if (loaded) leaderboardSyncData = loaded;
+}
+
+function saveLeaderboardSync(forceBackup = false) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    // Keep rolling backup before replacing non-empty primary file
+    if (fs.existsSync(LEADERBOARD_SYNC_FILE)) {
+      try {
+        const prevSize = fs.statSync(LEADERBOARD_SYNC_FILE).size;
+        if (prevSize > 120 && (forceBackup || !fs.existsSync(LEADERBOARD_SYNC_BACKUP_FILE))) {
+          fs.copyFileSync(LEADERBOARD_SYNC_FILE, LEADERBOARD_SYNC_BACKUP_FILE);
+        } else if (prevSize > 120) {
+          // Periodically refresh rolling backup when data grows
+          const bakSize = fs.statSync(LEADERBOARD_SYNC_BACKUP_FILE).size;
+          if (prevSize >= bakSize) {
+            fs.copyFileSync(LEADERBOARD_SYNC_FILE, LEADERBOARD_SYNC_BACKUP_FILE);
+          }
+        }
+      } catch (bakErr) {
+        console.warn("[LeaderboardSync] Backup copy warning:", bakErr.message);
+      }
+    }
+    const tmpFile = LEADERBOARD_SYNC_FILE + ".tmp";
+    const serialized = JSON.stringify(leaderboardSyncData, null, 2);
+    fs.writeFileSync(tmpFile, serialized, "utf8");
+    try {
+      fs.renameSync(tmpFile, LEADERBOARD_SYNC_FILE);
+    } catch (renameErr) {
+      fs.copyFileSync(tmpFile, LEADERBOARD_SYNC_FILE);
+      try { fs.unlinkSync(tmpFile); } catch (_) {}
+    }
+  } catch (e) {
+    console.error("[LeaderboardSync] Could not save leaderboard_sync.json:", e.message);
+  }
+}
+
+function resetLeaderboardSyncSlice(target) {
+  // Always snapshot backup before any reset so host can 1-click undo!
+  if (!isLeaderboardSnapshotEmpty(leaderboardSyncData)) {
+    try {
+      fs.writeFileSync(LEADERBOARD_SYNC_BACKUP_FILE, JSON.stringify(leaderboardSyncData, null, 2), "utf8");
+    } catch (e) {
+      console.warn("[LeaderboardSync] Pre-reset backup warning:", e.message);
+    }
+  }
+  const t = String(target || "");
+  if (t === "daily") {
+    for (const k of Object.keys(leaderboardSyncData.pts)) {
+      if (/^pts_(?:[a-z0-9]+_)?daily_/i.test(k) || k.startsWith("pts_like_") || k.startsWith("pts_share_") || k.startsWith("pts_gift_") || k.startsWith("pts_active_")) {
+        delete leaderboardSyncData.pts[k];
+      }
+    }
+  } else if (t === "supporters") {
+    for (const k of Object.keys(leaderboardSyncData.pts)) {
+      if (k.includes("_like_") || k.includes("_share_") || k.includes("_gift_") || k.includes("_active_")) {
+        delete leaderboardSyncData.pts[k];
+      }
+    }
+  } else if (t === "all") {
+    for (const k of Object.keys(leaderboardSyncData.pts)) {
+      if (k.includes("_like_") || k.includes("_share_") || k.includes("_gift_") || k.includes("_active_") || k.includes("_avatar_")) continue;
+      delete leaderboardSyncData.pts[k];
+    }
+  } else if (t === "wcHof") {
+    leaderboardSyncData.wcHof = [];
+    leaderboardSyncData.wcWinStreak = { id: "", name: "", count: 0, updatedAt: Date.now() };
+    leaderboardSyncData.wcMiniHof = [];
+  }
+  leaderboardSyncData.updatedAt = Date.now();
+  saveLeaderboardSync(false);
+}
+
+function restoreLeaderboardSyncBackup() {
+  if (!fs.existsSync(LEADERBOARD_SYNC_BACKUP_FILE)) return null;
+  const raw = JSON.parse(fs.readFileSync(LEADERBOARD_SYNC_BACKUP_FILE, "utf8"));
+  const clean = sanitizeLeaderboardPayload(raw);
+  clean.updatedAt = Date.now();
+  leaderboardSyncData = clean;
+  saveLeaderboardSync(false);
+  return leaderboardSyncData;
 }
 
 function saveGameSettings() {
@@ -541,6 +893,14 @@ io.on("connection", (socket) => {
   socket.on("dashboard-wordclash-action", (payload) => {
     if (!payload || typeof payload !== "object") return;
     console.log("[OBS] Dashboard Word Clash action:", payload.action, payload.value ?? "");
+    if (payload.action === "resetHof") {
+      resetLeaderboardSyncSlice("wcHof");
+      io.emit("leaderboard-sync-update", {
+        resetTarget: "wcHof",
+        data: leaderboardSyncData,
+        summary: getLeaderboardSyncSummary()
+      });
+    }
     io.emit("wordclash-remote-action", payload);
   });
 
@@ -548,7 +908,25 @@ io.on("connection", (socket) => {
     const target = (payload && typeof payload === "object") ? payload.target : payload;
     if (!target) return;
     console.log("[OBS] Dashboard requested ranking reset:", target);
+    resetLeaderboardSyncSlice(String(target));
     io.emit("trigger-reset-ranking", { target: String(target) });
+    io.emit("leaderboard-sync-update", {
+      resetTarget: String(target),
+      data: leaderboardSyncData,
+      summary: getLeaderboardSyncSummary()
+    });
+  });
+
+  socket.on("dashboard-leaderboard-sync-push", () => {
+    console.log("[LeaderboardSync] Dashboard triggered sync push from connected clients");
+    io.emit("leaderboard-sync-request-push", { ts: Date.now() });
+  });
+
+  socket.on("leaderboard-sync-pull", () => {
+    socket.emit("leaderboard-sync-update", {
+      data: leaderboardSyncData,
+      summary: getLeaderboardSyncSummary()
+    });
   });
 
   // ═══ REMOTE MUSIC PLAYBACK & STATE SYNC (DASHBOARD <-> OVERLAY) ═══
@@ -688,7 +1066,7 @@ io.on("connection", (socket) => {
 // ═══════════════════════════════════════════════════════
 //  EXPRESS WEB & DASHBOARD ROUTES
 // ═══════════════════════════════════════════════════════
-app.use(express.json());
+app.use(express.json({ limit: "5mb" }));
 app.use(express.static(__dirname)); // Serve Game on root
 app.use("/dashboard", express.static(path.join(__dirname, "dashboard"))); // Serve dashboard on /dashboard
 app.use("/assets", express.static(path.join(__dirname, "assets")));
@@ -783,6 +1161,101 @@ app.post("/api/vip-bettas", (req, res) => {
   saveVipBettas();
   io.emit("vip-bettas-update", vipBettasData);
   res.json({ ok: true, count: Object.keys(vipBettasData).length, members: vipBettasData });
+});
+
+// ═══ SAFE LEADERBOARD / TOP RANK / HOF PERSISTENT SYNC API ═══
+app.get("/api/leaderboard-sync", (req, res) => {
+  res.json({
+    ok: true,
+    summary: getLeaderboardSyncSummary(),
+    data: leaderboardSyncData
+  });
+});
+
+app.post("/api/leaderboard-sync", (req, res) => {
+  const body = (req.body && typeof req.body === "object") ? req.body : {};
+  const mode = body.mode === "replace" ? "replace" : "merge";
+  const incoming = body.data || body;
+  const source = typeof body.source === "string" ? body.source.slice(0, 40) : "client";
+
+  if (mode === "merge") {
+    const sanitized = sanitizeLeaderboardPayload(incoming);
+    if (isLeaderboardSnapshotEmpty(sanitized)) {
+      return res.json({
+        ok: true,
+        skippedEmpty: true,
+        summary: getLeaderboardSyncSummary(),
+        data: leaderboardSyncData
+      });
+    }
+    const merged = mergeLeaderboardSyncData(leaderboardSyncData, sanitized);
+    if (merged.changed || !fs.existsSync(LEADERBOARD_SYNC_FILE)) {
+      leaderboardSyncData = merged.data;
+      saveLeaderboardSync(false);
+      io.emit("leaderboard-sync-update", {
+        source,
+        data: leaderboardSyncData,
+        summary: getLeaderboardSyncSummary()
+      });
+    }
+    return res.json({
+      ok: true,
+      changed: merged.changed,
+      summary: getLeaderboardSyncSummary(),
+      data: leaderboardSyncData
+    });
+  }
+
+  // Explicit replace (e.g. manual import): always back up previous data first
+  const sanitized = sanitizeLeaderboardPayload(incoming);
+  if (isLeaderboardSnapshotEmpty(sanitized)) {
+    return res.status(400).json({ ok: false, error: "Refusing to replace with empty leaderboard snapshot" });
+  }
+  leaderboardSyncData = sanitized;
+  saveLeaderboardSync(true);
+  io.emit("leaderboard-sync-update", {
+    source,
+    forceReplace: true,
+    data: leaderboardSyncData,
+    summary: getLeaderboardSyncSummary()
+  });
+  return res.json({
+    ok: true,
+    summary: getLeaderboardSyncSummary(),
+    data: leaderboardSyncData
+  });
+});
+
+app.post("/api/leaderboard-sync/reset", (req, res) => {
+  const target = String((req.body && req.body.target) || "");
+  if (!["daily", "all", "supporters", "wcHof"].includes(target)) {
+    return res.status(400).json({ ok: false, error: "Invalid reset target" });
+  }
+  resetLeaderboardSyncSlice(target);
+  io.emit("leaderboard-sync-update", {
+    resetTarget: target,
+    data: leaderboardSyncData,
+    summary: getLeaderboardSyncSummary()
+  });
+  res.json({ ok: true, target, summary: getLeaderboardSyncSummary() });
+});
+
+app.post("/api/leaderboard-sync/restore-backup", (req, res) => {
+  try {
+    const restored = restoreLeaderboardSyncBackup();
+    if (!restored) {
+      return res.status(404).json({ ok: false, error: "File backup belum tersedia" });
+    }
+    io.emit("leaderboard-sync-update", {
+      forceReplace: true,
+      restoredFromBackup: true,
+      data: leaderboardSyncData,
+      summary: getLeaderboardSyncSummary()
+    });
+    res.json({ ok: true, summary: getLeaderboardSyncSummary(), data: leaderboardSyncData });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
 });
 
 app.get("/api/lyrics", async (req, res) => {

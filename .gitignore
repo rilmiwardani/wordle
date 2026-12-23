@@ -9,4 +9,8 @@ dist/
 _unused/
 game_settings.json
 obs_config.json
+leaderboard_sync.json
+leaderboard_sync.backup.json
+leaderboard_sync.json.tmp
+vip_bettas.json
 wordlist/kbbi.json

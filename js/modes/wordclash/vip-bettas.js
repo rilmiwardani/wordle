@@ -563,10 +563,220 @@ var WC_AQ_VIP_SPECS = {
       spot: '#e11d48', spot2: '#9333ea', finRim: true, isTriTone: true,
       ray: 'rgba(255,228,230,0.84)', border: '#f472b6'
     }
+  },
+  vip_moon_jellyfish_3d: {
+    id: 'vip_moon_jellyfish_3d',
+    isVipExclusive: true,
+    isJellyfish: true,
+    label: 'Ubur-Ubur Bulan Kristal 3D (Aurelia)',
+    shortLabel: 'UBUR BULAN 3D',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.28,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#0369a1',
+    tagFg: '#f0f9ff',
+    ringCol: '#7dd3fc',
+    bubbleBorder: '#bae6fd',
+    pal: {
+      bodyHi: '#f0f9ff', bodyMid: '#7dd3fc', bodyDark: '#0369a1',
+      finBase: '#0284c7', finMid: '#7dd3fc', finBlend: '#e0f2fe', finTip: '#ffffff',
+      spot: '#e0f2fe', spot2: '#38bdf8', finRim: true, isTriTone: true,
+      ray: 'rgba(224,242,254,0.82)', border: '#bae6fd'
+    }
+  },
+  vip_golden_nettle_3d: {
+    id: 'vip_golden_nettle_3d',
+    isVipExclusive: true,
+    isJellyfish: true,
+    label: 'Ubur-Ubur Emas Pasifik 3D (Sea Nettle)',
+    shortLabel: 'UBUR EMAS 3D',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.28,
+    accessory: 'none',
+    nameplatePad: 16,
+    tagBg: '#9a3412',
+    tagFg: '#fef3c7',
+    ringCol: '#f59e0b',
+    bubbleBorder: '#fde68a',
+    pal: {
+      bodyHi: '#fef3c7', bodyMid: '#f59e0b', bodyDark: '#9a3412',
+      finBase: '#9a3412', finMid: '#f59e0b', finBlend: '#fde68a', finTip: '#ffffff',
+      spot: '#dc2626', spot2: '#fbbf24', finRim: true, isTriTone: true,
+      ray: 'rgba(254,243,199,0.84)', border: '#fde68a'
+    }
+  },
+  vip_spotted_lagoon_jelly_3d: {
+    id: 'vip_spotted_lagoon_jelly_3d',
+    isVipExclusive: true,
+    isJellyfish: true,
+    label: 'Ubur-Ubur Polkadot Laguna 3D (Kakaban)',
+    shortLabel: 'UBUR LAGUNA 3D',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.24,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#78350f',
+    tagFg: '#fef3c7',
+    ringCol: '#0ea5e9',
+    bubbleBorder: '#bae6fd',
+    pal: {
+      bodyHi: '#fde68a', bodyMid: '#d97706', bodyDark: '#78350f',
+      finBase: '#78350f', finMid: '#d97706', finBlend: '#38bdf8', finTip: '#fffbeb',
+      spot: '#fffbeb', spot2: '#0ea5e9', finRim: true, isTriTone: true,
+      ray: 'rgba(254,243,199,0.80)', border: '#bae6fd'
+    }
+  },
+  vip_crystal_comb_jelly_3d: {
+    id: 'vip_crystal_comb_jelly_3d',
+    isVipExclusive: true,
+    isJellyfish: true,
+    label: 'Ubur-Ubur Sisir Pelangi 3D (Comb Jelly)',
+    shortLabel: 'UBUR PELANGI 3D',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.26,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#0f172a',
+    tagFg: '#fef08a',
+    ringCol: '#25f4ee',
+    bubbleBorder: '#bae6fd',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#bae6fd', bodyDark: '#0f172a',
+      finBase: '#0284c7', finMid: '#38bdf8', finBlend: '#fef08a', finTip: '#ffffff',
+      spot: '#25f4ee', spot2: '#fb7185', finRim: true, isTriTone: true,
+      ray: 'rgba(224,242,254,0.86)', border: '#bae6fd'
+    }
+  },
+  vip_blue_tang_3d: {
+    id: 'vip_blue_tang_3d',
+    isVipExclusive: true,
+    label: 'Ikan Dory Blue Tang 3D',
+    shortLabel: 'BLUE TANG 3D',
+    finStyle: 'hmpk',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.22,
+    accessory: 'none',
+    nameplatePad: 13,
+    tagBg: '#1e3a8a',
+    tagFg: '#fef08a',
+    ringCol: '#3b82f6',
+    bubbleBorder: '#facc15',
+    pal: {
+      bodyHi: '#60a5fa', bodyMid: '#2563eb', bodyDark: '#0f172a',
+      finBase: '#1d4ed8', finMid: '#2563eb', finBlend: '#facc15', finTip: '#fef08a',
+      spot: '#0f172a', spot2: '#facc15', finRim: true, isTriTone: true,
+      ray: 'rgba(191,219,254,0.82)', border: '#facc15'
+    }
+  },
+  vip_moorish_idol_3d: {
+    id: 'vip_moorish_idol_3d',
+    isVipExclusive: true,
+    label: 'Ikan Layaran Moorish Idol 3D',
+    shortLabel: 'MOORISH IDOL',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.26,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#0f172a',
+    tagFg: '#fef08a',
+    ringCol: '#fde047',
+    bubbleBorder: '#f8fafc',
+    pal: {
+      bodyHi: '#ffffff', bodyMid: '#fde047', bodyDark: '#0b0f19',
+      finBase: '#0b0f19', finMid: '#f8fafc', finBlend: '#fde047', finTip: '#ffffff',
+      spot: '#f97316', spot2: '#0b0f19', finRim: true, isTriTone: true,
+      ray: 'rgba(255,255,255,0.86)', border: '#fde047'
+    }
+  },
+  vip_mandarinfish_3d: {
+    id: 'vip_mandarinfish_3d',
+    isVipExclusive: true,
+    label: 'Ikan Mandarin Psychedelic 3D',
+    shortLabel: 'MANDARIN 3D',
+    finStyle: 'hmpk',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.24,
+    accessory: 'none',
+    nameplatePad: 14,
+    tagBg: '#0c4a6e',
+    tagFg: '#fed7aa',
+    ringCol: '#f97316',
+    bubbleBorder: '#38bdf8',
+    pal: {
+      bodyHi: '#fb923c', bodyMid: '#ea580c', bodyDark: '#0b1120',
+      finBase: '#0284c7', finMid: '#10b981', finBlend: '#f97316', finTip: '#38bdf8',
+      spot: '#0ea5e9', spot2: '#10b981', finRim: true, isTriTone: true,
+      ray: 'rgba(186,230,253,0.82)', border: '#38bdf8'
+    }
+  },
+  vip_emperor_discus_3d: {
+    id: 'vip_emperor_discus_3d',
+    isVipExclusive: true,
+    label: 'Ikan Discus Turquoise Royal 3D [BESAR]',
+    shortLabel: 'ROYAL DISCUS',
+    finStyle: 'halfmoon',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.32,
+    accessory: 'none',
+    nameplatePad: 16,
+    tagBg: '#7f1d1d',
+    tagFg: '#bae6fd',
+    ringCol: '#38bdf8',
+    bubbleBorder: '#7dd3fc',
+    pal: {
+      bodyHi: '#fb923c', bodyMid: '#dc2626', bodyDark: '#450a0a',
+      finBase: '#991b1b', finMid: '#dc2626', finBlend: '#0ea5e9', finTip: '#38bdf8',
+      spot: '#38bdf8', spot2: '#2dd4bf', finRim: true, isTriTone: true,
+      ray: 'rgba(186,230,253,0.84)', border: '#7dd3fc'
+    }
+  },
+  vip_anglerfish_3d: {
+    id: 'vip_anglerfish_3d',
+    isVipExclusive: true,
+    label: 'Ikan Anglerfish Lentera 3D (Laut Dalam)',
+    shortLabel: 'ANGLERFISH 3D',
+    finStyle: 'hmpk',
+    variant: 'velvet',
+    dumbo: false,
+    scale: 1.28,
+    accessory: 'none',
+    nameplatePad: 15,
+    tagBg: '#0f172a',
+    tagFg: '#fef08a',
+    ringCol: '#f59e0b',
+    bubbleBorder: '#fde047',
+    pal: {
+      bodyHi: '#526075', bodyMid: '#2b3648', bodyDark: '#090d16',
+      finBase: '#1e293b', finMid: '#475569', finBlend: '#f59e0b', finTip: '#fef08a',
+      spot: '#fef08a', spot2: '#2dd4bf', finRim: true, isTriTone: true,
+      ray: 'rgba(254,240,138,0.84)', border: '#fde047'
+    }
   }
 };
 
 var WC_AQ_VIP_SPEC_IDS = Object.keys(WC_AQ_VIP_SPECS);
+
+function wcAqIsJellyfishSpecId(specId) {
+  return specId === 'vip_sakura_jellyfish'
+    || specId === 'vip_moon_jellyfish_3d'
+    || specId === 'vip_golden_nettle_3d'
+    || specId === 'vip_spotted_lagoon_jelly_3d'
+    || specId === 'vip_crystal_comb_jelly_3d';
+}
 
 var WC_AQ_VIP_PRESET_ALIASES = {
   naga: 'vip_imperial_dragon',
@@ -666,7 +876,47 @@ var WC_AQ_VIP_PRESET_ALIASES = {
   patrik: 'vip_patrick_star_3d',
   patrickstar: 'vip_patrick_star_3d',
   bintanglaut: 'vip_patrick_star_3d',
-  bikinibottom: 'vip_patrick_star_3d'
+  bikinibottom: 'vip_patrick_star_3d',
+  uburbulan: 'vip_moon_jellyfish_3d',
+  moonjelly: 'vip_moon_jellyfish_3d',
+  aurelia: 'vip_moon_jellyfish_3d',
+  uburkristal: 'vip_moon_jellyfish_3d',
+  uburemas: 'vip_golden_nettle_3d',
+  seanettle: 'vip_golden_nettle_3d',
+  uburpasifik: 'vip_golden_nettle_3d',
+  goldjelly: 'vip_golden_nettle_3d',
+  nettle: 'vip_golden_nettle_3d',
+  uburlaguna: 'vip_spotted_lagoon_jelly_3d',
+  uburpolkadot: 'vip_spotted_lagoon_jelly_3d',
+  kakaban: 'vip_spotted_lagoon_jelly_3d',
+  spottedjelly: 'vip_spotted_lagoon_jelly_3d',
+  lagoonjelly: 'vip_spotted_lagoon_jelly_3d',
+  uburpelangi: 'vip_crystal_comb_jelly_3d',
+  combjelly: 'vip_crystal_comb_jelly_3d',
+  ubursisir: 'vip_crystal_comb_jelly_3d',
+  rainbowjelly: 'vip_crystal_comb_jelly_3d',
+  dory: 'vip_blue_tang_3d',
+  bluetang: 'vip_blue_tang_3d',
+  tang: 'vip_blue_tang_3d',
+  ikandory: 'vip_blue_tang_3d',
+  moorish: 'vip_moorish_idol_3d',
+  moorishidol: 'vip_moorish_idol_3d',
+  layaran: 'vip_moorish_idol_3d',
+  ikanlayar: 'vip_moorish_idol_3d',
+  mandarin: 'vip_mandarinfish_3d',
+  ikanmandarin: 'vip_mandarinfish_3d',
+  mandarinfish: 'vip_mandarinfish_3d',
+  discus: 'vip_emperor_discus_3d',
+  ikandiscus: 'vip_emperor_discus_3d',
+  diskus: 'vip_emperor_discus_3d',
+  rajadiscus: 'vip_emperor_discus_3d',
+  angler: 'vip_anglerfish_3d',
+  anglerfish: 'vip_anglerfish_3d',
+  lentera: 'vip_anglerfish_3d',
+  ikanlentera: 'vip_anglerfish_3d',
+  ikanlampu: 'vip_anglerfish_3d',
+  seadevil: 'vip_anglerfish_3d',
+  rockbottom: 'vip_anglerfish_3d'
 };
 
 var WC_AQ_VIP_ACCESSORY_LABELS = {
@@ -5168,6 +5418,42 @@ function wcAqDrawVipBetta(ctx, pl, spec, baseR, tWave, drawSign, totalPitch, isG
     _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
     return;
   }
+  if (id === 'vip_moon_jellyfish_3d' && typeof _wcAqDrawVipMoonJellyfish3D === 'function') {
+    _wcAqDrawVipMoonJellyfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_golden_nettle_3d' && typeof _wcAqDrawVipGoldenNettle3D === 'function') {
+    _wcAqDrawVipGoldenNettle3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_spotted_lagoon_jelly_3d' && typeof _wcAqDrawVipSpottedLagoonJelly3D === 'function') {
+    _wcAqDrawVipSpottedLagoonJelly3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_crystal_comb_jelly_3d' && typeof _wcAqDrawVipCrystalCombJelly3D === 'function') {
+    _wcAqDrawVipCrystalCombJelly3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_blue_tang_3d' && typeof _wcAqDrawVipBlueTang3D === 'function') {
+    _wcAqDrawVipBlueTang3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_moorish_idol_3d' && typeof _wcAqDrawVipMoorishIdol3D === 'function') {
+    _wcAqDrawVipMoorishIdol3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_mandarinfish_3d' && typeof _wcAqDrawVipMandarinfish3D === 'function') {
+    _wcAqDrawVipMandarinfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_emperor_discus_3d' && typeof _wcAqDrawVipEmperorDiscus3D === 'function') {
+    _wcAqDrawVipEmperorDiscus3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
+  if (id === 'vip_anglerfish_3d' && typeof _wcAqDrawVipAnglerfish3D === 'function') {
+    _wcAqDrawVipAnglerfish3D(ctx, pl, spec, baseR, phase, drawSign, totalPitch, isGhost, flare, isSafeState, tier, isKingPlayer, isLowPower, noAnim, lowDetail);
+    return;
+  }
 
   var variant = spec.variant || 'velvet';
   var pal = spec.pal || {
@@ -5482,10 +5768,11 @@ function wcVipStartPreviewLoop() {
         var prevAv = (typeof wcAqShowAvatar !== 'undefined') ? wcAqShowAvatar : true;
         wcAqShowAvatar = false;
         ctx.save();
-        var isJumboPreview = (spec.id === 'vip_sakura_beluga_3d' || spec.id === 'vip_crystal_manta_3d' || spec.id === 'vip_platinum_arowana_3d');
-        var prevR = (spec.id === 'vip_ferrari_dragon') ? 13.5 : (spec.id === 'vip_patrick_star_3d' ? 23 : (isJumboPreview ? 21 : ((spec.id === 'vip_puffer_3d') ? 23 : 26)));
-        var prevX = (spec.id === 'vip_ferrari_dragon') ? (w * 0.65) : (spec.id === 'vip_patrick_star_3d' ? (w * 0.50) : (isJumboPreview ? (w * 0.54) : (w * 0.56)));
-        var prevY = (spec.id === 'vip_ferrari_dragon') ? (h * 0.52) : (h * 0.52);
+        var isJumboPreview = (spec.id === 'vip_sakura_beluga_3d' || spec.id === 'vip_crystal_manta_3d' || spec.id === 'vip_platinum_arowana_3d' || spec.id === 'vip_emperor_discus_3d');
+        var isJellyPreview = wcAqIsJellyfishSpecId(spec.id);
+        var prevR = (spec.id === 'vip_ferrari_dragon') ? 13.5 : (spec.id === 'vip_patrick_star_3d' ? 23 : (spec.id === 'vip_anglerfish_3d' ? 23 : (isJellyPreview ? 21 : (isJumboPreview ? 21 : ((spec.id === 'vip_puffer_3d') ? 23 : 26)))));
+        var prevX = (spec.id === 'vip_ferrari_dragon') ? (w * 0.65) : (spec.id === 'vip_anglerfish_3d' ? (w * 0.45) : ((spec.id === 'vip_patrick_star_3d' || isJellyPreview) ? (w * 0.50) : (isJumboPreview ? (w * 0.54) : (w * 0.56))));
+        var prevY = isJellyPreview ? (h * 0.44) : (h * 0.52);
         ctx.translate(prevX, prevY + Math.sin(t * 0.7) * 3.5);
         if (spec.isVipExclusive || spec.isVipCustom) {
           wcAqDrawVipBetta(ctx, { id: draft.username, name: draft.username }, spec, prevR, t, 1, 0, false, 0, false, 2, false, false, false);
@@ -5824,7 +6111,7 @@ function wcAqStepAndDrawVipShowcase(ctx, dt, now, alivePlayerCount, isLightTheme
     if (!sp) continue;
 
     // Authentic species locomotion inside Showcase!
-    if (f.specId === 'vip_sakura_jellyfish') {
+    if (wcAqIsJellyfishSpecId(f.specId)) {
       var jWave = Math.sin(now * 0.0028 + f.bobPhase);
       var jPulse = Math.max(0, jWave);
       f.aqJellyPulse = jPulse;
@@ -5858,7 +6145,7 @@ function wcAqStepAndDrawVipShowcase(ctx, dt, now, alivePlayerCount, isLightTheme
     else if (f.y > softB) { f.y = softB; f.vy = -Math.abs(f.vy) * 0.5; }
 
     f.turnX += (f.facing - f.turnX) * Math.min(1, safeDt * 6.5);
-    var maxP = (f.specId === 'vip_squid_3d') ? 0.85 : ((f.specId === 'vip_sakura_jellyfish' || f.specId === 'vip_crystal_seahorse') ? 0.14 : 0.34);
+    var maxP = (f.specId === 'vip_squid_3d') ? 0.85 : ((wcAqIsJellyfishSpecId(f.specId) || f.specId === 'vip_crystal_seahorse') ? 0.14 : 0.34);
     var rawP = Math.atan2(f.vy, Math.abs(f.vx) + 0.55) * 0.65;
     f.pitch += (Math.max(-maxP, Math.min(maxP, rawP)) - f.pitch) * Math.min(1, safeDt * 6.0);
     f.phase = (f.phase + safeDt * 5.2) % (Math.PI * 200);

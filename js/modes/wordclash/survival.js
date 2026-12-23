@@ -148,14 +148,16 @@ function wcRecordMatchWinStreak(champ) {
   var cid = String(champ.id || '');
   var cname = String(champ.name || 'Juara');
   var broken = null;
+  var nowTs = Date.now();
   if (wcWinStreak.id && wcWinStreak.id === cid) {
     wcWinStreak.count = (wcWinStreak.count || 0) + 1;
     wcWinStreak.name = cname;
+    wcWinStreak.updatedAt = nowTs;
   } else {
     if (wcWinStreak.id && wcWinStreak.count >= 2) {
       broken = { id: wcWinStreak.id, name: wcWinStreak.name, count: wcWinStreak.count };
     }
-    wcWinStreak = { id: cid, name: cname, count: 1 };
+    wcWinStreak = { id: cid, name: cname, count: 1, updatedAt: nowTs };
   }
   wcSaveWinStreak();
   return { streak: wcWinStreak.count, broken: broken };
@@ -1655,35 +1657,39 @@ function wcGetRuleLengthSpec(rule, isEn) {
       isPureLength: false
     };
   }
+  var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
   if (rt === 'ODD_LENGTH') {
+    var oddMin = Math.max(baseFloor % 2 === 1 ? baseFloor : baseFloor + 1, minL);
     return {
       kind: 'parity',
-      num: '3,5,7',
+      num: oddMin >= 7 ? (oddMin + '+') : (oddMin + ',' + (oddMin + 2) + ',' + (oddMin + 4)),
       lbl: isEn ? 'ODD' : 'GANJIL',
-      minL: 3, maxL: 99, exactL: 0,
+      minL: oddMin, maxL: 99, exactL: 0,
       isPureLength: true
     };
   }
   if (rt === 'EVEN_LENGTH') {
+    var evenMin = Math.max(baseFloor % 2 === 0 ? baseFloor : baseFloor + 1, minL);
     return {
       kind: 'parity',
-      num: '4,6,8',
+      num: evenMin >= 8 ? (evenMin + '+') : (evenMin + ',' + (evenMin + 2) + ',' + (evenMin + 4)),
       lbl: isEn ? 'EVEN' : 'GENAP',
-      minL: 4, maxL: 99, exactL: 0,
+      minL: evenMin, maxL: 99, exactL: 0,
       isPureLength: true
     };
   }
   if (maxL < 99) {
     var isMaxOnly = (rt === 'MAX_LENGTH' || rt === 'length_max');
+    var rangeMin = Math.max(baseFloor, minL);
     return {
       kind: 'range',
-      num: (isMaxOnly ? ('3–' + maxL) : (minL + '–' + maxL)),
+      num: (isMaxOnly ? (rangeMin + '–' + maxL) : (minL + '–' + maxL)),
       lbl: isEn ? (isMaxOnly ? 'MAX' : 'LETTERS') : (isMaxOnly ? 'MAKS' : 'HURUF'),
-      minL: minL, maxL: maxL, exactL: 0,
+      minL: rangeMin, maxL: maxL, exactL: 0,
       isPureLength: true
     };
   }
-  if (minL > 3) {
+  if (minL >= 3) {
     return {
       kind: 'min',
       num: minL + '+',
@@ -1693,10 +1699,10 @@ function wcGetRuleLengthSpec(rule, isEn) {
     };
   }
   return {
-    kind: 'free',
-    num: '3+',
-    lbl: isEn ? 'ANY LEN' : 'BEBAS',
-    minL: 3, maxL: 99, exactL: 0,
+    kind: 'min',
+    num: baseFloor + '+',
+    lbl: isEn ? 'MIN' : 'MIN HURUF',
+    minL: baseFloor, maxL: 99, exactL: 0,
     isPureLength: false
   };
 }

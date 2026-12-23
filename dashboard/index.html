@@ -1952,13 +1952,23 @@
               </div>
             </div>
 
-            <div>
+            <div style="margin-bottom: 14px;">
               <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Preset Kategori Rule</div>
               <div class="wc-seg-row is-4col">
                 <button type="button" class="wc-seg-btn active" id="dashWcPreAll" onclick="setDashWcPreset('all')">Semua</button>
                 <button type="button" class="wc-seg-btn" id="dashWcPreCasual" onclick="setDashWcPreset('casual')">Santai</button>
                 <button type="button" class="wc-seg-btn" id="dashWcPreAntidict" onclick="setDashWcPreset('antidict')">Anti-Kamus</button>
                 <button type="button" class="wc-seg-btn" id="dashWcPrePola" onclick="setDashWcPreset('pola')">Pola</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Minimal Panjang Huruf</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn" id="dashWcMinLen3" onclick="setDashWcMinLen(3)">3+ Huruf</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMinLen4" onclick="setDashWcMinLen(4)">4+ Huruf</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcMinLen5" onclick="setDashWcMinLen(5)">5+ Huruf</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMinLen6" onclick="setDashWcMinLen(6)">6+ Huruf</button>
               </div>
             </div>
           </div>
@@ -2407,6 +2417,28 @@
                   </button>
                   <button type="button" class="wc-act-btn" style="padding: 7px 8px; font-size: 11px; border-color: rgba(37,244,238,0.4); color: var(--accent2);" onclick="remoteResetRanking('supporters', this)">
                     <i class="fa-solid fa-user-xmark"></i> Reset Supporters
+                  </button>
+                </div>
+              </div>
+
+              <!-- SINKRONISASI & BACKUP TOP RANK (ELECTRON <-> SERVER <-> OBS) -->
+              <div class="dash-toggle-row" style="flex-direction: column; align-items: stretch; gap: 8px; margin-top: 4px; border-color: rgba(22, 163, 74, 0.35);">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <div class="dash-toggle-title"><i class="fa-solid fa-shield-halved" style="color: #4ade80; margin-right: 6px;"></i> Sinkron &amp; Backup Top Rank (Electron &harr; OBS)</div>
+                  <span id="dashLbSyncStatus" style="font-size: 11px; font-weight: 700; color: #4ade80;">Memuat...</span>
+                </div>
+                <div style="font-size: 11px; color: var(--text2); line-height: 1.4;">
+                  Otomatis menyimpan &amp; menggabungkan Top Rank, Supporters, dan HOF Word Clash ke file server lokal (mode gabung aman, tidak menimpa skor tinggi dengan kosong).
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                  <button type="button" class="wc-act-btn is-primary" style="padding: 7px 8px; font-size: 11px;" onclick="triggerDashLeaderboardSync(this)">
+                    <i class="fa-solid fa-arrows-rotate"></i> Sinkron Sekarang
+                  </button>
+                  <button type="button" class="wc-act-btn" style="padding: 7px 8px; font-size: 11px;" onclick="downloadDashLeaderboardBackup(this)">
+                    <i class="fa-solid fa-download"></i> Unduh Backup
+                  </button>
+                  <button type="button" class="wc-act-btn is-warn" style="padding: 7px 8px; font-size: 11px;" onclick="restoreDashLeaderboardBackup(this)">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Pulihkan Backup
                   </button>
                 </div>
               </div>
@@ -4549,6 +4581,12 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       sendWcAction("rulePreset", preset);
     }
 
+    function setDashWcMinLen(len) {
+      const v = Math.max(3, Math.min(6, parseInt(len, 10) || 5));
+      _setSegActive(["dashWcMinLen3", "dashWcMinLen4", "dashWcMinLen5", "dashWcMinLen6"], "dashWcMinLen" + v);
+      sendWcAction("minWordLen", v);
+    }
+
     function setDashWcJoinMode(mode) {
       const map = { any: "dashWcJoinAny", keyword: "dashWcJoinKw" };
       _setSegActive(Object.values(map), map[mode] || "dashWcJoinAny");
@@ -4648,7 +4686,92 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
         btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Direset!';
         setTimeout(() => { btnEl.innerHTML = old; }, 1400);
       }
+      setTimeout(refreshDashLeaderboardSyncStatus, 500);
     }
+
+    // ═══ SINKRONISASI & BACKUP TOP RANK (ELECTRON <-> SERVER <-> OBS) ═══
+    function renderDashLeaderboardSyncSummary(summary) {
+      const el = document.getElementById("dashLbSyncStatus");
+      if (!el || !summary) return;
+      const ptsCount = Number(summary.ptsCount) || 0;
+      const hofCount = Number(summary.wcHofCount) || 0;
+      if (ptsCount === 0 && hofCount === 0) {
+        el.textContent = "Server belum berisi data (buka Electron 1x)";
+        el.style.color = "#f59e0b";
+      } else {
+        const t = summary.updatedAt ? new Date(summary.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+        el.textContent = `${ptsCount} data poin · ${hofCount} HOF` + (t ? ` (${t})` : "");
+        el.style.color = "#4ade80";
+      }
+    }
+
+    function refreshDashLeaderboardSyncStatus() {
+      fetch("/api/leaderboard-sync")
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((res) => { if (res && res.ok && res.summary) renderDashLeaderboardSyncSummary(res.summary); })
+        .catch(() => {});
+    }
+
+    function triggerDashLeaderboardSync(btnEl) {
+      socket.emit("dashboard-leaderboard-sync-push");
+      if (btnEl) {
+        const old = btnEl.innerHTML;
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Tersinkron';
+        setTimeout(() => { btnEl.innerHTML = old; }, 1200);
+      }
+      setTimeout(refreshDashLeaderboardSyncStatus, 900);
+    }
+
+    function downloadDashLeaderboardBackup(btnEl) {
+      fetch("/api/leaderboard-sync")
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((res) => {
+          if (!res || !res.ok || !res.data) {
+            alert("Gagal mengambil data backup dari server.");
+            return;
+          }
+          const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+          a.href = url;
+          a.download = `backup-toprank-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          if (btnEl) {
+            const old = btnEl.innerHTML;
+            btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Terunduh';
+            setTimeout(() => { btnEl.innerHTML = old; }, 1200);
+          }
+        })
+        .catch(() => alert("Server lokal tidak merespons."));
+    }
+
+    function restoreDashLeaderboardBackup(btnEl) {
+      if (!confirm("Pulihkan data Top Rank & HOF dari file backup terakhir di server? Semua jendela Electron/OBS akan ikut diperbarui.")) return;
+      fetch("/api/leaderboard-sync/restore-backup", { method: "POST" })
+        .then((r) => r.json())
+        .then((res) => {
+          if (!res || !res.ok) {
+            alert((res && res.error) || "Backup belum tersedia di server.");
+            return;
+          }
+          if (res.summary) renderDashLeaderboardSyncSummary(res.summary);
+          if (btnEl) {
+            const old = btnEl.innerHTML;
+            btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Dipulihkan!';
+            setTimeout(() => { btnEl.innerHTML = old; }, 1500);
+          }
+        })
+        .catch(() => alert("Gagal memulihkan backup."));
+    }
+
+    socket.on("leaderboard-sync-update", (payload) => {
+      if (payload && payload.summary) renderDashLeaderboardSyncSummary(payload.summary);
+    });
+    refreshDashLeaderboardSyncStatus();
   </script>
 </body>
 </html>

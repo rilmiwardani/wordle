@@ -73,7 +73,7 @@ function showCustomConfirm(message, onConfirm) {
 }
 
 // ─── Reset Leaderboard (Direct helpers + Modal-confirmed UI triggers) ───
-window.execResetDailyLeaderboard = function() {
+window.execResetDailyLeaderboard = function(fromRemote) {
   for (const username in playerPoints) {
     playerPoints[username].sessionPts = 0;
   }
@@ -100,6 +100,9 @@ window.execResetDailyLeaderboard = function() {
     }
   }
   keysToRemove.forEach(k => localStorage.removeItem(k));
+  if (!fromRemote && typeof window.notifyServerLeaderboardReset === 'function') {
+    window.notifyServerLeaderboardReset('daily');
+  }
 
   if (typeof renderLeaderboard === 'function') renderLeaderboard();
   if (typeof renderFloatingLeaderboard === 'function') renderFloatingLeaderboard();
@@ -115,7 +118,7 @@ window.resetDailyLeaderboard = function(e) {
   showCustomConfirm("Reset HANYA poin Daily untuk mode ini? Tindakan ini tidak bisa dibatalkan.", window.execResetDailyLeaderboard);
 };
 
-window.execResetLeaderboard = function() {
+window.execResetLeaderboard = function(fromRemote) {
   playerPoints = {};
   if (typeof tourneySessionScores !== 'undefined' && tourneySessionScores) {
     tourneySessionScores = {};
@@ -134,6 +137,9 @@ window.execResetLeaderboard = function() {
 
   if (typeof renderLeaderboard === 'function') renderLeaderboard();
   if (typeof renderFloatingLeaderboard === 'function') renderFloatingLeaderboard();
+  if (!fromRemote && typeof window.notifyServerLeaderboardReset === 'function') {
+    window.notifyServerLeaderboardReset('all');
+  }
   if (typeof showToast === 'function') showToast("Peringkat Game (Daily / All Time) telah di-reset!");
 
   const dropdown = document.getElementById('settingsDropdown');
@@ -145,7 +151,7 @@ window.resetLeaderboard = function(e) {
   showCustomConfirm("Reset Poin Daily dan All Time (Tebakan Game)? Tindakan ini tidak bisa dibatalkan.", window.execResetLeaderboard);
 };
 
-window.execResetTopSupporters = function() {
+window.execResetTopSupporters = function(fromRemote) {
   playerLikes = {};
   playerShares = {};
   playerGifts = {};
@@ -161,6 +167,9 @@ window.execResetTopSupporters = function() {
   keysToRemove.forEach(k => localStorage.removeItem(k));
 
   if (typeof updateMarqueeUI === 'function') updateMarqueeUI(true);
+  if (!fromRemote && typeof window.notifyServerLeaderboardReset === 'function') {
+    window.notifyServerLeaderboardReset('supporters');
+  }
   if (typeof showToast === 'function') showToast("Statistik Top Supporters telah di-reset!");
 
   const dropdown = document.getElementById('settingsDropdown');

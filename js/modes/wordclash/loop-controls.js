@@ -521,7 +521,7 @@ function wcRenderLoop(now) {
           aqTargVx = Math.cos(p.wanderAngle) * p.cruiseSpeed * 1.32;
           aqTargVy = Math.sin(p.wanderAngle) * p.cruiseSpeed * 1.05;
           aqEase = 0.062;
-        } else if (aqSpecId === 'vip_sakura_jellyfish') {
+        } else if (typeof wcAqIsJellyfishSpecId === 'function' ? wcAqIsJellyfishSpecId(aqSpecId) : (aqSpecId === 'vip_sakura_jellyfish')) {
           // Authentic Jellyfish vertical pulsing float: rhythmic upward bell jet contraction -> buoyant downward drift!
           var jWave = Math.sin(now * 0.0028 + (p.bobPhase || 0));
           var jPulse = Math.max(0, jWave);
@@ -897,7 +897,7 @@ function wcRenderLoop(now) {
       if (pitchSpecId === 'vip_squid_3d') {
         rawPitch = Math.atan2(p.vy, Math.abs(p.vx) + 0.32) * 0.92;
         maxPitchLim = 0.96; // ±55 degrees for true diagonal & steep squid jet-darts!
-      } else if (pitchSpecId === 'vip_sakura_jellyfish') {
+      } else if (typeof wcAqIsJellyfishSpecId === 'function' ? wcAqIsJellyfishSpecId(pitchSpecId) : (pitchSpecId === 'vip_sakura_jellyfish')) {
         rawPitch = (p.vx * 0.06);
         maxPitchLim = 0.14;
       } else if (pitchSpecId === 'vip_crystal_seahorse') {
@@ -2618,15 +2618,18 @@ function resetWordClashMiniW500Hof(e) {
   wcRenderMiniW500Card();
 }
 
-function resetWordClashHof(e) {
+function resetWordClashHof(e, fromRemote) {
   if (e) e.stopPropagation();
   wcHofWins = [];
-  wcWinStreak = { id: '', name: '', count: 0 };
+  wcWinStreak = { id: '', name: '', count: 0, updatedAt: Date.now() };
   wcMiniW500Hof = [];
   wcMiniW500.topPopTs = 0;
   wcSaveHof();
   wcSaveWinStreak();
   wcSaveMiniW500Hof();
+  if (!fromRemote && typeof window.notifyServerLeaderboardReset === 'function') {
+    window.notifyServerLeaderboardReset('wcHof');
+  }
   renderWordClashHof();
   wcRenderMiniW500Card();
   if (typeof showToast === 'function') showToast('Hall of Fame Word Clash & Top Player W500 direset!', 1800);
@@ -2771,6 +2774,13 @@ function syncWordClashSettingsUI() {
   if (uLbl) uLbl.textContent = wcSettings.uniqueScope === 'match' ? '1 Match Penuh' : 'Per Ronde';
   document.querySelectorAll('[data-wc-unique]').forEach(function(btn) {
     btn.classList.toggle('active', btn.getAttribute('data-wc-unique') === wcSettings.uniqueScope);
+  });
+
+  var minWL = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
+  var minWLLbl = document.getElementById('wcMinWordLenLabel');
+  if (minWLLbl) minWLLbl.textContent = minWL + '+ Huruf';
+  document.querySelectorAll('[data-wc-minlen]').forEach(function(btn) {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-minlen'), 10) === minWL);
   });
 
   var lagOn = wcSettings.lagGraceEnabled !== false;
@@ -2984,9 +2994,11 @@ function renderWordClashRuleCategoryPanel() {
   var p1 = document.getElementById('wcCatTier1Pill');
   var p2 = document.getElementById('wcCatTier2Pill');
   var p3 = document.getElementById('wcCatTier3Pill');
-  if (p1) { p1.textContent = 'T1 (3+): ' + sumT1; p1.classList.toggle('is-empty', sumT1 === 0); }
-  if (p2) { p2.textContent = 'T2 (5+): ' + sumT2; p2.classList.toggle('is-empty', sumT2 === 0); }
-  if (p3) { p3.textContent = 'T3 (7+/8+): ' + sumT3; p3.classList.toggle('is-empty', sumT3 === 0); }
+  var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
+  var t2Floor = Math.max(5, baseFloor);
+  if (p1) { p1.textContent = 'T1 (' + baseFloor + '+): ' + sumT1; p1.classList.toggle('is-empty', sumT1 === 0); }
+  if (p2) { p2.textContent = 'T2 (' + t2Floor + '+): ' + sumT2; p2.classList.toggle('is-empty', sumT2 === 0); }
+  if (p3) { p3.textContent = 'T3 (7+/11+): ' + sumT3; p3.classList.toggle('is-empty', sumT3 === 0); }
 
   var activePreset = wcDetectActiveRulePreset();
   document.querySelectorAll('[data-wc-preset]').forEach(function(btn) {
@@ -3143,6 +3155,17 @@ function setWordClashUniqueScope(scope, e) {
   syncWordClashSettingsUI();
   var scopeEl = document.getElementById('wcRuleScopeTag');
   if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? 'UNIK 1 MATCH' : 'KATA UNIK';
+}
+
+function setWordClashMinWordLen(len, e) {
+  if (e) e.stopPropagation();
+  var parsed = parseInt(len, 10);
+  wcSettings.minWordLen = isNaN(parsed) ? 5 : Math.max(3, Math.min(6, parsed));
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast('Min. Panjang Huruf: ' + wcSettings.minWordLen + '+ Huruf', 1600);
+  }
 }
 
 function setWordClashLagGrace(enabled, e) {

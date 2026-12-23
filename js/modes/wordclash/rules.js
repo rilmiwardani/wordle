@@ -505,32 +505,134 @@ var wcKbbiAffixedSet = new Set();
 var wcKbbiAffixedLoaded = false;
 var wcKbbiAffixedReady = false;
 function wcLoadKbbiAffixed() {
-  if (wcKbbiAffixedLoaded || typeof fetch !== 'function') return;
+  if (wcKbbiAffixedLoaded || wcKbbiAffixedReady || typeof fetch !== 'function') return;
   wcKbbiAffixedLoaded = true;
   fetch('wordlist/kbbi_affixed.txt')
     .then(function(r) { return r && r.ok ? r.text() : ''; })
     .then(function(txt) {
-      if (!txt) return;
+      if (!txt) { wcKbbiAffixedLoaded = false; return; }
       var lines = txt.split(/\r?\n/);
       for (var i = 0; i < lines.length; i++) {
         var w = lines[i].trim().toUpperCase();
         if (w) wcKbbiAffixedSet.add(w);
       }
       wcKbbiAffixedReady = wcKbbiAffixedSet.size > 1000;
+      if (!wcKbbiAffixedReady) wcKbbiAffixedLoaded = false;
     })
-    .catch(function() {});
+    .catch(function() { wcKbbiAffixedLoaded = false; });
 }
 wcLoadKbbiAffixed();
 
 function wcIsKbbiRootWord(w) {
   if (!w) return false;
+  if (!wcKbbiAffixedReady && !wcKbbiAffixedLoaded) wcLoadKbbiAffixed();
   if (wcKbbiAffixedReady) {
     if (wcKbbiAffixedSet.has(w)) return false;
-    if (typeof fullValidDictionary !== 'undefined' && fullValidDictionary && fullValidDictionary.has(w)) {
-      return true;
-    }
+    if (wcIsValidDictionaryWord(w)) return true;
   }
   return !/^(ME|PE|BE|TE|KE|SE|DI)/.test(w) && !/(AN|KAN|NYA|LAH|KAH|PUN|I)$/.test(w);
+}
+
+var WC_KBBI_PREFIX_STRIP_RULES = [
+  ['MEMPER', ['']], ['DIPER', ['']], ['TERPER', ['']], ['SEPER', ['']],
+  ['MENG', ['', 'K']], ['PENG', ['', 'K']],
+  ['MENY', ['S', '']], ['PENY', ['S', '']],
+  ['MEM', ['', 'P', 'B']], ['PEM', ['', 'P', 'B']],
+  ['MEN', ['', 'T']], ['PEN', ['', 'T']],
+  ['ME', ['']], ['PE', ['']],
+  ['BER', ['']], ['BEL', ['']], ['BE', ['']],
+  ['PER', ['']], ['PEL', ['']],
+  ['TER', ['']], ['TE', ['']],
+  ['KE', ['']], ['SE', ['']], ['DI', ['']]
+];
+
+function wcIsKnownKbbiRootStem(stem, minLen) {
+  return stem.length >= (minLen || 3) && !wcKbbiAffixedSet.has(stem) && wcIsValidDictionaryWord(stem);
+}
+
+function wcStripKbbiPrefixCands(w) {
+  var out = [];
+  for (var i = 0; i < WC_KBBI_PREFIX_STRIP_RULES.length; i++) {
+    var pre = WC_KBBI_PREFIX_STRIP_RULES[i][0];
+    var restores = WC_KBBI_PREFIX_STRIP_RULES[i][1];
+    if (w.length > pre.length + 2 && w.indexOf(pre) === 0) {
+      var rest = w.slice(pre.length);
+      for (var j = 0; j < restores.length; j++) out.push(restores[j] + rest);
+    }
+  }
+  return out;
+}
+
+function wcStripKbbiSuffixCands(w) {
+  var out = [];
+  var sufs = ['KAN', 'NYA', 'AN'];
+  for (var i = 0; i < sufs.length; i++) {
+    var s = sufs[i];
+    if (w.length > s.length + 2 && w.slice(-s.length) === s) {
+      out.push(w.slice(0, -s.length));
+    }
+  }
+  return out;
+}
+
+function wcClassifyKbbiAffix(w) {
+  if (!w) return { pre: false, suf: false };
+  if (!wcKbbiAffixedReady && !wcKbbiAffixedLoaded) wcLoadKbbiAffixed();
+  var rawPre = /^(ME|PE|BE|TE|KE|SE|DI)/.test(w);
+  var rawSuf = /(AN|KAN|NYA)$/.test(w);
+  if (!wcKbbiAffixedReady) return { pre: rawPre, suf: rawSuf };
+  // Kata dasar resmi KBBI (tidak ada di kbbi_affixed.txt) tidak memiliki awalan/akhiran imbuhan
+  if (!wcKbbiAffixedSet.has(w)) return { pre: false, suf: false };
+  if (rawPre && !rawSuf) return { pre: true, suf: false };
+  if (!rawPre && rawSuf) return { pre: false, suf: true };
+  if (!rawPre && !rawSuf) return { pre: false, suf: false };
+
+  // Kata berimbuhan yang huruf depan & belakangnya cocok pola keduanya:
+  // bedakan awalan saja (MEMAKAN=me+makan, MENEKAN=me+tekan, BERTANYA=ber+tanya),
+  // akhiran saja (TEMPATAN=tempat+an), atau konfiks (KEBAIKAN=ke+baik+an, KEBESARAN=ke+besar+an).
+  var preCands = wcStripKbbiPrefixCands(w);
+  var sufCands = wcStripKbbiSuffixCands(w);
+  var preRoots = [];
+  var sufRoots = [];
+  for (var i = 0; i < preCands.length; i++) {
+    if (wcIsKnownKbbiRootStem(preCands[i], 3)) preRoots.push(preCands[i]);
+  }
+  for (var j = 0; j < sufCands.length; j++) {
+    if (wcIsKnownKbbiRootStem(sufCands[j], 4)) sufRoots.push(sufCands[j]);
+  }
+  var confixRootLen = 0;
+  for (var k = 0; k < sufCands.length; k++) {
+    var inner = wcStripKbbiPrefixCands(sufCands[k]);
+    for (var m = 0; m < inner.length; m++) {
+      if (wcIsKnownKbbiRootStem(inner[m], 4) && inner[m].length > confixRootLen) {
+        confixRootLen = inner[m].length;
+      }
+    }
+  }
+  var preHasLongRoot = preRoots.some(function(r) { return r.length >= 4; });
+  var sufHasLongRoot = sufRoots.some(function(r) { return r.length >= 5; });
+
+  if (preHasLongRoot && (!sufHasLongRoot || confixRootLen < 4)) {
+    // Jika akar hasil kupas awalan itu sendiri merupakan akar+akhiran (mis. KEBESARAN -> BESARAN -> BESAR), itu konfiks
+    var preRootIsDerived = preRoots.some(function(pr) {
+      return wcStripKbbiSuffixCands(pr).some(function(sr) { return wcIsKnownKbbiRootStem(sr, 4); });
+    });
+    if (preRootIsDerived) return { pre: true, suf: true };
+    return { pre: true, suf: false };
+  }
+  if (sufRoots.length > 0 && !preHasLongRoot) {
+    if (confixRootLen >= 4) return { pre: true, suf: true };
+    return { pre: false, suf: true };
+  }
+  return { pre: true, suf: true };
+}
+
+function wcHasKbbiPrefixAffix(w) {
+  return wcClassifyKbbiAffix(w).pre;
+}
+
+function wcHasKbbiSuffixAffix(w) {
+  return wcClassifyKbbiAffix(w).suf;
 }
 
 // Compact catalog of all 259 Short Fuse rules + 17 Indonesian KBBI natural replacements
@@ -596,32 +698,24 @@ function wcBuildShortFuseCatalog() {
     add('sf_id_ew_' + p, i === 0 ? 1 : 3, 'ENDS_WITH', '···' + p, [p], 4, 99, 0, 0, 'id');
   });
 
-  // ── 3. LENGTH (27) ──
-  add('sf_t1_ex3', 1, 'EXACT_LENGTH', '3', [], 3, 99, 3, 0, 'all');
-  add('sf_t1_ex4', 1, 'EXACT_LENGTH', '4', [], 3, 99, 4, 0, 'all');
-  add('sf_t1_ex5', 1, 'EXACT_LENGTH', '5', [], 3, 99, 5, 0, 'all');
-  add('sf_t1_max4', 1, 'MAX_LENGTH', '3–4', [], 3, 4, 0, 0, 'all');
-  add('sf_t1_max5', 1, 'MAX_LENGTH', '≤ 5', [], 3, 5, 0, 0, 'all');
-  add('sf_t1_r45', 1, 'LENGTH_RANGE', '4–5', [], 4, 5, 0, 0, 'all');
-  add('sf_t1_r56', 1, 'LENGTH_RANGE', '5–6', [], 5, 6, 0, 0, 'all');
+  // ── 3. LENGTH (Dynamic 3–6+ configurable floor; no range/either/max rules with overly broad word choices) ──
+  add('sf_t1_ex5', 1, 'EXACT_LENGTH', '5', [], 5, 99, 5, 0, 'all');
   add('sf_t1_min5', 1, 'MIN_LENGTH', '5+', [], 5, 99, 0, 0, 'all');
   add('sf_t1_min6', 1, 'MIN_LENGTH', '6+', [], 6, 99, 0, 0, 'all');
   add('sf_t1_even', 1, 'EVEN_LENGTH', 'GENAP', [], 4, 99, 0, 0, 'all');
-  add('sf_t1_odd', 1, 'ODD_LENGTH', 'GANJIL', [], 5, 99, 0, 0, 'all');
+  add('sf_t1_odd', 1, 'ODD_LENGTH', 'GANJIL', [], 3, 99, 0, 0, 'all');
   ['C','S','M','P'].forEach(function(p) {
     add('sf_t2_6sw_' + p, 2, 'MIN_LENGTH_STARTS', '6+ / ' + p, [p], 6, 99, 0, 0, 'all');
   });
-  add('sf_t2_ex5', 2, 'EXACT_LENGTH', '5', [], 3, 99, 5, 0, 'all');
-  add('sf_t2_ex6', 2, 'EXACT_LENGTH', '6', [], 3, 99, 6, 0, 'all');
+  add('sf_t2_ex5', 2, 'EXACT_LENGTH', '5', [], 5, 99, 5, 0, 'all');
+  add('sf_t2_ex6', 2, 'EXACT_LENGTH', '6', [], 6, 99, 6, 0, 'all');
   add('sf_t2_min7', 2, 'MIN_LENGTH', '7+', [], 7, 99, 0, 0, 'all');
-  add('sf_t2_r67', 2, 'LENGTH_RANGE', '6–7', [], 6, 7, 0, 0, 'all');
-  add('sf_t3_ex7', 3, 'EXACT_LENGTH', '7', [], 3, 99, 7, 0, 'all');
-  add('sf_t3_ex8', 3, 'EXACT_LENGTH', '8', [], 3, 99, 8, 0, 'all');
-  add('sf_t3_ex9', 3, 'EXACT_LENGTH', '9', [], 3, 99, 9, 0, 'all');
+  add('sf_t3_ex7', 3, 'EXACT_LENGTH', '7', [], 7, 99, 7, 0, 'all');
+  add('sf_t3_ex8', 3, 'EXACT_LENGTH', '8', [], 8, 99, 8, 0, 'all');
+  add('sf_t3_ex9', 3, 'EXACT_LENGTH', '9', [], 9, 99, 9, 0, 'all');
   add('sf_t3_min8', 3, 'MIN_LENGTH', '8+', [], 8, 99, 0, 0, 'all');
   add('sf_t3_min9', 3, 'MIN_LENGTH', '9+', [], 9, 99, 0, 0, 'all');
   add('sf_t3_min10', 3, 'MIN_LENGTH', '10+', [], 10, 99, 0, 0, 'all');
-  add('sf_t3_r78', 3, 'LENGTH_RANGE', '7–8', [], 7, 8, 0, 0, 'all');
   add('sf_t3_7sw_R', 3, 'MIN_LENGTH_STARTS', '7+ / R', ['R'], 7, 99, 0, 0, 'all');
 
   // ── 4. FORBIDDEN (18) ──
@@ -1521,6 +1615,53 @@ function wcBuildShortFuseCatalog() {
   ]);
   addTtsPack('en', 'sf_en_ex_tts_', [
     [3, ["UN____E_NESS","PRE_____A_ION","UN_____E_NESS"]],
+  ]);
+
+  // ── Expanded Multi-Letter CONTAINS Pack (+253 KBBI-verified ID 2/3/4-letter combos across T1/T2/T3/Ekstrem 11+) ──
+  function addMultiContainsPack(tier, rType, minLen, rows) {
+    for (var i = 0; i < rows.length; i++) {
+      var ls = rows[i];
+      var tok = ls.join(', ');
+      add('sf_id_mc_t' + tier + '_' + ls.length + '_' + ls.join(''), tier, rType, tok, ls, minLen, 99, 0, 0, 'id');
+    }
+  }
+  addMultiContainsPack(1, 'CONTAINS_BOTH', 3, [
+    ["D","M"],["H","R"],["C","N"],["J","N"],["H","M"],["D","S"],["B","P"],["H","K"],["D","G"],["D","P"],["D","L"],["D","T"],
+    ["M","Y"],["B","D"],["C","K"],["B","H"],["H","P"],["H","L"],["C","R"],["J","R"],["G","H"],["K","Y"],["R","Y"],["J","M"],
+    ["J","K"],["C","M"],["N","W"],["C","P"],["P","Y"],["G","J"],["C","G"],["J","T"],["F","N"],["C","T"],["T","Y"],["F","S"]
+  ]);
+  addMultiContainsPack(1, 'CONTAINS_ALL_THREE', 3, [
+    ["E","M","N"],["E","N","R"],["E","G","N"],["A","G","N"],["A","N","R"],["E","K","R"],["E","R","T"],["A","N","S"],["E","K","M"],
+    ["A","K","M"],["A","K","T"],["A","G","M"],["K","M","U"],["M","R","U"],["B","R","U"],["K","T","U"],["S","T","U"],["B","T","U"]
+  ]);
+  addMultiContainsPack(2, 'CONTAINS_ALL_THREE', 5, [
+    ["C","G","M"],["L","M","Y"],["P","U","Y"],["B","C","R"],["E","H","Y"],["F","N","S"],["R","T","Y"],["B","D","S"],["F","K","R"],["H","N","Y"],
+    ["D","P","T"],["F","N","T"],["G","J","K"],["C","G","K"],["G","J","R"],["F","M","N"],["G","J","M"],["H","L","P"],["E","F","L"],["D","N","Y"],
+    ["B","C","N"],["F","K","T"],["H","K","P"],["F","M","R"],["D","E","Y"],["C","K","P"],["B","H","S"],["E","M","W"],["K","T","Y"],["B","D","G"],
+    ["H","P","S"],["F","K","S"],["C","G","R"],["C","K","T"],["D","G","S"],["B","M","Y"],["K","P","Y"],["B","H","L"],["E","J","S"],["H","S","T"],
+    ["C","P","U"],["J","P","R"],["J","T","U"],["M","S","Y"],["T","U","Y"],["A","B","W"],["A","P","W"],["C","K","L"],["G","H","T"],["F","S","T"],
+    ["C","G","U"],["A","F","G"],["G","J","U"],["H","L","S"],["B","D","T"],["C","M","P"]
+  ]);
+  addMultiContainsPack(2, 'CONTAINS_ALL_FOUR', 5, [
+    ["G","K","M","N"],["K","M","N","R"],["K","N","R","T"],["G","M","N","R"],["G","K","N","R"],["G","N","P","R"],["G","L","M","N"],["K","N","R","S"],["G","N","R","T"],
+    ["K","M","N","T"],["B","K","N","R"],["K","N","P","R"],["K","R","S","T"],["B","K","R","T"],["K","M","R","T"],["G","K","L","M"],["M","P","S","T"],["G","L","M","P"],
+    ["G","M","P","S"],["L","M","P","S"],["G","M","S","T"],["L","P","S","T"],["G","P","S","T"],["G","L","P","S"],["B","L","S","T"],["B","P","S","T"]
+  ]);
+  addMultiContainsPack(3, 'CONTAINS_ALL_THREE', 7, [
+    ["K","M","N"],["K","N","R"],["G","M","N"],["G","K","N"],["M","N","R"],["K","N","T"],["N","R","T"],["N","P","R"],["G","K","M"],["K","N","S"],["K","M","R"],
+    ["G","N","P"],["N","R","S"],["K","N","P"],["M","N","P"],["K","R","T"],["M","N","S"],["K","M","T"],["G","K","R"],["K","M","S"],["G","M","R"],["K","P","R"],
+    ["M","P","R"],["B","K","R"],["M","R","T"],["M","R","S"],["G","M","S"],["G","P","S"],["P","S","T"],["G","L","P"],["G","P","T"],["G","S","T"],["G","L","S"],
+    ["L","S","T"],["L","P","S"],["B","S","T"],["G","L","T"],["B","G","P"],["L","P","T"],["B","L","T"],["B","P","T"],["B","L","S"],["B","L","Y"],["H","L","Y"]
+  ]);
+  addMultiContainsPack(3, 'CONTAINS_ALL_FOUR', 7, [
+    ["F","N","S","T"],["K","M","S","Y"],["F","M","N","T"],["F","M","R","S"],["H","K","N","Y"],["B","G","K","P"],["K","M","P","Y"],["F","K","M","S"],["G","H","K","T"],
+    ["F","G","N","S"],["D","K","N","Y"],["D","M","S","T"],["G","H","M","P"],["B","H","N","S"],["D","M","P","S"],["F","G","K","N"],["F","K","M","R"],["B","K","M","Y"],
+    ["D","G","K","S"],["D","G","M","S"],["H","N","S","T"],["D","G","K","P"],["D","K","P","T"],["F","G","M","N"],["F","K","S","T"],["D","G","L","M"],["D","G","M","P"],
+    ["H","K","L","R"],["B","D","K","M"],["B","G","S","T"],["H","L","N","S"],["B","G","L","P"],["B","H","K","T"],["G","H","K","L"],["M","R","T","Y"],["C","K","P","R"],
+    ["H","K","M","Y"],["M","R","S","Y"],["J","K","N","S"],["D","H","K","M"],["F","K","M","T"],["G","H","M","T"],["K","R","S","Y"],["D","G","R","S"],["N","S","T","Y"],
+    ["B","G","H","M"],["D","L","N","T"],["F","M","R","T"],["G","H","L","M"],["F","N","P","S"],["G","H","P","T"],["G","H","R","T"],["D","L","R","S"],["D","P","S","T"],
+    ["F","L","N","S"],["D","G","H","N"],["D","G","P","S"],["H","L","P","R"],["H","L","N","T"],["B","G","P","T"],["D","G","R","T"],["B","H","L","N"],["P","R","T","Y"],
+    ["L","N","R","Y"],["H","L","R","T"],["H","N","R","Y"],["B","N","P","Y"],["J","L","N","R"],["D","H","N","P"],["D","L","R","T"],["D","N","P","Y"],["D","L","P","R"],["D","H","P","R"]
   ]);
 
   // Anti-Dictionary Elite Tier 3 Rules (Indonesia — genuinely tough even with a KBBI dictionary in hand!)
@@ -2431,24 +2572,45 @@ function wcBuildShortFuseCatalog() {
   add('sf_id_kb3_noBot12', 3, 'NO_BOT_KB_ROW', 'NO BAWAH 12+', [], 12, 99, 0, 0, 'id');
   add('sf_id_kb3_noBotAE8',3, 'NO_BOT_KB_NO_TWO', 'NO BWH+A/E', ['A','E'], 8, 99, 0, 0, 'id');
 
-  // Kata Dasar Resmi KBBI & Anti-Imbuhan (+6 Tier 2, +11 Tier 3 calibrated <= 2,000 KBBI root words)
-  add('sf_id_aa2_noPre',  2, 'NO_PREFIX_AFF', 'NO AWALAN', [], 6, 99, 0, 0, 'id');
-  add('sf_id_aa2_noSuf',  2, 'NO_SUFFIX_AFF', 'NO AKHIRAN', [], 7, 99, 0, 0, 'id');
-  add('sf_id_aa2_pure7',  2, 'PURE_ROOT_NO_AFFIX', 'DASAR 7+', [], 7, 99, 0, 0, 'id');
-  add('sf_id_aa2_pure9',  2, 'PURE_ROOT_NO_AFFIX', 'DASAR 9+', [], 9, 99, 0, 0, 'id');
-  add('sf_id_aa2_pure11', 2, 'PURE_ROOT_NO_AFFIX', 'DASAR 11+', [], 11, 99, 0, 0, 'id');
-  add('sf_id_aa2_pure14', 2, 'PURE_ROOT_NO_AFFIX', 'DASAR 14+', [], 14, 99, 0, 0, 'id');
-  add('sf_id_aa3_pure15', 3, 'PURE_ROOT_NO_AFFIX', 'DASAR 15+', [], 15, 99, 0, 0, 'id');
-  add('sf_id_aa3_pure16', 3, 'PURE_ROOT_NO_AFFIX', 'DASAR 16+', [], 16, 99, 0, 0, 'id');
-  add('sf_id_aa3_H',      3, 'PURE_ROOT_CONTAINS', 'DASAR+H 11+', ['H'], 11, 99, 0, 0, 'id');
-  add('sf_id_aa3_C',      3, 'PURE_ROOT_CONTAINS', 'DASAR+C 9+', ['C'], 9, 99, 0, 0, 'id');
-  add('sf_id_aa3_J',      3, 'PURE_ROOT_CONTAINS', 'DASAR+J 9+', ['J'], 9, 99, 0, 0, 'id');
-  add('sf_id_aa3_W',      3, 'PURE_ROOT_CONTAINS', 'DASAR+W 9+', ['W'], 9, 99, 0, 0, 'id');
-  add('sf_id_aa3_Y',      3, 'PURE_ROOT_CONTAINS', 'DASAR+Y 9+', ['Y'], 9, 99, 0, 0, 'id');
-  add('sf_id_aa3_V',      3, 'PURE_ROOT_CONTAINS', 'DASAR+V 9+', ['V'], 9, 99, 0, 0, 'id');
-  add('sf_id_aa3_Z',      3, 'PURE_ROOT_CONTAINS', 'DASAR+Z 9+', ['Z'], 9, 99, 0, 0, 'id');
-  add('sf_id_aa3_F11',    3, 'PURE_ROOT_CONTAINS', 'DASAR+F 11+', ['F'], 11, 99, 0, 0, 'id');
-  add('sf_id_aa3_B11',    3, 'PURE_ROOT_CONTAINS', 'DASAR+B 11+', ['B'], 11, 99, 0, 0, 'id');
+  // Kata Dasar Resmi KBBI & Anti-Imbuhan (72 unique rules across T1/T2/T3 — ZERO redundant multi-length duplicates!)
+  add('sf_id_aa1_pure',   1, 'PURE_ROOT_NO_AFFIX', 'KATA DASAR', [], 3, 99, 0, 0, 'id');
+  add('sf_id_aa2_noPre',  2, 'NO_PREFIX_AFF', 'NO AWALAN', [], 5, 99, 0, 0, 'id');
+  add('sf_id_aa2_noSuf',  2, 'NO_SUFFIX_AFF', 'NO AKHIRAN', [], 5, 99, 0, 0, 'id');
+  add('sf_id_aa2_noBoth', 2, 'NO_AFFIX_BOTH', 'NO IMBUHAN', [], 5, 99, 0, 0, 'id');
+  // Kata Dasar Awalan (unique letter per rule, no multi-length clones)
+  ['A','B','G','K','L','M','P','R','S','T'].forEach(function(ch) {
+    add('sf_id_aa_t1_sw_' + ch, 1, 'PURE_ROOT_STARTS', 'DASAR ' + ch + '···', [ch], 3, 99, 0, 0, 'id');
+  });
+  ['C','D','E','F','H','I','J','N','O','W'].forEach(function(ch) {
+    add('sf_id_aa_t2_sw_' + ch, 2, 'PURE_ROOT_STARTS', 'DASAR ' + ch + '···', [ch], 5, 99, 0, 0, 'id');
+  });
+  ['U','V','Y','Z'].forEach(function(ch) {
+    add('sf_id_aa_t3_sw_' + ch, 3, 'PURE_ROOT_STARTS', 'DASAR ' + ch + '···', [ch], 7, 99, 0, 0, 'id');
+  });
+  // Kata Dasar Akhiran (unique letter per rule)
+  ['A','I','K','L','N','R','S','T'].forEach(function(ch) {
+    add('sf_id_aa_t1_ew_' + ch, 1, 'PURE_ROOT_ENDS', 'DASAR ···' + ch, [ch], 3, 99, 0, 0, 'id');
+  });
+  ['E','G','H','M','O','P','U'].forEach(function(ch) {
+    add('sf_id_aa_t2_ew_' + ch, 2, 'PURE_ROOT_ENDS', 'DASAR ···' + ch, [ch], 5, 99, 0, 0, 'id');
+  });
+  ['B','D','F'].forEach(function(ch) {
+    add('sf_id_aa_t3_ew_' + ch, 3, 'PURE_ROOT_ENDS', 'DASAR ···' + ch, [ch], 7, 99, 0, 0, 'id');
+  });
+  // Kata Dasar Tanpa Huruf (unique letter per rule)
+  ['A','E','I','O','U'].forEach(function(ch) {
+    add('sf_id_aa_t2_no_' + ch, 2, 'PURE_ROOT_NO_LETTER', 'DASAR NO ' + ch, [ch], 5, 99, 0, 0, 'id');
+  });
+  ['N','R','S','T'].forEach(function(ch) {
+    add('sf_id_aa_t3_no_' + ch, 3, 'PURE_ROOT_NO_LETTER', 'DASAR NO ' + ch, [ch], 7, 99, 0, 0, 'id');
+  });
+  // Kata Dasar + Huruf (unique letter per rule)
+  ['D','G','K','L','M','P','R','S'].forEach(function(ch) {
+    add('sf_id_aa_t2_c_' + ch, 2, 'PURE_ROOT_CONTAINS', 'DASAR+' + ch, [ch], 5, 99, 0, 0, 'id');
+  });
+  ['B','C','F','H','J','V','W','Y','Z'].forEach(function(ch) {
+    add('sf_id_aa_t3_c_' + ch, 3, 'PURE_ROOT_CONTAINS', 'DASAR+' + ch, [ch], 7, 99, 0, 0, 'id');
+  });
 
   // Suku Kata (NEW category: +3 Tier 1, +4 Tier 2, +8 Tier 3)
   add('sf_id_syl1_ex2',   1, 'EXACT_SYLLABLES', '2 SUKU', [], 3, 99, 0, 2, 'id');
@@ -2475,9 +2637,11 @@ function wcBuildShortFuseCatalog() {
 var WC_SF_CATALOG = wcBuildShortFuseCatalog();
 
 function wcEvalSfRule(w, d) {
+  var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
+  var reqMin = Math.max(3, d.minL || baseFloor);
   if (!w || w.length < 3) return false;
   if (d.exactL && w.length !== d.exactL) return false;
-  if (w.length < d.minL || w.length > d.maxL) return false;
+  if (w.length < reqMin || w.length > d.maxL) return false;
   var p = d.params;
   var c = d.cnt;
   switch (d.type) {
@@ -2906,13 +3070,21 @@ function wcEvalSfRule(w, d) {
     case 'NO_BOT_KB_NO_TWO':
       return !/[ZXCVBNM]/.test(w) && w.indexOf(p[0]) === -1 && w.indexOf(p[1]) === -1;
     case 'NO_PREFIX_AFF':
-      return !/^(ME|PE|BE|TE|KE|SE|DI)/.test(w);
+      return !wcHasKbbiPrefixAffix(w);
     case 'NO_SUFFIX_AFF':
-      return !/(AN|KAN|NYA)$/.test(w);
+      return !wcHasKbbiSuffixAffix(w);
+    case 'NO_AFFIX_BOTH':
+      return !wcHasKbbiPrefixAffix(w) && !wcHasKbbiSuffixAffix(w);
     case 'PURE_ROOT_NO_AFFIX':
       return wcIsKbbiRootWord(w);
     case 'PURE_ROOT_CONTAINS':
       return wcIsKbbiRootWord(w) && w.indexOf(p[0]) !== -1;
+    case 'PURE_ROOT_STARTS':
+      return wcIsKbbiRootWord(w) && w.indexOf(p[0]) === 0;
+    case 'PURE_ROOT_ENDS':
+      return wcIsKbbiRootWord(w) && w.slice(-p[0].length) === p[0];
+    case 'PURE_ROOT_NO_LETTER':
+      return wcIsKbbiRootWord(w) && w.indexOf(p[0]) === -1;
     case 'EXACT_SYLLABLES':
       return wcCountSyllables(w) === c;
     case 'MIN_SYLLABLES':
@@ -2969,7 +3141,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       break;
     case 'CONTAINS_NO_LETTERS': {
       var forb = p.slice(1);
-      var forbTitle = forb.length === 1 ? ('"' + forb[0] + '"') : forb.join(isEn ? ' / ' : '/');
+      var forbTitle = forb.length === 1 ? ('"' + forb[0] + '"') : forb.join(', ');
       title = isEn ? ('HAS "' + p[0] + '" · NO ' + forbTitle) : ('ADA "' + p[0] + '" · TANPA ' + forbTitle);
       sub = isEn ? ('Must include "' + p[0] + '" without ' + forb.join(', ')) : ('Ada "' + p[0] + '" & tanpa ' + forb.join(', '));
       break;
@@ -3011,14 +3183,24 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       title = isEn ? (d.minL + ' OR ' + d.maxL + ' LETTERS') : (d.minL + ' ATAU ' + d.maxL + ' HURUF');
       sub = isEn ? ('Must be ' + d.minL + '–' + d.maxL + ' letters long') : ('Panjang kata hanya ' + d.minL + ' atau ' + d.maxL + ' huruf');
       break;
-    case 'EVEN_LENGTH':
+    case 'EVEN_LENGTH': {
+      var evMin = Math.max(4, d.minL || 4);
+      if (evMin % 2 === 1) evMin += 1;
       title = isEn ? 'EVEN LETTER COUNT' : 'JUMLAH HURUF GENAP';
-      sub = isEn ? '4, 6, 8, or 10+ letters long' : 'Panjang kata 4, 6, 8, atau 10+ huruf';
+      sub = isEn
+        ? (evMin + ', ' + (evMin + 2) + ', ' + (evMin + 4) + ', or ' + (evMin + 6) + '+ letters long')
+        : ('Panjang kata ' + evMin + ', ' + (evMin + 2) + ', ' + (evMin + 4) + ', atau ' + (evMin + 6) + '+ huruf');
       break;
-    case 'ODD_LENGTH':
+    }
+    case 'ODD_LENGTH': {
+      var odMin = Math.max(3, d.minL || 3);
+      if (odMin % 2 === 0) odMin += 1;
       title = isEn ? 'ODD LETTER COUNT' : 'JUMLAH HURUF GANJIL';
-      sub = isEn ? '5, 7, 9, or 11+ letters long' : 'Panjang kata 5, 7, 9, atau 11+ huruf';
+      sub = isEn
+        ? (odMin + ', ' + (odMin + 2) + ', ' + (odMin + 4) + ', or ' + (odMin + 6) + '+ letters long')
+        : ('Panjang kata ' + odMin + ', ' + (odMin + 2) + ', ' + (odMin + 4) + ', atau ' + (odMin + 6) + '+ huruf');
       break;
+    }
     case 'MIN_LENGTH_STARTS':
       title = isEn ? (d.minL + '+ · STARTS "' + p[0] + '"') : (d.minL + '+ HURUF · AWAL "' + p[0] + '"');
       sub = isEn ? ('At least ' + d.minL + ' letters starting with ' + p[0]) : ('Min. ' + d.minL + ' huruf yang diawali "' + p[0] + '"');
@@ -3033,7 +3215,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       break;
     case 'NO_TWO_LETTERS':
     case 'NO_THREE_LETTERS':
-      title = isEn ? ('NO ' + p.join(' / ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(' / ') + ' (' + d.minL + '+)');
+      title = isEn ? ('NO ' + p.join(', ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(', ') + ' (' + d.minL + '+)');
       sub = isEn ? (d.minL + '+ letters avoiding ' + p.join(', ')) : ('Min. ' + d.minL + ' huruf tanpa huruf ' + p.join(', '));
       break;
     case 'STARTS_VOWEL':
@@ -3231,7 +3413,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       sub = isEn ? ('At least ' + d.cnt + ' distinct letters appear twice or more') : ('Ada ' + d.cnt + ' huruf berbeda muncul 2×+');
       break;
     case 'NO_FOUR_LETTERS':
-      title = isEn ? ('NO ' + p.join(' / ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(' / ') + ' (' + d.minL + '+)');
+      title = isEn ? ('NO ' + p.join(', ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(', ') + ' (' + d.minL + '+)');
       sub = isEn ? (d.minL + '+ letters without ' + p.join(', ')) : ('Min. ' + d.minL + ' huruf tanpa satu pun huruf ' + p.join(', '));
       break;
     case 'PURE_PALINDROME': {
@@ -3421,7 +3603,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       sub = isEn ? (d.minL + '+ letters: 3rd letter equals 3rd-to-last') : ('Min. ' + d.minL + ' huruf: huruf ke-3 = ke-3 dari akhir');
       break;
     case 'NO_FIVE_LETTERS':
-      title = isEn ? ('NO ' + p.join(' / ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join('/') + ' (' + d.minL + '+)');
+      title = isEn ? ('NO ' + p.join(', ') + ' (' + d.minL + '+)') : ('TANPA ' + p.join(', ') + ' (' + d.minL + '+)');
       sub = isEn ? (d.minL + '+ letters without ' + p.join(', ')) : ('Tanpa huruf ' + p.join(', '));
       break;
     case 'ALL_FIVE_VOWELS':
@@ -3445,7 +3627,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       sub = isEn ? ('Exactly ' + d.exactL + ' letters with "' + p[0] + '" dead center') : ('Pas ' + d.exactL + ' huruf dengan huruf tengah persis "' + p[0] + '"');
       break;
     case 'EXACT_LENGTH_NO_TWO':
-      title = isEn ? (d.exactL + ' LETTERS · NO ' + p[0] + '/' + p[1]) : (d.exactL + ' HURUF · TANPA ' + p[0] + ' / ' + p[1]);
+      title = isEn ? (d.exactL + ' LETTERS · NO ' + p[0] + ', ' + p[1]) : (d.exactL + ' HURUF · TANPA ' + p[0] + ', ' + p[1]);
       sub = isEn ? ('Exactly ' + d.exactL + ' letters without ' + p[0] + ' or ' + p[1]) : ('Pas ' + d.exactL + ' huruf tanpa huruf ' + p[0] + ' maupun ' + p[1]);
       break;
     case 'CONSONANT_CLUSTER_4':
@@ -3680,25 +3862,41 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       sub = isEn ? ('Starts ' + p[0] + '–' + p[1] + ' and ends ' + p[2] + '–' + p[3]) : ('Huruf pertama ' + p[0] + '–' + p[1] + ' dan huruf terakhir ' + p[2] + '–' + p[3]);
       break;
     case 'NO_BOT_KB_NO_TWO':
-      title = isEn ? ('NO BOTTOM KB · NO ' + p[0] + '/' + p[1]) : ('TANPA BAWAH KB + ' + p[0] + '/' + p[1]);
+      title = isEn ? ('NO BOTTOM KB · NO ' + p[0] + ', ' + p[1]) : ('TANPA BAWAH KB + ' + p[0] + ', ' + p[1]);
       sub = isEn ? ('FORBID: Z X C V B N M + ' + p[0] + ' ' + p[1]) : ('DILARANG: Z X C V B N M + ' + p[0] + ' ' + p[1]);
       subHtml = wcInlineLettersHtml('forbid', isEn ? 'FORBID' : 'DILARANG', ['ZXCVBNM', p[0] + p[1]], false);
       break;
     case 'NO_PREFIX_AFF':
-      title = isEn ? ('NO COMMON PREFIX (' + d.minL + '+)') : ('TANPA AWALAN IMBUHAN (' + d.minL + '+)');
-      sub = isEn ? ('Do NOT start with ME / PE / BE / TE / KE / SE / DI') : ('Bukan awal: ME·PE·BE·TE·KE·SE·DI');
+      title = isEn ? 'NO PREFIX AFFIX' : 'TANPA AWALAN IMBUHAN';
+      sub = isEn ? ('No ME-, PE-, BE-, TE-, KE-, SE-, DI- affix (root words OK)') : ('Bukan imbuhan ME-, PE-, BE-, TE-, KE-, SE-, DI- (kata dasar aman)');
       break;
     case 'NO_SUFFIX_AFF':
-      title = isEn ? ('NO COMMON SUFFIX (' + d.minL + '+)') : ('TANPA -AN/-KAN/-NYA');
-      sub = isEn ? ('Do NOT end with -AN / -KAN / -NYA') : ('Dilarang akhiran: -AN · -KAN · -NYA');
+      title = isEn ? 'NO SUFFIX AFFIX' : 'TANPA -AN, -KAN, -NYA';
+      sub = isEn ? ('No -AN, -KAN, -NYA suffix affix (root words OK)') : ('Bukan imbuhan -AN, -KAN, -NYA (kata dasar aman)');
+      break;
+    case 'NO_AFFIX_BOTH':
+      title = isEn ? 'NO PREFIX OR SUFFIX AFFIX' : 'TANPA AWALAN & AKHIRAN';
+      sub = isEn ? ('No ME-, PE-, BE-, TE-, KE-, SE-, DI- or -AN, -KAN, -NYA affixes (root words OK)') : ('Bukan imbuhan ME-, PE-, BE-, TE-, KE-, SE-, DI- & -AN, -KAN, -NYA (kata dasar aman)');
       break;
     case 'PURE_ROOT_NO_AFFIX':
-      title = isEn ? ('ROOT WORD (' + d.minL + '+)') : ('KATA DASAR (' + d.minL + '+)');
+      title = isEn ? 'ROOT WORD ONLY' : 'KATA DASAR MURNI';
       sub = isEn ? ('Official root word without affixes') : ('Kata dasar KBBI tanpa imbuhan');
       break;
     case 'PURE_ROOT_CONTAINS':
-      title = isEn ? ('ROOT WORD + "' + p[0] + '" (' + d.minL + '+)') : ('KATA DASAR + "' + p[0] + '" (' + d.minL + '+)');
-      sub = isEn ? ('Official root word containing "' + p[0] + '"') : ('Kata dasar KBBI yang ada huruf "' + p[0] + '"');
+      title = isEn ? ('ROOT WORD + "' + p[0] + '"') : ('KATA DASAR + "' + p[0] + '"');
+      sub = isEn ? ('Official root word containing "' + p[0] + '"') : ('Kata dasar KBBI tanpa imbuhan yang ada huruf "' + p[0] + '"');
+      break;
+    case 'PURE_ROOT_STARTS':
+      title = isEn ? ('ROOT STARTS "' + p[0] + '"') : ('KATA DASAR AWALAN "' + p[0] + '"');
+      sub = isEn ? ('Official root word starting with "' + p[0] + '"') : ('Kata dasar KBBI tanpa imbuhan berawalan "' + p[0] + '"');
+      break;
+    case 'PURE_ROOT_ENDS':
+      title = isEn ? ('ROOT ENDS "' + p[0] + '"') : ('KATA DASAR AKHIRAN "' + p[0] + '"');
+      sub = isEn ? ('Official root word ending with "' + p[0] + '"') : ('Kata dasar KBBI tanpa imbuhan berakhiran "' + p[0] + '"');
+      break;
+    case 'PURE_ROOT_NO_LETTER':
+      title = isEn ? ('ROOT NO "' + p[0] + '"') : ('KATA DASAR TANPA "' + p[0] + '"');
+      sub = isEn ? ('Official root word without "' + p[0] + '"') : ('Kata dasar KBBI tanpa imbuhan & tanpa huruf "' + p[0] + '"');
       break;
     case 'EXACT_SYLLABLES':
       title = isEn ? ('EXACTLY ' + d.cnt + ' SYLLABLES') : ('TEPAT ' + d.cnt + ' SUKU KATA');
@@ -3739,7 +3937,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
 function wcGetRuleGroup(t) {
   var u = String(t || '').toUpperCase();
   if (!u) return 'general';
-  if (u === 'NO_PREFIX_AFF' || u === 'NO_SUFFIX_AFF' || u === 'PURE_ROOT_NO_AFFIX' || u === 'PURE_ROOT_CONTAINS') return 'anti_affix';
+  if (u === 'NO_PREFIX_AFF' || u === 'NO_SUFFIX_AFF' || u === 'NO_AFFIX_BOTH' || u === 'PURE_ROOT_NO_AFFIX' || u === 'PURE_ROOT_CONTAINS' || u === 'PURE_ROOT_STARTS' || u === 'PURE_ROOT_ENDS' || u === 'PURE_ROOT_NO_LETTER') return 'anti_affix';
   if (u === 'EXACT_SYLLABLES' || u === 'MIN_SYLLABLES' || u === 'EXACT_SYLLABLES_NO_LETTER') return 'syllables';
   if (u.indexOf('VISUAL_') === 0) return 'visual';
   if (u === 'PURE_PALINDROME' || u === 'SUB_PALINDROME' || u === 'SEMORDNILAP' || u === 'MIRROR_EDGES' || u === 'REPEAT_EDGES' || u === 'HALVES_REPEAT' || u === 'VOWEL_PALINDROME' || u === 'CONS_PALINDROME' || u === 'PALINDROME_OR_MIN_LENGTH') return 'palindrome';
@@ -3864,11 +4062,12 @@ function wcFormatWordGridRule(clue, tierLabel, isEn) {
       tok = 'VALID';
   }
 
-  var wgMinL = 3, wgMaxL = 99, wgExactL = 0;
+  var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
+  var wgMinL = baseFloor, wgMaxL = 99, wgExactL = 0;
   if (clue.type === 'length') { wgMinL = clue.val; wgMaxL = clue.val; wgExactL = clue.val; }
-  else if (clue.type === 'length_min') { wgMinL = clue.val; }
+  else if (clue.type === 'length_min') { wgMinL = Math.max(baseFloor, clue.val); }
   else if (clue.type === 'length_max') { wgMaxL = clue.val; }
-  else if (clue.type === 'length_range') { wgMinL = clue.min; wgMaxL = clue.max; }
+  else if (clue.type === 'length_range') { wgMinL = Math.max(baseFloor, clue.min); wgMaxL = clue.max; }
   return {
     id: id,
     tier: tierLabel,
@@ -3880,7 +4079,7 @@ function wcFormatWordGridRule(clue, tierLabel, isEn) {
     lenMeta: { minL: wgMinL, maxL: wgMaxL, exactL: wgExactL },
     wgClue: clue,
     check: function(w) {
-      if (!w || w.length < 3) return false;
+      if (!w || w.length < wgMinL) return false;
       if (typeof checkWgClue === 'function') return checkWgClue(w, clue);
       return true;
     }
@@ -4073,13 +4272,13 @@ var WC_ID_CALIBRATED_TIER = {
   'sf_id_az_2B':2, 'sf_id_az_2D':2, 'sf_id_az_2H':2, 'sf_id_az_2F':2, 'sf_id_az_2J':2, 'sf_id_az_2W':3, 'sf_id_az_2Y':3, 'sf_id_az_2V':3,
   'sf_id_az_3A':2, 'sf_id_az_3B':3,
   'sf_id_stno8_G_A':3, 'sf_id_stno8_D_A':3, 'sf_id_stno8_F_A':3, 'sf_id_stno8_L_A':3, 'sf_id_stno8_O_A':3, 'sf_id_stno8_I_A':3, 'sf_id_stno8_J_E':3, 'sf_id_stno8_H_I':3, 'sf_id_stno8_C_N':3, 'sf_id_stno8_W_E':3, 'sf_id_stno8_E_I':3, 'sf_id_stno8_V_N':3, 'sf_id_st3_KOL':3, 'sf_id_st3_SIN':3, 'sf_id_st3_HID':3, 'sf_id_st3_TAK':3, 'sf_id_st3_SEN':3, 'sf_id_st3_GER':3, 'sf_id_st3_ELE':3, 'sf_id_st3_SAN':3,
-  'sf_id_st1_vdiff':1, 'sf_id_st1_vclust':1, 'sf_id_st1_vgt':1, 'sf_id_st3_onlyAU':3, 'sf_id_st3_onlyAO':3, 'sf_id_st3_onlyIU':3, 'sf_id_st3_onlyEI':3, 'sf_id_st3_onlyEU':3, 'sf_id_st3_onlyEO':3, 'sf_id_st3_onlyIO':3, 'sf_id_st3_onlyOU':3, 'sf_id_st3_onlyAOU':3, 'sf_id_st3_onlyEIU':3, 'sf_id_vis1_nodesc':1, 'sf_id_vis1_hole2':1, 'sf_id_vis1_hole3':1, 'sf_id_vis2_noasc':2, 'sf_id_vis2_desc2':2, 'sf_id_vis2_hole6':2, 'sf_id_vis3_nohole8':3, 'sf_id_vis3_str8':3, 'sf_id_vis3_hole7':3, 'sf_id_vis3_noasc10':3, 'sf_id_vis3_noasc11':3, 'sf_id_vis3_nodesc14':3, 'sf_id_vis3_desc4':3, 'sf_id_pos1_2A':1, 'sf_id_pos1_2E':1, 'sf_id_pos1_2I':1, 'sf_id_pos1_2lA':1, 'sf_id_pos1_2lN':1, 'sf_id_pos3_befGB':3, 'sf_id_pos3_befHK':3, 'sf_id_pos3_befBJ':3, 'sf_id_pos3_befDG':3, 'sf_id_pos3_befFT':3, 'sf_id_pos3_befCK':3, 'sf_id_pos3_befWR':3, 'sf_id_pos3_befJN':3, 'sf_id_pos3_befVT':3, 'sf_id_pos3_befZA':3, 'sf_id_pos3_2K':3, 'sf_id_pos3_2S':3, 'sf_id_pos3_2T':3, 'sf_id_pos3_2lK':3, 'sf_id_ab3_FZ':3, 'sf_id_ab3_BP':3, 'sf_id_ab3_AD_TZ':3, 'sf_id_ab3_SZ_AD':3, 'sf_id_kb3_noBot11':3, 'sf_id_kb3_noBot12':3, 'sf_id_kb3_noBotAE8':3, 'sf_id_aa2_noPre':2, 'sf_id_aa2_noSuf':2, 'sf_id_aa2_pure7':2, 'sf_id_aa2_pure9':2, 'sf_id_aa2_pure11':2, 'sf_id_aa2_pure14':2, 'sf_id_aa3_pure15':3, 'sf_id_aa3_pure16':3, 'sf_id_aa3_H':3, 'sf_id_aa3_C':3, 'sf_id_aa3_J':3, 'sf_id_aa3_W':3, 'sf_id_aa3_Y':3, 'sf_id_aa3_V':3, 'sf_id_aa3_Z':3, 'sf_id_aa3_F11':3, 'sf_id_aa3_B11':3, 'sf_id_syl1_ex2':1, 'sf_id_syl1_ex3':1, 'sf_id_syl1_min3':1, 'sf_id_syl2_ex4':2, 'sf_id_syl2_ex5':2, 'sf_id_syl2_ex6':2, 'sf_id_syl2_4noA':2, 'sf_id_syl3_ex7':3, 'sf_id_syl3_min7':3, 'sf_id_syl3_2syl8':3, 'sf_id_syl3_5noA':3, 'sf_id_syl3_5noI':2, 'sf_id_syl3_6noA':3, 'sf_id_syl3_6noE':3, 'sf_id_syl3_6noI':3, 'sf_id_syl3_ex8':3, 'sf_id_syl3_6noN':3
+  'sf_id_st1_vdiff':1, 'sf_id_st1_vclust':1, 'sf_id_st1_vgt':1, 'sf_id_st3_onlyAU':3, 'sf_id_st3_onlyAO':3, 'sf_id_st3_onlyIU':3, 'sf_id_st3_onlyEI':3, 'sf_id_st3_onlyEU':3, 'sf_id_st3_onlyEO':3, 'sf_id_st3_onlyIO':3, 'sf_id_st3_onlyOU':3, 'sf_id_st3_onlyAOU':3, 'sf_id_st3_onlyEIU':3, 'sf_id_vis1_nodesc':1, 'sf_id_vis1_hole2':1, 'sf_id_vis1_hole3':1, 'sf_id_vis2_noasc':2, 'sf_id_vis2_desc2':2, 'sf_id_vis2_hole6':2, 'sf_id_vis3_nohole8':3, 'sf_id_vis3_str8':3, 'sf_id_vis3_hole7':3, 'sf_id_vis3_noasc10':3, 'sf_id_vis3_noasc11':3, 'sf_id_vis3_nodesc14':3, 'sf_id_vis3_desc4':3, 'sf_id_pos1_2A':1, 'sf_id_pos1_2E':1, 'sf_id_pos1_2I':1, 'sf_id_pos1_2lA':1, 'sf_id_pos1_2lN':1, 'sf_id_pos3_befGB':3, 'sf_id_pos3_befHK':3, 'sf_id_pos3_befBJ':3, 'sf_id_pos3_befDG':3, 'sf_id_pos3_befFT':3, 'sf_id_pos3_befCK':3, 'sf_id_pos3_befWR':3, 'sf_id_pos3_befJN':3, 'sf_id_pos3_befVT':3, 'sf_id_pos3_befZA':3, 'sf_id_pos3_2K':3, 'sf_id_pos3_2S':3, 'sf_id_pos3_2T':3, 'sf_id_pos3_2lK':3, 'sf_id_ab3_FZ':3, 'sf_id_ab3_BP':3, 'sf_id_ab3_AD_TZ':3, 'sf_id_ab3_SZ_AD':3, 'sf_id_kb3_noBot11':3, 'sf_id_kb3_noBot12':3, 'sf_id_kb3_noBotAE8':3, 'sf_id_aa2_noPre':2, 'sf_id_aa2_noSuf':2, 'sf_id_syl1_ex2':1, 'sf_id_syl1_ex3':1, 'sf_id_syl1_min3':1, 'sf_id_syl2_ex4':2, 'sf_id_syl2_ex5':2, 'sf_id_syl2_ex6':2, 'sf_id_syl2_4noA':2, 'sf_id_syl3_ex7':3, 'sf_id_syl3_min7':3, 'sf_id_syl3_2syl8':3, 'sf_id_syl3_5noA':3, 'sf_id_syl3_5noI':2, 'sf_id_syl3_6noA':3, 'sf_id_syl3_6noE':3, 'sf_id_syl3_6noI':3, 'sf_id_syl3_ex8':3, 'sf_id_syl3_6noN':3
 };
 (function() {
   for (var i = 0; i < WC_SF_CATALOG.length; i++) {
     var d = WC_SF_CATALOG[i];
     if (!d || !d.id || WC_ID_CALIBRATED_TIER[d.id] !== undefined) continue;
-    if (d.id.indexOf('sf_id_inf3_t') === 0 || d.id.indexOf('sf_id_inf4_t') === 0 || d.id.indexOf('sf_id_ex_') === 0) {
+    if (d.id.indexOf('sf_id_inf3_t') === 0 || d.id.indexOf('sf_id_inf4_t') === 0 || d.id.indexOf('sf_id_ex_') === 0 || d.id.indexOf('sf_id_mc_') === 0 || d.id.indexOf('sf_id_aa') === 0) {
       WC_ID_CALIBRATED_TIER[d.id] = d.tier;
     }
   }
@@ -4119,7 +4318,8 @@ var WC_SD_EXCLUDE_ID = {
   sf_id_infng_GGR: 1, sf_id_az_c_X: 1, sf_id_az_sw_X: 1, sf_id_az_2Y: 1,
   sf_id_az_2V: 1, sf_id_az_3B: 1, sf_id_st3_onlyIU: 1, sf_id_st3_onlyOU: 1,
   sf_id_syl3_2syl8: 1,
-  sf_id_t3_1vt7: 1, sf_id_t3_same7: 1, sf_id_t3_mir2_6: 1, sf_id_t3_rep2_6: 1, sf_id_t3_altHand7: 1
+  sf_id_t3_1vt7: 1, sf_id_t3_same7: 1, sf_id_t3_mir2_6: 1, sf_id_t3_rep2_6: 1, sf_id_t3_altHand7: 1,
+  sf_id_aa_t3_sw_Z: 1, sf_id_aa_t3_sw_Y: 1, sf_id_aa_t3_ew_B: 1
 };
 var WC_SD_EXCLUDE_EN = {
   sf_t2_e1v: 1, sf_id_t3_nz5: 1, sf_id_t3_3K: 1, sf_id_t3_topkb6: 1,
@@ -4157,8 +4357,19 @@ var WC_ID_EXCLUDED_RULE_TYPES = {
   MORE_VOWELS_THAN_CONS: 1
 };
 
+var WC_EXCLUDED_BROAD_LEN_TYPES = {
+  LENGTH_RANGE: 1,
+  LENGTH_EITHER: 1,
+  MAX_LENGTH: 1,
+  LENGTH_MAX: 1,
+  length_range: 1,
+  length_either: 1,
+  length_max: 1
+};
+
 function wcEffectiveMinForStage(ruleType, baseMin, stageFloor) {
-  var req = Math.max(baseMin || 3, stageFloor || 3);
+  var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
+  var req = Math.max(3, baseMin || baseFloor, stageFloor || baseFloor);
   if (ruleType === 'HALVES_REPEAT' || ruleType === 'EQUAL_VOWELS_CONSONANTS' || ruleType === 'EVEN_LENGTH') {
     if (req % 2 === 1) req += 1;
   } else if (ruleType === 'MIDDLE_LETTER' || ruleType === 'FIRST_EQ_MIDDLE' || ruleType === 'LAST_EQ_MIDDLE' || ruleType === 'ODD_LENGTH') {
@@ -4169,11 +4380,12 @@ function wcEffectiveMinForStage(ruleType, baseMin, stageFloor) {
 
 function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
-  // 4-Stage Word-Length Escalation Ladder (ID & EN):
-  // R1-2: Tier 1 (Mudah/Easy, 3+) -> R3-4: Tier 2 (Sedang/Medium, 5+) -> R5-6: Tier 3 (Sulit/Hard, 7+) -> R7+: Sudden Death (Ekstrem/Extreme, 11+)
+  // 4-Stage Word-Length Escalation Ladder (ID & EN, configurable 3–6+ starting floor):
+  // R1-2: Tier 1 (Mudah/Easy, 3–6+) -> R3-4: Tier 2 (Sedang/Medium, max(5, floor)+) -> R5-6: Tier 3 (Sulit/Hard, 7+) -> R7+: Sudden Death (Ekstrem/Extreme, 11+)
   var isSuddenDeath = (roundNum >= 7);
   var tierIdx = roundNum <= 2 ? 1 : (roundNum <= 4 ? 2 : 3);
-  var stageFloor = tierIdx === 1 ? 3 : (tierIdx === 2 ? 5 : (isSuddenDeath ? 11 : 7));
+  var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
+  var stageFloor = tierIdx === 1 ? baseFloor : (tierIdx === 2 ? Math.max(5, baseFloor) : (isSuddenDeath ? 11 : 7));
   var tierLabel = tierIdx === 1
     ? (isEn ? ('ROUND ' + roundNum + ' · EASY') : ('RONDE ' + roundNum + ' · MUDAH'))
     : (tierIdx === 2
@@ -4190,6 +4402,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
   for (var si = 0; si < WC_SF_CATALOG.length; si++) {
     var sfDef = WC_SF_CATALOG[si];
     if (isEn ? sfDef.langF === 'id' : sfDef.langF === 'en') continue;
+    if (WC_EXCLUDED_BROAD_LEN_TYPES[sfDef.type]) continue;
     if (!isEn && WC_ID_EXCLUDED_RULE_TYPES[sfDef.type]) continue;
     if (tierMap[sfDef.id] !== tierIdx) continue;
     if (isSuddenDeath && sdExclude[sfDef.id]) continue;
@@ -4197,7 +4410,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
     if (openLengthOnly && ((sfDef.exactL && sfDef.exactL > 0) || (sfDef.maxL && sfDef.maxL < 99))) continue;
 
     var effSfDef = sfDef;
-    if (stageFloor > 3 && !sfDef.exactL) {
+    if (!sfDef.exactL) {
       var reqMin = wcEffectiveMinForStage(sfDef.type, sfDef.minL, stageFloor);
       if (reqMin > (sfDef.minL || 3)) {
         effSfDef = Object.assign({}, sfDef, { minL: reqMin });
@@ -4224,13 +4437,14 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
         .concat(typeof WG_CLUE_HARD !== 'undefined' ? WG_CLUE_HARD : []);
 
   for (var wi = 0; wi < allWg.length; wi++) {
+    if (allWg[wi] && WC_EXCLUDED_BROAD_LEN_TYPES[allWg[wi].type]) continue;
     var formattedWg = wcFormatWordGridRule(allWg[wi], tierLabel, isEn);
     if (tierMap[formattedWg.id] !== tierIdx) continue;
     if (isSuddenDeath && sdExclude[formattedWg.id]) continue;
-    var lm = formattedWg.lenMeta || { minL: 3, maxL: 99, exactL: 0 };
+    var lm = formattedWg.lenMeta || { minL: 5, maxL: 99, exactL: 0 };
     if ((lm.exactL && lm.exactL < stageFloor) || (lm.maxL && lm.maxL < stageFloor)) continue;
     if (openLengthOnly && ((lm.exactL && lm.exactL > 0) || (lm.maxL && lm.maxL < 99))) continue;
-    if (stageFloor > 3 && !lm.exactL && (lm.minL || 3) < stageFloor) {
+    if (!lm.exactL && (lm.minL || 3) < stageFloor) {
       lm.minL = stageFloor;
       formattedWg.lenMeta = lm;
       (function(ruleObj, floorLen) {

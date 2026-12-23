@@ -11,6 +11,7 @@ var wcSettings = {
   minDuration: 10,       // 5, 8, 10, 12, 15s floor duration per round
   maxPlayers: 30,        // 12, 20, 30, 40
   uniqueScope: 'round',  // 'round' | 'match'
+  minWordLen: 5,         // 3, 4, 5, 6 (default 5+) — starting min word length floor for R1-R2 (R3-R4 >= max(5, minWordLen), R5-R6 = 7+, R7+ = 11+)
   lagGraceEnabled: true, // true: +3s stream lag tolerance | false: straight to Clash
   streakStyle: 'space_evo', // 'space_evo' | 'alien' | 'astro' | 'rocket' | 'ufo' | 'saturn' | 'evo' | 'crab' | 'jelly' | 'squid' | 'octo' | 'wings' | 'off'
   arenaTheme: 'space',    // 'space' | 'aquarium' | 'constellation' | 'station' | 'off'
@@ -32,6 +33,12 @@ try {
     }
   }
 } catch (e) {}
+
+function wcGetBaseMinWordLen() {
+  var v = (typeof wcSettings !== 'undefined' && wcSettings) ? parseInt(wcSettings.minWordLen, 10) : 5;
+  if (isNaN(v)) return 5;
+  return Math.max(3, Math.min(6, v));
+}
 
 function wcParseJoinKeywords(raw) {
   var rawStr = String(raw == null ? '' : raw).trim();
@@ -112,7 +119,7 @@ try {
   }
 } catch (e) {}
 
-var wcWinStreak = { id: '', name: '', count: 0 };
+var wcWinStreak = { id: '', name: '', count: 0, updatedAt: 0 };
 try {
   var _savedWcStreak = localStorage.getItem('wordclash_winstreak_v1');
   if (_savedWcStreak) {
@@ -121,7 +128,8 @@ try {
       wcWinStreak = {
         id: _parsedSt.id,
         name: String(_parsedSt.name || ''),
-        count: Math.max(0, parseInt(_parsedSt.count, 10) || 0)
+        count: Math.max(0, parseInt(_parsedSt.count, 10) || 0),
+        updatedAt: Math.max(0, parseInt(_parsedSt.updatedAt, 10) || 0)
       };
     }
   }

@@ -497,11 +497,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const target = (payload && payload.target) ? String(payload.target) : '';
     console.log('[OBS] Remote ranking reset:', target);
     if (target === 'daily' && typeof window.execResetDailyLeaderboard === 'function') {
-      window.execResetDailyLeaderboard();
+      window.execResetDailyLeaderboard(true);
     } else if (target === 'all' && typeof window.execResetLeaderboard === 'function') {
-      window.execResetLeaderboard();
+      window.execResetLeaderboard(true);
     } else if (target === 'supporters' && typeof window.execResetTopSupporters === 'function') {
-      window.execResetTopSupporters();
+      window.execResetTopSupporters(true);
     }
   });
 
@@ -531,7 +531,7 @@ window.addEventListener('DOMContentLoaded', () => {
           if (typeof window.toggleWordClashBotDemo === 'function') window.toggleWordClashBotDemo();
           break;
         case 'resetHof':
-          if (typeof window.resetWordClashHof === 'function') window.resetWordClashHof();
+          if (typeof window.resetWordClashHof === 'function') window.resetWordClashHof(null, true);
           break;
         case 'battleFormat':
           if (typeof window.setWordClashBattleFormat === 'function') window.setWordClashBattleFormat(val);
@@ -541,6 +541,9 @@ window.addEventListener('DOMContentLoaded', () => {
           break;
         case 'rulePreset':
           if (typeof window.applyWordClashRulePreset === 'function') window.applyWordClashRulePreset(val);
+          break;
+        case 'minWordLen':
+          if (typeof window.setWordClashMinWordLen === 'function') window.setWordClashMinWordLen(parseInt(val, 10) || 5);
           break;
         case 'joinMode':
           if (typeof window.setWordClashJoinMode === 'function') window.setWordClashJoinMode(val);
@@ -632,11 +635,326 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   localSocket.emit('get-spotify-charts');
 
+  // Safe Top Rank / HOF / Supporter Bidirectional Sync (Electron <-> Server <-> OBS)
+  localSocket.on('leaderboard-sync-update', (payload) => {
+    if (payload && typeof window.applyServerLeaderboardSnapshot === 'function') {
+      window.applyServerLeaderboardSnapshot(payload);
+    }
+  });
+  localSocket.on('leaderboard-sync-request-push', () => {
+    if (typeof window.syncLeaderboardWithServer === 'function') {
+      window.syncLeaderboardWithServer('manual-request');
+    }
+  });
+  if (typeof window.syncLeaderboardWithServer === 'function') {
+    window.syncLeaderboardWithServer('socket-connect');
+  }
+
   // If in OBS Browser mode, prepare clean overlay layout
   if (isObsMode) {
     initObsMode();
   }
 });
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SAFE TOP RANK / HOF / SUPPORTER AUTO-SYNC (Electron <-> server.js <-> OBS)
+// ═════════════════════════════════════════════════════════════════════════════
+(function initSafeLeaderboardServerSync() {
+  var _isApplyingServerSync = false;
+  var _lbSyncDirty = false;
+  var _lbSyncTimer = null;
+  var _clientTag = (typeof navigator !== 'undefined' && /Electron/i.test(navigator.userAgent || ''))
+    ? 'electron'
+    : (typeof isObsMode !== 'undefined' && isObsMode ? 'obs' : 'browser');
+
+  function isTrackedLeaderboardKey(k) {
+    if (!k) return false;
+    return k.indexOf('pts_') === 0
+      || k === 'wordclash_hof_wins'
+      || k === 'wordclash_winstreak_v1'
+      || k === 'wordclash_mini_w500_hof_v1';
+  }
+
+  function collectLocalLeaderboardSnapshot() {
+    var pts = {};
+    var wcHof = [];
+    var wcWinStreak = { id: '', name: '', count: 0, updatedAt: 0 };
+    var wcMiniHof = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('pts_') !== 0) continue;
+        var val = localStorage.getItem(k);
+        if (val !== null && val !== undefined) pts[k] = String(val);
+      }
+      var rawHof = localStorage.getItem('wordclash_hof_wins');
+      if (rawHof) {
+        var parsedHof = JSON.parse(rawHof);
+        if (Array.isArray(parsedHof)) wcHof = parsedHof;
+      }
+      var rawWs = localStorage.getItem('wordclash_winstreak_v1');
+      if (rawWs) {
+        var parsedWs = JSON.parse(rawWs);
+        if (parsedWs && typeof parsedWs === 'object') wcWinStreak = parsedWs;
+      }
+      var rawMini = localStorage.getItem('wordclash_mini_w500_hof_v1');
+      if (rawMini) {
+        var parsedMini = JSON.parse(rawMini);
+        if (Array.isArray(parsedMini)) wcMiniHof = parsedMini;
+      }
+    } catch (e) {
+      console.warn('[LeaderboardSync] Failed reading localStorage:', e);
+    }
+    return { pts: pts, wcHof: wcHof, wcWinStreak: wcWinStreak, wcMiniHof: wcMiniHof };
+  }
+
+  function hasAnySnapshotData(snap) {
+    if (!snap) return false;
+    var ptsCount = snap.pts ? Object.keys(snap.pts).length : 0;
+    var hofCount = Array.isArray(snap.wcHof) ? snap.wcHof.length : 0;
+    var wsCount = (snap.wcWinStreak && Number(snap.wcWinStreak.count) > 0) ? 1 : 0;
+    var miniCount = Array.isArray(snap.wcMiniHof) ? snap.wcMiniHof.length : 0;
+    return (ptsCount + hofCount + wsCount + miniCount) > 0;
+  }
+
+  function refreshAllLeaderboardUIs() {
+    try {
+      if (typeof wcHofWins !== 'undefined') {
+        var hRaw = localStorage.getItem('wordclash_hof_wins');
+        wcHofWins = hRaw ? (JSON.parse(hRaw) || []) : [];
+      }
+      if (typeof wcWinStreak !== 'undefined') {
+        var wRaw = localStorage.getItem('wordclash_winstreak_v1');
+        wcWinStreak = wRaw ? (JSON.parse(wRaw) || { id: '', name: '', count: 0 }) : { id: '', name: '', count: 0 };
+      }
+      if (typeof wcMiniW500Hof !== 'undefined') {
+        var mRaw = localStorage.getItem('wordclash_mini_w500_hof_v1');
+        wcMiniW500Hof = mRaw ? (JSON.parse(mRaw) || []) : [];
+      }
+      if (typeof initWeeklyLeaderboard === 'function') initWeeklyLeaderboard();
+      if (typeof renderLeaderboard === 'function') renderLeaderboard();
+      if (typeof renderFloatingLeaderboard === 'function') renderFloatingLeaderboard();
+      if (typeof updateMarqueeUI === 'function') updateMarqueeUI(true);
+      if (typeof renderWordClashHof === 'function') renderWordClashHof();
+      if (typeof wcRenderMiniW500Card === 'function') wcRenderMiniW500Card();
+    } catch (e) {
+      console.warn('[LeaderboardSync] UI refresh warning:', e);
+    }
+  }
+
+  function applyServerLeaderboardSnapshot(payload) {
+    if (!payload || !payload.data || typeof payload.data !== 'object') return;
+    var srv = payload.data;
+    var forceReplace = !!payload.forceReplace;
+    var resetTarget = payload.resetTarget ? String(payload.resetTarget) : '';
+
+    _isApplyingServerSync = true;
+    try {
+      if (forceReplace) {
+        var delKeys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var dk = localStorage.key(i);
+          if (dk && dk.indexOf('pts_') === 0) delKeys.push(dk);
+        }
+        delKeys.forEach(function(dk) { localStorage.removeItem(dk); });
+        if (srv.pts && typeof srv.pts === 'object') {
+          Object.keys(srv.pts).forEach(function(k) { localStorage.setItem(k, String(srv.pts[k])); });
+        }
+        localStorage.setItem('wordclash_hof_wins', JSON.stringify(Array.isArray(srv.wcHof) ? srv.wcHof : []));
+        localStorage.setItem('wordclash_winstreak_v1', JSON.stringify(srv.wcWinStreak || { id: '', name: '', count: 0 }));
+        localStorage.setItem('wordclash_mini_w500_hof_v1', JSON.stringify(Array.isArray(srv.wcMiniHof) ? srv.wcMiniHof : []));
+        refreshAllLeaderboardUIs();
+        if (payload.restoredFromBackup && typeof showToast === 'function') {
+          showToast('Backup Top Rank berhasil dipulihkan!', 2200);
+        }
+        return;
+      }
+
+      if (resetTarget) {
+        if (resetTarget === 'wcHof') {
+          localStorage.setItem('wordclash_hof_wins', '[]');
+          localStorage.setItem('wordclash_winstreak_v1', JSON.stringify({ id: '', name: '', count: 0 }));
+          localStorage.setItem('wordclash_mini_w500_hof_v1', '[]');
+        }
+        refreshAllLeaderboardUIs();
+        return;
+      }
+
+      // Safe non-destructive merge into localStorage
+      var changed = false;
+      if (srv.pts && typeof srv.pts === 'object') {
+        var pKeys = Object.keys(srv.pts);
+        for (var pi = 0; pi < pKeys.length; pi++) {
+          var pk = pKeys[pi];
+          var sv = String(srv.pts[pk]);
+          var lv = localStorage.getItem(pk);
+          if (lv === null) {
+            localStorage.setItem(pk, sv);
+            changed = true;
+          } else if (pk.indexOf('avatar_') === -1 && /^-?\d+(?:\.\d+)?$/.test(lv) && /^-?\d+(?:\.\d+)?$/.test(sv)) {
+            var best = Math.max(Number(lv), Number(sv));
+            if (String(best) !== String(lv)) {
+              localStorage.setItem(pk, String(best));
+              changed = true;
+            }
+          } else if (sv && sv !== lv) {
+            localStorage.setItem(pk, sv);
+            changed = true;
+          }
+        }
+      }
+
+      if (Array.isArray(srv.wcHof) && srv.wcHof.length > 0) {
+        var localHof = [];
+        try { localHof = JSON.parse(localStorage.getItem('wordclash_hof_wins') || '[]') || []; } catch (_) {}
+        var hMap = {};
+        localHof.forEach(function(h) { if (h && h.id) hMap[String(h.id)] = h; });
+        var hChanged = false;
+        srv.wcHof.forEach(function(h) {
+          if (!h || !h.id) return;
+          var id = String(h.id);
+          var prev = hMap[id];
+          if (!prev || (Number(h.wins) || 0) > (Number(prev.wins) || 0) || (!prev.avatarUrl && h.avatarUrl)) {
+            hMap[id] = {
+              id: id,
+              name: h.name || (prev && prev.name) || id,
+              wins: Math.max(Number(prev && prev.wins) || 0, Number(h.wins) || 0),
+              color: h.color || (prev && prev.color) || '#b45309',
+              avatarUrl: h.avatarUrl || (prev && prev.avatarUrl) || ''
+            };
+            hChanged = true;
+          }
+        });
+        if (hChanged) {
+          var mergedHof = Object.keys(hMap).map(function(k) { return hMap[k]; })
+            .sort(function(a, b) { return (b.wins || 0) - (a.wins || 0); }).slice(0, 50);
+          localStorage.setItem('wordclash_hof_wins', JSON.stringify(mergedHof));
+          changed = true;
+        }
+      }
+
+      if (srv.wcWinStreak && typeof srv.wcWinStreak === 'object') {
+        var srvWsCount = Number(srv.wcWinStreak.count) || 0;
+        var srvWsTs = Number(srv.wcWinStreak.updatedAt) || 0;
+        var srvWsId = String(srv.wcWinStreak.id || '');
+        if (srvWsCount > 0 || srvWsTs > 0) {
+          var localWs = { id: '', name: '', count: 0, updatedAt: 0 };
+          try { localWs = JSON.parse(localStorage.getItem('wordclash_winstreak_v1') || '{}') || localWs; } catch (_) {}
+          var localWsCount = Number(localWs.count) || 0;
+          var localWsTs = Number(localWs.updatedAt) || 0;
+          var localWsId = String(localWs.id || '');
+          var shouldApplyWs =
+            (srvWsTs > localWsTs)
+            || (srvWsTs === localWsTs && srvWsCount > localWsCount);
+          if (shouldApplyWs && (srvWsId !== localWsId || srvWsCount !== localWsCount || srvWsTs !== localWsTs)) {
+            localStorage.setItem('wordclash_winstreak_v1', JSON.stringify({
+              id: srvWsId,
+              name: String(srv.wcWinStreak.name || ''),
+              count: srvWsCount,
+              updatedAt: srvWsTs
+            }));
+            changed = true;
+          }
+        }
+      }
+
+      if (Array.isArray(srv.wcMiniHof) && srv.wcMiniHof.length > 0) {
+        var localMini = [];
+        try { localMini = JSON.parse(localStorage.getItem('wordclash_mini_w500_hof_v1') || '[]') || []; } catch (_) {}
+        if (localMini.length === 0 || srv.wcMiniHof.length > localMini.length) {
+          localStorage.setItem('wordclash_mini_w500_hof_v1', JSON.stringify(srv.wcMiniHof.slice(0, 50)));
+          changed = true;
+        }
+      }
+
+      if (changed) refreshAllLeaderboardUIs();
+    } catch (e) {
+      console.warn('[LeaderboardSync] Failed applying server snapshot:', e);
+    } finally {
+      _isApplyingServerSync = false;
+    }
+  }
+
+  function syncLeaderboardWithServer(reason) {
+    if (typeof fetch !== 'function') return Promise.resolve();
+    var localSnap = collectLocalLeaderboardSnapshot();
+    var hasLocal = hasAnySnapshotData(localSnap);
+    if (hasLocal) {
+      _lbSyncDirty = false;
+      return fetch('/api/leaderboard-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'merge', source: _clientTag + ':' + (reason || 'sync'), data: localSnap })
+      })
+        .then(function(r) { return r && r.ok ? r.json() : null; })
+        .then(function(res) {
+          if (res && res.ok && res.data) applyServerLeaderboardSnapshot({ data: res.data });
+        })
+        .catch(function() {});
+    }
+    return fetch('/api/leaderboard-sync')
+      .then(function(r) { return r && r.ok ? r.json() : null; })
+      .then(function(res) {
+        if (res && res.ok && res.data) applyServerLeaderboardSnapshot({ data: res.data });
+      })
+      .catch(function() {});
+  }
+
+  function scheduleLeaderboardSyncPush() {
+    if (_isApplyingServerSync) return;
+    _lbSyncDirty = true;
+    if (_lbSyncTimer) clearTimeout(_lbSyncTimer);
+    _lbSyncTimer = setTimeout(function() {
+      _lbSyncTimer = null;
+      if (_lbSyncDirty) syncLeaderboardWithServer('auto');
+    }, 2000);
+  }
+
+  function notifyServerLeaderboardReset(target) {
+    if (typeof fetch !== 'function' || !target) return;
+    _lbSyncDirty = false;
+    if (_lbSyncTimer) { clearTimeout(_lbSyncTimer); _lbSyncTimer = null; }
+    fetch('/api/leaderboard-sync/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: String(target) })
+    }).catch(function() {});
+  }
+
+  // Intercept localStorage writes for tracked leaderboard keys (O(1), zero polling)
+  try {
+    if (typeof Storage !== 'undefined' && Storage.prototype && !Storage.prototype._wcLbSyncPatched) {
+      var _origSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        _origSetItem.apply(this, arguments);
+        if (this === window.localStorage && !_isApplyingServerSync && isTrackedLeaderboardKey(String(key || ''))) {
+          scheduleLeaderboardSyncPush();
+        }
+      };
+      Storage.prototype._wcLbSyncPatched = true;
+    }
+  } catch (e) {}
+
+  // Flush unsaved scores safely on page close / Electron quit
+  window.addEventListener('pagehide', function() {
+    if (!_lbSyncDirty || typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return;
+    try {
+      var snap = collectLocalLeaderboardSnapshot();
+      if (!hasAnySnapshotData(snap)) return;
+      var blob = new Blob([JSON.stringify({ mode: 'merge', source: _clientTag + ':unload', data: snap })], { type: 'application/json' });
+      navigator.sendBeacon('/api/leaderboard-sync', blob);
+      _lbSyncDirty = false;
+    } catch (e) {}
+  });
+
+  window.syncLeaderboardWithServer = syncLeaderboardWithServer;
+  window.applyServerLeaderboardSnapshot = applyServerLeaderboardSnapshot;
+  window.scheduleLeaderboardSyncPush = scheduleLeaderboardSyncPush;
+  window.notifyServerLeaderboardReset = notifyServerLeaderboardReset;
+
+  // Initial pull/merge shortly after DOM ready (works even before Socket.IO connects)
+  setTimeout(function() { syncLeaderboardWithServer('boot'); }, 650);
+})();
 
 function applyRemoteGameSettings(settings) {
   if (!settings) return;

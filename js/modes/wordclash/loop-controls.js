@@ -151,9 +151,13 @@ function processWordClashChat(rawComment, userData) {
     return;
   }
 
-  // Dictionary + Rule check (show crisp short shake alert on concise/spaced guesses; never eliminates player)
+  // Dictionary + Root-word + Rule check (show crisp short shake alert on concise/spaced guesses; never eliminates player)
   if (!wcIsValidDictionaryWord(cleanWord)) {
     if (isConciseGuess) wcTriggerInvalidReject(player, cleanWord, 'dict');
+    return;
+  }
+  if (typeof wcIsRootWordOnlyEnabled === 'function' && wcIsRootWordOnlyEnabled() && typeof wcIsKbbiRootWord === 'function' && !wcIsKbbiRootWord(cleanWord)) {
+    if (isConciseGuess) wcTriggerInvalidReject(player, cleanWord, 'root');
     return;
   }
   if (!wcCurrentRule.check(cleanWord)) {
@@ -2423,7 +2427,7 @@ function toggleWordClashPause(e) {
       }
     } else if (wcPhase === 'playing') {
       var scopeR = document.getElementById('wcRuleScopeTag');
-      if (scopeR) scopeR.textContent = wcSettings.uniqueScope === 'match' ? 'UNIK 1 MATCH' : 'KATA UNIK';
+      if (scopeR) scopeR.textContent = wcSettings.uniqueScope === 'match' ? '1× PER MATCH' : 'TANPA DOBEL';
       if (wcBotDemoActive) wcScheduleBotRoundActions();
     } else if (wcPhase === 'lag_grace') {
       wcLagStartTs += pauseDur;
@@ -2781,6 +2785,27 @@ function syncWordClashSettingsUI() {
   if (minWLLbl) minWLLbl.textContent = minWL + '+ Huruf';
   document.querySelectorAll('[data-wc-minlen]').forEach(function(btn) {
     btn.classList.toggle('active', parseInt(btn.getAttribute('data-wc-minlen'), 10) === minWL);
+  });
+
+  var extOn = (typeof wcIsExtremeModeEnabled === 'function') ? wcIsExtremeModeEnabled() : true;
+  var extLbl = document.getElementById('wcExtremeModeLabel');
+  if (extLbl) extLbl.textContent = extOn ? 'ON (R7+ 11+)' : 'OFF (Maks 7+)';
+  document.querySelectorAll('[data-wc-extreme]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-extreme') === (extOn ? 'on' : 'off'));
+  });
+
+  var bigLenOn = (typeof wcIsBigLenBadgeEnabled === 'function') ? wcIsBigLenBadgeEnabled() : true;
+  var bigLenLbl = document.getElementById('wcBigLenBadgeLabel');
+  if (bigLenLbl) bigLenLbl.textContent = bigLenOn ? 'ON (Kanan)' : 'OFF (Baris Atas)';
+  document.querySelectorAll('[data-wc-biglen]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-biglen') === (bigLenOn ? 'on' : 'off'));
+  });
+
+  var rootOnlyOn = (typeof wcIsRootWordOnlyEnabled === 'function') ? wcIsRootWordOnlyEnabled() : false;
+  var rootOnlyLbl = document.getElementById('wcRootWordOnlyLabel');
+  if (rootOnlyLbl) rootOnlyLbl.textContent = rootOnlyOn ? 'ON (Kata Dasar)' : 'OFF (Semua Kata)';
+  document.querySelectorAll('[data-wc-rootonly]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-rootonly') === (rootOnlyOn ? 'on' : 'off'));
   });
 
   var lagOn = wcSettings.lagGraceEnabled !== false;
@@ -3154,7 +3179,7 @@ function setWordClashUniqueScope(scope, e) {
   wcSaveSettings();
   syncWordClashSettingsUI();
   var scopeEl = document.getElementById('wcRuleScopeTag');
-  if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? 'UNIK 1 MATCH' : 'KATA UNIK';
+  if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? '1× PER MATCH' : 'TANPA DOBEL';
 }
 
 function setWordClashMinWordLen(len, e) {
@@ -3165,6 +3190,42 @@ function setWordClashMinWordLen(len, e) {
   syncWordClashSettingsUI();
   if (typeof showToast === 'function') {
     showToast('Min. Panjang Huruf: ' + wcSettings.minWordLen + '+ Huruf', 1600);
+  }
+}
+
+function setWordClashExtremeMode(enabled, e) {
+  if (e) e.stopPropagation();
+  wcSettings.extremeMode = !!enabled;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof showToast === 'function') {
+    showToast(wcSettings.extremeMode ? 'Mode Ekstrem (R7+ 11+): ON' : 'Mode Ekstrem: OFF (R7+ tetap 7+)', 1800);
+  }
+}
+
+function setWordClashBigLenBadge(enabled, e) {
+  if (e) e.stopPropagation();
+  wcSettings.bigLenBadge = !!enabled;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof wcCurrentRule !== 'undefined' && wcCurrentRule && typeof wcApplyRuleLenDisplay === 'function') {
+    wcApplyRuleLenDisplay(wcCurrentRule);
+  }
+  if (typeof showToast === 'function') {
+    showToast(wcSettings.bigLenBadge ? 'Label Panjang Besar: ON (Kanan)' : 'Label Panjang Besar: OFF (Baris Atas)', 1600);
+  }
+}
+
+function setWordClashRootWordOnly(enabled, e) {
+  if (e) e.stopPropagation();
+  wcSettings.rootWordOnly = !!enabled;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof wcCurrentRule !== 'undefined' && wcCurrentRule && typeof wcApplyRuleLenDisplay === 'function') {
+    wcApplyRuleLenDisplay(wcCurrentRule);
+  }
+  if (typeof showToast === 'function') {
+    showToast(wcSettings.rootWordOnly ? 'Wajib Kata Dasar KBBI: ON' : 'Wajib Kata Dasar KBBI: OFF', 1600);
   }
 }
 

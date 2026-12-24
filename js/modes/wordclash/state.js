@@ -11,7 +11,10 @@ var wcSettings = {
   minDuration: 10,       // 5, 8, 10, 12, 15s floor duration per round
   maxPlayers: 30,        // 12, 20, 30, 40
   uniqueScope: 'round',  // 'round' | 'match'
-  minWordLen: 5,         // 3, 4, 5, 6 (default 5+) — starting min word length floor for R1-R2 (R3-R4 >= max(5, minWordLen), R5-R6 = 7+, R7+ = 11+)
+  minWordLen: 5,         // 3, 4, 5, 6 (default 5+) — starting min word length floor for R1-R2 (R3-R4 >= max(5, minWordLen), R5-R6 = 7+, R7+ = 11+ if extremeMode)
+  extremeMode: true,     // true: R7+ escalates to 11+ Extreme | false: R7+ stays at 7+ Hard without forced 11+ rules
+  bigLenBadge: true,     // true: large length badge on right | false: compact length tag on top meta row + centered rule text
+  rootWordOnly: false,   // true: every answer must be a KBBI root word (no affixes)
   lagGraceEnabled: true, // true: +3s stream lag tolerance | false: straight to Clash
   streakStyle: 'space_evo', // 'space_evo' | 'alien' | 'astro' | 'rocket' | 'ufo' | 'saturn' | 'evo' | 'crab' | 'jelly' | 'squid' | 'octo' | 'wings' | 'off'
   arenaTheme: 'space',    // 'space' | 'aquarium' | 'constellation' | 'station' | 'off'
@@ -38,6 +41,18 @@ function wcGetBaseMinWordLen() {
   var v = (typeof wcSettings !== 'undefined' && wcSettings) ? parseInt(wcSettings.minWordLen, 10) : 5;
   if (isNaN(v)) return 5;
   return Math.max(3, Math.min(6, v));
+}
+
+function wcIsExtremeModeEnabled() {
+  return !(typeof wcSettings !== 'undefined' && wcSettings && wcSettings.extremeMode === false);
+}
+
+function wcIsBigLenBadgeEnabled() {
+  return !(typeof wcSettings !== 'undefined' && wcSettings && wcSettings.bigLenBadge === false);
+}
+
+function wcIsRootWordOnlyEnabled() {
+  return !!(typeof wcSettings !== 'undefined' && wcSettings && wcSettings.rootWordOnly === true);
 }
 
 function wcParseJoinKeywords(raw) {

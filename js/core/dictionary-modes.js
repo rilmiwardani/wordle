@@ -800,9 +800,14 @@ function applyGameModeUI() {
   if (fibbleInfoBar) fibbleInfoBar.style.display = 'none';
   const wordclashContainer = document.getElementById('wordclashContainer');
   if (wordclashContainer) wordclashContainer.style.display = 'none';
+  const pointrushContainer = document.getElementById('pointrushContainer');
+  if (pointrushContainer) pointrushContainer.style.display = 'none';
   document.body.classList.toggle('mode-wordclash', currentGameMode === 'wordclash');
   if (currentGameMode !== 'wordclash' && typeof stopWordClashEngine === 'function') {
     stopWordClashEngine();
+  }
+  if (currentGameMode !== 'pointrush' && typeof stopPointRushTimers === 'function') {
+    stopPointRushTimers();
   }
   if (currentGameMode !== 'wordmatch') {
     if (typeof stopWordMatchAutoReveal === 'function') stopWordMatchAutoReveal();
@@ -1125,6 +1130,18 @@ function applyGameModeUI() {
     if (wordclashContainer) wordclashContainer.style.display = 'flex';
     if (switchBtn) switchBtn.textContent = 'Switch to Wordle';
     if (typeof syncWordClashSettingsUI === 'function') syncWordClashSettingsUI();
+  } else if (currentGameMode === 'pointrush') {
+    if (headerTitle) headerTitle.textContent = 'POINT RUSH';
+    if (hintContainer) hintContainer.style.display = 'none';
+    if (bestGuessContainer) bestGuessContainer.style.display = 'none';
+    if (boardObj) {
+      boardObj.style.display = 'none';
+      boardObj.innerHTML = '';
+      boardObj.className = '';
+    }
+    if (pointrushContainer) pointrushContainer.style.display = 'flex';
+    if (switchBtn) switchBtn.textContent = 'Switch to Wordle';
+    if (typeof initPointRushGame === 'function') initPointRushGame(false);
   } else {
     if (headerTitle) headerTitle.textContent = 'WORDLE';
     if (hintContainer) hintContainer.style.display = isShowHintsDiscovered ? '' : 'none';

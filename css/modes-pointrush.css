@@ -1,0 +1,305 @@
+/* Point Rush — Aesthetic Minimalist (9:16 Portrait · Dark Nature & Daylight Sepia) */
+#pointrushContainer {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 14px 18px;
+  transform: scale(var(--board-scale, 1));
+  transform-origin: top center;
+  font-family: 'Outfit', sans-serif;
+  box-sizing: border-box;
+  color: #f8fafc;
+}
+
+body.theme-sepia #pointrushContainer {
+  color: #3f3125;
+}
+
+/* 1. Single-line minimalist header */
+.pr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+body.theme-sepia #pointrushContainer .pr-head {
+  border-bottom-color: rgba(63, 49, 37, 0.18);
+}
+
+.pr-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pr-round {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.pr-rule-sub {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.pr-head-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pr-bonus {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #fbbf24;
+  white-space: nowrap;
+}
+body.theme-sepia #pointrushContainer .pr-bonus {
+  color: #92400e;
+}
+
+.pr-timer {
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+.pr-timer.is-urgent { color: #fe2c55; }
+body.theme-sepia #pointrushContainer .pr-timer { color: #2f241b; }
+body.theme-sepia #pointrushContainer .pr-timer.is-urgent { color: #be123c; }
+
+/* 2. Floating last-word tile strip (no heavy box) */
+.pr-last-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 6px;
+  min-height: 68px;
+}
+
+.pr-last-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  opacity: 0.82;
+}
+
+.pr-last-total {
+  font-weight: 900;
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+body.theme-sepia #pointrushContainer .pr-last-total {
+  color: #166534;
+}
+
+.pr-tile-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.pr-empty-hint {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.pr-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 38px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+.pr-tile sub {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.72;
+  margin-top: 2px;
+  line-height: 1;
+}
+.pr-tile.pt-bonus {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+.pr-tile.pt-high {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+}
+.pr-tile.pt-mid {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(74, 222, 128, 0.5);
+  color: #dcfce7;
+}
+
+body.theme-sepia #pointrushContainer .pr-tile {
+  background: rgba(63, 49, 37, 0.06);
+  border-color: rgba(63, 49, 37, 0.22);
+  color: #3f3125;
+}
+body.theme-sepia #pointrushContainer .pr-tile.pt-bonus {
+  background: #fde68a;
+  border-color: #b45309;
+  color: #451a03;
+}
+body.theme-sepia #pointrushContainer .pr-tile.pt-mid {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+@keyframes prTilePop {
+  0% { transform: translateY(4px) scale(0.92); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.pr-tile.is-pop { animation: prTilePop 0.2s ease-out both; }
+
+/* 3. Hairline minimalist live leaderboard */
+.pr-lb-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+body.theme-sepia #pointrushContainer .pr-lb-list {
+  border-top-color: rgba(63, 49, 37, 0.16);
+}
+
+.pr-lb-empty {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 20px 10px;
+  opacity: 0.55;
+}
+
+.pr-row {
+  display: grid;
+  grid-template-columns: 20px 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+}
+body.theme-sepia #pointrushContainer .pr-row {
+  border-bottom-color: rgba(63, 49, 37, 0.12);
+}
+
+.pr-row.is-rank1 .pr-rank {
+  color: #fbbf24;
+}
+body.theme-sepia #pointrushContainer .pr-row.is-rank1 .pr-rank {
+  color: #b45309;
+}
+
+.pr-row.is-overtake {
+  background: rgba(22, 163, 74, 0.18) !important;
+  border-radius: 6px;
+}
+body.theme-sepia #pointrushContainer .pr-row.is-overtake {
+  background: rgba(22, 163, 74, 0.14) !important;
+}
+
+.pr-rank {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.pr-row.is-rank1 .pr-rank {
+  opacity: 1;
+}
+
+.pr-av-wrap {
+  width: 28px;
+  height: 28px;
+}
+.pr-av,
+.pr-av-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pr-meta { min-width: 0; }
+.pr-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pr-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pr-badge-up {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #4ade80;
+  white-space: nowrap;
+}
+body.theme-sepia #pointrushContainer .pr-badge-up {
+  color: #166534;
+}
+
+.pr-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.58;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-score {
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pr-score span {
+  display: none;
+}

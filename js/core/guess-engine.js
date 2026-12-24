@@ -421,6 +421,11 @@ function processGuess(guessWord, userData, queueLen = 0) {
     return;
   }
 
+  if (currentGameMode === 'pointrush') {
+    if (typeof processPointRushGuess === 'function') processPointRushGuess(guessWord, userData);
+    return;
+  }
+
   if (currentGameMode === 'squareword') {
     processSquarewordGuess(guessWord, userData);
     return;

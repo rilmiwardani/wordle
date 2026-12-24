@@ -1605,6 +1605,47 @@ function wcBuildShortFuseCatalog() {
     [3, ["ME__E_____KAN","M____N____KAN","ME___N_____AN","ME___N____KAN","ME_____A___AN","M____R____KAN","M_____G____AN","KE___A_____AN","M_____A____AN"]],
     [3, ["ME___R______AN","ME___R_____KAN","MEM__R_____KAN","M______E_____N","ME_____E____AN","M______A_____N"]],
   ]);
+  // Additional KBBI-verified pure slot-fill patterns across varied lengths (5..12 letters, ZERO extra TANPA/WAJIB badges)
+  addTtsPack('id', 'sf_id_ex_tts2_', [
+    [1, ["K_R__","S_R__","B_L__","P_R__","A_A__","_A_I_","_U_U_","_E_E_","_I_A_","_O_O_","__R_K","__N_A","__L_K","__A_A","__T_K","K__A_","S__A_","B__A_","L__A_","T__A_","_A__K","_E__K","_O__K","_U__K","_I__K"]],
+    [2, ["B_N___","M_N___","K_R___","P_N___","L_N___","_A__N_","_E__N_","_I__A_","_U__A_","_O__N_","__N__K","__R__A","__L__A","__A__N","__M__A","K__A__","B__A__","S__A__","M__A__","P__A__","_A_I__","_E_U__","_I_A__","_O_O__","_U_A__","___A_G","___U_G","___I_A","___O_G","___E_A"]],
+    [3, ["M__A___","P__A___","S__A___","B__A___","K__A___","_E___E_","_U___A_","_I___A_","_A___I_","_O___A_","__N___G","__R___N","__L___N","__M___G","__T___N","B_R___A","M_N___A","P_N___A","A_A___A","T_R___A","P___A_A","M___A_A","B___A_A","A___A_A","S___A_A","_A_A_A_","_E_E_A_","_U_A_A_","_I_A_A_","_O_O_A_"]],
+    [3, ["M__G____","P__G____","K__A____","B__A____","S__A____","_E____E_","_A____N_","_U____A_","_I____A_","_O____A_","__N__R__","__R__R__","__L__A__","__M__A__","__T__A__","M___A__K","B___A__N","T___A__N","S___A__N","M_N____K","B_R____K","T_R____K","P_N____K","K_L____N","_E__N_A_","_A__A_A_","_I__O_I_","_U__A_A_","_O__N_A_"]],
+    [3, ["M___A____","P___A____","B___A____","T___A____","K___N____","_E_____I_","_A_____A_","_I_____I_","_O_____I_","_U_____A_","__N___A__","__R___A__","__M___A__","__L___A__","__A___A__","P___A___N","K___S___N","B___A___G","M___A___G","K__A____N","P__A____N","M__G____I","_E___N_A_","_A___A_A_","_I___O_I_","_U___A_A_","_O___O_I_"]],
+    [3, ["P___A_____","B___E_____","M___E_____","K___N_____","_E______I_","_I______I_","_A______A_","_O______I_","P____B___N","K____A___N","M____N___I","T____N___G","P__G_____N","M__A_____N","K__E_____N","B__K_____N","__N__A___N","__R__N___G","__M__A___N","__L__A___N","_E__A___A_","_I__O___I_","_A__O___I_","_O__O___I_"]],
+    [3, ["M____R_____","P____N_____","K____A_____","B____N_____","P____N____N","M____R____N","K____A____N","B____N____N","M__G______N","P__G______N","K__E______N","B__K______N","P______A__N","M______R__N","K______A__N","B______A__N","_E___R___A_","_R___O___I_","_I___O___I_","_A___O___I_"]],
+    [3, ["M____N______","P____N______","B____N______","K____A______","M_____T____N","B_____A____N","K_____U____N","P_____N____N","K___R______N","M___E______N","P___E______N","B___E______N","M_______G__N","P_______A__N","K_______A__N","B_______A__N","_E____A___A_","_A____O___I_"]],
+  ]);
+  // Adjacent bigram/trigram locked-chunk visual slot patterns (5..12 letters, KBBI-verified, zero extra badges)
+  addTtsPack('id', 'sf_id_ex_tts3_', [
+    [1, ["KA___","BA___","SA___","KE___","PA___","_AR__","_AL__","_AN__","_ER__","_AM__","__LA_","__RA_","__KA_","__BA_","__DA_","___AK","___AN","___AH","___AR","___AT"]],
+    [2, ["KA____","SE____","BA____","MA____","KE____","__NG__","__NT__","__ND__","__MB__","__MP__","____AN","____AK","____AH","____AT","____AR","_ANG__","_ENG__","_ANT__","_AND__","_ERA__"]],
+    [3, ["SE_____","BE_____","KE_____","TE_____","KA_____","__RA___","__LA___","__LE___","__MB___","__MA___","____ANG","____KAN","____RAN","____TAN","____ING","BER____","MEN____","TER____","PEN____","MER____"]],
+    [3, ["TER_____","PEN_____","MEM_____","MER_____","PER_____","___AN___","___EN___","___IN___","___GA___","___GE___","_____ANG","_____GAN","_____UNG","_____ASI","_____ONG","__NGA___","__NGE___","__NGK___","__NGG___","__LAN___"]],
+    [3, ["PEN______","TER______","PER______","MEM______","PEM______","___ANG___","___GGA___","___OFO___","___ENG___","___GKA___","______ANG","______KAN","______ASI","______UNG","______ING","_ENY_____","_ERS_____","_EMB_____","_ERA_____","_ERK_____"]],
+    [3, ["BER_______","PEN_______","PER_______","MEM_______","___ANG____","___GGA____","___GGE____","___PER____","_______ASI","_______ANG","_______GAN","_______RAN","__NGG_____","__NGA_____","__NGE_____","__NYE_____"]],
+    [3, ["PEN________","BER________","MEM________","TER________","____NGK____","____ANG____","____ERA____","____ALI____","________ASI","________GAN","________AAN","________TAN"]],
+    [3, ["MEN_________","BER_________","PEN_________","MEM_________","____ANG_____","____ERA_____","____NGG_____","____ENG_____","_________KAN","_________ASI","_________GAN","_________TAS"]],
+  ]);
+  // Mirrored / double-letter visual slot patterns (5..10 letters, KBBI-verified, zero extra badges)
+  addTtsPack('id', 'sf_id_ex_mir_', [
+    [1, ["K___K","A___A","K_K__","B_B__","T_T__","S_S__","_A_A_","_I_I_","__K_K","__T_T","__N_N","__I_I"]],
+    [2, ["A____A","K____K","G____G","S____S","_A__A_","_E__E_","_O__O_","_U__U_","A__A__","B__B__","T__T__","K__K__","__N__N","__A__A","__K__K","__R__R"]],
+    [3, ["A_____A","K_____K","G_____G","S_____S","_A___A_","_I___I_","_O___O_","_U___U_","A__A___","B__B___","N__N___","T__T___","___A__A","___I__I","___N__N","___G__G","A______A","T______T","G______G","M______M","_A____A_","_I____I_","_O____O_","_U____U_","M___M___","A___A___","K___K___","R___R___","___A___A","___G___G","___I___I","___K___K","A_______A","S_______S","I_______I","G_______G","_E_____E_","_O_____O_","_N_____N_","M___M____","K___K____","A___A____","P___P____","A________A","S________S","I________I","M________M","_E______E_","_O______O_","M____M____","P____P____","A____A____","S____S____"]],
+  ]);
+  // Exact-length + exact-syllable combos (27 KBBI-verified rules across 5..12 letters, 2..6 syllables)
+  [
+    [1,5,2],[1,5,3],
+    [2,6,2],[2,6,3],[2,6,4],
+    [3,7,2],[3,7,3],[3,7,4],
+    [3,8,2],[3,8,3],[3,8,4],[3,8,5],
+    [3,9,2],[3,9,3],[3,9,4],[3,9,5],
+    [3,10,3],[3,10,4],[3,10,5],[3,10,6],
+    [3,11,3],[3,11,4],[3,11,5],[3,11,6],
+    [3,12,4],[3,12,5],[3,12,6]
+  ].forEach(function(r) {
+    add('sf_id_ex_syl_' + r[1] + '_' + r[2], r[0], 'EXACT_LENGTH_SYLLABLES', r[1] + 'H · ' + r[2] + ' SUKU', [], r[1], r[1], r[1], r[2], 'id');
+  });
   // Dual-Mod (+WAJIB & TANPA sekaligus) dibatasi hanya untuk 6–10 huruf agar Mode Ekstrem 11+ maksimal 1 syarat tambahan.
   addDualModPack('id', 'sf_id_ex_dual_', [
     [2, 6, [["K","A","L","R"],["K","A","L","T"],["K","A","L","S"],["K","I","R","T"],["S","A","R","K"],["B","A","R","K"],["P","A","R","K"],["B","A","R","S"],["P","A","R","O"],["B","A","R","T"],["S","A","R","O"],["S","A","R","T"],["B","N","I","K"],["K","I","R","U"],["K","I","R","S"],["K","G","U","S"]]],
@@ -3087,6 +3128,8 @@ function wcEvalSfRule(w, d) {
       return wcIsKbbiRootWord(w) && w.indexOf(p[0]) === -1;
     case 'EXACT_SYLLABLES':
       return wcCountSyllables(w) === c;
+    case 'EXACT_LENGTH_SYLLABLES':
+      return wcCountSyllables(w) === c;
     case 'MIN_SYLLABLES':
       return wcCountSyllables(w) >= c;
     case 'EXACT_SYLLABLES_NO_LETTER':
@@ -3725,7 +3768,7 @@ function wcFormatSfRule(d, tierLabel, isEn) {
     case 'EXACT_LENGTH_TTS_MASK': {
       var spacedMask = String(p[0] || '').split('').join(' ');
       title = isEn ? (d.exactL + ' LETTERS · ' + spacedMask) : (d.exactL + ' HURUF · ' + spacedMask);
-      sub = isEn ? ('Exactly ' + d.exactL + ' letters matching pattern: ' + spacedMask) : ('Pas ' + d.exactL + ' huruf · Pola TTS: ' + spacedMask);
+      sub = isEn ? 'Fill the empty boxes in matching positions' : 'Isi kotak kosong sesuai posisi huruf';
       break;
     }
     case 'EXACT_LENGTH_SE_DUAL_MOD':
@@ -3902,6 +3945,10 @@ function wcFormatSfRule(d, tierLabel, isEn) {
       title = isEn ? ('EXACTLY ' + d.cnt + ' SYLLABLES') : ('TEPAT ' + d.cnt + ' SUKU KATA');
       sub = isEn ? ('Word with exactly ' + d.cnt + ' syllables') : ('Tepat ' + d.cnt + ' suku kata (pemenggalan KBBI)');
       break;
+    case 'EXACT_LENGTH_SYLLABLES':
+      title = isEn ? (d.exactL + ' LETTERS · ' + d.cnt + ' SYLLABLES') : (d.exactL + ' HURUF · ' + d.cnt + ' SUKU KATA');
+      sub = isEn ? ('Exactly ' + d.exactL + ' letters & ' + d.cnt + ' syllables') : ('Pas ' + d.exactL + ' huruf dengan tepat ' + d.cnt + ' suku kata (KBBI)');
+      break;
     case 'MIN_SYLLABLES':
       title = isEn ? ('MIN. ' + d.cnt + ' SYLLABLES') : ('MINIMAL ' + d.cnt + ' SUKU KATA');
       sub = isEn ? ('Word with at least ' + d.cnt + ' syllables') : ('Min. ' + d.cnt + ' suku kata (pemenggalan KBBI)');
@@ -3938,6 +3985,7 @@ function wcGetRuleGroup(t) {
   var u = String(t || '').toUpperCase();
   if (!u) return 'general';
   if (u === 'NO_PREFIX_AFF' || u === 'NO_SUFFIX_AFF' || u === 'NO_AFFIX_BOTH' || u === 'PURE_ROOT_NO_AFFIX' || u === 'PURE_ROOT_CONTAINS' || u === 'PURE_ROOT_STARTS' || u === 'PURE_ROOT_ENDS' || u === 'PURE_ROOT_NO_LETTER') return 'anti_affix';
+  if (u === 'EXACT_LENGTH_SYLLABLES') return 'length_combo';
   if (u === 'EXACT_SYLLABLES' || u === 'MIN_SYLLABLES' || u === 'EXACT_SYLLABLES_NO_LETTER') return 'syllables';
   if (u.indexOf('VISUAL_') === 0) return 'visual';
   if (u === 'PURE_PALINDROME' || u === 'SUB_PALINDROME' || u === 'SEMORDNILAP' || u === 'MIRROR_EDGES' || u === 'REPEAT_EDGES' || u === 'HALVES_REPEAT' || u === 'VOWEL_PALINDROME' || u === 'CONS_PALINDROME' || u === 'PALINDROME_OR_MIN_LENGTH') return 'palindrome';
@@ -4354,7 +4402,16 @@ var WC_ID_EXCLUDED_RULE_TYPES = {
   NO_SINGLETON_LETTERS: 1,
   // Duplicates in Indonesian pool (kept VOWEL_CLUSTER_2 and MORE_VOWELS_THAN_CONSONANTS)
   CONSECUTIVE_VOWELS: 1,
-  MORE_VOWELS_THAN_CONS: 1
+  MORE_VOWELS_THAN_CONS: 1,
+  // Pure slot-fill mode: hide cluttered TANPA/WAJIB modifier pills under visual slot strips
+  EXACT_LENGTH_SE_CONTAINS: 1,
+  EXACT_LENGTH_SE_NO_LETTER: 1,
+  EXACT_LENGTH_SE_DUAL_MOD: 1,
+  EXACT_LENGTH_STARTS_NO_LETTER: 1,
+  EXACT_LENGTH_ENDS_NO_LETTER: 1,
+  EXACT_LENGTH_CONTAINS: 1,
+  EXACT_LENGTH_CONTAINS_BOTH: 1,
+  EXACT_LENGTH_NO_LETTER: 1
 };
 
 var WC_EXCLUDED_BROAD_LEN_TYPES = {
@@ -4382,7 +4439,9 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
   // 4-Stage Word-Length Escalation Ladder (ID & EN, configurable 3–6+ starting floor):
   // R1-2: Tier 1 (Mudah/Easy, 3–6+) -> R3-4: Tier 2 (Sedang/Medium, max(5, floor)+) -> R5-6: Tier 3 (Sulit/Hard, 7+) -> R7+: Sudden Death (Ekstrem/Extreme, 11+)
-  var isSuddenDeath = (roundNum >= 7);
+  var extremeOn = (typeof wcIsExtremeModeEnabled === 'function') ? wcIsExtremeModeEnabled() : true;
+  var rootOnlyOn = (typeof wcIsRootWordOnlyEnabled === 'function') ? wcIsRootWordOnlyEnabled() : false;
+  var isSuddenDeath = (roundNum >= 7 && extremeOn);
   var tierIdx = roundNum <= 2 ? 1 : (roundNum <= 4 ? 2 : 3);
   var baseFloor = (typeof wcGetBaseMinWordLen === 'function') ? wcGetBaseMinWordLen() : 5;
   var stageFloor = tierIdx === 1 ? baseFloor : (tierIdx === 2 ? Math.max(5, baseFloor) : (isSuddenDeath ? 11 : 7));
@@ -4406,6 +4465,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
     if (!isEn && WC_ID_EXCLUDED_RULE_TYPES[sfDef.type]) continue;
     if (tierMap[sfDef.id] !== tierIdx) continue;
     if (isSuddenDeath && sdExclude[sfDef.id]) continue;
+    if (!extremeOn && ((sfDef.exactL && sfDef.exactL >= 11) || (sfDef.minL && sfDef.minL >= 11))) continue;
     if ((sfDef.exactL && sfDef.exactL < stageFloor) || (sfDef.maxL && sfDef.maxL < stageFloor)) continue;
     if (openLengthOnly && ((sfDef.exactL && sfDef.exactL > 0) || (sfDef.maxL && sfDef.maxL < 99))) continue;
 
@@ -4417,6 +4477,13 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
       }
     }
     var formattedSf = wcFormatSfRule(effSfDef, tierLabel, isEn);
+    if (rootOnlyOn && (formattedSf.ruleGroup === 'infix' || formattedSf.ruleGroup === 'confix' || formattedSf.ruleGroup === 'anti_affix')) continue;
+    if (rootOnlyOn && typeof wcIsKbbiRootWord === 'function') {
+      (function(rObj) {
+        var origChk = rObj.check;
+        rObj.check = function(w) { return wcIsKbbiRootWord(w) && origChk(w); };
+      })(formattedSf);
+    }
     formattedSf.stageFloor = stageFloor;
     formattedSf.isExtreme = isSuddenDeath;
     var normKey = formattedSf.title.toUpperCase();
@@ -4439,9 +4506,11 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
   for (var wi = 0; wi < allWg.length; wi++) {
     if (allWg[wi] && WC_EXCLUDED_BROAD_LEN_TYPES[allWg[wi].type]) continue;
     var formattedWg = wcFormatWordGridRule(allWg[wi], tierLabel, isEn);
+    if (rootOnlyOn && (formattedWg.ruleGroup === 'infix' || formattedWg.ruleGroup === 'confix' || formattedWg.ruleGroup === 'anti_affix')) continue;
     if (tierMap[formattedWg.id] !== tierIdx) continue;
     if (isSuddenDeath && sdExclude[formattedWg.id]) continue;
     var lm = formattedWg.lenMeta || { minL: 5, maxL: 99, exactL: 0 };
+    if (!extremeOn && ((lm.exactL && lm.exactL >= 11) || (lm.minL && lm.minL >= 11))) continue;
     if ((lm.exactL && lm.exactL < stageFloor) || (lm.maxL && lm.maxL < stageFloor)) continue;
     if (openLengthOnly && ((lm.exactL && lm.exactL > 0) || (lm.maxL && lm.maxL < 99))) continue;
     if (!lm.exactL && (lm.minL || 3) < stageFloor) {
@@ -4477,6 +4546,7 @@ function wcBuildRuleCandidates(roundNum, ignoreCategoryFilter, openLengthOnly) {
           if (!wcIsRuleGroupEnabled(fr.ruleGroup)) continue;
           if (fallbackSeen.has(fr.id)) continue;
           fallbackSeen.add(fr.id);
+          fr.tier = tierLabel;
           fallbackList.push(fr);
         }
       }

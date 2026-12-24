@@ -849,6 +849,94 @@ body.theme-sepia .wc-set-tab.active {
   flex-shrink: 0;
 }
 
+.wc-rule-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.wc-rule-meta-right > span {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.45px !important;
+  vertical-align: middle;
+  color: rgba(248, 250, 252, 0.88);
+  display: inline-flex;
+  align-items: center;
+}
+
+.wc-rule-meta-right > span + span::before {
+  content: '·';
+  margin: 0 6px;
+  color: rgba(255, 255, 255, 0.42);
+  font-weight: 900;
+}
+
+.wc-rule-root-tag {
+  color: #fde68a !important;
+}
+
+.wc-rule-len-inline {
+  color: #86efac !important;
+}
+.wc-rule-len-inline.is-min   { color: #bbf7d0 !important; }
+.wc-rule-len-inline.is-range { color: #fde68a !important; }
+.wc-rule-len-inline.is-parity{ color: #e2d7c5 !important; }
+
+body.theme-sepia .wc-rule-meta-right > span {
+  color: #423428;
+}
+body.theme-sepia .wc-rule-meta-right > span + span::before {
+  color: rgba(66, 52, 40, 0.45);
+}
+body.theme-sepia .wc-rule-root-tag {
+  color: #92400e !important;
+}
+body.theme-sepia .wc-rule-len-inline {
+  color: #166534 !important;
+}
+body.theme-sepia .wc-rule-len-inline.is-range {
+  color: #92400e !important;
+}
+body.theme-sepia .wc-rule-len-inline.is-parity {
+  color: #5c4632 !important;
+}
+
+.wc-rule-card:not(.has-len-badge) .wc-rule-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.wc-rule-card:not(.has-len-badge) .wc-rule-body {
+  width: 100%;
+  text-align: center;
+}
+
+.wc-rule-card:not(.has-len-badge) .wc-rule-slots-wrap {
+  align-items: center;
+}
+
+.wc-rule-card:not(.has-len-badge) .wc-rule-slots {
+  justify-content: center;
+}
+
 body.theme-sepia .wc-rule-card .wc-rule-meta {
   border-bottom-color: rgba(66, 52, 40, 0.16);
 }

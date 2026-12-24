@@ -99,6 +99,7 @@ function getPtsPrefix() {
   if (currentGameMode === 'symble') return 'pts_symble_';
   if (currentGameMode === 'fibble') return 'pts_fibble_';
   if (currentGameMode === 'wordclash') return 'pts_wordclash_';
+  if (currentGameMode === 'pointrush') return 'pts_pointrush_';
   return 'pts_';
 }
 

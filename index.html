@@ -767,6 +767,39 @@
                         <button type="button" class="wc-set-pill" data-wc-minlen="6"
                           onclick="setWordClashMinWordLen(6, event)">6+</button>
                       </div>
+
+                      <div class="wc-set-row-head" style="margin-top: 8px;">
+                        <span>Mode Ekstrem (R7+ 11+ Huruf)</span>
+                        <span id="wcExtremeModeLabel" class="wc-set-val is-subtle">ON (R7+ 11+)</span>
+                      </div>
+                      <div class="wc-set-pill-row is-segmented">
+                        <button type="button" class="wc-set-pill active" data-wc-extreme="on"
+                          onclick="setWordClashExtremeMode(true, event)">ON (11+)</button>
+                        <button type="button" class="wc-set-pill" data-wc-extreme="off"
+                          onclick="setWordClashExtremeMode(false, event)">OFF (Maks 7+)</button>
+                      </div>
+
+                      <div class="wc-set-row-head" style="margin-top: 8px;">
+                        <span>Label Panjang Huruf Besar</span>
+                        <span id="wcBigLenBadgeLabel" class="wc-set-val is-subtle">ON (Kanan)</span>
+                      </div>
+                      <div class="wc-set-pill-row is-segmented">
+                        <button type="button" class="wc-set-pill active" data-wc-biglen="on"
+                          onclick="setWordClashBigLenBadge(true, event)">ON (Kanan)</button>
+                        <button type="button" class="wc-set-pill" data-wc-biglen="off"
+                          onclick="setWordClashBigLenBadge(false, event)">OFF (Baris Atas)</button>
+                      </div>
+
+                      <div class="wc-set-row-head" style="margin-top: 8px;">
+                        <span>Wajib Kata Dasar KBBI</span>
+                        <span id="wcRootWordOnlyLabel" class="wc-set-val is-subtle">OFF (Semua Kata)</span>
+                      </div>
+                      <div class="wc-set-pill-row is-segmented">
+                        <button type="button" class="wc-set-pill" data-wc-rootonly="on"
+                          onclick="setWordClashRootWordOnly(true, event)">ON (Kata Dasar)</button>
+                        <button type="button" class="wc-set-pill active" data-wc-rootonly="off"
+                          onclick="setWordClashRootWordOnly(false, event)">OFF (Semua Kata)</button>
+                      </div>
                     </div>
                   </div>
 
@@ -1519,6 +1552,19 @@
                                 <div class="game-card-title">Word Clash</div>
                                 <div class="game-card-desc">Arena Survival Battle • Jawab Kata Unik Sebelum Sumbu Habis!
                                 </div>
+                              </div>
+                            </div>
+
+                            <!-- Point Rush -->
+                            <div class="game-card" data-value="pointrush"
+                              onclick="selectCustomGame('pointrush', event)">
+                              <div class="game-card-icon"
+                                style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.55);">
+                                <i class="fa-solid fa-ranking-star" style="font-size: 15px; color: #f59e0b;"></i>
+                              </div>
+                              <div class="game-card-text">
+                                <div class="game-card-title">Point Rush</div>
+                                <div class="game-card-desc">Kumpulkan poin tertinggi dari 1 kata terbaik (5–10 huruf) + Bonus Huruf x2</div>
                               </div>
                             </div>
                           </div>
@@ -3925,6 +3971,30 @@
         </div>
       </div>
 
+      <!-- POINT RUSH Container (Minimalist) -->
+      <div id="pointrushContainer" style="display: none;">
+        <div class="pr-head">
+          <div class="pr-head-left">
+            <span class="pr-round" id="prRoundLabel">RONDE 1/3</span>
+            <span class="pr-rule-sub">5–10 huruf · 1 kata terbaik</span>
+          </div>
+          <div class="pr-head-right">
+            <span class="pr-bonus">BONUS <span id="prBonusLetter">K</span> ×2</span>
+            <span id="prTimerLabel" class="pr-timer">00:45</span>
+          </div>
+        </div>
+
+        <div class="pr-last-wrap">
+          <div class="pr-last-head">
+            <span id="prLastUser">Menunggu jawaban...</span>
+            <span id="prLastTotal" class="pr-last-total"></span>
+          </div>
+          <div id="prTileRow" class="pr-tile-row"></div>
+        </div>
+
+        <div id="prLeaderboardList" class="pr-lb-list"></div>
+      </div>
+
       <!-- WORD CLASH (Arena Survival Battle) Container -->
       <div id="wordclashContainer" class="wc-container" style="display: none;">
         <!-- Horizontal Hall of Fame Bar (Win Count Based, No Points) -->
@@ -3974,8 +4044,12 @@
         <!-- Escalating Rule Card (Distinct visual colors: Lobby / Rolling 5s / Active Rule) -->
         <div class="wc-rule-card wc-state-lobby" id="wcRuleCard">
           <div class="wc-rule-meta">
-            <span class="wc-tier-tag" id="wcTierTag"><i class="fa-solid fa-door-open"></i> LOBBY TERBUKA</span>
-            <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
+            <span class="wc-tier-tag" id="wcTierTag">LOBBY TERBUKA</span>
+            <div class="wc-rule-meta-right">
+              <span class="wc-rule-root-tag" id="wcRuleRootTag" style="display: none;">KATA DASAR</span>
+              <span class="wc-rule-len-inline" id="wcRuleLenInline" style="display: none;">5+ HURUF</span>
+              <span class="wc-norepeat-tag" id="wcRuleScopeTag">KETIK "JOIN"</span>
+            </div>
           </div>
           <div class="wc-rule-main">
             <div class="wc-rule-body">
@@ -5455,7 +5529,7 @@
   <script src="js/core/dictionary-modes.js?v=311"></script>
   <script src="js/core/wordle-boards.js?v=312"></script>
   <script src="js/core/settings-themes.js?v=312"></script>
-  <script src="js/core/socket-obs.js?v=320"></script>
+  <script src="js/core/socket-obs.js?v=324"></script>
   <script src="js/core/guess-engine.js?v=311"></script>
   <script src="js/core/bootstrap.js?v=310"></script>
   <script src="js/systems/ambient-bg.js?v=310"></script>
@@ -5480,20 +5554,22 @@
   <script src="js/modes/shuntle.js?v=311"></script>
   <script src="js/modes/symble.js?v=310"></script>
   <script src="js/modes/fibble.js?v=310"></script>
-  <script src="js/modes/wordclash/state.js?v=312"></script>
+  <script src="js/modes/wordclash/state.js?v=315"></script>
   <script src="js/modes/wordclash/themes.js?v=330"></script>
   <script src="js/modes/wordclash/carrom.js?v=6"></script>
   <script src="js/modes/wordclash/show-bettas.js?v=9"></script>
   <script src="js/modes/wordclash/vip-bettas.js?v=8"></script>
   <script src="js/modes/wordclash/vip-jelly-exotics.js?v=3"></script>
-  <script src="js/modes/wordclash/rules.js?v=317"></script>
-  <script src="js/modes/wordclash/survival.js?v=325"></script>
+  <script src="js/modes/wordclash/rules.js?v=325"></script>
+  <script src="js/modes/wordclash/survival.js?v=331"></script>
   <script src="js/modes/wordclash/mini-word500.js?v=310"></script>
   <script src="js/modes/wordclash/duo.js?v=328"></script>
-  <script src="js/modes/wordclash/loop-controls.js?v=331"></script>
+  <script src="js/modes/wordclash/loop-controls.js?v=336"></script>
   <script src="js/modes/wordclash/teamwar.js?v=312"></script>
   <script src="js/ui/header-collapse.js?v=310"></script>
   <script src="js/ui/virtual-keyboard.js?v=311"></script>
+  <link rel="stylesheet" href="css/modes-pointrush.css?v=2" />
+  <script src="js/modes/pointrush.js?v=2"></script>
 </body>
 
 </html>

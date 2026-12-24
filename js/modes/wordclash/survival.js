@@ -1634,7 +1634,7 @@ function wcGetRuleLengthSpec(rule, isEn) {
     return {
       kind: 'exact',
       num: String(exactL),
-      lbl: isEn ? 'EXACT' : 'PAS HURUF',
+      lbl: isEn ? 'EXACT' : 'HURUF PAS',
       minL: exactL, maxL: exactL, exactL: exactL,
       isPureLength: (rt === 'EXACT_LENGTH' || rt === 'length')
     };
@@ -1746,6 +1746,8 @@ function wcDedupeRuleTextForLenBadge(rule, spec) {
 function wcApplyRuleLenDisplay(rule) {
   var card = document.getElementById('wcRuleCard');
   var blk = document.getElementById('wcRuleLenBlock');
+  var rootEl = document.getElementById('wcRuleRootTag');
+  var inlineEl = document.getElementById('wcRuleLenInline');
   var numEl = document.getElementById('wcRuleLenNum');
   var lblEl = document.getElementById('wcRuleLenLbl');
   var titleEl = document.getElementById('wcRuleTitle');
@@ -1753,16 +1755,22 @@ function wcApplyRuleLenDisplay(rule) {
   if (!rule) {
     if (card) card.classList.remove('has-len-badge');
     if (blk) blk.style.display = 'none';
+    if (rootEl) rootEl.style.display = 'none';
+    if (inlineEl) inlineEl.style.display = 'none';
     if (titleEl) titleEl.classList.remove('has-visual-slots');
     return null;
   }
   var isEn = (typeof lastLang !== 'undefined' && lastLang === 'en');
   var spec = wcGetRuleLengthSpec(rule, isEn);
   var deduped = wcDedupeRuleTextForLenBadge(rule, spec);
-  var showBlk = !!(spec && !spec.isPureLength);
-  if (card) card.classList.toggle('has-len-badge', showBlk);
+  var bigOn = (typeof wcIsBigLenBadgeEnabled === 'function') ? wcIsBigLenBadgeEnabled() : true;
+  var rootOn = (typeof wcIsRootWordOnlyEnabled === 'function') ? wcIsRootWordOnlyEnabled() : false;
+  var showBigBlk = !!(bigOn && spec && !spec.isPureLength);
+  var showInline = !!(!bigOn && spec && !spec.isPureLength);
+  if (card) card.classList.toggle('has-len-badge', showBigBlk);
+  if (rootEl) rootEl.style.display = rootOn ? '' : 'none';
   if (blk) {
-    if (showBlk) {
+    if (showBigBlk) {
       blk.style.display = '';
       blk.classList.remove('is-exact', 'is-min', 'is-range', 'is-parity', 'is-free');
       blk.classList.add('is-' + spec.kind);
@@ -1770,11 +1778,21 @@ function wcApplyRuleLenDisplay(rule) {
       blk.style.display = 'none';
     }
   }
-  if (showBlk && numEl) {
+  if (showBigBlk && numEl) {
     numEl.textContent = spec.num;
     numEl.classList.toggle('is-compact', spec.num.length >= 3);
   }
-  if (showBlk && lblEl) lblEl.textContent = spec.lbl;
+  if (showBigBlk && lblEl) lblEl.textContent = spec.lbl;
+  if (inlineEl) {
+    if (showInline) {
+      inlineEl.textContent = spec.num + ' ' + spec.lbl;
+      inlineEl.classList.remove('is-exact', 'is-min', 'is-range', 'is-parity', 'is-free');
+      inlineEl.classList.add('is-' + spec.kind);
+      inlineEl.style.display = '';
+    } else {
+      inlineEl.style.display = 'none';
+    }
+  }
   if (titleEl) {
     titleEl.innerHTML = rule.titleHtml ? rule.titleHtml : wcFormatRuleTitleHtml(deduped.title);
     titleEl.classList.toggle('has-visual-slots', !!rule.titleHtml);
@@ -1975,7 +1993,7 @@ function wcSpawnFloatingPill(player, word, rejectReason) {
 
   var shortTag = '';
   if (isReject) {
-    shortTag = (reason === 'rule') ? 'SALAH RULE!' : (reason === 'dict' ? 'INVALID!' : 'DUPLIKAT!');
+    shortTag = (reason === 'root') ? 'BUKAN KATA DASAR!' : ((reason === 'rule') ? 'SALAH RULE!' : (reason === 'dict' ? 'INVALID!' : 'DUPLIKAT!'));
   }
 
   player.chatBubble = {
@@ -2217,9 +2235,9 @@ function wcLockAndStartRound(roundNum, chosenRule) {
   if (cardEl) cardEl.classList.toggle('wc-tier-extreme', isExtremeRound);
   if (tierEl) {
     var tierIcon = isExtremeRound ? 'fa-fire-flame-curved' : 'fa-bolt';
-    tierEl.innerHTML = '<i class="fa-solid ' + tierIcon + '"></i> ' + wcEscapeHtml(wcCurrentRule.tier);
+    tierEl.textContent = wcCurrentRule.tier;
   }
-  if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? 'UNIK 1 MATCH' : 'KATA UNIK';
+  if (scopeEl) scopeEl.textContent = wcSettings.uniqueScope === 'match' ? '1× PER MATCH' : 'TANPA DOBEL';
   if (titleEl) titleEl.classList.remove('wc-roll-tick');
   wcApplyRuleLenDisplay(wcCurrentRule);
   if (koOv) koOv.classList.remove('show');
@@ -2330,7 +2348,7 @@ function wcSetupRound(roundNum) {
   var initSecTxt = (wcRouletteDurationMs / 1000).toFixed(1) + 's';
   if (isDuoPrepR1) {
     var duoCntInit = (typeof wcDuoGetAlivePairs === 'function') ? wcDuoGetAlivePairs().length : 0;
-    if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-user-group"></i> PASANGAN DUO TERBENTUK!';
+    if (tierEl) tierEl.textContent = 'PASANGAN DUO TERBENTUK';
     if (scopeEl) scopeEl.textContent = 'SIAP-SIAP ' + initSecTxt;
     if (titleEl) {
       titleEl.classList.remove('has-visual-slots');
@@ -2344,7 +2362,7 @@ function wcSetupRound(roundNum) {
       timerEl.innerHTML = '<i class="fa-solid fa-user-group"></i> ' + initSecTxt;
     }
   } else {
-    if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MEMILIH ATURAN RONDE ' + roundNum;
+    if (tierEl) tierEl.textContent = 'MEMILIH ATURAN RONDE ' + roundNum;
     if (scopeEl) scopeEl.textContent = 'ACAK ' + initSecTxt;
     if (timerEl) {
       timerEl.classList.remove('danger', 'lag');
@@ -2380,7 +2398,7 @@ function wcSetupRound(roundNum) {
     }
     if (!duoRouletteStarted) {
       duoRouletteStarted = true;
-      if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-shuffle fa-spin"></i> MEMILIH ATURAN RONDE ' + roundNum;
+      if (tierEl) tierEl.textContent = 'MEMILIH ATURAN RONDE ' + roundNum;
       if (scopeEl) scopeEl.textContent = 'ACAK ' + Math.max(0.1, remain / 1000).toFixed(1) + 's';
     }
 
@@ -2395,7 +2413,7 @@ function wcSetupRound(roundNum) {
           titleEl.classList.add('wc-roll-tick');
         }
       }
-      if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-lock"></i> RONDE ' + roundNum + ' TERKUNCI · SIAP!';
+      if (tierEl) tierEl.textContent = 'RONDE ' + roundNum + ' TERKUNCI';
       if (scopeEl) scopeEl.textContent = 'MULAI ' + Math.max(0.1, remain / 1000).toFixed(1) + 's';
       var cardLck = document.getElementById('wcRuleCard');
       if (cardLck) {
@@ -2630,7 +2648,7 @@ function wcStartLagGracePhase() {
   var timerEl = document.getElementById('wcTimerNum');
   var fuseEl = document.getElementById('wcFuseFill');
 
-  if (tierEl) tierEl.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> WAKTU HABIS · JEDA LAG LIVE';
+  if (tierEl) tierEl.textContent = 'WAKTU HABIS · JEDA LAG LIVE';
   if (scopeEl) scopeEl.textContent = 'LAG +3.0s';
   if (subEl) subEl.textContent = 'Jawaban telat dari chat live masih diterima (+3 detik)!';
   if (timerEl) {

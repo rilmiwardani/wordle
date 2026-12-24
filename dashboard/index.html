@@ -1707,6 +1707,7 @@
                     <option value="symble">Symble (Sandi Simbol Acak)</option>
                     <option value="fibble">Fibble (1 Kotak Bohong Tiap Baris)</option>
                     <option value="wordclash">Word Clash (Survival / Duo / Team War)</option>
+                  <option value="pointrush">Point Rush (Skor Huruf Live)</option>
                   </select>
                 </div>
               </div>
@@ -1820,6 +1821,7 @@
             <div class="obs-game-buttons-grid">
               <button class="game-btn active" data-game="wordle" onclick="remoteChangeGame('wordle')">Wordle</button>
               <button class="game-btn" data-game="wordclash" onclick="remoteChangeGame('wordclash')">Word Clash</button>
+              <button class="game-btn" data-game="pointrush" onclick="remoteChangeGame('pointrush')">Point Rush</button>
               <button class="game-btn" data-game="word500" onclick="remoteChangeGame('word500')">Word500</button>
               <button class="game-btn" data-game="sambungkata" onclick="remoteChangeGame('sambungkata')">Sambung Kata</button>
               <button class="game-btn" data-game="wordfit" onclick="remoteChangeGame('wordfit')">Word Fit</button>
@@ -1962,7 +1964,7 @@
               </div>
             </div>
 
-            <div>
+            <div style="margin-bottom: 14px;">
               <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Minimal Panjang Huruf</div>
               <div class="wc-seg-row is-4col">
                 <button type="button" class="wc-seg-btn" id="dashWcMinLen3" onclick="setDashWcMinLen(3)">3+ Huruf</button>
@@ -1970,6 +1972,35 @@
                 <button type="button" class="wc-seg-btn active" id="dashWcMinLen5" onclick="setDashWcMinLen(5)">5+ Huruf</button>
                 <button type="button" class="wc-seg-btn" id="dashWcMinLen6" onclick="setDashWcMinLen(6)">6+ Huruf</button>
               </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Mode Ekstrem (R7+ Wajib 11+ Huruf)</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashWcExtOn" onclick="setDashWcExtremeMode(true)">ON (11+ Ekstrem)</button>
+                <button type="button" class="wc-seg-btn" id="dashWcExtOff" onclick="setDashWcExtremeMode(false)">OFF (Tetap 7+ Sulit)</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Label Panjang Huruf Besar</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashWcBigLenOn" onclick="setDashWcBigLenBadge(true)">ON (Kanan)</button>
+                <button type="button" class="wc-seg-btn" id="dashWcBigLenOff" onclick="setDashWcBigLenBadge(false)">OFF (Baris Atas)</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Wajib Kata Dasar KBBI</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn" id="dashWcRootOn" onclick="setDashWcRootWordOnly(true)">ON (Kata Dasar)</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcRootOff" onclick="setDashWcRootWordOnly(false)">OFF (Semua Kata)</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Toggle Per-Kategori Rule (20 Kategori)</div>
+              <div id="dashWcCatGrid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;"></div>
             </div>
           </div>
 
@@ -2012,13 +2043,49 @@
               </div>
             </div>
 
-            <div>
+            <div style="margin-bottom: 14px;">
               <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Maksimal Pemain di Arena</div>
               <div class="wc-seg-row is-4col">
                 <button type="button" class="wc-seg-btn" id="dashWcMax16" onclick="setDashWcMaxPlayers(16)">16</button>
                 <button type="button" class="wc-seg-btn" id="dashWcMax24" onclick="setDashWcMaxPlayers(24)">24</button>
                 <button type="button" class="wc-seg-btn active" id="dashWcMax32" onclick="setDashWcMaxPlayers(32)">32</button>
                 <button type="button" class="wc-seg-btn" id="dashWcMax48" onclick="setDashWcMaxPlayers(48)">48</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Potong Waktu / Ronde (Survival)</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn" id="dashWcStep0" onclick="setDashWcTimeStep(0)">0 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcStep2" onclick="setDashWcTimeStep(2)">-2 dtk</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcStep3" onclick="setDashWcTimeStep(3)">-3 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcStep5" onclick="setDashWcTimeStep(5)">-5 dtk</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Timer Minimum Ronde</div>
+              <div class="wc-seg-row is-4col">
+                <button type="button" class="wc-seg-btn" id="dashWcMinT5" onclick="setDashWcMinTime(5)">5 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMinT8" onclick="setDashWcMinTime(8)">8 dtk</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcMinT10" onclick="setDashWcMinTime(10)">10 dtk</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMinT15" onclick="setDashWcMinTime(15)">15 dtk</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Aturan Kata Unik</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashWcUniqRound" onclick="setDashWcUniqueScope('round')">Tanpa Dobel (Ronde)</button>
+                <button type="button" class="wc-seg-btn" id="dashWcUniqMatch" onclick="setDashWcUniqueScope('match')">1x Per Match</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Jeda Lag Live (+3 Detik)</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashWcLagOn" onclick="setDashWcLagGrace(true)">ON (+3s)</button>
+                <button type="button" class="wc-seg-btn" id="dashWcLagOff" onclick="setDashWcLagGrace(false)">OFF</button>
               </div>
             </div>
           </div>
@@ -4585,6 +4652,69 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       const v = Math.max(3, Math.min(6, parseInt(len, 10) || 5));
       _setSegActive(["dashWcMinLen3", "dashWcMinLen4", "dashWcMinLen5", "dashWcMinLen6"], "dashWcMinLen" + v);
       sendWcAction("minWordLen", v);
+    }
+
+    function setDashWcExtremeMode(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashWcExtOn", "dashWcExtOff"], on ? "dashWcExtOn" : "dashWcExtOff");
+      sendWcAction("extremeMode", on);
+    }
+
+    function setDashWcBigLenBadge(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashWcBigLenOn", "dashWcBigLenOff"], on ? "dashWcBigLenOn" : "dashWcBigLenOff");
+      sendWcAction("bigLenBadge", on);
+    }
+
+    function setDashWcRootWordOnly(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashWcRootOn", "dashWcRootOff"], on ? "dashWcRootOn" : "dashWcRootOff");
+      sendWcAction("rootWordOnly", on);
+    }
+
+    function setDashWcTimeStep(sec) {
+      _setSegActive(["dashWcStep0", "dashWcStep2", "dashWcStep3", "dashWcStep5"], "dashWcStep" + sec);
+      sendWcAction("timeStep", sec);
+    }
+
+    function setDashWcMinTime(sec) {
+      _setSegActive(["dashWcMinT5", "dashWcMinT8", "dashWcMinT10", "dashWcMinT15"], "dashWcMinT" + sec);
+      sendWcAction("minDuration", sec);
+    }
+
+    function setDashWcUniqueScope(scope) {
+      _setSegActive(["dashWcUniqRound", "dashWcUniqMatch"], scope === "match" ? "dashWcUniqMatch" : "dashWcUniqRound");
+      sendWcAction("uniqueScope", scope);
+    }
+
+    function setDashWcLagGrace(enabled) {
+      _setSegActive(["dashWcLagOn", "dashWcLagOff"], enabled ? "dashWcLagOn" : "dashWcLagOff");
+      sendWcAction("lagGrace", !!enabled);
+    }
+
+    (function initDashWcCatGrid() {
+      const grid = document.getElementById("dashWcCatGrid");
+      if (!grid) return;
+      const cats = [
+        ["length_combo", "Panjang + Syarat"], ["contains_combo", "Multi-Huruf"],
+        ["contains", "Mengandung"], ["starts", "Awalan"],
+        ["ends", "Akhiran"], ["infix", "Sisipan"],
+        ["confix", "Konfiks"], ["forbidden", "Tanpa Huruf"],
+        ["anti_affix", "Kata Dasar"], ["repeat", "Huruf Berulang"],
+        ["position", "Posisi Huruf"], ["length", "Panjang Huruf"],
+        ["vowels", "Vokal"], ["consonants", "Konsonan"],
+        ["keyboard", "Baris Keyboard"], ["alphabet", "Rentang Abjad"],
+        ["syllables", "Suku Kata"], ["structure", "Struktur V/K"],
+        ["visual", "Bentuk Visual"], ["palindrome", "Palindrom"]
+      ];
+      grid.innerHTML = cats.map(([key, label]) =>
+        `<button type="button" class="wc-seg-btn active" data-dash-wc-cat="${key}" style="padding: 6px 8px; font-size: 11px; text-align: left;" onclick="toggleDashWcCat('${key}', this)">${label}</button>`
+      ).join("");
+    })();
+
+    function toggleDashWcCat(key, btnEl) {
+      if (btnEl) btnEl.classList.toggle("active");
+      sendWcAction("toggleRuleGroup", key);
     }
 
     function setDashWcJoinMode(mode) {

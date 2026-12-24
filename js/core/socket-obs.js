@@ -545,6 +545,30 @@ window.addEventListener('DOMContentLoaded', () => {
         case 'minWordLen':
           if (typeof window.setWordClashMinWordLen === 'function') window.setWordClashMinWordLen(parseInt(val, 10) || 5);
           break;
+        case 'extremeMode':
+          if (typeof window.setWordClashExtremeMode === 'function') window.setWordClashExtremeMode(val === true || val === 'on' || val === 'true');
+          break;
+        case 'bigLenBadge':
+          if (typeof window.setWordClashBigLenBadge === 'function') window.setWordClashBigLenBadge(val === true || val === 'on' || val === 'true');
+          break;
+        case 'rootWordOnly':
+          if (typeof window.setWordClashRootWordOnly === 'function') window.setWordClashRootWordOnly(val === true || val === 'on' || val === 'true');
+          break;
+        case 'timeStep':
+          if (typeof window.setWordClashTimeStep === 'function') window.setWordClashTimeStep(parseInt(val, 10) || 0);
+          break;
+        case 'minDuration':
+          if (typeof window.setWordClashMinTime === 'function') window.setWordClashMinTime(parseInt(val, 10) || 10);
+          break;
+        case 'uniqueScope':
+          if (typeof window.setWordClashUniqueScope === 'function') window.setWordClashUniqueScope(val);
+          break;
+        case 'lagGrace':
+          if (typeof window.setWordClashLagGrace === 'function') window.setWordClashLagGrace(val === true || val === 'on' || val === 'true');
+          break;
+        case 'toggleRuleGroup':
+          if (typeof window.toggleWordClashRuleGroup === 'function' && val) window.toggleWordClashRuleGroup(String(val));
+          break;
         case 'joinMode':
           if (typeof window.setWordClashJoinMode === 'function') window.setWordClashJoinMode(val);
           break;

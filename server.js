@@ -350,7 +350,7 @@ function sanitizeLeaderboardPayload(raw) {
 
   if (Array.isArray(raw.wcHof)) {
     const seen = new Map();
-    for (let i = 0; i < Math.min(raw.wcHof.length, 200); i++) {
+    for (let i = 0; i < Math.min(raw.wcHof.length, 1000); i++) {
       const h = raw.wcHof[i];
       if (!h || typeof h !== "object") continue;
       const id = String(h.id || h.name || "").trim().slice(0, 80);
@@ -368,7 +368,7 @@ function sanitizeLeaderboardPayload(raw) {
         });
       }
     }
-    clean.wcHof = [...seen.values()].sort((a, b) => b.wins - a.wins).slice(0, 50);
+    clean.wcHof = [...seen.values()].sort((a, b) => b.wins - a.wins).slice(0, 500);
   }
 
   if (raw.wcWinStreak && typeof raw.wcWinStreak === "object" && !Array.isArray(raw.wcWinStreak)) {
@@ -461,7 +461,7 @@ function mergeLeaderboardSyncData(base, incomingRaw) {
       }
     }
   }
-  out.wcHof = [...hofMap.values()].sort((a, b) => (b.wins || 0) - (a.wins || 0)).slice(0, 50);
+  out.wcHof = [...hofMap.values()].sort((a, b) => (b.wins || 0) - (a.wins || 0)).slice(0, 500);
 
   // 3. Merge wcWinStreak safely using last-write-wins timestamp (updatedAt) so broken streaks (e.g. 5 -> 1) are accepted,
   // while empty initial snapshots (count=0, id="", updatedAt=0) never wipe existing streaks.

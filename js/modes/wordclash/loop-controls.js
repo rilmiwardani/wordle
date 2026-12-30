@@ -2808,6 +2808,13 @@ function syncWordClashSettingsUI() {
     btn.classList.toggle('active', btn.getAttribute('data-wc-rootonly') === (rootOnlyOn ? 'on' : 'off'));
   });
 
+  var marqueeInfoOn = (typeof wcIsKoMarqueeInfoEnabled === 'function') ? wcIsKoMarqueeInfoEnabled() : true;
+  var marqueeInfoLbl = document.getElementById('wcKoMarqueeInfoLabel');
+  if (marqueeInfoLbl) marqueeInfoLbl.textContent = marqueeInfoOn ? 'ON (Info + Tip)' : 'OFF (KO Saja)';
+  document.querySelectorAll('[data-wc-marqueeinfo]').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-wc-marqueeinfo') === (marqueeInfoOn ? 'on' : 'off'));
+  });
+
   var lagOn = wcSettings.lagGraceEnabled !== false;
   var lagLbl = document.getElementById('wcLagGraceLabel');
   if (lagLbl) lagLbl.textContent = lagOn ? 'ON (+3 Detik)' : 'OFF (Langsung Clash)';
@@ -3226,6 +3233,17 @@ function setWordClashRootWordOnly(enabled, e) {
   }
   if (typeof showToast === 'function') {
     showToast(wcSettings.rootWordOnly ? 'Wajib Kata Dasar KBBI: ON' : 'Wajib Kata Dasar KBBI: OFF', 1600);
+  }
+}
+
+function setWordClashKoMarqueeInfo(enabled, e) {
+  if (e) e.stopPropagation();
+  wcSettings.showKoMarqueeInfo = !!enabled;
+  wcSaveSettings();
+  syncWordClashSettingsUI();
+  if (typeof renderWordClashKoMarquee === 'function') renderWordClashKoMarquee();
+  if (typeof showToast === 'function') {
+    showToast(wcSettings.showKoMarqueeInfo ? 'Teks Info Marquee: ON' : 'Teks Info Marquee: OFF (KO Saja)', 1600);
   }
 }
 

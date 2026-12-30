@@ -554,6 +554,54 @@ window.addEventListener('DOMContentLoaded', () => {
         case 'rootWordOnly':
           if (typeof window.setWordClashRootWordOnly === 'function') window.setWordClashRootWordOnly(val === true || val === 'on' || val === 'true');
           break;
+        case 'showKoMarqueeInfo':
+          if (typeof window.setWordClashKoMarqueeInfo === 'function') window.setWordClashKoMarqueeInfo(val === true || val === 'on' || val === 'true');
+          break;
+        case 'bg3dMode':
+          if (typeof window.setBg3dMode === 'function') window.setBg3dMode(String(val || 'off'));
+          break;
+        case 'bg3dFloat':
+          if (typeof window.setBg3dFloat === 'function') window.setBg3dFloat(val === true || val === 'on' || val === 'true');
+          else if (typeof window.toggleBg3dFloat === 'function') window.toggleBg3dFloat();
+          break;
+        case 'bg3dGlass':
+          if (typeof window.setBg3dGlass === 'function') window.setBg3dGlass(val === true || val === 'on' || val === 'true');
+          else if (typeof window.toggleBg3dGlass === 'function') window.toggleBg3dGlass();
+          break;
+        case 'bg3dDepth':
+          if (typeof window.setBg3dDepth === 'function') window.setBg3dDepth(parseInt(val, 10));
+          break;
+        case 'uiScale':
+          if (typeof window.setBg3dUiScale === 'function') window.setBg3dUiScale(parseInt(val, 10));
+          break;
+        case 'bg3dVideoUrl':
+          if (typeof window.setBg3dVideoUrlDirect === 'function') window.setBg3dVideoUrlDirect(String(val || ''));
+          break;
+        case 'miniW500Layout':
+          if (typeof window.setWordClashMiniW500Layout === 'function') window.setWordClashMiniW500Layout(String(val || 'A'));
+          break;
+        case 'miniSideGameMode':
+          if (typeof window.setWordClashMiniSideGameMode === 'function') window.setWordClashMiniSideGameMode(String(val || 'w500'));
+          break;
+        case 'miniW500RevealSec':
+          if (typeof window.setWordClashMiniW500RevealSec === 'function') window.setWordClashMiniW500RevealSec(parseInt(val, 10));
+          break;
+        case 'setVipMember':
+          if (typeof window.wcAqSetVipMember === 'function' && val && val.username) {
+            window.wcAqSetVipMember(val.username, {
+              mode: 'exclusive',
+              presetId: String(val.presetId || ''),
+              expiresAt: Math.max(0, parseInt(val.expiresAt, 10) || 0)
+            }, false);
+            if (typeof showToast === 'function') showToast('VIP diset untuk @' + val.username, 1800);
+          }
+          break;
+        case 'removeVipMember':
+          if (typeof window.wcAqDeleteVipMember === 'function' && val && val.username) {
+            window.wcAqDeleteVipMember(val.username);
+            if (typeof showToast === 'function') showToast('VIP dihapus: @' + val.username, 1600);
+          }
+          break;
         case 'timeStep':
           if (typeof window.setWordClashTimeStep === 'function') window.setWordClashTimeStep(parseInt(val, 10) || 0);
           break;
@@ -1504,6 +1552,8 @@ function remoteChangeGameMode(mode) {
 
 function initObsMode() {
   console.log('[OBS] Initializing OBS Clean Overlay Mode...');
+  document.documentElement.classList.add('obs-mode');
+  if (document.body) document.body.classList.add('obs-mode');
   if (!currentGameMode) currentGameMode = urlInitialMode || 'wordle';
   
   const gSelect = document.getElementById('gameSelectOverlay');

@@ -14,12 +14,12 @@
   <link rel="stylesheet" href="css/modes-wordle-variants.css?v=177">
   <link rel="stylesheet" href="css/supporters-ocr-wordgrid.css?v=177">
   <link rel="stylesheet" href="css/modes-classic-puzzles.css?v=178">
-  <link rel="stylesheet" href="css/theme-sepia-obs.css?v=178">
+  <link rel="stylesheet" href="css/theme-sepia-obs.css?v=180">
   <link rel="stylesheet" href="css/modes-cluster-match-pyramid.css?v=177">
   <link rel="stylesheet" href="css/modes-sambung-antiwordle-themes.css?v=177">
-  <link rel="stylesheet" href="css/modes-wordclash.css?v=182">
+  <link rel="stylesheet" href="css/modes-wordclash.css?v=183">
   <link rel="stylesheet" href="css/modes-wordclash-miniw500.css?v=177">
-  <link rel="stylesheet" href="css/polish-hybrid.css?v=186">
+  <link rel="stylesheet" href="css/polish-hybrid.css?v=187">
   <link rel="stylesheet" href="css/modes-wordclash-teamwar.css?v=177">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
@@ -799,6 +799,17 @@
                           onclick="setWordClashRootWordOnly(true, event)">ON (Kata Dasar)</button>
                         <button type="button" class="wc-set-pill active" data-wc-rootonly="off"
                           onclick="setWordClashRootWordOnly(false, event)">OFF (Semua Kata)</button>
+                      </div>
+
+                      <div class="wc-set-row-head" style="margin-top: 8px;">
+                        <span>Teks Info Marquee</span>
+                        <span id="wcKoMarqueeInfoLabel" class="wc-set-val is-subtle">ON (Info + Tip)</span>
+                      </div>
+                      <div class="wc-set-pill-row is-segmented">
+                        <button type="button" class="wc-set-pill active" data-wc-marqueeinfo="on"
+                          onclick="setWordClashKoMarqueeInfo(true, event)">ON (Info + Tip)</button>
+                        <button type="button" class="wc-set-pill" data-wc-marqueeinfo="off"
+                          onclick="setWordClashKoMarqueeInfo(false, event)">OFF (KO Saja)</button>
                       </div>
                     </div>
                   </div>
@@ -2233,6 +2244,62 @@
                               style="justify-content: center; padding: 6px 8px; font-size: 11px; color: #fda4af; border-color: rgba(254,44,85,0.3);">
                               <i class="fa-solid fa-ban" style="margin-right: 5px;"></i> Default / OFF
                             </button>
+                          </div>
+
+                          <!-- Latar 3D / Video / Transparan OBS (Opsional, default OFF) -->
+                          <div class="bg3d-panel" onclick="event.stopPropagation()">
+                            <div class="bg3d-section-label">
+                              <span><i class="fa-solid fa-cube" style="color: #25f4ee; margin-right: 4px;"></i> Latar 3D &amp; Melayang</span>
+                              <span style="opacity:0.65;font-size:9px;">OPSIONAL</span>
+                            </div>
+                            <div class="bg3d-grid">
+                              <button type="button" class="lang-option bg3d-btn is-active" data-bg3d-mode="off" onclick="setBg3dMode('off', event)">
+                                <i class="fa-solid fa-power-off"></i> OFF
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="reef" onclick="setBg3dMode('reef', event)">
+                                <i class="fa-solid fa-water" style="color:#38bdf8;"></i> Terumbu 3D
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="valley" onclick="setBg3dMode('valley', event)">
+                                <i class="fa-solid fa-mountain-sun" style="color:#fbbf24;"></i> Lembah 3D
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="komorebi" onclick="setBg3dMode('komorebi', event)">
+                                <i class="fa-solid fa-sun" style="color:#f59e0b;"></i> Komorebi
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="video" onclick="setBg3dMode('video', event)">
+                                <i class="fa-solid fa-film" style="color:#a78bfa;"></i> Video MP4
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="transparent" onclick="setBg3dMode('transparent', event)">
+                                <i class="fa-solid fa-layer-group" style="color:#4ade80;"></i> Transparan
+                              </button>
+                            </div>
+                            <div id="bg3dVideoRow" style="display:none; margin-bottom:7px;">
+                              <input type="text" id="bg3dVideoUrlInput" class="custom-input" placeholder="URL Video MP4 / WebM..."
+                                onkeyup="if(event.key === 'Enter') applyBg3dVideoUrl(event);"
+                                style="width:100%; margin-bottom:4px; padding:5px 6px; border-radius:4px; border:1px solid #555; background:#222; color:#fff; font-size:11px; box-sizing:border-box;">
+                              <div style="display:flex; gap:5px;">
+                                <input type="file" id="bg3dVideoFileInput" accept="video/mp4,video/webm"
+                                  onchange="onBg3dVideoFileSelected(this)"
+                                  style="flex:1; min-width:0; color:#ccc; font-size:10px; background:#222; padding:4px; border-radius:4px; border:1px solid #555;">
+                                <button type="button" class="lang-option" onclick="applyBg3dVideoUrl(event)" style="flex:0 0 auto; padding:4px 8px; font-size:10px;">
+                                  <i class="fa-solid fa-check"></i> Putar
+                                </button>
+                              </div>
+                            </div>
+                            <div class="bg3d-row">
+                              <button type="button" id="bg3dFloatToggleBtn" class="lang-option bg3d-btn" onclick="toggleBg3dFloat(event)" style="flex:1;">
+                                Melayang 3D: OFF
+                              </button>
+                            </div>
+                            <div class="bg3d-row">
+                              <button type="button" id="bg3dGlassToggleBtn" class="lang-option bg3d-btn" onclick="toggleBg3dGlass(event)" style="flex:1;">
+                                Kaca Transparan: OFF
+                              </button>
+                            </div>
+                            <div class="bg3d-row" style="margin-bottom:4px;">
+                              <span style="font-size:10px; color:#cbd5e1; white-space:nowrap;">Paralaks</span>
+                              <input type="range" id="bg3dDepthSlider" min="0" max="100" value="70" oninput="setBg3dDepth(this.value)" style="flex:1; accent-color:#22c55e;">
+                              <span id="bg3dDepthVal" style="font-size:10px; font-weight:700; width:30px; text-align:right;">70%</span>
+                            </div>
                           </div>
 
                           <!-- Gambar/URL -->
@@ -5529,7 +5596,7 @@
   <script src="js/core/dictionary-modes.js?v=311"></script>
   <script src="js/core/wordle-boards.js?v=312"></script>
   <script src="js/core/settings-themes.js?v=312"></script>
-  <script src="js/core/socket-obs.js?v=324"></script>
+  <script src="js/core/socket-obs.js?v=329"></script>
   <script src="js/core/guess-engine.js?v=311"></script>
   <script src="js/core/bootstrap.js?v=310"></script>
   <script src="js/systems/ambient-bg.js?v=310"></script>
@@ -5554,22 +5621,24 @@
   <script src="js/modes/shuntle.js?v=311"></script>
   <script src="js/modes/symble.js?v=310"></script>
   <script src="js/modes/fibble.js?v=310"></script>
-  <script src="js/modes/wordclash/state.js?v=315"></script>
-  <script src="js/modes/wordclash/themes.js?v=330"></script>
+  <script src="js/modes/wordclash/state.js?v=316"></script>
+  <script src="js/modes/wordclash/themes.js?v=331"></script>
   <script src="js/modes/wordclash/carrom.js?v=6"></script>
   <script src="js/modes/wordclash/show-bettas.js?v=9"></script>
-  <script src="js/modes/wordclash/vip-bettas.js?v=8"></script>
+  <script src="js/modes/wordclash/vip-bettas.js?v=11"></script>
   <script src="js/modes/wordclash/vip-jelly-exotics.js?v=3"></script>
-  <script src="js/modes/wordclash/rules.js?v=325"></script>
-  <script src="js/modes/wordclash/survival.js?v=331"></script>
+  <script src="js/modes/wordclash/rules.js?v=326"></script>
+  <script src="js/modes/wordclash/survival.js?v=332"></script>
   <script src="js/modes/wordclash/mini-word500.js?v=310"></script>
   <script src="js/modes/wordclash/duo.js?v=328"></script>
-  <script src="js/modes/wordclash/loop-controls.js?v=336"></script>
+  <script src="js/modes/wordclash/loop-controls.js?v=337"></script>
   <script src="js/modes/wordclash/teamwar.js?v=312"></script>
   <script src="js/ui/header-collapse.js?v=310"></script>
   <script src="js/ui/virtual-keyboard.js?v=311"></script>
   <link rel="stylesheet" href="css/modes-pointrush.css?v=2" />
   <script src="js/modes/pointrush.js?v=2"></script>
+  <link rel="stylesheet" href="css/bg-3d-floating.css?v=3" />
+  <script src="js/systems/bg-3d-floating.js?v=4"></script>
 </body>
 
 </html>

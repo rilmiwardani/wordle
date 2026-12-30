@@ -1477,8 +1477,8 @@ body.theme-sepia .wc-inline-sep {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: 376px;
-  min-height: 296px;
+  max-height: 416px;
+  min-height: 304px;
   border-radius: 16px;
   background: rgba(8, 11, 17, 0.8);
   border: 2px solid rgba(255, 255, 255, 0.14);

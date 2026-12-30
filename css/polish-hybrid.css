@@ -46,7 +46,7 @@ header:has(.settings-dropdown.open) .header-pull-tab {
 
 /* Active Collapsed Mode: Header tucks off-screen above top edge (0px flow height) */
 body.header-collapsed .game-container {
-  padding-top: 16px !important;
+  padding-top: 28px !important;
 }
 
 body.header-collapsed header {

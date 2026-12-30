@@ -4,15 +4,19 @@ function wcSaveSettings() {
 
 function wcSaveHof() {
   try {
-    var clean = wcHofWins.slice(0, 30).map(function(h) {
-      return {
-        id: h.id,
-        name: h.name,
-        wins: h.wins,
-        color: h.color,
-        avatarUrl: h.avatarUrl || ''
-      };
-    });
+    var clean = wcHofWins.slice()
+      .sort(function(a, b) { return (Number(b && b.wins) || 0) - (Number(a && a.wins) || 0); })
+      .slice(0, 500)
+      .map(function(h) {
+        return {
+          id: h.id,
+          name: h.name,
+          wins: h.wins,
+          color: h.color,
+          avatarUrl: h.avatarUrl || ''
+        };
+      });
+    wcHofWins = clean;
     localStorage.setItem('wordclash_hof_wins', JSON.stringify(clean));
   } catch (e) {}
 }

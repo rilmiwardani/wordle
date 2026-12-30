@@ -1600,6 +1600,9 @@
       <button type="button" class="dash-nav-btn" data-dash-tab="tab-wordclash" onclick="switchDashTab('tab-wordclash', this)">
         <i class="fa-solid fa-bolt"></i> Word Clash <span class="nav-pill-new">Baru</span>
       </button>
+      <button type="button" class="dash-nav-btn" data-dash-tab="tab-vipfish" onclick="switchDashTab('tab-vipfish', this)">
+        <i class="fa-solid fa-fish-fins"></i> Ikan VIP
+      </button>
       <button type="button" class="dash-nav-btn" data-dash-tab="tab-settings" onclick="switchDashTab('tab-settings', this)">
         <i class="fa-solid fa-sliders"></i> Pengaturan Game
       </button>
@@ -1998,6 +2001,75 @@
               </div>
             </div>
 
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Teks Info Marquee (Anti-OCR Gift/Like)</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashWcMarqueeInfoOn" onclick="setDashWcKoMarqueeInfo(true)">ON (Info + Tip)</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMarqueeInfoOff" onclick="setDashWcKoMarqueeInfo(false)">OFF (KO Saja)</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.10);">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;"><i class="fa-solid fa-gamepad" style="color: #fbbf24; margin-right: 4px;"></i> Mini Side-Game Word Clash</div>
+              <div style="font-size: 10.5px; color: var(--text2); margin-bottom: 4px;">Layout &amp; ON/OFF</div>
+              <div class="wc-seg-row" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn active" id="dashWcMiniLayA" onclick="setDashWcMiniLayout('A')">A · Bawah 2-Kolom</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniLayB" onclick="setDashWcMiniLayout('B')">B · Atas 3-Kolom</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniLayC" onclick="setDashWcMiniLayout('C')">C · Bawah Murni</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniLayOff" onclick="setDashWcMiniLayout('off')">OFF (Sembunyikan)</button>
+              </div>
+              <div style="font-size: 10.5px; color: var(--text2); margin-bottom: 4px;">Pilih Mode Mini-Game</div>
+              <div class="wc-seg-row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn active" id="dashWcMiniModeW500" onclick="setDashWcMiniMode('w500')">Word 500</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniModeAnagram" onclick="setDashWcMiniMode('anagram')">Susun Kata</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniModeBlank" onclick="setDashWcMiniMode('blank')">Lengkapi</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniModeWordle" onclick="setDashWcMiniMode('wordle')">Wordle 6–8H</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniModeMix" onclick="setDashWcMiniMode('mix')" style="grid-column: span 2;">Acak / Rotasi</button>
+              </div>
+              <div style="font-size: 10.5px; color: var(--text2); margin-bottom: 4px;">Reveal Warna Clue (Word 500)</div>
+              <div class="wc-seg-row" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;">
+                <button type="button" class="wc-seg-btn" id="dashWcMiniRev0" onclick="setDashWcMiniReveal(0)">0s</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniRev30" onclick="setDashWcMiniReveal(30)">30s</button>
+                <button type="button" class="wc-seg-btn active" id="dashWcMiniRev60" onclick="setDashWcMiniReveal(60)">60s</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniRev90" onclick="setDashWcMiniReveal(90)">90s</button>
+                <button type="button" class="wc-seg-btn" id="dashWcMiniRev120" onclick="setDashWcMiniReveal(120)">120s</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.10);">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;"><i class="fa-solid fa-cube" style="color: #25f4ee; margin-right: 4px;"></i> Latar 3D &amp; Melayang (Opsional)</div>
+              <div class="wc-seg-row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn active" id="dashBg3dOff" onclick="setDashBg3dMode('off')">OFF</button>
+                <button type="button" class="wc-seg-btn" id="dashBg3dReef" onclick="setDashBg3dMode('reef')">Terumbu 3D</button>
+                <button type="button" class="wc-seg-btn" id="dashBg3dValley" onclick="setDashBg3dMode('valley')">Lembah 3D</button>
+                <button type="button" class="wc-seg-btn" id="dashBg3dKomorebi" onclick="setDashBg3dMode('komorebi')">Komorebi</button>
+                <button type="button" class="wc-seg-btn" id="dashBg3dVideo" onclick="setDashBg3dMode('video')">Video MP4</button>
+                <button type="button" class="wc-seg-btn" id="dashBg3dTransparent" onclick="setDashBg3dMode('transparent')">Transparan</button>
+              </div>
+              <div class="wc-seg-row is-2col" style="margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn" id="dashBg3dFloatOn" onclick="setDashBg3dFloat(true)">Melayang: ON</button>
+                <button type="button" class="wc-seg-btn active" id="dashBg3dFloatOff" onclick="setDashBg3dFloat(false)">Melayang: OFF</button>
+              </div>
+              <div class="wc-seg-row is-2col" style="margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn" id="dashBg3dGlassOn" onclick="setDashBg3dGlass(true)">Kaca: ON</button>
+                <button type="button" class="wc-seg-btn active" id="dashBg3dGlassOff" onclick="setDashBg3dGlass(false)">Kaca: OFF</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span style="font-size: 11px; color: var(--text2); white-space: nowrap;">Paralaks</span>
+                <input type="range" id="dashBg3dDepthSlider" min="0" max="100" value="70" oninput="setDashBg3dDepth(this.value)" style="flex: 1; accent-color: #22c55e;">
+                <span id="dashBg3dDepthVal" style="font-size: 11px; font-weight: 700; min-width: 32px; text-align: right;">70%</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span style="font-size: 11px; color: var(--text2); white-space: nowrap;">Skala UI</span>
+                <input type="range" id="dashUiScaleSlider" min="85" max="130" value="100" oninput="setDashUiScale(this.value)" style="flex: 1; accent-color: #38bdf8;">
+                <span id="dashUiScaleVal" style="font-size: 11px; font-weight: 700; min-width: 36px; text-align: right;">100%</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" id="dashBg3dVideoUrlInput" placeholder="URL Video MP4 / WebM..." style="flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.28); color: #fff; font-size: 11.5px;">
+                <button type="button" class="wc-seg-btn" onclick="applyDashBg3dVideoUrl()" style="flex: 0 0 auto; padding: 6px 10px;">Putar</button>
+              </div>
+            </div>
+
             <div>
               <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Toggle Per-Kategori Rule (20 Kategori)</div>
               <div id="dashWcCatGrid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;"></div>
@@ -2090,6 +2162,73 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 2B: IKAN VIP & KATALOG PREVIEW ═══ -->
+    <section id="tab-vipfish" class="dash-tab-pane">
+      <div class="obs-control-section">
+        <div class="obs-section-header">
+          <div class="obs-section-title">
+            <span class="obs-icon" style="color: #fbbf24; font-size: 22px;"><i class="fa-solid fa-fish-fins"></i></span>
+            <div>
+              <h3>Katalog &amp; Preview Ikan VIP 3D</h3>
+              <p>Lihat animasi langsung semua makhluk VIP 3D, salin command <code>!ikan ...</code>, dan set VIP user langsung ke game.</p>
+            </div>
+          </div>
+          <span class="nav-pill-new" id="dashVipCatalogCount" style="font-size: 11px; padding: 4px 10px;">0 Wujud</span>
+        </div>
+
+        <!-- SET VIP USER CARD -->
+        <div class="obs-card" style="margin-bottom: 14px;">
+          <div class="obs-card-header">
+            <i class="fa-solid fa-crown" style="color: #fbbf24;"></i>
+            <h4>Set VIP User</h4>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+            <div style="width: 156px; height: 112px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); background: linear-gradient(180deg, #0a263d, #040d18); flex-shrink: 0;">
+              <canvas id="dashVipSelectedPreview" width="156" height="112" style="width: 100%; height: 100%; display: block;"></canvas>
+            </div>
+            <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                <span id="dashVipSelectedName" style="font-size: 14px; font-weight: 800; color: #f8fafc;">Pilih wujud di bawah</span>
+                <code id="dashVipSelectedCmd" style="font-size: 11px; color: #25f4ee; background: rgba(37,244,238,0.10); border: 1px solid rgba(37,244,238,0.28); padding: 2px 7px; border-radius: 6px;">!ikan -</code>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <input type="text" id="dashVipUsernameInput" placeholder="@username penonton..." style="flex: 1; min-width: 160px; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.32); color: #fff; font-size: 12.5px;">
+                <select id="dashVipDurationSelect" style="padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: #141923; color: #fff; font-size: 12px;">
+                  <option value="0">Permanen</option>
+                  <option value="1">1 Hari</option>
+                  <option value="7">7 Hari</option>
+                  <option value="30">30 Hari</option>
+                </select>
+                <button type="button" class="wc-act-btn is-primary" onclick="submitDashVipMember(this)" style="padding: 7px 14px;">
+                  <i class="fa-solid fa-crown"></i> Set VIP
+                </button>
+                <button type="button" class="wc-act-btn is-danger" onclick="removeDashVipMember(this)" style="padding: 7px 12px;" title="Hapus VIP untuk username di atas">
+                  <i class="fa-solid fa-trash-can"></i> Hapus
+                </button>
+              </div>
+              <div style="font-size: 11px; color: var(--text2);" id="dashVipStatusMsg">
+                Klik tombol <strong>Pilih</strong> pada salah satu kartu di bawah untuk memuat preview &amp; command-nya.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILTER & SEARCH -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button type="button" class="wc-seg-btn active" data-vip-filter="all" onclick="setDashVipFilter('all', this)">Semua</button>
+            <button type="button" class="wc-seg-btn" data-vip-filter="jelly" onclick="setDashVipFilter('jelly', this)">Ubur-Ubur</button>
+            <button type="button" class="wc-seg-btn" data-vip-filter="char" onclick="setDashVipFilter('char', this)">Karakter &amp; Mythic</button>
+            <button type="button" class="wc-seg-btn" data-vip-filter="fish" onclick="setDashVipFilter('fish', this)">Ikan &amp; Eksotis</button>
+          </div>
+          <input type="text" id="dashVipSearchInput" placeholder="Cari nama atau command..." oninput="renderDashVipCatalog()" style="width: 230px; max-width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.28); color: #fff; font-size: 12px;">
+        </div>
+
+        <!-- LIVE PREVIEW CATALOG GRID -->
+        <div id="dashVipCatalogGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px;"></div>
       </div>
     </section>
 
@@ -4600,6 +4739,11 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
         document.querySelector(`.dash-nav-btn[data-dash-tab="${tabId}"]`)?.classList.add("active");
       }
       try { localStorage.setItem("dash_active_tab_v2", tabId); } catch (e) {}
+      if (tabId === "tab-vipfish" && typeof window.onDashVipTabActivated === "function") {
+        window.onDashVipTabActivated();
+      } else if (typeof window.stopDashVipPreviewLoop === "function") {
+        window.stopDashVipPreviewLoop();
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -4615,7 +4759,49 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       ids.forEach((id) => document.getElementById(id)?.classList.toggle("active", id === activeId));
     }
 
+    const DASH_WC_UI_KEY = "dash_wc_ui_state_v1";
+    const DASH_WC_PERSIST_KEYS = new Set([
+      "battleFormat", "arenaTheme", "aqAvatar", "preset",
+      "minWordLen", "extremeMode", "bigLenBadge", "rootWordOnly",
+      "showKoMarqueeInfo", "miniW500Layout", "miniSideGameMode", "miniW500RevealSec",
+      "bg3dMode", "bg3dFloat", "bg3dGlass", "bg3dDepth", "bg3dVideoUrl", "uiScale",
+      "timeStep", "minDuration", "uniqueScope", "lagGrace",
+      "joinMode", "joinKeyword", "lobbyDuration", "baseTime", "maxPlayers"
+    ]);
+    let _dashRestoring = false;
+
+    function _loadDashWcState() {
+      try {
+        const raw = localStorage.getItem(DASH_WC_UI_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === "object") ? parsed : {};
+      } catch (e) { return {}; }
+    }
+
+    function _saveDashWcStateField(key, value) {
+      if (_dashRestoring) return;
+      try {
+        const st = _loadDashWcState();
+        st[key] = value;
+        localStorage.setItem(DASH_WC_UI_KEY, JSON.stringify(st));
+      } catch (e) {}
+    }
+
     function sendWcAction(action, value, btnEl) {
+      if (DASH_WC_PERSIST_KEYS.has(action)) {
+        _saveDashWcStateField(action, value);
+      } else if (action === "toggleRuleGroup" && value) {
+        if (!_dashRestoring) {
+          const st = _loadDashWcState();
+          const offCats = new Set(Array.isArray(st.offCats) ? st.offCats : []);
+          if (offCats.has(value)) offCats.delete(value);
+          else offCats.add(value);
+          st.offCats = Array.from(offCats);
+          try { localStorage.setItem(DASH_WC_UI_KEY, JSON.stringify(st)); } catch (e) {}
+        }
+      }
+      if (_dashRestoring) return;
       socket.emit("dashboard-wordclash-action", { action, value });
       if (btnEl) {
         const oldHtml = btnEl.innerHTML;
@@ -4672,6 +4858,79 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       sendWcAction("rootWordOnly", on);
     }
 
+    function setDashWcKoMarqueeInfo(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashWcMarqueeInfoOn", "dashWcMarqueeInfoOff"], on ? "dashWcMarqueeInfoOn" : "dashWcMarqueeInfoOff");
+      sendWcAction("showKoMarqueeInfo", on);
+    }
+
+    function setDashWcMiniLayout(layout) {
+      const map = { A: "dashWcMiniLayA", B: "dashWcMiniLayB", C: "dashWcMiniLayC", off: "dashWcMiniLayOff" };
+      _setSegActive(Object.values(map), map[layout] || "dashWcMiniLayA");
+      sendWcAction("miniW500Layout", layout);
+    }
+
+    function setDashWcMiniMode(mode) {
+      const map = { w500: "dashWcMiniModeW500", anagram: "dashWcMiniModeAnagram", blank: "dashWcMiniModeBlank", wordle: "dashWcMiniModeWordle", mix: "dashWcMiniModeMix" };
+      _setSegActive(Object.values(map), map[mode] || "dashWcMiniModeW500");
+      sendWcAction("miniSideGameMode", mode);
+    }
+
+    function setDashWcMiniReveal(sec) {
+      const v = [0, 30, 60, 90, 120].includes(parseInt(sec, 10)) ? parseInt(sec, 10) : 60;
+      _setSegActive(["dashWcMiniRev0", "dashWcMiniRev30", "dashWcMiniRev60", "dashWcMiniRev90", "dashWcMiniRev120"], "dashWcMiniRev" + v);
+      sendWcAction("miniW500RevealSec", v);
+    }
+
+    function setDashBg3dMode(mode) {
+      const map = {
+        off: "dashBg3dOff",
+        reef: "dashBg3dReef",
+        valley: "dashBg3dValley",
+        komorebi: "dashBg3dKomorebi",
+        video: "dashBg3dVideo",
+        transparent: "dashBg3dTransparent"
+      };
+      const id = map[mode] || "dashBg3dOff";
+      _setSegActive(Object.values(map), id);
+      sendWcAction("bg3dMode", mode);
+    }
+
+    function setDashBg3dFloat(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashBg3dFloatOn", "dashBg3dFloatOff"], on ? "dashBg3dFloatOn" : "dashBg3dFloatOff");
+      sendWcAction("bg3dFloat", on);
+    }
+
+    function setDashBg3dGlass(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashBg3dGlassOn", "dashBg3dGlassOff"], on ? "dashBg3dGlassOn" : "dashBg3dGlassOff");
+      sendWcAction("bg3dGlass", on);
+    }
+
+    function setDashBg3dDepth(val) {
+      const n = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      const lbl = document.getElementById("dashBg3dDepthVal");
+      if (lbl) lbl.textContent = n + "%";
+      sendWcAction("bg3dDepth", n);
+    }
+
+    function setDashUiScale(val) {
+      const n = Math.max(85, Math.min(130, parseInt(val, 10) || 100));
+      const lbl = document.getElementById("dashUiScaleVal");
+      if (lbl) lbl.textContent = n + "%";
+      sendWcAction("uiScale", n);
+    }
+
+    function applyDashBg3dVideoUrl() {
+      const inp = document.getElementById("dashBg3dVideoUrlInput");
+      if (!inp) return;
+      const url = inp.value.trim();
+      if (!url) return;
+      setDashBg3dMode("video");
+      sendWcAction("bg3dVideoUrl", url);
+    }
+
     function setDashWcTimeStep(sec) {
       _setSegActive(["dashWcStep0", "dashWcStep2", "dashWcStep3", "dashWcStep5"], "dashWcStep" + sec);
       sendWcAction("timeStep", sec);
@@ -4716,6 +4975,61 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       if (btnEl) btnEl.classList.toggle("active");
       sendWcAction("toggleRuleGroup", key);
     }
+
+    (function restoreDashWcUiState() {
+      const st = _loadDashWcState();
+      if (!st || Object.keys(st).length === 0) return;
+      _dashRestoring = true;
+      try {
+        if (st.battleFormat) setDashWcFormat(st.battleFormat);
+        if (st.arenaTheme) setDashWcTheme(st.arenaTheme);
+        if (st.aqAvatar && typeof setDashWcAqAvatar === "function") setDashWcAqAvatar(st.aqAvatar);
+        if (st.preset && typeof setDashWcPreset === "function") setDashWcPreset(st.preset);
+        if (st.minWordLen !== undefined) setDashWcMinLen(st.minWordLen);
+        if (st.extremeMode !== undefined) setDashWcExtremeMode(st.extremeMode);
+        if (st.bigLenBadge !== undefined) setDashWcBigLenBadge(st.bigLenBadge);
+        if (st.rootWordOnly !== undefined) setDashWcRootWordOnly(st.rootWordOnly);
+        if (st.showKoMarqueeInfo !== undefined) setDashWcKoMarqueeInfo(st.showKoMarqueeInfo);
+        if (st.miniW500Layout) setDashWcMiniLayout(st.miniW500Layout);
+        if (st.miniSideGameMode) setDashWcMiniMode(st.miniSideGameMode);
+        if (st.miniW500RevealSec !== undefined) setDashWcMiniReveal(st.miniW500RevealSec);
+        if (st.bg3dMode) setDashBg3dMode(st.bg3dMode);
+        if (st.bg3dFloat !== undefined) setDashBg3dFloat(st.bg3dFloat);
+        if (st.bg3dGlass !== undefined) setDashBg3dGlass(st.bg3dGlass);
+        if (st.bg3dDepth !== undefined) {
+          const sl = document.getElementById("dashBg3dDepthSlider");
+          const lbl = document.getElementById("dashBg3dDepthVal");
+          if (sl) sl.value = String(st.bg3dDepth);
+          if (lbl) lbl.textContent = st.bg3dDepth + "%";
+        }
+        if (st.uiScale !== undefined) {
+          const usl = document.getElementById("dashUiScaleSlider");
+          const ulbl = document.getElementById("dashUiScaleVal");
+          if (usl) usl.value = String(st.uiScale);
+          if (ulbl) ulbl.textContent = st.uiScale + "%";
+        }
+        if (typeof st.bg3dVideoUrl === "string" && st.bg3dVideoUrl) {
+          const vi = document.getElementById("dashBg3dVideoUrlInput");
+          if (vi) vi.value = st.bg3dVideoUrl;
+        }
+        if (st.timeStep !== undefined) setDashWcTimeStep(st.timeStep);
+        if (st.minDuration !== undefined) setDashWcMinTime(st.minDuration);
+        if (st.uniqueScope) setDashWcUniqueScope(st.uniqueScope);
+        if (st.lagGrace !== undefined) setDashWcLagGrace(st.lagGrace);
+        if (st.joinMode) setDashWcJoinMode(st.joinMode);
+        if (typeof st.joinKeyword === "string" && st.joinKeyword) {
+          const ki = document.getElementById("dashWcJoinKwInput");
+          if (ki) ki.value = st.joinKeyword;
+        }
+        if (Array.isArray(st.offCats)) {
+          st.offCats.forEach(k => {
+            const btn = document.querySelector(`[data-dash-wc-cat="${k}"]`);
+            if (btn) btn.classList.remove("active");
+          });
+        }
+      } catch (e) {}
+      _dashRestoring = false;
+    })();
 
     function setDashWcJoinMode(mode) {
       const map = { any: "dashWcJoinAny", keyword: "dashWcJoinKw" };
@@ -4902,6 +5216,223 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       if (payload && payload.summary) renderDashLeaderboardSyncSummary(payload.summary);
     });
     refreshDashLeaderboardSyncStatus();
+  </script>
+
+  <!-- VIP 3D Fish Live Preview Engine (asset base adjusted for /dashboard/) -->
+  <script>
+    window.WC_AQ_ASSET_BASE = "../";
+    window.wcAqShowAvatar = false;
+  </script>
+  <script src="../js/modes/wordclash/vip-bettas.js?v=11"></script>
+  <script src="../js/modes/wordclash/vip-jelly-exotics.js?v=3"></script>
+  <script>
+    (function () {
+      let activeFilter = "all";
+      let selectedPresetId = "";
+      let previewRafId = null;
+      let catalogCards = []; // [{ id, canvas, ctx, spec }]
+
+      function buildAliasMap() {
+        const map = {};
+        if (typeof WC_AQ_VIP_PRESET_ALIASES !== "object" || !WC_AQ_VIP_PRESET_ALIASES) return map;
+        for (const [alias, specId] of Object.entries(WC_AQ_VIP_PRESET_ALIASES)) {
+          if (!map[specId]) map[specId] = [];
+          map[specId].push(alias);
+        }
+        return map;
+      }
+
+      function classifySpec(specId) {
+        if (typeof wcAqIsJellyfishSpecId === "function" && wcAqIsJellyfishSpecId(specId)) return "jelly";
+        if (/dragon|phoenix|seraphim|titan|patrick|angler|sea_angel/i.test(specId)) return "char";
+        return "fish";
+      }
+
+      function copyDashVipCmd(cmd, el) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cmd).catch(() => {});
+        }
+        if (el) {
+          const old = el.textContent;
+          el.textContent = "Disalin!";
+          setTimeout(() => { el.textContent = old; }, 850);
+        }
+      }
+      window.copyDashVipCmd = copyDashVipCmd;
+
+      function selectDashVipPreset(specId) {
+        if (typeof WC_AQ_VIP_SPECS !== "object" || !WC_AQ_VIP_SPECS[specId]) return;
+        selectedPresetId = specId;
+        const spec = WC_AQ_VIP_SPECS[specId];
+        const aliasMap = buildAliasMap();
+        const aliases = aliasMap[specId] || [];
+        const nameEl = document.getElementById("dashVipSelectedName");
+        const cmdEl = document.getElementById("dashVipSelectedCmd");
+        if (nameEl) nameEl.textContent = spec.label || spec.shortLabel || specId;
+        if (cmdEl) cmdEl.textContent = aliases.length ? ("!ikan " + aliases[0]) : specId;
+        document.querySelectorAll("[data-vip-card-id]").forEach((card) => {
+          const isSel = card.getAttribute("data-vip-card-id") === specId;
+          card.style.borderColor = isSel ? "#22c55e" : "rgba(255,255,255,0.12)";
+        });
+      }
+      window.selectDashVipPreset = selectDashVipPreset;
+
+      window.setDashVipFilter = function (flt, btnEl) {
+        activeFilter = flt || "all";
+        document.querySelectorAll("[data-vip-filter]").forEach((b) => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        renderDashVipCatalog();
+      };
+
+      window.submitDashVipMember = function (btnEl) {
+        const rawUser = (document.getElementById("dashVipUsernameInput")?.value || "").trim().replace(/^@+/, "");
+        const msgEl = document.getElementById("dashVipStatusMsg");
+        if (!rawUser) {
+          if (msgEl) msgEl.textContent = "Isi @username terlebih dahulu.";
+          return;
+        }
+        if (!selectedPresetId) {
+          if (msgEl) msgEl.textContent = "Pilih salah satu wujud ikan VIP di bawah terlebih dahulu.";
+          return;
+        }
+        const days = parseInt(document.getElementById("dashVipDurationSelect")?.value || "0", 10) || 0;
+        const expiresAt = days > 0 ? (Date.now() + days * 86400000) : 0;
+        sendWcAction("setVipMember", { username: rawUser, presetId: selectedPresetId, expiresAt }, btnEl);
+        if (msgEl) {
+          const sp = WC_AQ_VIP_SPECS[selectedPresetId];
+          msgEl.innerHTML = 'Perintah VIP <strong>' + (sp ? sp.shortLabel : selectedPresetId) + '</strong> dikirim untuk <strong>@' + rawUser + '</strong>' + (days > 0 ? (' (' + days + ' hari).') : ' (Permanen).');
+        }
+      };
+
+      window.removeDashVipMember = function (btnEl) {
+        const rawUser = (document.getElementById("dashVipUsernameInput")?.value || "").trim().replace(/^@+/, "");
+        const msgEl = document.getElementById("dashVipStatusMsg");
+        if (!rawUser) {
+          if (msgEl) msgEl.textContent = "Isi @username yang ingin dihapus VIP-nya.";
+          return;
+        }
+        if (!confirm("Hapus status VIP untuk @" + rawUser + "?")) return;
+        sendWcAction("removeVipMember", { username: rawUser }, btnEl);
+        if (msgEl) msgEl.innerHTML = 'Perintah hapus VIP dikirim untuk <strong>@' + rawUser + '</strong>.';
+      };
+
+      function renderOnePreview(ctx, w, h, spec, t) {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#0b2a42");
+        bg.addColorStop(1, "#05101b");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const isJelly = (typeof wcAqIsJellyfishSpecId === "function") && wcAqIsJellyfishSpecId(spec.id);
+        const isJumbo = /beluga|manta|arowana|discus/i.test(spec.id);
+        const baseR = (spec.id === "vip_ferrari_dragon") ? 13 : ((spec.id === "vip_patrick_star_3d" || spec.id === "vip_anglerfish_3d") ? 18 : (isJelly ? 17 : (isJumbo ? 17 : 20)));
+        const px = (spec.id === "vip_ferrari_dragon") ? (w * 0.62) : (spec.id === "vip_anglerfish_3d" ? (w * 0.44) : (w * 0.50));
+        const py = isJelly ? (h * 0.46) : (h * 0.52);
+
+        const prevAv = window.wcAqShowAvatar;
+        window.wcAqShowAvatar = false;
+        ctx.save();
+        ctx.translate(px, py + Math.sin(t * 0.75) * 3.0);
+        try {
+          if (typeof wcAqDrawVipBetta === "function") {
+            wcAqDrawVipBetta(ctx, { id: "preview_" + spec.id, name: spec.shortLabel || spec.id }, spec, baseR, t, 1, 0, false, 0, false, 2, false, false, false);
+          }
+        } catch (err) {}
+        ctx.restore();
+        window.wcAqShowAvatar = prevAv;
+      }
+
+      function previewLoop(ts) {
+        const pane = document.getElementById("tab-vipfish");
+        if (!pane || !pane.classList.contains("active")) {
+          previewRafId = null;
+          return;
+        }
+        const t = (ts || 0) * 0.0045;
+        if (selectedPresetId && typeof WC_AQ_VIP_SPECS === "object" && WC_AQ_VIP_SPECS[selectedPresetId]) {
+          const selCv = document.getElementById("dashVipSelectedPreview");
+          if (selCv) renderOnePreview(selCv.getContext("2d"), selCv.width, selCv.height, WC_AQ_VIP_SPECS[selectedPresetId], t);
+        }
+        for (let i = 0; i < catalogCards.length; i++) {
+          const c = catalogCards[i];
+          renderOnePreview(c.ctx, c.canvas.width, c.canvas.height, c.spec, t + i * 0.45);
+        }
+        previewRafId = requestAnimationFrame(previewLoop);
+      }
+
+      window.stopDashVipPreviewLoop = function () {
+        if (previewRafId) {
+          cancelAnimationFrame(previewRafId);
+          previewRafId = null;
+        }
+      };
+
+      function renderDashVipCatalog() {
+        const grid = document.getElementById("dashVipCatalogGrid");
+        const countEl = document.getElementById("dashVipCatalogCount");
+        if (!grid || typeof WC_AQ_VIP_SPECS !== "object") return;
+
+        const q = (document.getElementById("dashVipSearchInput")?.value || "").trim().toLowerCase();
+        const aliasMap = buildAliasMap();
+        const ids = Object.keys(WC_AQ_VIP_SPECS);
+        if (countEl) countEl.textContent = ids.length + " Wujud";
+
+        const filtered = ids.filter((id) => {
+          if (activeFilter !== "all" && classifySpec(id) !== activeFilter) return false;
+          if (!q) return true;
+          const sp = WC_AQ_VIP_SPECS[id];
+          const hay = (id + " " + (sp.label || "") + " " + (sp.shortLabel || "") + " " + (aliasMap[id] || []).join(" ")).toLowerCase();
+          return hay.includes(q);
+        });
+
+        grid.innerHTML = filtered.map((id) => {
+          const sp = WC_AQ_VIP_SPECS[id];
+          const aliases = aliasMap[id] || [];
+          const pills = aliases.slice(0, 5).map((a) => {
+            const cmd = "!ikan " + a;
+            return `<button type="button" onclick="copyDashVipCmd('${cmd}', this)" title="Klik untuk salin command" style="font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:5px; border:1px solid rgba(37,244,238,0.28); background:rgba(37,244,238,0.08); color:#25f4ee; cursor:pointer;">${cmd}</button>`;
+          }).join("");
+          const isSel = id === selectedPresetId;
+          return `
+            <div data-vip-card-id="${id}" style="border-radius:12px; border:1px solid ${isSel ? '#22c55e' : 'rgba(255,255,255,0.12)'}; background:rgba(15,23,42,0.55); overflow:hidden; display:flex; flex-direction:column;">
+              <div style="width:100%; height:112px; background:#05101b;">
+                <canvas data-vip-canvas="${id}" width="215" height="112" style="width:100%; height:100%; display:block;"></canvas>
+              </div>
+              <div style="padding:8px 10px; display:flex; flex-direction:column; gap:6px; flex:1;">
+                <div style="font-size:12px; font-weight:800; color:#f8fafc; line-height:1.25;">${sp.label || sp.shortLabel || id}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">${pills || '<span style="font-size:10px;color:#94a3b8;">Tanpa alias</span>'}</div>
+                <div style="margin-top:auto; padding-top:4px;">
+                  <button type="button" class="wc-seg-btn ${isSel ? 'active' : ''}" onclick="selectDashVipPreset('${id}')" style="width:100%; padding:5px 8px; font-size:11px;">
+                    <i class="fa-solid fa-check"></i> Pilih untuk Set VIP
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join("");
+
+        catalogCards = [];
+        grid.querySelectorAll("canvas[data-vip-canvas]").forEach((cv) => {
+          const cid = cv.getAttribute("data-vip-canvas");
+          if (WC_AQ_VIP_SPECS[cid]) {
+            catalogCards.push({ id: cid, canvas: cv, ctx: cv.getContext("2d"), spec: WC_AQ_VIP_SPECS[cid] });
+          }
+        });
+
+        if (!selectedPresetId && ids.length > 0) selectDashVipPreset(ids[0]);
+      }
+      window.renderDashVipCatalog = renderDashVipCatalog;
+
+      window.onDashVipTabActivated = function () {
+        renderDashVipCatalog();
+        if (!previewRafId) previewRafId = requestAnimationFrame(previewLoop);
+      };
+
+      // If dashboard reopened directly on Ikan VIP tab, start automatically
+      setTimeout(() => {
+        const pane = document.getElementById("tab-vipfish");
+        if (pane && pane.classList.contains("active")) window.onDashVipTabActivated();
+      }, 120);
+    })();
   </script>
 </body>
 </html>

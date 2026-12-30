@@ -3901,22 +3901,27 @@ function wcAqDrawBackground(ctx, now, isLightTheme, isLowPower, noAnim, isWarn, 
     wcAqDrawDiamondSparkle(ctx, sm.x, sm.y, sm.size, Math.max(0, sm.life / sm.maxLife) * 0.9, '#fde047');
   }
 
-  // Empty Lobby Watermark
+  // Empty Lobby Watermark (skip center text when VIP 3D Showcase is active so fish never overlap text)
   if (!aliveList || aliveList.length === 0) {
-    var breathe = noAnim ? 1 : (0.76 + 0.24 * (0.5 + 0.5 * Math.sin(now * 0.0024)));
+    var vipShowcaseActive = (typeof _wcAqShowcaseState !== 'undefined' && _wcAqShowcaseState && _wcAqShowcaseState.active)
+      || (typeof wcAqVipShowcaseMode === 'string' && wcAqVipShowcaseMode === 'on')
+      || (typeof wcAqVipShowcaseMode === 'string' && wcAqVipShowcaseMode === 'auto');
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = isLightTheme
-      ? ('rgba(44, 33, 23, ' + (0.62 * breathe).toFixed(3) + ')')
-      : ('rgba(241, 245, 249, ' + (0.72 * breathe).toFixed(3) + ')');
-    ctx.font = '900 14px Outfit, sans-serif';
-    ctx.fillText('AKUARIUM SIAP', aqCx, WC_CANVAS_H * 0.47);
-    ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.54)' : 'rgba(186, 230, 253, 0.62)';
-    ctx.font = '700 10.5px Outfit, sans-serif';
-    ctx.fillText('Ketik ' + wcFormatJoinKeywordsPlain() + ' di chat untuk masuk jadi cupang!', aqCx, WC_CANVAS_H * 0.53);
-    ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.44)' : 'rgba(186, 230, 253, 0.48)';
-    ctx.font = '700 9px Outfit, sans-serif';
-    ctx.fillText('Ganti ikan: !ikan ganti • !ikan 1-13 • !ikan ekor • !ikan hitam merah', aqCx, WC_CANVAS_H * 0.59);
+    if (!vipShowcaseActive) {
+      var breathe = noAnim ? 1 : (0.76 + 0.24 * (0.5 + 0.5 * Math.sin(now * 0.0024)));
+      ctx.fillStyle = isLightTheme
+        ? ('rgba(44, 33, 23, ' + (0.62 * breathe).toFixed(3) + ')')
+        : ('rgba(241, 245, 249, ' + (0.72 * breathe).toFixed(3) + ')');
+      ctx.font = '900 14px Outfit, sans-serif';
+      ctx.fillText('AKUARIUM SIAP', aqCx, WC_CANVAS_H * 0.47);
+      ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.54)' : 'rgba(186, 230, 253, 0.62)';
+      ctx.font = '700 10.5px Outfit, sans-serif';
+      ctx.fillText('Ketik ' + wcFormatJoinKeywordsPlain() + ' di chat untuk masuk jadi cupang!', aqCx, WC_CANVAS_H * 0.53);
+      ctx.fillStyle = isLightTheme ? 'rgba(66, 52, 40, 0.44)' : 'rgba(186, 230, 253, 0.48)';
+      ctx.font = '700 9px Outfit, sans-serif';
+      ctx.fillText('Ganti ikan: !ikan ganti • !ikan 1-13 • !ikan ekor • !ikan hitam merah', aqCx, WC_CANVAS_H * 0.59);
+    }
     var _dN = new Date();
     var _clkA = (_dN.getHours() < 10 ? '0' : '') + _dN.getHours() + ':' + (_dN.getMinutes() < 10 ? '0' : '') + _dN.getMinutes() + ':' + (_dN.getSeconds() < 10 ? '0' : '') + _dN.getSeconds();
     ctx.fillStyle = isLightTheme ? 'rgba(146,64,14,0.62)' : 'rgba(253,224,71,0.65)';

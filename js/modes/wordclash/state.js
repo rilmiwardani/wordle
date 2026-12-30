@@ -15,6 +15,7 @@ var wcSettings = {
   extremeMode: true,     // true: R7+ escalates to 11+ Extreme | false: R7+ stays at 7+ Hard without forced 11+ rules
   bigLenBadge: true,     // true: large length badge on right | false: compact length tag on top meta row + centered rule text
   rootWordOnly: false,   // true: every answer must be a KBBI root word (no affixes)
+  showKoMarqueeInfo: true, // true: show Aquarium command/gift/like info ticker | false: clean KO-only marquee (safe for TikTok OCR)
   lagGraceEnabled: true, // true: +3s stream lag tolerance | false: straight to Clash
   streakStyle: 'space_evo', // 'space_evo' | 'alien' | 'astro' | 'rocket' | 'ufo' | 'saturn' | 'evo' | 'crab' | 'jelly' | 'squid' | 'octo' | 'wings' | 'off'
   arenaTheme: 'space',    // 'space' | 'aquarium' | 'constellation' | 'station' | 'off'
@@ -53,6 +54,10 @@ function wcIsBigLenBadgeEnabled() {
 
 function wcIsRootWordOnlyEnabled() {
   return !!(typeof wcSettings !== 'undefined' && wcSettings && wcSettings.rootWordOnly === true);
+}
+
+function wcIsKoMarqueeInfoEnabled() {
+  return !(typeof wcSettings !== 'undefined' && wcSettings && wcSettings.showKoMarqueeInfo === false);
 }
 
 function wcParseJoinKeywords(raw) {

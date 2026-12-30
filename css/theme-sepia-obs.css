@@ -2145,13 +2145,22 @@ body.obs-transparent .glass-overlay {
   background: transparent !important;
 }
 
-/* ─── OBS Compact Mode (Hanya Bagian Tengah / Papan Game) ─── */
+/* ─── OBS Mode / Compact Mode (Hanya Bagian Tengah / Papan Game) ─── */
+body.obs-mode .wc-host-dock,
+body.obs-mode #wcHostDockToggle,
+body.obs-mode .header-pull-tab,
 body.obs-compact header,
 body.obs-compact .leaderboard-container,
 body.obs-compact .instruction,
 body.obs-compact .supporter-spotlight-container,
 body.obs-compact .music-widget,
-body.obs-compact #floatingLeaderboardWidget {
+body.obs-compact #floatingLeaderboardWidget,
+body.obs-compact .wc-host-dock,
+body.obs-compact #wcHostDockToggle,
+body.obs-compact .header-pull-tab,
+body.obs-transparent .wc-host-dock,
+body.obs-transparent #wcHostDockToggle,
+body.obs-transparent .header-pull-tab {
   display: none !important;
 }
 

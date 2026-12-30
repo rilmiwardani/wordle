@@ -1581,7 +1581,8 @@ function renderWordClashKoMarquee() {
   if (!badge || !vp) return;
 
   var isAq = (typeof wcIsAquariumTheme === 'function') && wcIsAquariumTheme();
-  if (isAq) {
+  var showInfoTicker = (typeof wcIsKoMarqueeInfoEnabled === 'function') ? wcIsKoMarqueeInfoEnabled() : true;
+  if (isAq && showInfoTicker) {
     if (bar) bar.classList.add('is-info-ticker');
     badge.innerHTML = '<i class="fa-solid fa-fish-fins"></i> INFO';
     var unitInfo = wcBuildAquariumCommandTickerHtml();

@@ -3311,6 +3311,46 @@ function _wcAqDrawVipSakuraJellyfish3D(ctx, pl, spec, baseR, phase, drawSign, to
   ctx.stroke();
   ctx.restore();
 
+  // 6. Delicate Glossy Blinking Eyes + Rosy Sakura Blush + Soft Smile
+  var sjBlink = noAnim ? false : (Math.sin(t * 1.25 + 0.7) > 0.94);
+  for (var seSide = -1; seSide <= 1; seSide += 2) {
+    var sex = bellRx * 0.44;
+    var sey = seSide * bellRy * 0.28;
+    // Soft translucent sakura cheek blush
+    ctx.beginPath();
+    ctx.ellipse(sex - s * 0.10, sey + seSide * s * 0.11, s * 0.068, s * 0.105, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+    ctx.fill();
+
+    if (sjBlink) {
+      ctx.beginPath();
+      ctx.arc(sex, sey, s * 0.082, -Math.PI * 0.40, Math.PI * 0.40);
+      ctx.strokeStyle = '#500724';
+      ctx.lineWidth = Math.max(1.15, s * 0.048);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(sex, sey, s * 0.095, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b0724';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sex + s * 0.028, sey - s * 0.028, s * 0.034, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sex - s * 0.022, sey + s * 0.025, s * 0.017, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fill();
+    }
+  }
+  ctx.beginPath();
+  ctx.arc(bellRx * 0.30, 0, s * 0.072, Math.PI * 0.65, Math.PI * 1.35);
+  ctx.strokeStyle = '#831843';
+  ctx.lineWidth = Math.max(0.95, s * 0.040);
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
   _wcAqDrawVipSignatureShimmer(ctx, spec, -0.35 * s, 0, s * 1.65, bellRy + 0.18 * s, t, noAnim, lowDetail, isGhost, flare);
   ctx.restore(); // end upright jellyfish rotation
 
@@ -5135,16 +5175,18 @@ function _wcAqDrawVipMochiRanchu3D(ctx, pl, spec, baseR, phase, drawSign, totalP
 }
 
 // ------------------------------------------------------------
-// BESPOKE VIP 3D #25: PATRICK STAR 3D (Bikini Bottom 32-Frame Progressive-Bend Swim Sheet + Dynamic 3D Blink)
-// Baked 32-frame rubber-starfish curved arm/leg swim wave + pelvis wiggle + squash-stretch + dynamic 3D eye blink & water ripples
+// BESPOKE VIP 3D #25: PATRICK STAR 3D (Bikini Bottom 24-Frame 2-Bone Elastic Freestyle Swim Sheet + Dynamic 3D Blink)
+// Baked 24-frame continuous elastic triangle-mesh freestyle swim + body roll/surge + squash-stretch + dynamic 3D eye blink & water ripples
 // ------------------------------------------------------------
 var _wcAqVipPatrickSheet = null;
 var _wcAqVipPatrickSheetReady = false;
 var _wcAqVipPatrickImg = null;
 var _wcAqVipPatrickReady = false;
-var WC_AQ_PATRICK_COLS = 8;
+var WC_AQ_PATRICK_COLS = 6;
 var WC_AQ_PATRICK_ROWS = 4;
-var WC_AQ_PATRICK_FRAMES = 32;
+var WC_AQ_PATRICK_FRAMES = 24;
+var WC_AQ_PATRICK_PAD = 0.20;
+var WC_AQ_PATRICK_INNER = 0.60;
 
 function _wcAqEnsurePatrickSprite() {
   if (typeof Image === 'undefined') return null;
@@ -5154,7 +5196,7 @@ function _wcAqEnsurePatrickSprite() {
     sheet.onload = function() {
       if (sheet.naturalWidth > 0 && sheet.naturalHeight > 0) _wcAqVipPatrickSheetReady = true;
     };
-    sheet.src = base + 'assets/vip_patrick_3d_swim.png';
+    sheet.src = base + 'assets/vip_patrick_3d_swim.png?v=2';
     _wcAqVipPatrickSheet = sheet;
   }
   if (!_wcAqVipPatrickImg) {
@@ -5176,43 +5218,53 @@ function _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalP
 
   _wcAqEnsurePatrickSprite();
 
-  // Inner body footprint matches base sprite; padded 17.5% cell scales by 1/0.65 so curved limbs never clip
+  // Inner body footprint matches base sprite; padded 20% cell scales by 1/0.60 so extended freestyle strokes never clip
   var bodyW = s * 3.10 * flareBoost;
   var bodyH = bodyW * 0.93;
-  var frameIdx = 0;
-  var cellDrawW = bodyW / 0.65;
-  var cellDrawH = bodyH / 0.65;
+  var cellDrawW = bodyW / WC_AQ_PATRICK_INNER;
+  var cellDrawH = bodyH / WC_AQ_PATRICK_INNER;
 
-  // Subtle translucent water-curl paddle ripples right behind hands & kicking feet
+  // Unified freestyle stroke phase driving baked frames, body roll/surge, squash-stretch, and water arcs together
+  var swimRadMul = flare > 0.15 ? 1.18 : 0.86;
+  var normPh = noAnim ? 0 : (((phase * swimRadMul) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2));
+  var frameIdx = noAnim ? 0 : (Math.floor((normPh / (Math.PI * 2)) * WC_AQ_PATRICK_FRAMES) % WC_AQ_PATRICK_FRAMES);
+  var bodyTilt = noAnim ? 0 : (Math.sin(normPh + 0.3) * 0.12);
+  var bodyBobY = noAnim ? 0 : (Math.sin(normPh * 2.0 - 0.5) * bodyH * 0.045);
+  var surgeX = noAnim ? 0 : (Math.cos(normPh * 2.0) * bodyW * 0.032);
+  var sqX = noAnim ? 1.0 : (1.0 + Math.sin(normPh * 2.0) * 0.042);
+  var sqY = noAnim ? 1.0 : (1.0 - Math.sin(normPh * 2.0) * 0.036);
+
+  // Subtle translucent paddle water-curl ripples right behind kicking feet
   if (!lowDetail && !noAnim && !isGhost) {
-    var phW = ((phase * (flare > 0.15 ? 5.6 : 3.9)) / WC_AQ_PATRICK_FRAMES) * Math.PI * 2;
-    var rAlpha1 = Math.max(0, Math.sin(phW + 0.6)) * 0.42;
-    var rAlpha2 = Math.max(0, Math.sin(phW + Math.PI + 0.6)) * 0.42;
+    var rAlpha1 = Math.max(0, Math.sin(normPh * 2.0 + 0.5)) * 0.42;
+    var rAlpha2 = Math.max(0, Math.sin(normPh * 2.0 + Math.PI + 0.5)) * 0.42;
     ctx.save();
+    ctx.translate(surgeX, bodyBobY);
     ctx.lineCap = 'round';
     if (rAlpha1 > 0.06) {
       ctx.strokeStyle = 'rgba(224, 242, 254, ' + rAlpha1.toFixed(2) + ')';
       ctx.lineWidth = Math.max(1.0, s * 0.042);
       ctx.beginPath();
-      ctx.arc(-s * 1.42, s * 0.36, s * (0.28 + (1 - rAlpha1) * 0.18), Math.PI * 0.72, Math.PI * 1.28);
+      ctx.arc(-bodyW * 0.46, bodyH * 0.18, bodyW * (0.09 + (1 - rAlpha1) * 0.08), Math.PI * 0.72, Math.PI * 1.28);
       ctx.stroke();
     }
     if (rAlpha2 > 0.06) {
       ctx.strokeStyle = 'rgba(224, 242, 254, ' + rAlpha2.toFixed(2) + ')';
       ctx.lineWidth = Math.max(1.0, s * 0.040);
       ctx.beginPath();
-      ctx.arc(-s * 1.18, s * 0.86, s * (0.24 + (1 - rAlpha2) * 0.16), Math.PI * 0.65, Math.PI * 1.20);
+      ctx.arc(-bodyW * 0.36, bodyH * 0.38, bodyW * (0.08 + (1 - rAlpha2) * 0.07), Math.PI * 0.65, Math.PI * 1.22);
       ctx.stroke();
     }
     ctx.restore();
   }
 
   ctx.save();
+  ctx.translate(surgeX, bodyBobY);
+  ctx.rotate(bodyTilt);
+  ctx.scale(sqX, sqY);
   if (_wcAqVipPatrickSheetReady && _wcAqVipPatrickSheet) {
     var sw = _wcAqVipPatrickSheet.naturalWidth / WC_AQ_PATRICK_COLS;
     var sh = _wcAqVipPatrickSheet.naturalHeight / WC_AQ_PATRICK_ROWS;
-    var swimSpeed = flare > 0.15 ? 5.6 : 3.9;
-    frameIdx = noAnim ? 0 : (Math.floor((phase * swimSpeed) % WC_AQ_PATRICK_FRAMES + WC_AQ_PATRICK_FRAMES) % WC_AQ_PATRICK_FRAMES);
     var col = frameIdx % WC_AQ_PATRICK_COLS;
     var row = Math.floor(frameIdx / WC_AQ_PATRICK_COLS);
     cellDrawH = cellDrawW * (sh / sw);
@@ -5228,41 +5280,30 @@ function _wcAqDrawVipPatrickStar3D(ctx, pl, spec, baseR, phase, drawSign, totalP
       ctx.drawImage(_wcAqVipPatrickSheet, col * sw, row * sh, sw, sh, -cellDrawW * 0.50, -cellDrawH * 0.52, cellDrawW, cellDrawH);
     }
 
-    // Dynamic natural 3D eye blink every ~3.8s (pixel-locked to current frame's bodyTilt, bobY & squash-stretch!)
+    // Dynamic natural 3D eye blink every ~3.6s (inherits exact bodyTilt, surgeX, bobY & squash-stretch transform)
     if (!noAnim && !isGhost) {
       var idSeed = (pl && pl.id) ? (String(pl.id).charCodeAt(0) * 0.37) : 0;
-      var blinkCycle = ((Date.now() * 0.001 + idSeed) % 3.85);
+      var blinkCycle = ((Date.now() * 0.001 + idSeed) % 3.6);
       var blinkAmt = 0;
-      if (blinkCycle < 0.085) blinkAmt = blinkCycle / 0.085;
-      else if (blinkCycle < 0.125) blinkAmt = 1;
-      else if (blinkCycle < 0.235) blinkAmt = 1 - ((blinkCycle - 0.125) / 0.110);
+      if (blinkCycle < 0.08) blinkAmt = blinkCycle / 0.08;
+      else if (blinkCycle < 0.12) blinkAmt = 1;
+      else if (blinkCycle < 0.22) blinkAmt = 1 - ((blinkCycle - 0.12) / 0.10);
 
       if (blinkAmt > 0.04) {
-        var phF = (frameIdx / WC_AQ_PATRICK_FRAMES) * Math.PI * 2;
-        var bTilt = Math.sin(phF + 0.25) * 0.080;
-        var bBobY = Math.sin(phF * 2.0 - 0.4) * 0.020;
-        var sqX = 1.0 + Math.sin(phF * 2.0) * 0.042;
-        var sqY = 1.0 - Math.sin(phF * 2.0) * 0.036;
-        var cosT = Math.cos(bTilt), sinT = Math.sin(bTilt);
-        var padF = 0.175, inS = 0.65;
         var patEyes = [
           { nx: 0.676, ny: 0.340, rx: 0.045, ry: 0.072 },
           { nx: 0.746, ny: 0.354, rx: 0.037, ry: 0.066 }
         ];
         for (var ei = 0; ei < 2; ei++) {
           var pe = patEyes[ei];
-          var rx0 = pe.nx - 0.50, ry0 = pe.ny - 0.56;
-          var rtx = 0.50 + (rx0 * cosT - ry0 * sinT) * sqX;
-          var rty = 0.56 + (rx0 * sinT + ry0 * cosT) * sqY + bBobY;
-          var ex = -cellDrawW * 0.50 + (rtx * inS + padF) * cellDrawW;
-          var ey = -cellDrawH * 0.52 + (rty * inS + padF) * cellDrawH;
-          var erx = pe.rx * inS * cellDrawW * sqX;
-          var ery = pe.ry * inS * cellDrawH * sqY;
+          var ex = -cellDrawW * 0.50 + (pe.nx * WC_AQ_PATRICK_INNER + WC_AQ_PATRICK_PAD) * cellDrawW;
+          var ey = -cellDrawH * 0.52 + (pe.ny * WC_AQ_PATRICK_INNER + WC_AQ_PATRICK_PAD) * cellDrawH;
+          var erx = pe.rx * WC_AQ_PATRICK_INNER * cellDrawW;
+          var ery = pe.ry * WC_AQ_PATRICK_INNER * cellDrawH;
           var lidY = -ery * 1.08 + ery * 2.16 * blinkAmt;
 
           ctx.save();
           ctx.translate(ex, ey);
-          ctx.rotate(bTilt);
           ctx.beginPath();
           ctx.ellipse(0, 0, erx * 1.04, ery * 1.04, 0, 0, Math.PI * 2);
           ctx.clip();
@@ -6037,8 +6078,8 @@ function _wcAqShowcaseSpawnPage(pageIdx) {
     if (!sp) continue;
     var r = Math.floor(i / cols);
     var c = i % cols;
-    var laneX = tX + tW * (0.24 + c * 0.52) + (Math.random() - 0.5) * 28;
-    var laneY = wTop + 34 + ((r + 0.5) / rows) * (waterH - 68) + (Math.random() - 0.5) * 14;
+    var laneX = tX + tW * (0.25 + c * 0.50) + (Math.random() - 0.5) * 16;
+    var laneY = wTop + 42 + ((r + 0.5) / rows) * (waterH - 76) + (Math.random() - 0.5) * 6;
     var dir = (i % 2 === 0) ? 1 : -1;
     list.push({
       specId: pid,

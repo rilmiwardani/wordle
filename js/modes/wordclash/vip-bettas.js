@@ -4133,22 +4133,31 @@ function _wcAqDrawVipCrystalManta3D(ctx, pl, spec, baseR, phase, drawSign, total
   var tp = spec.pal;
   var scaleMul = Math.max(0.95, Math.min(1.68, Number(spec.scale) || 1.50));
   var s = baseR * 1.32 * scaleMul;
-  var t = noAnim ? 0 : phase * 0.36;
-  var glide = noAnim ? 0 : Math.sin(t * 2.0);
-  var glideLag = noAnim ? 0 : Math.sin(t * 2.0 - 0.65);
+  var t = noAnim ? 0 : phase * 0.44;
+  var flapMain = noAnim ? 0 : Math.sin(t * 2.15);
+  var flapMid = noAnim ? 0 : Math.sin(t * 2.15 - 0.55);
+  var flapTip = noAnim ? 0 : Math.sin(t * 2.15 - 1.15);
+  var bodyBobY = noAnim ? 0 : (-Math.sin(t * 2.15 - 0.35) * 0.14 * s);
+  var bodyPitch = noAnim ? 0 : (Math.cos(t * 2.15 - 0.35) * 0.11);
   var cHi = tp.bodyHi || '#f0f9ff';
   var cMid = tp.bodyMid || '#38bdf8';
   var cDark = tp.bodyDark || '#0c4a6e';
   var cTip = tp.finTip || '#ffffff';
 
-  var farTipY = (-1.18 + glide * 0.34) * s;
+  ctx.save();
+  ctx.translate(0, bodyBobY);
+  ctx.rotate(bodyPitch);
+
+  // Far wing: sweeps synchronously with the near wing (shoulder -> mid -> tip wave lag)
+  var farTipY = (-1.12 + flapTip * 0.62) * s;
+  var farTipX = (-0.48 + flapMid * 0.14) * s;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(0.84 * s, -0.14 * s);
-  ctx.bezierCurveTo(0.46 * s, -0.68 * s + glide * 0.16 * s, -0.06 * s, farTipY - 0.14 * s, -0.52 * s, farTipY);
-  ctx.bezierCurveTo(-0.48 * s, -0.64 * s + glideLag * 0.18 * s, -0.62 * s, -0.24 * s, -0.84 * s, -0.04 * s);
+  ctx.bezierCurveTo(0.46 * s, (-0.64 + flapMain * 0.28) * s, -0.04 * s, farTipY - 0.12 * s, farTipX, farTipY);
+  ctx.bezierCurveTo(-0.46 * s, (-0.62 + flapMid * 0.34) * s, -0.62 * s, (-0.22 + flapMain * 0.10) * s, -0.84 * s, -0.04 * s);
   ctx.closePath();
-  var fwg = ctx.createLinearGradient(0.4 * s, -0.1 * s, -0.5 * s, farTipY);
+  var fwg = ctx.createLinearGradient(0.4 * s, -0.1 * s, farTipX, farTipY);
   fwg.addColorStop(0, cDark);
   fwg.addColorStop(0.58, cMid);
   fwg.addColorStop(1, _wcAqVipAlpha(cTip, 0.56));
@@ -4156,11 +4165,13 @@ function _wcAqDrawVipCrystalManta3D(ctx, pl, spec, baseR, phase, drawSign, total
   ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.65); ctx.lineWidth = 0.85; ctx.stroke();
   ctx.restore();
 
-  var tWhip = noAnim ? 0 : Math.sin(t * 2.2 - 0.9) * 0.22 * s;
+  // Flowing S-curve trailing whip tail
+  var tWhip1 = noAnim ? 0 : Math.sin(t * 2.15 - 0.9) * 0.18 * s;
+  var tWhip2 = noAnim ? 0 : Math.sin(t * 2.15 - 1.8) * 0.34 * s;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(-0.84 * s, 0.04 * s);
-  ctx.bezierCurveTo(-1.42 * s, 0.08 * s + tWhip * 0.5, -1.98 * s, -0.04 * s - tWhip * 0.7, -2.56 * s, 0.08 * s + tWhip);
+  ctx.bezierCurveTo(-1.42 * s, 0.08 * s + tWhip1, -1.98 * s, -0.04 * s - tWhip2 * 0.75, -2.56 * s, 0.06 * s + tWhip2);
   ctx.strokeStyle = cDark; ctx.lineWidth = Math.max(1.8, s * 0.072); ctx.lineCap = 'round'; ctx.stroke();
   ctx.strokeStyle = _wcAqVipAlpha(cHi, 0.72); ctx.lineWidth = 0.8; ctx.stroke();
   ctx.restore();
@@ -4205,13 +4216,14 @@ function _wcAqDrawVipCrystalManta3D(ctx, pl, spec, baseR, phase, drawSign, total
   ctx.strokeStyle = _wcAqVipAlpha(cTip, 0.75); ctx.lineWidth = 0.75; ctx.stroke();
   ctx.restore();
 
-  var nearTipY = (1.18 - glide * 0.38) * s;
-  var nearTipX = (-0.34 + glide * 0.12) * s;
+  // Near wing: sweeps UP & DOWN in sync with far wing for true flying manta ray silhouette
+  var nearTipY = (1.14 + flapTip * 0.66) * s;
+  var nearTipX = (-0.36 - flapMid * 0.16) * s;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(0.76 * s, 0.10 * s);
-  ctx.bezierCurveTo(0.42 * s, 0.54 * s - glide * 0.14 * s, 0.04 * s, nearTipY * 0.92, nearTipX, nearTipY);
-  ctx.bezierCurveTo(-0.56 * s, nearTipY * 0.66 + glideLag * 0.16 * s, -0.66 * s, 0.28 * s, -0.84 * s, 0.04 * s);
+  ctx.bezierCurveTo(0.42 * s, (0.54 + flapMain * 0.28) * s, 0.04 * s, nearTipY * 0.92, nearTipX, nearTipY);
+  ctx.bezierCurveTo(-0.56 * s, nearTipY * 0.68 + flapMid * 0.16 * s, -0.66 * s, (0.28 + flapMain * 0.12) * s, -0.84 * s, 0.04 * s);
   ctx.quadraticCurveTo(-0.14 * s, 0.18 * s, 0.76 * s, 0.10 * s);
   ctx.closePath();
   var nwg = ctx.createLinearGradient(0.4 * s, 0.12 * s, nearTipX, nearTipY);
@@ -4222,12 +4234,13 @@ function _wcAqDrawVipCrystalManta3D(ctx, pl, spec, baseR, phase, drawSign, total
   ctx.fillStyle = nwg; ctx.fill();
   ctx.beginPath();
   ctx.moveTo(0.74 * s, 0.12 * s);
-  ctx.bezierCurveTo(0.40 * s, 0.52 * s - glide * 0.14 * s, 0.04 * s, nearTipY * 0.90, nearTipX, nearTipY);
+  ctx.bezierCurveTo(0.40 * s, (0.52 + flapMain * 0.26) * s, 0.04 * s, nearTipY * 0.90, nearTipX, nearTipY);
   ctx.strokeStyle = _wcAqVipAlpha('#ffffff', 0.84); ctx.lineWidth = 1.35; ctx.stroke();
   ctx.restore();
 
   _wcAqVipDomeEye(ctx, 0.94 * s, 0.02 * s, Math.max(2.1, s * 0.105), '#7dd3fc', '#ffffff', 0.56);
   _wcAqDrawVipSignatureShimmer(ctx, spec, -0.18 * s, 0, s * 1.98, s * 1.36, t, noAnim, lowDetail, isGhost, flare);
+  ctx.restore(); // end body bob/pitch transform
 
   if ((typeof wcAqShowAvatar === 'undefined' || wcAqShowAvatar) && typeof wcAqDrawCrystalAvatarBubble === 'function') {
     var bubBob = noAnim ? 0 : Math.sin(phase * 0.9 + 1.1) * 1.8;
@@ -6135,8 +6148,8 @@ function wcAqStepAndDrawVipShowcase(ctx, dt, now, alivePlayerCount, isLightTheme
   var tW = (typeof WC_AQ_TANK !== 'undefined') ? WC_AQ_TANK.w : 354;
   var wTop = (typeof WC_AQ_WATER_TOP !== 'undefined') ? WC_AQ_WATER_TOP : 24;
   var wBot = (typeof WC_AQ_SAND_Y !== 'undefined') ? WC_AQ_SAND_Y : 334;
-  var softL = tX + 38, softR = tX + tW - 38;
-  var softT = wTop + 34, softB = wBot - 30;
+  var softL = tX + 56, softR = tX + tW - 56;
+  var softT = wTop + 36, softB = wBot - 32;
   var dtScale = safeDt * 60;
 
   var fishes = _wcAqShowcaseState.fishes;

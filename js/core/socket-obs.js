@@ -615,7 +615,11 @@ window.addEventListener('DOMContentLoaded', () => {
           if (typeof window.setWordClashLagGrace === 'function') window.setWordClashLagGrace(val === true || val === 'on' || val === 'true');
           break;
         case 'toggleRuleGroup':
-          if (typeof window.toggleWordClashRuleGroup === 'function' && val) window.toggleWordClashRuleGroup(String(val));
+          if (val && typeof val === 'object' && val.key && typeof window.setWordClashRuleGroup === 'function') {
+            window.setWordClashRuleGroup(String(val.key), val.enabled === true || val.enabled === 'on' || val.enabled === 'true');
+          } else if (typeof window.toggleWordClashRuleGroup === 'function' && val) {
+            window.toggleWordClashRuleGroup(String(val));
+          }
           break;
         case 'joinMode':
           if (typeof window.setWordClashJoinMode === 'function') window.setWordClashJoinMode(val);

@@ -4793,12 +4793,20 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
         _saveDashWcStateField(action, value);
       } else if (action === "toggleRuleGroup" && value) {
         if (!_dashRestoring) {
-          const st = _loadDashWcState();
-          const offCats = new Set(Array.isArray(st.offCats) ? st.offCats : []);
-          if (offCats.has(value)) offCats.delete(value);
-          else offCats.add(value);
-          st.offCats = Array.from(offCats);
-          try { localStorage.setItem(DASH_WC_UI_KEY, JSON.stringify(st)); } catch (e) {}
+          const catKey = (typeof value === "object") ? String(value.key || "") : String(value);
+          if (catKey) {
+            const st = _loadDashWcState();
+            const offCats = new Set(Array.isArray(st.offCats) ? st.offCats : []);
+            if (typeof value === "object") {
+              if (value.enabled) offCats.delete(catKey);
+              else offCats.add(catKey);
+            } else {
+              if (offCats.has(catKey)) offCats.delete(catKey);
+              else offCats.add(catKey);
+            }
+            st.offCats = Array.from(offCats);
+            try { localStorage.setItem(DASH_WC_UI_KEY, JSON.stringify(st)); } catch (e) {}
+          }
         }
       }
       if (_dashRestoring) return;
@@ -4972,8 +4980,12 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
     })();
 
     function toggleDashWcCat(key, btnEl) {
-      if (btnEl) btnEl.classList.toggle("active");
-      sendWcAction("toggleRuleGroup", key);
+      let enabled = true;
+      if (btnEl) {
+        btnEl.classList.toggle("active");
+        enabled = btnEl.classList.contains("active");
+      }
+      sendWcAction("toggleRuleGroup", { key, enabled });
     }
 
     (function restoreDashWcUiState() {
@@ -5223,7 +5235,7 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
     window.WC_AQ_ASSET_BASE = "../";
     window.wcAqShowAvatar = false;
   </script>
-  <script src="../js/modes/wordclash/vip-bettas.js?v=11"></script>
+  <script src="../js/modes/wordclash/vip-bettas.js?v=13"></script>
   <script src="../js/modes/wordclash/vip-jelly-exotics.js?v=3"></script>
   <script>
     (function () {

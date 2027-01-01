@@ -3901,6 +3901,29 @@ function wcAqDrawBackground(ctx, now, isLightTheme, isLowPower, noAnim, isWarn, 
     wcAqDrawDiamondSparkle(ctx, sm.x, sm.y, sm.size, Math.max(0, sm.life / sm.maxLife) * 0.9, '#fde047');
   }
 
+  // Grounded 3D drop shadows cast onto the sandbed beneath every swimming fish
+  if (!isLowPower && aliveList && aliveList.length > 0) {
+    var waterSpan = Math.max(80, WC_AQ_SAND_Y - WC_AQ_WATER_TOP);
+    ctx.save();
+    for (var shi = 0; shi < aliveList.length; shi++) {
+      var fp = aliveList[shi];
+      if (!fp || !fp.alive || typeof fp.x !== 'number' || typeof fp.y !== 'number') continue;
+      var hAbove = Math.max(0, Math.min(waterSpan, WC_AQ_SAND_Y - fp.y));
+      var hNorm = hAbove / waterSpan; // 0 = near sand (sharp/dark), 1 = near surface (wide/soft)
+      var shRx = 14 + hNorm * 16;
+      var shRy = 3.2 + hNorm * 3.0;
+      var shAl = (isLightTheme ? 0.22 : 0.34) * (1 - hNorm * 0.68);
+      if (shAl < 0.04) continue;
+      ctx.beginPath();
+      ctx.ellipse(fp.x, WC_AQ_SAND_Y + 4, shRx, shRy, 0, 0, Math.PI * 2);
+      ctx.fillStyle = isLightTheme
+        ? ('rgba(44, 33, 23, ' + shAl.toFixed(3) + ')')
+        : ('rgba(2, 8, 18, ' + shAl.toFixed(3) + ')');
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Empty Lobby Watermark (skip center text when VIP 3D Showcase is active so fish never overlap text)
   if (!aliveList || aliveList.length === 0) {
     var vipShowcaseActive = (typeof _wcAqShowcaseState !== 'undefined' && _wcAqShowcaseState && _wcAqShowcaseState.active)
@@ -4176,14 +4199,50 @@ function wcAqDrawForeground(ctx, now, isLightTheme, isLowPower, noAnim, isWarn, 
     ctx.fillRect(T.x, T.y, T.w, T.h);
   }
 
-  // Clean Glass Diagonal Sheen
+  // 3D Glass Tank Inner Depth Vignette, Thick Rim Bevel & Diagonal Specular Sheen
   ctx.save();
+  wcAqRoundRectPath(ctx, T.x, T.y, T.w, T.h, T.r);
+  ctx.clip();
+
+  // Subtle side-edge inner glass thickness shadows (gives real recessed tank wall feel)
+  var leftWallG = ctx.createLinearGradient(T.x, 0, T.x + 18, 0);
+  leftWallG.addColorStop(0, isLightTheme ? 'rgba(44, 33, 23, 0.16)' : 'rgba(2, 8, 18, 0.42)');
+  leftWallG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = leftWallG;
+  ctx.fillRect(T.x, T.y, 18, T.h);
+
+  var rightWallG = ctx.createLinearGradient(T.x + T.w, 0, T.x + T.w - 18, 0);
+  rightWallG.addColorStop(0, isLightTheme ? 'rgba(44, 33, 23, 0.16)' : 'rgba(2, 8, 18, 0.42)');
+  rightWallG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = rightWallG;
+  ctx.fillRect(T.x + T.w - 18, T.y, 18, T.h);
+
+  // Broad + crisp double diagonal glass specular reflection
+  var sweepX = noAnim ? 0 : Math.sin(now * 0.00055) * 18;
   ctx.beginPath();
-  ctx.moveTo(T.x + 18, T.y); ctx.lineTo(T.x + 42, T.y);
-  ctx.lineTo(T.x + 8, T.y + 72); ctx.lineTo(T.x, T.y + 44);
+  ctx.moveTo(T.x + 22 + sweepX, T.y);
+  ctx.lineTo(T.x + 58 + sweepX, T.y);
+  ctx.lineTo(T.x + 6 + sweepX, T.y + 118);
+  ctx.lineTo(T.x - 24 + sweepX, T.y + 84);
   ctx.closePath();
-  ctx.fillStyle = isLightTheme ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.06)';
+  ctx.fillStyle = isLightTheme ? 'rgba(255, 255, 255, 0.22)' : 'rgba(224, 242, 254, 0.075)';
   ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(T.x + 66 + sweepX, T.y);
+  ctx.lineTo(T.x + 76 + sweepX, T.y);
+  ctx.lineTo(T.x + 24 + sweepX, T.y + 118);
+  ctx.lineTo(T.x + 14 + sweepX, T.y + 118);
+  ctx.closePath();
+  ctx.fillStyle = isLightTheme ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.045)';
+  ctx.fill();
+
+  // Bottom glass refraction edge highlight above frame
+  var botRimG = ctx.createLinearGradient(0, T.y + T.h - 14, 0, T.y + T.h);
+  botRimG.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  botRimG.addColorStop(1, isLightTheme ? 'rgba(255, 255, 255, 0.18)' : 'rgba(186, 230, 253, 0.14)');
+  ctx.fillStyle = botRimG;
+  ctx.fillRect(T.x, T.y + T.h - 14, T.w, 14);
   ctx.restore();
 }
 

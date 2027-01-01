@@ -992,12 +992,14 @@ function wcRenderLoop(now) {
         }
       }
 
-      // Rectangular glass aquarium wall reflection + Opsi 1 glass divider clamp (slim walls for wider space!)
+      // Rectangular glass aquarium wall reflection + Opsi 1 glass divider clamp (extra margin for VIP/long-tail fish so fins never clip)
       var frAq = wcAqGetFishRadius(p.r);
-      var minXA = WC_AQ_TANK.x + frAq + 12;
-      var maxXA = WC_AQ_TANK.x + WC_AQ_TANK.w - frAq - 12;
-      var minYA = WC_AQ_WATER_TOP + frAq + 7;
-      var maxYA = WC_AQ_SAND_Y - frAq - 11;
+      var vipSpecPad = (typeof wcAqGetUserShowSpec === 'function' && p.id) ? wcAqGetUserShowSpec(p.id, p) : null;
+      var xWallPad = vipSpecPad ? ((vipSpecPad.isVipExclusive || vipSpecPad.isVipCustom) ? 34 : 24) : 20;
+      var minXA = WC_AQ_TANK.x + frAq + xWallPad;
+      var maxXA = WC_AQ_TANK.x + WC_AQ_TANK.w - frAq - xWallPad;
+      var minYA = WC_AQ_WATER_TOP + frAq + 9;
+      var maxYA = WC_AQ_SAND_Y - frAq - 12;
       if (useAqDivider) {
         if (p.safe) {
           var safeBotLim = Math.max(minYA + 6, WC_AQ_DIVIDER_Y - frAq - 9);
@@ -3051,6 +3053,14 @@ function renderWordClashRuleCategoryPanel() {
     }
   }
 }
+
+function setWordClashRuleGroup(groupKey, enabled) {
+  if (!groupKey) return;
+  var wantOn = !!enabled;
+  if (wcIsRuleGroupEnabled(groupKey) === wantOn) return;
+  toggleWordClashRuleGroup(groupKey, null);
+}
+window.setWordClashRuleGroup = setWordClashRuleGroup;
 
 function toggleWordClashRuleGroup(groupKey, e) {
   if (e) e.stopPropagation();

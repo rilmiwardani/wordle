@@ -70,8 +70,8 @@ function pickXordleDisjointPair(len) {
     4: ['MEJA', 'KOPI'],
     5: ['KASUR', 'BINTI'],
     6: ['PISANG', 'TEMBOK'],
-    7: ['BINTANG', 'SEKOLAH'].map(w => w.slice(0, 7)),
-    8: ['KOMPUTER', 'BIDADARI'].map(w => w.slice(0, 8))
+    7: ['BINTANG', 'KELOMPO'],
+    8: ['KOMPUTER', 'SANDIWAL']
   };
   return fallbacks[len] || ['KASUR', 'BINTI'];
 }
@@ -426,8 +426,25 @@ function updateXordleTargetBarUI() {
 function startXordleGame() {
   if (currentGameMode !== 'xordle') return;
 
-  if (xordleTargets[1] || xordleTargets[0]) {
-    lastRoundTargetWord = xordleTargets[1] || xordleTargets[0];
+  // Snapshot target & solver masing-masing kata sebelum reset ronde agar avatar tidak tertukar!
+  const prevTarget0 = xordleTargets[0] || '';
+  const prevTarget1 = xordleTargets[1] || '';
+  const prevSolver0 = xordleSolvers[0] || null;
+  const prevSolver1 = xordleSolvers[1] || null;
+  let prevTargetWord = '';
+  let prevTargetSolver = null;
+  if (prevTarget1 && prevSolver1) {
+    prevTargetWord = prevTarget1;
+    prevTargetSolver = prevSolver1;
+  } else if (prevTarget0 && prevSolver0) {
+    prevTargetWord = prevTarget0;
+    prevTargetSolver = prevSolver0;
+  } else if (prevTarget1 || prevTarget0) {
+    prevTargetWord = prevTarget1 || prevTarget0;
+    prevTargetSolver = prevTarget1 ? prevSolver1 : prevSolver0;
+  }
+  if (prevTargetWord) {
+    lastRoundTargetWord = prevTargetWord;
   }
 
   WORD_LENGTH = pickNextAllowedWordLength('xordle', [3, 4, 5, 6, 7, 8], [5]);
@@ -514,21 +531,27 @@ function startXordleGame() {
       }
     }
 
-    const cleanPrevTarget = (lastRoundTargetWord || '').split('+')[0].trim();
-    if (!starterWord && cleanPrevTarget && cleanPrevTarget.length === WORD_LENGTH && isNotXordleTarget(cleanPrevTarget)) {
+    const cleanPrevTarget = (prevTargetWord || lastRoundTargetWord || '').split('+')[0].trim();
+    if (!starterWord && isAutoStarterPreviousTarget && cleanPrevTarget && cleanPrevTarget.length === WORD_LENGTH && isNotXordleTarget(cleanPrevTarget)) {
       starterWord = cleanPrevTarget;
+      const solverSrc = prevTargetSolver || (prevTargetWord ? null : lastRoundWinner);
+      const solverDispName = solverSrc
+        ? (solverSrc.nickname || solverSrc.userName || solverSrc.uniqueId || 'Juara Sblm').replace(/^@+/, '')
+        : 'TARGET SBLM';
+      const solverAvatar = solverSrc ? getWinnerEffectiveAvatar(solverSrc) : DEFAULT_VIEWER_AVATAR;
+      const solverUid = solverSrc ? (solverSrc.uniqueId || solverSrc.userId || 'winner') : 'system';
       starterUserData = {
-        nickname: lastRoundWinner ? winnerDispName : 'TARGET SBLM',
-        uniqueId: lastRoundWinner ? winnerUid : 'system',
-        profilePictureUrl: lastRoundWinner ? winnerAvatar : DEFAULT_VIEWER_AVATAR,
+        nickname: solverDispName,
+        uniqueId: solverUid,
+        profilePictureUrl: solverAvatar,
         isStarter: true
       };
-      starterToastMsg = lastRoundWinner
-        ? `Starting Word: "${starterWord}" (Kata Juara @${winnerDispName} • ${WORD_LENGTH} Huruf)`
+      starterToastMsg = solverSrc
+        ? `Starting Word: "${starterWord}" (Kata Juara @${solverDispName} • ${WORD_LENGTH} Huruf)`
         : `Starting Word: "${starterWord}" (Target Sebelumnya • ${WORD_LENGTH} Huruf)`;
     }
 
-    if (!starterWord) {
+    if (!starterWord && isAutoStarterPreviousTarget) {
       const wordPool = (VALID_WORDS && VALID_WORDS.length > 0) ? VALID_WORDS : (TARGET_WORDS || []);
       if (wordPool.length > 0) {
         const matchingWords = wordPool.filter(w => w.length === WORD_LENGTH && isNotXordleTarget(w));

@@ -10,6 +10,7 @@
     glassOn: false,    // true = translucent floating glass style on rule/arena/mini cards
     depth: 70,         // 0..100
     uiScale: 100,      // 85..130 (%) scaling for foreground .game-container only
+    tileTheme: 'default', // 'default' | 'matte_dark' | 'pastel' | 'warm_earth'
     videoUrl: ''
   };
 
@@ -18,7 +19,7 @@
     if (saved) {
       var parsed = JSON.parse(saved);
       if (parsed && typeof parsed === 'object') {
-        if (['off', 'reef', 'valley', 'komorebi', 'video', 'transparent'].indexOf(parsed.mode) !== -1) {
+        if (['off', 'reef', 'valley', 'komorebi', 'citynight', 'video', 'transparent'].indexOf(parsed.mode) !== -1) {
           state.mode = parsed.mode;
         }
         state.floatOn = !!parsed.floatOn;
@@ -28,6 +29,9 @@
         }
         if (typeof parsed.uiScale === 'number' && isFinite(parsed.uiScale)) {
           state.uiScale = Math.max(85, Math.min(130, Math.round(parsed.uiScale)));
+        }
+        if (['default', 'matte_dark', 'pastel', 'warm_earth'].indexOf(parsed.tileTheme) !== -1) {
+          state.tileTheme = parsed.tileTheme;
         }
         if (typeof parsed.videoUrl === 'string') {
           state.videoUrl = parsed.videoUrl;
@@ -316,6 +320,169 @@
     }
   }
 
+  function drawCityNight(t, camX, camY) {
+    var w = canvas.width, h = canvas.height;
+    // Deep calm midnight slate sky (ultra-minimal, zero visual clutter)
+    var sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#0a111c');
+    sky.addColorStop(0.45, '#111d2e');
+    sky.addColorStop(0.76, '#1c2a3a');
+    sky.addColorStop(1, '#0c1118');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle steady stars (no dizzy twinkling)
+    for (var si = 0; si < 18; si++) {
+      var sx = ((si * 0.371) % 1) * w - camX * 5;
+      var sy = ((si * 0.219) % 0.42) * h - camY * 4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (si % 4 === 0 ? 1.3 : 0.85), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(226, 232, 240, ' + (0.18 + (si % 3) * 0.08).toFixed(2) + ')';
+      ctx.fill();
+    }
+
+    // Realistic luminous soft full moon with subtle crater shading & atmospheric halo (zero cutout seam)
+    var mx = w * 0.78 - camX * 8;
+    var my = h * 0.16 - camY * 6;
+    var mr = Math.max(15, w * 0.042);
+    var moonHalo = ctx.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 4.4);
+    moonHalo.addColorStop(0, 'rgba(241, 245, 249, 0.24)');
+    moonHalo.addColorStop(0.28, 'rgba(203, 213, 225, 0.10)');
+    moonHalo.addColorStop(0.65, 'rgba(148, 163, 184, 0.03)');
+    moonHalo.addColorStop(1, 'rgba(148, 163, 184, 0)');
+    ctx.fillStyle = moonHalo;
+    ctx.beginPath(); ctx.arc(mx, my, mr * 4.4, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.clip();
+    var mBase = ctx.createRadialGradient(mx - mr * 0.28, my - mr * 0.26, mr * 0.1, mx, my, mr * 1.12);
+    mBase.addColorStop(0, '#fffdf5');
+    mBase.addColorStop(0.55, '#ede7d5');
+    mBase.addColorStop(0.88, '#c8c3b4');
+    mBase.addColorStop(1, '#9ca3af');
+    ctx.fillStyle = mBase;
+    ctx.fillRect(mx - mr - 2, my - mr - 2, mr * 2 + 4, mr * 2 + 4);
+    // Subtle organic lunar maria (soft low-contrast craters)
+    var maria = [
+      { ox: -0.26, oy: -0.18, rx: 0.34, ry: 0.26, a: 0.11 },
+      { ox:  0.22, oy: -0.22, rx: 0.24, ry: 0.20, a: 0.09 },
+      { ox: -0.08, oy:  0.24, rx: 0.30, ry: 0.20, a: 0.10 },
+      { ox:  0.26, oy:  0.14, rx: 0.18, ry: 0.16, a: 0.08 }
+    ];
+    for (var mi = 0; mi < maria.length; mi++) {
+      var cr = maria[mi];
+      var cg = ctx.createRadialGradient(mx + cr.ox * mr, my + cr.oy * mr, 0, mx + cr.ox * mr, my + cr.oy * mr, cr.rx * mr);
+      cg.addColorStop(0, 'rgba(100, 116, 139, ' + cr.a + ')');
+      cg.addColorStop(1, 'rgba(100, 116, 139, 0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(mx + cr.ox * mr, my + cr.oy * mr, cr.rx * mr, cr.ry * mr, 0.25, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Slow-drifting translucent night clouds illuminated near the moon
+    for (var ci = 0; ci < 5; ci++) {
+      var cDrift = ((t * 0.006 * (0.6 + (ci % 3) * 0.3) + ci * 0.24) % 1.4) - 0.2;
+      var cx = cDrift * w - camX * (10 + ci * 3);
+      var cy = h * (0.14 + (ci % 3) * 0.11) - camY * 6;
+      var cw = w * (0.28 + (ci % 2) * 0.12);
+      var ch = h * 0.036;
+      var cg2 = ctx.createRadialGradient(cx, cy, 4, cx, cy, cw * 0.55);
+      cg2.addColorStop(0, 'rgba(148, 163, 184, 0.085)');
+      cg2.addColorStop(0.55, 'rgba(71, 85, 105, 0.04)');
+      cg2.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = cg2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, cw * 0.55, ch, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft atmospheric horizon mist
+    var hz = ctx.createLinearGradient(0, h * 0.52, 0, h * 0.92);
+    hz.addColorStop(0, 'rgba(148, 163, 184, 0)');
+    hz.addColorStop(0.52, 'rgba(203, 179, 148, 0.07)');
+    hz.addColorStop(0.82, 'rgba(148, 163, 184, 0.09)');
+    hz.addColorStop(1, 'rgba(10, 15, 24, 0.52)');
+    ctx.fillStyle = hz;
+    ctx.fillRect(0, h * 0.52, w, h * 0.42);
+
+    // 3 calm, rock-steady skyline layers (zero dizzy building sway!)
+    var layers = [
+      { baseY: 0.72, col: '#141e2e', rim: 'rgba(186,210,235,0.08)', count: 12, minH: 0.10, maxH: 0.23, winAlpha: 0.12 },
+      { baseY: 0.81, col: '#0f1724', rim: 'rgba(186,210,235,0.06)', count: 10, minH: 0.13, maxH: 0.28, winAlpha: 0.18 },
+      { baseY: 0.91, col: '#0a0f18', rim: 'rgba(186,210,235,0.05)', count: 7,  minH: 0.11, maxH: 0.23, winAlpha: 0.22 }
+    ];
+    for (var li = 0; li < layers.length; li++) {
+      var L = layers[li];
+      var spanW = w + 20;
+      var bW = spanW / L.count;
+      for (var bi = 0; bi < L.count; bi++) {
+        var seed = (li * 31 + bi * 17) % 97;
+        var bw = bW * (0.78 + (seed % 4) * 0.07);
+        var bh = h * (L.minH + ((seed * 7) % 100) / 100 * (L.maxH - L.minH));
+        var bx = -10 + bi * bW;
+        var by = h * L.baseY - bh;
+        ctx.fillStyle = L.col;
+        ctx.fillRect(bx, by, bw, h - by + 24);
+        // Subtle architectural crown / stepped roof on select towers
+        if (seed % 5 === 0) {
+          ctx.fillRect(bx + bw * 0.18, by - 7, bw * 0.64, 7);
+          ctx.fillStyle = L.rim;
+          ctx.fillRect(bx + bw * 0.18, by - 7, bw * 0.64, 1.1);
+        } else if (seed % 7 === 0) {
+          ctx.fillRect(bx + bw * 0.46, by - 14, 2, 14);
+          ctx.beginPath();
+          ctx.arc(bx + bw * 0.46 + 1, by - 15, 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(248, 113, 113, 0.35)';
+          ctx.fill();
+        }
+        // Subtle moonlit top edge highlight
+        ctx.fillStyle = L.rim;
+        ctx.fillRect(bx, by, bw, 1.1);
+
+        // Minimal warm windows; only a very rare few gently breathe off/on over 12–18 seconds
+        var cols = Math.max(2, Math.floor(bw / 16));
+        var rows = Math.max(2, Math.floor(bh / 22));
+        for (var wy = 1; wy < rows; wy++) {
+          for (var wx = 0; wx < cols; wx++) {
+            var ws = (seed * 13 + wy * 7 + wx * 11) % 29;
+            if (ws > 2) continue;
+            var px = bx + 6 + wx * ((bw - 12) / cols);
+            var py = by + 12 + wy * 20;
+            if (py > h - 10) continue;
+            var a = L.winAlpha;
+            if (ws === 0 && (wy + wx + li) % 5 === 0) {
+              var breath = 0.5 + 0.5 * Math.sin(t * 0.38 + seed + wy * 1.9);
+              a = L.winAlpha * (breath > 0.35 ? 1.0 : (breath / 0.35));
+            }
+            if (a < 0.015) continue;
+            ctx.fillStyle = 'rgba(245, 222, 179, ' + a.toFixed(3) + ')';
+            ctx.fillRect(px, py, 3.0, 4.2);
+          }
+        }
+      }
+      // Thin mist band between skyline layers for serene depth separation
+      var lm = ctx.createLinearGradient(0, h * L.baseY - 22, 0, h * L.baseY + 28);
+      lm.addColorStop(0, 'rgba(15, 23, 42, 0)');
+      lm.addColorStop(0.5, 'rgba(30, 41, 59, 0.18)');
+      lm.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = lm;
+      ctx.fillRect(0, h * L.baseY - 22, w, 50);
+    }
+
+    // 5 ultra-soft diffused street-light ambient washes near bottom edge
+    for (var ki = 0; ki < 5; ki++) {
+      var z = 0.35 + (ki / 5) * 0.6;
+      var kx = (0.10 + ki * 0.20) * w - camX * 18 * z;
+      var ky = h * (0.86 + (ki % 2) * 0.04) - camY * 10 * z;
+      var kr = (26 + z * 28) * (w / 420);
+      var kg = ctx.createRadialGradient(kx, ky, 2, kx, ky, kr);
+      kg.addColorStop(0, 'rgba(245, 210, 150, 0.085)');
+      kg.addColorStop(1, 'rgba(245, 210, 150, 0)');
+      ctx.fillStyle = kg;
+      ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
   function applyFloatTransforms(sx, sy) {
     var k = state.floatOn ? (state.depth / 100) : 0;
     var targets = [
@@ -343,7 +510,7 @@
   }
 
   function tick(now) {
-    var needLoop = (state.mode === 'reef' || state.mode === 'valley' || state.mode === 'komorebi' || state.floatOn);
+    var needLoop = (state.mode === 'reef' || state.mode === 'valley' || state.mode === 'komorebi' || state.mode === 'citynight' || state.floatOn);
     if (!needLoop) { rafId = null; return; }
 
     var t = (now - startTs) * 0.001;
@@ -362,6 +529,7 @@
       if (state.mode === 'reef') drawReef(t, camX, camY);
       else if (state.mode === 'valley') drawValley(t, camX, camY);
       else if (state.mode === 'komorebi') drawKomorebi(t, camX, camY);
+      else if (state.mode === 'citynight') drawCityNight(t, camX, camY);
     }
     if (state.mode === 'video' && videoEl && state.floatOn) {
       videoEl.style.transform = 'translate3d(' + (-camX * 10).toFixed(1) + 'px,' + (-camY * 8).toFixed(1) + 'px,0) scale(1.03)';
@@ -374,7 +542,7 @@
   }
 
   function syncLoop() {
-    var needLoop = (state.mode === 'reef' || state.mode === 'valley' || state.mode === 'komorebi' || state.floatOn);
+    var needLoop = (state.mode === 'reef' || state.mode === 'valley' || state.mode === 'komorebi' || state.mode === 'citynight' || state.floatOn);
     if (needLoop && !rafId) {
       startTs = performance.now();
       rafId = requestAnimationFrame(tick);
@@ -390,6 +558,11 @@
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
       b.classList.toggle('is-active', b.getAttribute('data-bg3d-mode') === state.mode);
+    }
+    var ttBtns = document.querySelectorAll('[data-tile-theme]');
+    for (var ti = 0; ti < ttBtns.length; ti++) {
+      var tb = ttBtns[ti];
+      tb.classList.toggle('is-active', tb.getAttribute('data-tile-theme') === (state.tileTheme || 'default'));
     }
     var floatBtn = document.getElementById('bg3dFloatToggleBtn');
     if (floatBtn) {
@@ -414,7 +587,7 @@
     document.body.classList.remove('bg3d-active-canvas', 'bg3d-active-video', 'bg3d-active-transparent');
     document.documentElement.classList.remove('bg3d-active-transparent');
 
-    if (state.mode === 'reef' || state.mode === 'valley' || state.mode === 'komorebi') {
+    if (state.mode === 'reef' || state.mode === 'valley' || state.mode === 'komorebi' || state.mode === 'citynight') {
       document.body.classList.add('bg3d-active-canvas');
     } else if (state.mode === 'video') {
       document.body.classList.add('bg3d-active-video');
@@ -430,13 +603,17 @@
 
     document.body.classList.toggle('bg3d-float-on', state.floatOn);
     document.body.classList.toggle('bg3d-glass-on', state.glassOn);
+    document.body.classList.remove('tile-theme-matte_dark', 'tile-theme-pastel', 'tile-theme-warm_earth');
+    if (state.tileTheme && state.tileTheme !== 'default') {
+      document.body.classList.add('tile-theme-' + state.tileTheme);
+    }
     if (!state.floatOn) applyFloatTransforms(0, 0);
     applyUiScale();
   }
 
   window.setBg3dMode = function (mode, e) {
     if (e) e.stopPropagation();
-    if (['off', 'reef', 'valley', 'komorebi', 'video', 'transparent'].indexOf(mode) === -1) mode = 'off';
+    if (['off', 'reef', 'valley', 'komorebi', 'citynight', 'video', 'transparent'].indexOf(mode) === -1) mode = 'off';
     state.mode = mode;
     saveState();
     ensureLayers();
@@ -444,7 +621,7 @@
     syncUI();
     syncLoop();
     if (typeof showToast === 'function') {
-      var names = { off: 'Latar 3D: OFF', reef: 'Terumbu 3D Aktif', valley: 'Lembah Pagi 3D Aktif', komorebi: 'Komorebi 3D Aktif', video: 'Video Latar Aktif', transparent: 'Mode Transparan OBS Aktif' };
+      var names = { off: 'Latar 3D: OFF', reef: 'Terumbu 3D Aktif', valley: 'Lembah Pagi 3D Aktif', komorebi: 'Komorebi 3D Aktif', citynight: 'Kota Malam 3D Aktif', video: 'Video Latar Aktif', transparent: 'Mode Transparan OBS Aktif' };
       showToast(names[mode] || 'Latar 3D diperbarui', 1500);
     }
   };
@@ -504,6 +681,19 @@
       gc.style.transform = 'scale(' + (state.uiScale / 100).toFixed(2) + ')';
     }
   }
+
+  window.setTileColorTheme = function (theme, e) {
+    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    var valid = ['default', 'matte_dark', 'pastel', 'warm_earth'];
+    state.tileTheme = valid.indexOf(theme) !== -1 ? theme : 'default';
+    saveState();
+    applyBodyClasses();
+    syncUI();
+    if (typeof showToast === 'function') {
+      var lbls = { default: 'Klasik Kalem', matte_dark: 'Teks Gelap Tajam', pastel: 'Pastel Lembut', warm_earth: 'Bumi Hangat' };
+      showToast('Tema Kotak: ' + (lbls[state.tileTheme] || state.tileTheme), 1400);
+    }
+  };
 
   window.setBg3dUiScale = function (val) {
     var n = parseInt(val, 10);

@@ -2009,6 +2009,14 @@
               </div>
             </div>
 
+            <div style="margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;">Top Supporters Overlay (Global)</div>
+              <div class="wc-seg-row is-2col">
+                <button type="button" class="wc-seg-btn active" id="dashTopSupOn" onclick="setDashTopSupporters(true)">ON (Tampil)</button>
+                <button type="button" class="wc-seg-btn" id="dashTopSupOff" onclick="setDashTopSupporters(false)">OFF (Sembunyi)</button>
+              </div>
+            </div>
+
             <div style="margin-bottom: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.10);">
               <div style="font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase;"><i class="fa-solid fa-gamepad" style="color: #fbbf24; margin-right: 4px;"></i> Mini Side-Game Word Clash</div>
               <div style="font-size: 10.5px; color: var(--text2); margin-bottom: 4px;">Layout &amp; ON/OFF</div>
@@ -2043,6 +2051,7 @@
                 <button type="button" class="wc-seg-btn" id="dashBg3dReef" onclick="setDashBg3dMode('reef')">Terumbu 3D</button>
                 <button type="button" class="wc-seg-btn" id="dashBg3dValley" onclick="setDashBg3dMode('valley')">Lembah 3D</button>
                 <button type="button" class="wc-seg-btn" id="dashBg3dKomorebi" onclick="setDashBg3dMode('komorebi')">Komorebi</button>
+                <button type="button" class="wc-seg-btn" id="dashBg3dCityNight" onclick="setDashBg3dMode('citynight')">Kota Malam</button>
                 <button type="button" class="wc-seg-btn" id="dashBg3dVideo" onclick="setDashBg3dMode('video')">Video MP4</button>
                 <button type="button" class="wc-seg-btn" id="dashBg3dTransparent" onclick="setDashBg3dMode('transparent')">Transparan</button>
               </div>
@@ -2063,6 +2072,13 @@
                 <span style="font-size: 11px; color: var(--text2); white-space: nowrap;">Skala UI</span>
                 <input type="range" id="dashUiScaleSlider" min="85" max="130" value="100" oninput="setDashUiScale(this.value)" style="flex: 1; accent-color: #38bdf8;">
                 <span id="dashUiScaleVal" style="font-size: 11px; font-weight: 700; min-width: 36px; text-align: right;">100%</span>
+              </div>
+              <div style="font-size: 10.5px; color: var(--text2); margin-bottom: 4px;">Tema Warna Kotak (Wordle / Xordle)</div>
+              <div class="wc-seg-row" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px;">
+                <button type="button" class="wc-seg-btn active" id="dashTileThemeDefault" onclick="setDashTileTheme('default')">Klasik Kalem</button>
+                <button type="button" class="wc-seg-btn" id="dashTileThemeMatteDark" onclick="setDashTileTheme('matte_dark')">Teks Gelap Tajam</button>
+                <button type="button" class="wc-seg-btn" id="dashTileThemePastel" onclick="setDashTileTheme('pastel')">Pastel Lembut</button>
+                <button type="button" class="wc-seg-btn" id="dashTileThemeWarmEarth" onclick="setDashTileTheme('warm_earth')">Bumi Hangat</button>
               </div>
               <div style="display: flex; gap: 6px;">
                 <input type="text" id="dashBg3dVideoUrlInput" placeholder="URL Video MP4 / WebM..." style="flex: 1; min-width: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.28); color: #fff; font-size: 11.5px;">
@@ -4763,8 +4779,8 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
     const DASH_WC_PERSIST_KEYS = new Set([
       "battleFormat", "arenaTheme", "aqAvatar", "preset",
       "minWordLen", "extremeMode", "bigLenBadge", "rootWordOnly",
-      "showKoMarqueeInfo", "miniW500Layout", "miniSideGameMode", "miniW500RevealSec",
-      "bg3dMode", "bg3dFloat", "bg3dGlass", "bg3dDepth", "bg3dVideoUrl", "uiScale",
+      "showKoMarqueeInfo", "showTopSupporters", "miniW500Layout", "miniSideGameMode", "miniW500RevealSec",
+      "bg3dMode", "bg3dFloat", "bg3dGlass", "bg3dDepth", "bg3dVideoUrl", "uiScale", "tileTheme",
       "timeStep", "minDuration", "uniqueScope", "lagGrace",
       "joinMode", "joinKeyword", "lobbyDuration", "baseTime", "maxPlayers"
     ]);
@@ -4872,6 +4888,12 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       sendWcAction("showKoMarqueeInfo", on);
     }
 
+    function setDashTopSupporters(enabled) {
+      const on = !!enabled;
+      _setSegActive(["dashTopSupOn", "dashTopSupOff"], on ? "dashTopSupOn" : "dashTopSupOff");
+      sendWcAction("showTopSupporters", on);
+    }
+
     function setDashWcMiniLayout(layout) {
       const map = { A: "dashWcMiniLayA", B: "dashWcMiniLayB", C: "dashWcMiniLayC", off: "dashWcMiniLayOff" };
       _setSegActive(Object.values(map), map[layout] || "dashWcMiniLayA");
@@ -4896,6 +4918,7 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
         reef: "dashBg3dReef",
         valley: "dashBg3dValley",
         komorebi: "dashBg3dKomorebi",
+        citynight: "dashBg3dCityNight",
         video: "dashBg3dVideo",
         transparent: "dashBg3dTransparent"
       };
@@ -4928,6 +4951,17 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
       const lbl = document.getElementById("dashUiScaleVal");
       if (lbl) lbl.textContent = n + "%";
       sendWcAction("uiScale", n);
+    }
+
+    function setDashTileTheme(theme) {
+      const map = {
+        default: "dashTileThemeDefault",
+        matte_dark: "dashTileThemeMatteDark",
+        pastel: "dashTileThemePastel",
+        warm_earth: "dashTileThemeWarmEarth"
+      };
+      _setSegActive(Object.values(map), map[theme] || "dashTileThemeDefault");
+      sendWcAction("tileTheme", theme);
     }
 
     function applyDashBg3dVideoUrl() {
@@ -5002,6 +5036,7 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
         if (st.bigLenBadge !== undefined) setDashWcBigLenBadge(st.bigLenBadge);
         if (st.rootWordOnly !== undefined) setDashWcRootWordOnly(st.rootWordOnly);
         if (st.showKoMarqueeInfo !== undefined) setDashWcKoMarqueeInfo(st.showKoMarqueeInfo);
+        if (st.showTopSupporters !== undefined) setDashTopSupporters(st.showTopSupporters);
         if (st.miniW500Layout) setDashWcMiniLayout(st.miniW500Layout);
         if (st.miniSideGameMode) setDashWcMiniMode(st.miniSideGameMode);
         if (st.miniW500RevealSec !== undefined) setDashWcMiniReveal(st.miniW500RevealSec);
@@ -5020,6 +5055,7 @@ FLORA INDONESIA: RAFLESIA, ANGGREK, MELATI, MAWAR, CEMARA, BERINGIN`;
           if (usl) usl.value = String(st.uiScale);
           if (ulbl) ulbl.textContent = st.uiScale + "%";
         }
+        if (st.tileTheme) setDashTileTheme(st.tileTheme);
         if (typeof st.bg3dVideoUrl === "string" && st.bg3dVideoUrl) {
           const vi = document.getElementById("dashBg3dVideoUrlInput");
           if (vi) vi.value = st.bg3dVideoUrl;

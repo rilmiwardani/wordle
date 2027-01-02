@@ -26,11 +26,11 @@
   --text-muted: rgba(255, 255, 255, 0.7);
 
   /* Wordle Colors */
-  --correct: #16a34a;
+  --correct: #1e8449;
   /* Deeper green for better white contrast */
-  --present: #c6aa24;
+  --present: #b88b1e;
   /* Softer yellow, less orange, comfortable for eyes */
-  --absent: rgba(255, 255, 255, 0.2);
+  --absent: rgba(255, 255, 255, 0.18);
   --empty: rgba(255, 255, 255, 0.05);
 }
 

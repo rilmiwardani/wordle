@@ -7,11 +7,11 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <title>TikTok Live Games</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=178">
+  <link rel="stylesheet" href="style.css?v=181">
   <link rel="stylesheet" href="css/layout-menu.css?v=178">
-  <link rel="stylesheet" href="css/music-board-core.css?v=178">
+  <link rel="stylesheet" href="css/music-board-core.css?v=181">
   <link rel="stylesheet" href="css/overlays-social.css?v=178">
-  <link rel="stylesheet" href="css/modes-wordle-variants.css?v=177">
+  <link rel="stylesheet" href="css/modes-wordle-variants.css?v=178">
   <link rel="stylesheet" href="css/supporters-ocr-wordgrid.css?v=177">
   <link rel="stylesheet" href="css/modes-classic-puzzles.css?v=178">
   <link rel="stylesheet" href="css/theme-sepia-obs.css?v=180">
@@ -2207,6 +2207,26 @@
                               <span class="theme-choice-desc">Sage matte siang hari</span>
                             </button>
                           </div>
+
+                          <div style="margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.10);">
+                            <div style="font-size: 10px; color: #cbd5e1; margin-bottom: 6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; text-align: left;">
+                              <i class="fa-solid fa-swatchbook" style="color: #fbbf24; margin-right: 4px;"></i> Tema Warna Kotak (Wordle / Xordle)
+                            </div>
+                            <div class="bg3d-grid" style="margin-bottom: 2px;">
+                              <button type="button" class="lang-option bg3d-btn is-active" data-tile-theme="default" onclick="setTileColorTheme('default', event)">
+                                <span style="width:9px;height:9px;border-radius:3px;background:#1e8449;display:inline-block;"></span> Klasik Kalem
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-tile-theme="matte_dark" onclick="setTileColorTheme('matte_dark', event)">
+                                <span style="width:9px;height:9px;border-radius:3px;background:#d6a62a;display:inline-block;"></span> Teks Gelap
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-tile-theme="pastel" onclick="setTileColorTheme('pastel', event)">
+                                <span style="width:9px;height:9px;border-radius:3px;background:#68b684;display:inline-block;"></span> Pastel Lembut
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-tile-theme="warm_earth" onclick="setTileColorTheme('warm_earth', event)">
+                                <span style="width:9px;height:9px;border-radius:3px;background:#c28e46;display:inline-block;"></span> Bumi Hangat
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
@@ -2264,6 +2284,9 @@
                               </button>
                               <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="komorebi" onclick="setBg3dMode('komorebi', event)">
                                 <i class="fa-solid fa-sun" style="color:#f59e0b;"></i> Komorebi
+                              </button>
+                              <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="citynight" onclick="setBg3dMode('citynight', event)">
+                                <i class="fa-solid fa-city" style="color:#fde68a;"></i> Kota Malam
                               </button>
                               <button type="button" class="lang-option bg3d-btn" data-bg3d-mode="video" onclick="setBg3dMode('video', event)">
                                 <i class="fa-solid fa-film" style="color:#a78bfa;"></i> Video MP4
@@ -5596,7 +5619,7 @@
   <script src="js/core/dictionary-modes.js?v=311"></script>
   <script src="js/core/wordle-boards.js?v=312"></script>
   <script src="js/core/settings-themes.js?v=312"></script>
-  <script src="js/core/socket-obs.js?v=330"></script>
+  <script src="js/core/socket-obs.js?v=332"></script>
   <script src="js/core/guess-engine.js?v=311"></script>
   <script src="js/core/bootstrap.js?v=310"></script>
   <script src="js/systems/ambient-bg.js?v=310"></script>
@@ -5617,7 +5640,7 @@
   <script src="js/modes/sambungkata.js?v=310"></script>
   <script src="js/modes/antiwordle.js?v=310"></script>
   <script src="js/modes/absurdle.js?v=310"></script>
-  <script src="js/modes/xordle.js?v=311"></script>
+  <script src="js/modes/xordle.js?v=312"></script>
   <script src="js/modes/shuntle.js?v=311"></script>
   <script src="js/modes/symble.js?v=310"></script>
   <script src="js/modes/fibble.js?v=310"></script>
@@ -5638,7 +5661,7 @@
   <link rel="stylesheet" href="css/modes-pointrush.css?v=2" />
   <script src="js/modes/pointrush.js?v=2"></script>
   <link rel="stylesheet" href="css/bg-3d-floating.css?v=3" />
-  <script src="js/systems/bg-3d-floating.js?v=4"></script>
+  <script src="js/systems/bg-3d-floating.js?v=11"></script>
 </body>
 
 </html>

@@ -135,9 +135,19 @@
   position: relative;
   padding: 3px 6px;
   border-radius: 10px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1.5px solid #f59e0b;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.board-row.xordle-solved-row .tile {
+  opacity: 0.62;
+  filter: saturate(0.55);
+}
+
+body.theme-sepia .board-row.xordle-solved-row {
+  background: rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.45);
 }
 
 .xordle-row-badge {

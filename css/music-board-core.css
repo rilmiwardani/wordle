@@ -1530,6 +1530,50 @@
   border-color: transparent;
 }
 
+/* ── Optional Tile Color Themes (body.tile-theme-*) ── */
+body.tile-theme-matte_dark {
+  --correct: #15803d;
+  --present: #d6a62a;
+  --absent: rgba(148, 163, 184, 0.72);
+}
+body.tile-theme-matte_dark .tile.present,
+body.tile-theme-matte_dark .tile.absent {
+  color: #18181b;
+  text-shadow: none;
+  outline: none;
+}
+
+body.tile-theme-pastel {
+  --correct: #68b684;
+  --present: #e6c670;
+  --absent: #cbd5e1;
+}
+body.tile-theme-pastel .tile.correct {
+  color: #0f1f14;
+  text-shadow: none;
+}
+body.tile-theme-pastel .tile.present {
+  color: #261d09;
+  text-shadow: none;
+}
+body.tile-theme-pastel .tile.absent {
+  color: #1e293b;
+  text-shadow: none;
+  outline: none;
+}
+
+body.tile-theme-warm_earth {
+  --correct: #4f7754;
+  --present: #c28e46;
+  --absent: rgba(120, 113, 108, 0.55);
+}
+body.tile-theme-warm_earth .tile.correct,
+body.tile-theme-warm_earth .tile.present,
+body.tile-theme-warm_earth .tile.absent {
+  color: #fafaf9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
 .tile.invalid {
   background: var(--empty);
   border-color: var(--primary);

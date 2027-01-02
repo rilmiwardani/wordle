@@ -557,6 +557,19 @@ window.addEventListener('DOMContentLoaded', () => {
         case 'showKoMarqueeInfo':
           if (typeof window.setWordClashKoMarqueeInfo === 'function') window.setWordClashKoMarqueeInfo(val === true || val === 'on' || val === 'true');
           break;
+        case 'showTopSupporters': {
+          var _supOn = (val === true || val === 'on' || val === 'true');
+          var _mt = document.getElementById('marqueeToggle');
+          if (_mt) _mt.checked = _supOn;
+          if (typeof window.toggleMarquee === 'function') {
+            window.toggleMarquee(_supOn);
+          } else {
+            var _mc = document.getElementById('marqueeContainer');
+            if (_mc) _mc.style.display = _supOn ? '' : 'none';
+          }
+          try { localStorage.setItem('marquee_enabled', _supOn ? 'true' : 'false'); } catch (e) {}
+          break;
+        }
         case 'bg3dMode':
           if (typeof window.setBg3dMode === 'function') window.setBg3dMode(String(val || 'off'));
           break;
@@ -573,6 +586,9 @@ window.addEventListener('DOMContentLoaded', () => {
           break;
         case 'uiScale':
           if (typeof window.setBg3dUiScale === 'function') window.setBg3dUiScale(parseInt(val, 10));
+          break;
+        case 'tileTheme':
+          if (typeof window.setTileColorTheme === 'function') window.setTileColorTheme(String(val || 'default'));
           break;
         case 'bg3dVideoUrl':
           if (typeof window.setBg3dVideoUrlDirect === 'function') window.setBg3dVideoUrlDirect(String(val || ''));

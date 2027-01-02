@@ -381,22 +381,16 @@ function wcDuoOnPlayerJoined(player, requestedPartnerRaw) {
   return null;
 }
 
-// Parse `!duo @username` or `<joinKeyword> @username` in Lobby/R1 Rolling
+// Parse `<joinKeyword> @username` in Lobby/R1 Rolling
 function wcDuoTryHandleLobbyCommand(trimmed, userId, displayName, avatarUrl) {
   if (!wcIsDuoActive()) return false;
   if (wcPhase !== 'lobby' && !(wcPhase === 'rolling' && wcRouletteRoundNum === 1)) return false;
 
-  // Pattern A: `!duo @teman` or `!pair @teman`
-  var mDuo = trimmed.match(/^!(?:duo|pair|partner|jodoh)\s+@?([a-zA-Z0-9._-]+)$/i);
-  // Pattern B: `<joinKeyword> @teman` (e.g. `IKUT @budi`, `JOIN @siti`, `IKAN @ani`)
+  // Pattern: `<joinKeyword> @teman` (e.g. `IKUT @budi`, `JOIN @siti`, `IKAN @ani`)
   var targetRaw = '';
-  if (mDuo) {
-    targetRaw = mDuo[1];
-  } else {
-    var parts = trimmed.split(/\s+/);
-    if (parts.length === 2 && parts[1].charAt(0) === '@' && typeof wcMatchesJoinKeyword === 'function' && wcMatchesJoinKeyword(parts[0])) {
-      targetRaw = parts[1].replace(/^@+/, '');
-    }
+  var parts = trimmed.split(/\s+/);
+  if (parts.length === 2 && parts[1].charAt(0) === '@' && typeof wcMatchesJoinKeyword === 'function' && wcMatchesJoinKeyword(parts[0])) {
+    targetRaw = parts[1].replace(/^@+/, '');
   }
   if (!targetRaw) return false;
 

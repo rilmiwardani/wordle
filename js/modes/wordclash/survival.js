@@ -1564,7 +1564,7 @@ function wcBuildAquariumCommandTickerHtml() {
     tips.push('<i class="fa-solid fa-heart"></i> Tap-Tap <span class="wc-cmd-pill">' + likeThr + ' Like</span> = Gacha 16 Cupang Kontes (Kelipatan, maks ' + likeMax + ' Match)');
   }
   if (typeof wcIsDuoActive === 'function' && wcIsDuoActive()) {
-    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: <span class="wc-cmd-pill">!duo @teman</span> pilih pasangan &bull; 1 Jawab = Gendong &bull; 2 Jawab (R3–4) = +Shield Duo');
+    tips.unshift('<i class="fa-solid fa-user-group"></i> Mode DUO: 1 Jawab = Gendong &bull; 2 Jawab (R3–4) = +Shield Duo');
   }
   tips.push('<i class="fa-solid fa-gem"></i> Member VIP 3D: <span class="wc-cmd-pill">!ikan vip</span> / <span class="wc-cmd-pill">!ikan beluga</span> / <span class="wc-cmd-pill">!ikan nemo</span>');
   tips.push('<i class="fa-solid fa-rotate-left"></i> Balik Warna Asli: <span class="wc-cmd-pill">!ikan reset</span>');
@@ -2404,7 +2404,7 @@ function wcSetupRound(roundNum) {
     }
 
     spinTicks++;
-    if (spinTicks >= 17 || remain <= 220) {
+    if (spinTicks >= 9 || remain <= 240) {
       wcRouletteLockedBeat = true;
       if (finalRule) {
         wcApplyRuleLenDisplay(finalRule);
@@ -2458,7 +2458,9 @@ function wcSetupRound(roundNum) {
       window.sounds.playKey();
     }
 
-    wcRouletteStepTimer = setTimeout(stepRoulette, 105);
+    var slowFactor = Math.min(1, spinTicks / 9);
+    var nextDelay = Math.round(150 + slowFactor * 120);
+    wcRouletteStepTimer = setTimeout(stepRoulette, nextDelay);
   }
   wcRouletteResumeFn = stepRoulette;
   stepRoulette();
@@ -2477,8 +2479,8 @@ function wcRefreshLobbySubText() {
   var minReqL = isDuoL ? 4 : WC_MIN_PLAYERS_TO_START;
   if (isDuoL) {
     subEl.textContent = joinedCnt < minReqL
-      ? ('Ketik ' + kwPlain + ' atau !duo @teman · Minimal ' + minReqL + ' pemain / 2 Duo (' + joinedCnt + '/' + minReqL + ')')
-      : ('Ketik ' + kwPlain + ' atau !duo @teman · ' + joinedCnt + ' pemain siap · Pasangan diacak saat mulai!');
+      ? ('Ketik ' + kwPlain + ' · Minimal ' + minReqL + ' pemain / 2 Duo (' + joinedCnt + '/' + minReqL + ')')
+      : ('Ketik ' + kwPlain + ' · ' + joinedCnt + ' pemain siap · Pasangan diacak saat mulai!');
   } else if (wcSettings.joinMode === 'lobby') {
     subEl.textContent = joinedCnt < WC_MIN_PLAYERS_TO_START
       ? ('Ketik ' + kwPlain + ' di chat · Minimal ' + WC_MIN_PLAYERS_TO_START + ' pemain (' + joinedCnt + '/' + WC_MIN_PLAYERS_TO_START + ')')
